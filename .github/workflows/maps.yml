@@ -1,0 +1,44 @@
+name: Build the offline map
+# Makes the Philippines map and place list from OpenStreetMap and puts them in the "map-philippines" release.
+on:
+  push:
+    branches: [main]
+    paths: ['tools/**', '.github/workflows/maps.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: maps
+jobs:
+  philippines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Get the data
+        run: |
+          curl -fsSL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
+          curl -fsSL -o ph.osm.pbf https://download.geofabrik.de/asia/philippines-latest.osm.pbf
+          ls -l ph.osm.pbf
+      - name: Places
+        run: |
+          pip install -q osmium
+          python tools/places.py ph.osm.pbf philippines-places.tsv.gz
+      - name: Map
+        run: |
+          java -Xmx11g -jar planetiler.jar --download --osm-path=ph.osm.pbf --output=philippines.pmtiles \
+            --maxzoom=14 --exclude-layers=building,housenumber --languages=en --force | tail -60
+          ls -l philippines*
+      - name: Publish
+        run: |
+          jq -n --arg ms "$(sha256sum < philippines.pmtiles | cut -d' ' -f1)" --argjson mb "$(stat -c %s philippines.pmtiles)" \
+                --arg ps "$(sha256sum < philippines-places.tsv.gz | cut -d' ' -f1)" --argjson pb "$(stat -c %s philippines-places.tsv.gz)" \
+                --arg date "$(date -u +%F)" \
+            '{name:"Philippines",date:$date,map:{file:"philippines.pmtiles",size:$mb,sha256:$ms},places:{file:"philippines-places.tsv.gz",size:$pb,sha256:$ps}}' > map.json
+          cat map.json
+          gh release view map-philippines >/dev/null 2>&1 || gh release create map-philippines --prerelease --latest=false \
+            --title "Offline map: Philippines" --notes "Used by the app for its offline map. You do not need to download this yourself. Map data © OpenStreetMap contributors, map layout © OpenMapTiles."
+          gh release upload map-philippines philippines.pmtiles philippines-places.tsv.gz map.json --clobber

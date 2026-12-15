@@ -15,23 +15,29 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25 }
       - name: Get the data
         run: |
-          curl -fsSL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
-          curl -fsSL -o ph.osm.pbf https://download.geofabrik.de/asia/philippines-latest.osm.pbf
-          ls -l ph.osm.pbf
+          get() { curl -fSL --retry 4 --retry-all-errors --connect-timeout 20 -o "$@"; }
+          get planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
+          get ph.osm.pbf https://download.geofabrik.de/asia/philippines/philippines-latest.osm.pbf \
+            || get ph.osm.pbf https://download.geofabrik.de/asia/philippines-latest.osm.pbf \
+            || get ph.osm.pbf https://download.openstreetmap.fr/extracts/asia/philippines-latest.osm.pbf
+          echo "::notice::data $(stat -c %s ph.osm.pbf)"
       - name: Places
         run: |
           pip install -q osmium
-          python tools/places.py ph.osm.pbf philippines-places.tsv.gz
+          python tools/places.py ph.osm.pbf philippines-places.tsv.gz | tee places.log
+          echo "::notice::$(cat places.log)"
       - name: Map
         run: |
           java -Xmx11g -jar planetiler.jar --download --osm-path=ph.osm.pbf --output=philippines.pmtiles \
-            --maxzoom=14 --exclude-layers=building,housenumber --languages=en --force | tail -60
-          ls -l philippines*
+            --maxzoom=14 --exclude-layers=building,housenumber --languages=en --force > map.log 2>&1 \
+            || { echo "::error::$(tail -c 3000 map.log | tr '\n' '~')"; exit 1; }
+          tail -40 map.log
+          echo "::notice::$(stat -c '%n %s' philippines.pmtiles philippines-places.tsv.gz | tr '\n' ' ')"
       - name: Publish
         run: |
           jq -n --arg ms "$(sha256sum < philippines.pmtiles | cut -d' ' -f1)" --argjson mb "$(stat -c %s philippines.pmtiles)" \

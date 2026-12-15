@@ -1,0 +1,22 @@
+# Wake Me There
+
+An Android alarm that rings by place, not by time. Pick your stop, choose how far before it to ring, and sleep.
+
+**[Download the newest version](https://github.com/huanglee26/Wake-Me-There/releases/latest)**
+
+- Works with the screen off and without internet. Only the map, search and updates need internet.
+- If you do not wake up, it politely asks the people around you to help, in English or Filipino.
+- To stop it, you must tap a moving bus 5 times and confirm you are awake.
+- Also rings if GPS is lost for too long, or if you seem to have passed your stop.
+- No account and no ads. Your places stay on your phone.
+
+## Install
+1. Download the APK on your phone and open it. Needs Android 9 or newer.
+2. Allow your browser to install apps if Android asks. On Samsung, Auto Blocker may need to be off.
+3. Open the app, go to Settings and run the 10 second test before your first trip.
+
+From version 0.3 the app finds new versions by itself.
+
+This is an early version. GPS can fail, so try it on a trip while awake before you rely on it.
+
+Map data © OpenStreetMap contributors. Map display by Leaflet.

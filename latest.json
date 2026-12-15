@@ -1,0 +1,7 @@
+{
+  "version": "0.3",
+  "code": 3,
+  "apk": "builds/WakeMeThere-v0.3.apk",
+  "sha256": "65fafe8e6b1e63d13ff3712e81ff0c922afdd174a0a63044ab5fa6de4f0a23d3",
+  "notes": "The app can now update itself"
+}

@@ -1,0 +1,26 @@
+name: Publish releases
+# Makes a GitHub release for every APK in builds/ that does not have one yet.
+on:
+  push:
+    branches: [main]
+    paths: ['builds/**', 'notes/**', 'latest.json', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: releases
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that latest.json matches its APK
+        run: echo "$(jq -r .sha256 latest.json)  $(jq -r .apk latest.json)" | sha256sum -c -
+      - name: Publish
+        run: |
+          for f in $(ls builds/*.apk | sort -V); do
+            v=$(basename "$f" .apk); v=${v#WakeMeThere-}
+            gh release view "$v" >/dev/null 2>&1 && continue
+            gh release create "$v" "$f" --target "$GITHUB_SHA" --title "Wake Me There $v" --notes-file "notes/$v.md" --latest
+          done

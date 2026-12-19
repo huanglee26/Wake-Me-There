@@ -1,7 +1,7 @@
 {
-  "version": "0.8",
-  "code": 9,
-  "apk": "builds/WakeMeThere-v0.8.apk",
-  "sha256": "a358c51197a61fb4a58108883f68c4986055fb1c4adce5634ac6ed612c04c7d6",
-  "notes": "Route line, place icons, AR mode and your own picture"
+  "version": "0.9",
+  "code": 10,
+  "apk": "builds/WakeMeThere-v0.9.apk",
+  "sha256": "c4cfe79df43deebba2ae682e6af62b1ab992908e183119a32f43ba73de4f2cfd",
+  "notes": "Friends, quests, full screen and a smaller trip card"
 }

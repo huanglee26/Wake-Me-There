@@ -11,7 +11,8 @@ An Android alarm that rings by place, not by time. Pick your stop, choose how fa
 - RPG mode: Fantasy, Pixel and Open world looks, and a floating game minimap over other apps.
 - Earn coins on every trip and spend them on new looks, map icons and alarm sounds. No real money.
 - Save the map of the whole Philippines for trips without signal, with offline place search.
-- No account and no ads. Your places stay on your phone.
+- Friends: share where you are (never, during trips, or always) and give each other quests with coin and real-life rewards. Groups can run their own free server: see [firebase/README.md](firebase/README.md).
+- No sign-up and no ads. Your places and coins stay on your phone.
 
 ## Install
 1. Download the APK on your phone and open it. Needs Android 9 or newer.

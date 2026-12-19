@@ -18,6 +18,11 @@ The source lives in `source/` of https://github.com/huanglee26/Wake-Me-There. Pu
 
 `app/signing.jks` is the key that lets updates install over older versions. **Never commit it: this repo is public.** Store it as the repository secret `SIGNING_KEY` (the file in base64: `base64 -w0 signing.jks`) and its password as `SIGNING_PASSWORD`. A new key was made on 2026-12-19, so v0.15 cannot install over v0.14.2 or older: people must uninstall first. Without those secrets the action still builds, but with a test key, so that APK will not install over the released app.
 
+## Private art
+Some art packs may be used inside the app but not shared as files (CraftPix, Super Retro World, Raven, Will's explosions and others). This repo is public, so that art lives only in `app/private-art.enc`, encrypted. `tools/private-art.txt` lists what is private; everything else, such as the Kenney packs, is public.
+
+The build unlocks it with the repository secret `ART_KEY`. To change private art locally: `ART_KEY=... tools/art.sh unpack`, edit, then `ART_KEY=... tools/art.sh pack` and commit only the `.enc` file. The raw files are in `.gitignore`.
+
 ## Publish a new version
 Public downloads live in https://github.com/huanglee26/Wake-Me-There. Put the APK in `builds/`, its notes in `notes/`, and update `latest.json` there. Phones find it within about 6 hours. Never put `signing.jks` in the repo.
 

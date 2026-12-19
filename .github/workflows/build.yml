@@ -19,6 +19,12 @@ jobs:
           javac -d /tmp/t app/src/main/java/app/wakemethere/{TripLogic,Lines,MapFile,PlaceList}.java test/{TripLogic,Lines,MapFile}Test.java
           java -cp /tmp/t app.wakemethere.TripLogicTest
           java -cp /tmp/t app.wakemethere.LinesTest
+      - name: Unlock the private art with the ART_KEY secret
+        env:
+          ART_KEY: ${{ secrets.ART_KEY }}
+        run: |
+          if [ -z "$ART_KEY" ]; then echo "::error::No ART_KEY secret, so the private art cannot be added."; exit 1; fi
+          tools/art.sh unpack
       - name: Write the signing key from the SIGNING_KEY secret
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}

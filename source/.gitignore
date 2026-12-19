@@ -4,3 +4,9 @@ local.properties
 app/signing.jks
 *.jks
 *.keystore
+app/src/main/assets/art/fx
+app/src/main/assets/art/ui
+app/src/main/assets/art/spr
+app/src/main/assets/art/raven.png
+app/src/main/assets/art/srw.png
+app/src/main/assets/art/spirit.png

@@ -123,7 +123,7 @@ function dgDraw() {
     else if (e.t === "trap" && e.seen) put(tileCv(DG_TILE.spikes), e.x, e.y);
   });
   var me = srwCanvas(srwOf(G.st.hero.look, G.st.hero.job), DG.face || "down", z, true); DG.meCv = me;
-  me.style.width = z + "px"; me.style.height = "auto"; put(me, DG.x, DG.y, "me");
+  me.style.width = z + "px"; me.style.height = "auto"; put(me, DG.x, DG.y, "dgme");
   // the view follows you
   var v = $("dgview"), vw = v.clientWidth || innerWidth, vh = v.clientHeight || innerHeight;
   w.style.transform = "translate(" + Math.round(vw / 2 - (DG.x + .5) * z) + "px," + Math.round(vh / 2 - (DG.y + .5) * z) + "px)";

@@ -703,7 +703,7 @@ body #game .tile.hasdeal{position:relative}
 #dgworld{position:absolute;left:0;top:0;transition:transform .14s linear;will-change:transform}
 #dgmap{display:block;image-rendering:pixelated}
 .dge{position:absolute;display:grid;place-items:center;pointer-events:none}
-.dge.me canvas{filter:drop-shadow(0 3px 0 #0008)}
+.dge.dgme canvas{filter:drop-shadow(0 3px 0 #0008)}
 .dge.mon canvas{animation:dgbob 1.2s ease-in-out infinite}
 .dge.boss canvas{transform:scale(1.5);filter:drop-shadow(0 0 8px #ff4a3a)}
 .dge.portal{animation:dgglow 1s ease-in-out infinite}

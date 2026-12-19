@@ -826,7 +826,7 @@ final class Hero {
         JSONObject mons = catalog().getJSONObject("monsters");
         java.util.List<String> common = new java.util.ArrayList<String>(), rare = new java.util.ArrayList<String>();
         for (String id : pool) (mons.getJSONObject(id).optBoolean("rare") ? rare : common).add(id);
-        if (!rare.isEmpty() && (common.isEmpty() || r.nextInt(100) < 4)) return rare.get(r.nextInt(rare.size()));
+        if (!rare.isEmpty() && (common.isEmpty() || r.nextInt(1000) < 15)) return rare.get(r.nextInt(rare.size())); // 1.5%
         return common.get(r.nextInt(common.size()));
     }
 
@@ -889,7 +889,7 @@ final class Hero {
             java.util.List<String> pool = pool(area, rg);
             String id = !legs.isEmpty() && r.nextInt(100) < 30 ? legs.get(r.nextInt(legs.size())) : pick(pool, r);
             double la = (cy + r.nextDouble()) * CELL, lo = (cx + r.nextDouble()) * CELL;
-            int vr = r.nextInt(1000), v = vr < 15 ? 2 : vr < 75 ? 1 : 0; // ultra rare 1.5%, rare 6%
+            int vr = r.nextInt(1000), v = vr < 3 ? 2 : vr < 23 ? 1 : 0; // ultra rare 0.3%, rare 2%: precious finds
             out.put(new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + i).put("id", id).put("lat", la).put("lon", lo).put("v", v)
                     .put("name", mons.getJSONObject(id).getString("name")).put("e", mons.getJSONObject(id).getString("e")));
         }

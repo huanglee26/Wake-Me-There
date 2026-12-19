@@ -1,7 +1,7 @@
 {
-  "version": "0.14.2",
-  "code": 21,
-  "apk": "builds/WakeMeThere-v0.14.2.apk",
-  "sha256": "d72a274e32d2bbe71bfbf51bdbcc203882f97a0cbfd543464983d01295017aa4",
-  "notes": "Free exploring with fog of war, the Bag, rare drops, skill trees, ascension, evolving spells, fast forward"
+  "version": "0.20",
+  "code": 27,
+  "apk": "builds/WakeMeThere-v0.20.apk",
+  "sha256": "4e289e3b73985cec762fb0a0ab05bb7c8caa3d367174d6faa262c997a83a0870",
+  "notes": "Dungeons, new classes, gear potentials, god weapons, chat, real-life quests, shop safe zones and much more"
 }

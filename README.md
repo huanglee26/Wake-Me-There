@@ -8,6 +8,7 @@ An Android alarm that rings by place, not by time. Pick your stop, choose how fa
 - If you do not wake up, it politely asks the people around you to help, in English or Filipino.
 - To stop it, you must tap a moving bus 5 times and confirm you are awake.
 - Also rings if GPS is lost for too long, or if you seem to have passed your stop.
+- RPG mode: Fantasy, Pixel and Open world looks, and a floating game minimap over other apps.
 - Save the map of the whole Philippines for trips without signal, with offline place search.
 - No account and no ads. Your places stay on your phone.
 

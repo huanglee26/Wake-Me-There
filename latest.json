@@ -1,7 +1,7 @@
 {
-  "version": "0.4",
-  "code": 4,
-  "apk": "builds/WakeMeThere-v0.4.apk",
-  "sha256": "a74e003950b5422c99fabd5ef81a1ac5539054b8fef42981e9c4fdbc74538e85",
-  "notes": "Sharper map that also works offline"
+  "version": "0.5",
+  "code": 5,
+  "apk": "builds/WakeMeThere-v0.5.apk",
+  "sha256": "fe85450e7a39e14b228b7cb99ae8f7bf3800867a64104800c2a02e6e8eeb6fc6",
+  "notes": "RPG mode: game looks and a floating minimap"
 }

@@ -155,7 +155,7 @@ function creator(b) {
   var h = G.st && G.st.hero && G.st.hero.job ? G.st.hero : null;
   if (h && !G.creating) { G.look = Object.assign({}, h.look); G.job = h.job; G.name = h.name; }
   c.append(el("h2", "", h ? "Change your hero" : "Make your hero"));
-  var cv = heroCanvas(G.look, G.job, ({warrior: "sword", mage: "staff", thief: "dagger", cleric: "staff"})[G.job]);
+  var cv = heroCanvas(G.look, G.job, ({warrior: "sword", mage: "staff", thief: "dagger", cleric: "staff", archer: "bow", vampire: "dagger", tamer: "whip", merchant: "axe", apothecary: "staff", gunner: "gun", business: "fist"})[G.job]);
   c.append(cv);
   var nm = el("input", "txt"); nm.maxLength = 16; nm.placeholder = "Hero name"; nm.value = G.name || ""; nm.oninput = function () { G.name = nm.value; };
   c.append(nm);
@@ -180,7 +180,10 @@ function creator(b) {
   c.append(looks);
   c.append(el("h2", "", "Job"));
   var jobs = el("div", "jobs");
-  var about = {warrior: "Swords, axes, spears. Tough", mage: "Fire, ice, thunder. Strong magic", thief: "Daggers, bows. Fast, steals", cleric: "Heals and holy light"};
+  var about = {warrior: "Swords, axes, spears. Tough", mage: "Fire, ice, thunder. Strong magic", thief: "Daggers, bows. Fast, steals", cleric: "Heals and holy light",
+    archer: "Bows. Acts first, never misses", vampire: "Drains life. Strong at night, weak to light", tamer: "Whips. Two pets, and they hit harder",
+    merchant: "Coin attacks. 15% off in shops, better loot", apothecary: "Brews potions. Items heal 50% more", gunner: "Guns. Huge damage that pierces armor",
+    business: "Earns 25% more coins. Invests, bribes"};
   Object.keys(gcat().jobs).forEach(function (j) {
     var x = el("button"); x.append(el("b", "", gcat().jobs[j].name), el("small", "", about[j]));
     x.setAttribute("aria-pressed", G.job === j); x.onclick = function () { G.job = j; gameDraw(); };
@@ -219,14 +222,22 @@ function partyTab(b, st) {
   // the pet: a monster you sealed fights in every battle
   var cards = h.cards || [], pet = h.pet || "";
   b.append(el("h2", "", "Pet"));
-  b.append(el("p", "sub", cards.length ? "Tap a monster card to take it along. It fights in every battle. Tap it again to leave it home." : "Seal a weakened monster in battle with a Seal Card. It can then fight beside you."));
+  b.append(el("p", "sub", cards.length ? (h.job === "tamer" ? "A tamer takes two pets. Tap cards to take them along; tap again to leave one home." : "Tap a monster card to take it along. It fights in every battle. Tap it again to leave it home.") : "Seal a weakened monster in battle with a Seal Card. It can then fight beside you."));
   var cg = el("div", "tiles"), seen = {};
   cards.forEach(function (cd) { var key = cd.id + ":" + (cd.v || 0) + ":" + (cd.s ? 1 : 0); seen[key] = (seen[key] || 0) + 1; });
   Object.keys(seen).forEach(function (key) {
     var p2 = key.split(":"), m = gcat().monsters[p2[0]] || {}, v = +p2[1], sh = p2[2] === "1", t2 = el("button", "tile card" + (v === 2 ? " ultra" : v === 1 ? " rare" : "") + (sh ? " shiny" : "") + (pet === key ? " pet" : ""));
     var cv2 = monsterCanvas(p2[0], v); cv2.style.cssText = "width:48px;height:48px;image-rendering:pixelated"; shinyIt(cv2, sh);
     t2.append(cv2, el("b", "", monPrefix(v, sh) + (m.name || p2[0])), el("span", "pr", pet === key ? "Your pet" : "× " + seen[key]));
-    t2.onclick = function () { var r = gcall("pet", {key: pet === key ? "" : key}); if (r.error) toast(r.error); gameDraw(); };
+    t2.onclick = function () {
+      var tamer = h.job === "tamer", r;
+      if (pet === key) r = gcall("pet", {key: ""});
+      else if (tamer && h.pet2 === key) r = gcall("pet", {key: "", slot: 2});
+      else if (tamer && pet && !h.pet2) r = gcall("pet", {key: key, slot: 2});
+      else r = gcall("pet", {key: key});
+      if (r.error) toast(r.error); gameDraw();
+    };
+    if (h.job === "tamer" && h.pet2 === key) { t2.classList.add("pet"); t2.querySelector(".pr").textContent = "Your pet 2"; }
     cg.append(t2);
   });
   b.append(cg);
@@ -421,6 +432,7 @@ function battleStart(fight) {
   (G.st.team || (G.st.ally ? [G.st.ally] : [])).forEach(function (a) { B.party.push(allyUnit(a)); });
   B.bench = (G.st.bench || []).map(allyUnit);
   if (G.st.pet && gcat().monsters[G.st.pet.id]) { var pu = petUnit(G.st.pet); pu.pet = true; B.party.push(pu); B.petIn = true; }
+  if (G.st.pet2 && gcat().monsters[G.st.pet2.id]) { var pu2 = petUnit(G.st.pet2); pu2.pet = true; B.party.push(pu2); }
   $("battle").className = fight.area; $("battle").hidden = false; $("bresult").hidden = true;
   $("foes").replaceChildren(); $("heroes").replaceChildren();
   stage(fight.area);
@@ -467,8 +479,9 @@ function nextTurn() {
 }
 // ----- what an action does -----
 function hitTypes(u, x) {
-  if (x.kind === "magic") return [x.type];
-  var t = [x.type || u.wtype]; if (!x.type && u.welem) t.push(u.welem);
+  var split = function (s) { return String(s || "").split(",").filter(Boolean); }; // "gun,thunder" hits both weak spots
+  if (x.kind === "magic") return split(x.type);
+  var t = split(x.type || u.wtype); if (!x.type && u.welem) t.push(u.welem);
   return t;
 }
 function doAction(u, x, targets, boost) {

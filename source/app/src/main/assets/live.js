@@ -231,7 +231,8 @@ function lvApply(key, act) {
     if (t.hp <= 0) return 0;
     var a = magic ? lvStat(u, "mag") * (u.job === "mage" ? 1.3 : 1) : lvStat(u, "atk");
     var d = a * (pow || 1) * 100 / (100 + (magic ? lvStat(t, "mdef") : lvStat(t, "def")) * 4) * (.9 + Math.random() * .2);
-    var weak = t.weak && (types || []).some(function (ty) { return ty && t.weak.indexOf(ty) >= 0; });
+    types = [].concat.apply([], (types || []).map(function (ty) { return String(ty || "").split(","); }));
+    var weak = t.weak && types.some(function (ty) { return ty && t.weak.indexOf(ty) >= 0; });
     if (weak) d *= 1.5;
     if (t.guard) d /= 2;
     d = Math.max(1, Math.round(d)); t.hp = Math.max(0, t.hp - d);

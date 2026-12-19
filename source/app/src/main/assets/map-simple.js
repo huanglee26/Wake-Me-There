@@ -61,6 +61,7 @@ function simpleMap(box, start, on, opt) {
       Object.keys(things).forEach(function (id) { if (!seen[id]) { things[id].remove(); delete things[id]; } });
     },
     places: function () { return []; },
+    terrainAt: function () { return "open"; },
     /** Friends on the map. list: [{uid, html, lat, lon}]. tap(uid) when one is touched. */
     friends: function (list, tap) {
       pals.forEach(function (m) { m.remove(); });

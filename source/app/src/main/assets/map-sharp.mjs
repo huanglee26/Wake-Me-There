@@ -312,6 +312,18 @@ export function sharpMap(box, start, on, opt = {}) {
       });
       Object.keys(things).forEach(id => { if (!seen[id]) { things[id].remove(); delete things[id]; } });
     },
+    /** What the ground is at a place on screen: water, forest (woods and parks), road or open. For mounts. */
+    terrainAt: (lat, lon) => {
+      if (!ready) return "open";
+      try {
+        const p = map.project([lon, lat]);
+        const ids = map.queryRenderedFeatures(p).map(f => f.layer.id + ":" + (f.sourceLayer || ""));
+        if (ids.some(i => /:water$/.test(i) || /^water/.test(i))) return "water";
+        if (ids.some(i => /:transportation$/.test(i))) return "road";
+        if (ids.some(i => /^(green|park):/.test(i))) return "forest";
+      } catch (e) {}
+      return "open";
+    },
     /** Places in the map data around the view, for shops: [{name, cls, lat, lon}]. */
     places: () => {
       if (!ready) return [];

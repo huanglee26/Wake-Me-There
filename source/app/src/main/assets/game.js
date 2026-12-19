@@ -142,12 +142,12 @@ function gameDraw() {
   var tabs = el("div", "tabs");
   if (G.tab === "shop" && !G.shop) G.tab = "hero";
   if (G.tab === "adventure") G.tab = "hero";
-  [["hero", "Hero"], ["party", "Party"], ["skills", "Skills"], ["bag", "Bag"], ["guild", "Guild"]].concat(G.shop ? [["shop", G.shop.title]] : []).forEach(function (x) {
+  [["hero", "Hero"], ["party", "Party"], ["skills", "Skills"], ["bag", "Bag"], ["craft", "Craft"], ["guild", "Guild"]].concat(G.shop ? [["shop", G.shop.title]] : []).forEach(function (x) {
     var bt = btn(x[1], function () { G.tab = x[0]; $("game").scrollTop = 0; gameDraw(); });
     bt.setAttribute("aria-pressed", G.tab === x[0]); tabs.append(bt);
   });
   tabs.id = "gtabs"; b.append(tabs);
-  ({hero: heroTab, party: partyTab, shop: shopTab, guild: guildTab, skills: skillsTab, bag: bagTab})[G.tab](b, st);
+  ({hero: heroTab, party: partyTab, shop: shopTab, guild: guildTab, skills: skillsTab, bag: bagTab, craft: function (b2, s2) { craftTab(b2, s2); }})[G.tab](b, st);
 }
 
 function creator(b) {

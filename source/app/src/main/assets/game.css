@@ -783,3 +783,9 @@ body.calm #filt,body.calm #locate{right:14px;width:48px;height:48px;padding:0;bo
   border-style:solid;border-color:transparent;border-width:10px;border-image:url(art/ui/wood.png) 8 fill/14px;image-rendering:pixelated;filter:drop-shadow(0 2px 3px #0007);display:grid;place-items:center}
 body.calm #filt canvas.ico{filter:brightness(2.2)}
 body.calm #locate svg{stroke:#fff1d2}
+/* ---------- round 3 ---------- */
+#groundtag{display:none}
+body.calm #groundtag{display:block;position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:1200;
+  font-family:KMini,monospace;font-size:12px;color:#fff1d2;background:#3e2612cc;border:2px solid #6d4b27;padding:3px 8px;pointer-events:none;white-space:nowrap}
+body.adventure.night #map{filter:brightness(.62) saturate(.8) hue-rotate(200deg) contrast(1.05)}
+body #game .gcard.evo .gbig{margin-top:8px}

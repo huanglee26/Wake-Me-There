@@ -108,6 +108,7 @@ function bagTab(b, st) {
   b.append(g);
 }
 function itemText(it) {
+  if (it.d) return it.d;
   if (it.kind === "weapon") return it.type + " · Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") + (it.elem ? " · " + it.elem : "");
   if (it.kind === "armor") return "Defense " + it.def + " · Magic defense " + it.mdef;
   if (it.kind === "mat") return "A material for evolving spells and for ascension";

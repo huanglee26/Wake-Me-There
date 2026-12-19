@@ -111,7 +111,9 @@ var MON_T = {
   pontianak: 472, banshee: 416, leprechaun: 129, kelpie: 371, nessie: 420, troll: 178, krampus: 125, minotaur: 370,
   cyclops: 324, chupacabra: 423, llorona: 472, bigfoot: 367, wendigo: 126, mummy: 471,
   shriek: 99, tortoise: 103, hawk: 369, golem: 324, cockatrice: 368, mimic: 390, imp: 467, armor: 27, bomb: 486, ratking: 423,
-  wraith: 318, mirror: 472, lantern: 739, boneknight: 28, angler: 1043, frostjelly: 320, hydra: 420, chimera: 422};
+  wraith: 318, mirror: 472, lantern: 739, boneknight: 28, angler: 1043, frostjelly: 320, hydra: 420, chimera: 422,
+  spider: 273, webqueen: 272, beetle: 275, harpy: 276, orc: 171, wisp: 274, wight: 220, necro: 224, gargoyle: 123, cultist: 122, kobold: 127, drowned: 468,
+  rakshasa: 173, naga: 420, garuda: 369, krasue: 465, babayaga: 176, domovoi: 128, curupira: 174, boitata: 420, bunyip: 421, yowie: 367, tarasque: 421, lougarou: 374};
 var MON_SPR = {slime: "slime", gleam: "slime"}; // animated monsters
 /** CSS colour shift for animated monsters: rare blue, ultra gold, the Gleam Slime silver. */
 function sprTint(id, v) {
@@ -208,7 +210,17 @@ function placeIco(tile, colour, size) {
 // ---------- icons from the Raven Fantasy Icons pack (32 px, in colour) for gear, items and statuses ----------
 var RAVEN = {"w_bsword": 0, "w_isword": 1, "w_ksword": 2, "w_fsword": 3, "w_haxe": 4, "w_baxe": 5, "w_taxe": 6, "w_wspear": 7, "w_ispear": 8, "w_fspear": 9, "w_rdagger": 10, "w_sdagger": 11, "w_adagger": 12, "w_sbow": 13, "w_lbow": 14, "w_wbow": 15, "w_ostaff": 16, "w_cstaff": 17, "w_hrod": 18, "w_sstaff": 19, "a_cloth": 20, "a_leather": 21, "a_robe": 22, "a_chain": 23, "a_blessed": 24, "a_plate": 25, "tome": 26, "tome_fire": 27, "tome_wind": 28, "i_potion": 29, "i_ether": 30, "i_phoenix": 31, "i_lure": 32, "i_seal": 33, "i_remedy": 34, "heart": 35, "shield": 36, "luck": 37, "st_sleep": 38, "st_poison": 39, "st_stun": 40, "st_freeze": 41, "st_blind": 42, "st_silence": 43, "st_burn": 44, "skull": 45, "chest": 46, "star": 47, "trophy": 48, "bag": 49, "gem": 50, "lovers": 51, "sword": 52, "i_hipotion": 53, "i_megapotion": 54, "i_hiether": 55, "i_elixir": 56, "i_megalixir": 57, "i_spirit": 58, "i_smoke": 59, "i_bomb": 60, "i_icecrystal": 61, "i_thunderstone": 62, "i_holywater": 63, "i_tonic": 64, "i_ironskin": 65, "i_dragonfire": 66, "i_starfall": 67, "m_gel": 68, "m_fang": 69, "m_feather": 70, "m_bone": 71, "m_ore": 72, "m_ecto": 73, "m_scale": 74, "m_crystal": 75, "m_dust": 76, "m_heart": 77, "m_dragon": 78, "m_star": 79, "m_plume": 80, "w_mythril": 81, "w_excal": 82, "w_titanaxe": 83, "w_gungnir": 84, "w_kunai": 85, "w_moonbow": 86, "w_archstaff": 87, "w_yggdrasil": 88, "a_mythril": 89, "a_dragon": 90, "a_celestial": 91, "t_tree": 92, "asc": 93, "dex": 94};
 /** A Raven icon by name (art/raven.png), or null when there is none. */
+/** v0.15 things borrow the icon of a close relative, tinted so they can be told apart. */
+var RAVEN_ALIAS = {i_seal2: ["i_seal", "hue-rotate(150deg)"], i_seal3: ["i_seal", "hue-rotate(260deg) saturate(1.6)"], i_seal4: ["i_seal", "sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.2)"],
+  i_xpotion: ["i_megapotion", "hue-rotate(40deg)"], i_turbo: ["i_hiether", "hue-rotate(60deg)"], i_galegem: ["i_thunderstone", "hue-rotate(90deg)"], i_shadoworb: ["i_bomb", "hue-rotate(220deg) brightness(.8)"],
+  i_focus: ["i_tonic", "hue-rotate(200deg)"], i_herodrink: ["i_tonic", "hue-rotate(320deg)"], i_barrier: ["i_ironskin", "hue-rotate(180deg)"],
+  m_silk: ["m_gel", "grayscale(1) brightness(1.6)"], m_feather2: ["m_plume", "hue-rotate(330deg) saturate(1.8)"],
+  w_rapier: ["w_isword", "brightness(1.25)"], w_masamune: ["w_mythril", "hue-rotate(90deg)"], w_waraxe: ["w_baxe", "brightness(.85)"], w_trident: ["w_fspear", "hue-rotate(30deg)"],
+  w_viper: ["w_adagger", "hue-rotate(90deg)"], w_hunterbow: ["w_sbow", "brightness(1.15)"], w_flamerod: ["w_cstaff", "hue-rotate(160deg) saturate(1.5)"], w_ragnarok: ["w_titanaxe", "hue-rotate(330deg) saturate(1.6)"],
+  a_scale: ["a_chain", "hue-rotate(120deg)"], a_shadow: ["a_leather", "brightness(.6)"], a_genji: ["a_plate", "hue-rotate(300deg) saturate(1.4)"]};
 function rico(name, size) {
+  var al = RAVEN[name] == null && RAVEN_ALIAS[name];
+  if (al) { var c2 = rico(al[0], size); if (c2) c2.style.filter = al[1]; return c2; }
   if (RAVEN[name] == null) return null;
   var cv = document.createElement("canvas"); cv.width = cv.height = 32; cv.className = "ico rv";
   if (size) cv.style.width = cv.style.height = size + "px";
@@ -295,7 +307,7 @@ var BG = {
   town: ["farm", "field", "sunflowers", "oasis"], sea: ["beach", "bay", "rocks", "sea"], seadusk: ["sunsetsea", "pinksky"], night: ["moonsea", "snow3"],
   spirit: ["darkwood", "storm", "cloudsea", "snow3"], desert: ["oasis", "arch", "dunes", "canyon"], snow: ["snow1", "snow2", "snow3", "snow4"], moor: ["autumn", "darkwood", "peaks"],
   boss: {dragon: "mesa", kraken: "storm", lich: "moonsea", titan: "peaks", chimera: "canyon"}};
-var BG_REGION = {EG: "desert", MX: "desert", NO: "snow", DE: "snow", GB: "moor", IE: "moor"};
+var BG_REGION = {EG: "desert", MX: "desert", NO: "snow", DE: "snow", GB: "moor", IE: "moor", RU: "snow", AU: "desert"};
 /** The scene for a battle: the area, the time of day, the month, and a legend's homeland. seed keeps it steady for one fight. */
 function battleBg(area, foes, seed) {
   var now = new Date(), h = now.getHours(), mo = now.getMonth(), night = h >= 19 || h < 5, eve = h >= 17 && h < 19, list;

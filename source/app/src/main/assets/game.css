@@ -549,3 +549,56 @@ body.adventure:not(.calm) #joy{top:226px;bottom:auto}
   body.adventure:not(.calm) #ghud{left:calc(min(44%, 420px) + 12px)}
   body.adventure:not(.calm) #joy{left:calc(min(44%, 420px) + 18px);top:auto;bottom:44px}
 }
+/* ---------- v0.15: decluttered game pages ---------- */
+/* the tabs wrap into rows of three instead of running off the screen */
+body #game #gtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+body #game #gtabs button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px;font-size:13px}
+@media(min-aspect-ratio:1/1){body #game #gtabs{grid-template-columns:repeat(6,1fr)}}
+/* party page */
+body #game .grow.on{outline:3px solid #3fa65a;outline-offset:-3px}
+body #game .grow .xpbar{margin-top:4px}
+body #game .grow details summary{font-size:12px;color:#7a5634;cursor:pointer}
+body #game .tile.card{display:flex;flex-direction:column;align-items:center;text-align:center;font:inherit;color:inherit}
+body #game .tile.card.pet{outline:4px solid #3fa65a;outline-offset:2px}
+body #game .tile.card.pet .pr{color:#2e7d32;font-weight:700}
+/* battles: a compact team panel, so 4 fighters, a pet and a helper fit, and the commands always show */
+#party{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px}
+body #party .pc{gap:6px;min-width:0}
+body #party .pc canvas{width:30px!important;height:auto!important;max-height:38px}
+body #party .pc b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body #party .pc small{font-size:11px}
+body #party .pc .hpbar,body #party .pc .spbar,body #party .pc .limbar{height:6px}
+body #party .pc .bp{transform:scale(.8);transform-origin:0 50%}
+#party:has(.pc:nth-child(3)) .pc small.bond{display:none}
+#cmds:empty{display:none}
+#cmds{max-height:48vh;overflow-y:auto}
+#cmds button{min-height:44px}
+body #blog{min-height:0;font-size:13px}
+/* the pixel font has a narrow space: names like "Rare Nian" stay readable */
+.foe b,.foe .nm,#blog,body #cmds button,.tile b,.grow b{word-spacing:.3em}
+body:has(#tripbar:not([hidden])) #advfab{display:none}
+/* the team panel in battle: one slim row per fighter */
+body #party .pc{padding:2px 4px;align-items:center}
+body #party .pc span{display:grid;grid-template-columns:1fr auto;column-gap:6px;row-gap:2px;align-items:center;min-width:0;flex:1}
+body #party .pc span b{grid-column:1}
+body #party .pc span small{grid-column:2;grid-row:1;font-size:11px}
+body #party .pc span .hpbar{grid-column:1/3}
+body #party .pc span .spbar,body #party .pc span .limbar{display:none}
+body #party .pc.turn span .spbar,body #party .pc.turn span .limbar{display:block;grid-column:1/3}
+body #party .pc span .bp,body #party .pc span small.bond{display:none}
+body #party .pc.turn span .bp{display:flex;grid-column:1/3}
+/* commands: six columns, so Limit and Duo share a row and the Attack row is never pushed off */
+#cmds{grid-template-columns:repeat(6,1fr)}
+#cmds>button{grid-column:span 2}
+#cmds>button.limit{grid-column:span 3;min-height:36px;font-size:12px}
+#cmds:not(:has(.duo))>button.limit{grid-column:span 6}
+#cmds>.boost,#cmds>.wide,#cmds>button.wide{grid-column:span 6}
+#cmds>p{grid-column:1/-1!important}
+#cmds .boost,#cmds .boost button{min-height:34px}
+#foes,#heroes{min-height:0}
+#heroes{min-height:64px}
+#heroes .hs canvas{max-height:64px}
+@media(min-aspect-ratio:1/1){#cmds button{min-height:34px}#cmds>button.limit{min-height:30px}body #party .pc{padding:0 4px}}
+/* friends exploring on the adventure map, like an online game */
+.thing.pal b{background:#2e6fd6;color:#fff;border-color:#163a75}
+.thing.pal.spirit .body{filter:drop-shadow(0 0 8px #b9a8ff);opacity:.85}

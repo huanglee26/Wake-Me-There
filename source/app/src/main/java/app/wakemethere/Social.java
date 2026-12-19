@@ -145,6 +145,14 @@ final class Social {
         if (f == null) return base().put("ready", false);
         String name = name();
         if (action.equals("state")) return look(true);
+        if (action.equals("adv")) { // exploring: show friends where you are on the adventure map
+            try {
+                if (a.optBoolean("off") || mode().equals("off")) f.unpublishAdv();
+                else f.publishAdv(a.getDouble("lat"), a.getDouble("lon"), a.optBoolean("spirit"));
+            } catch (Fire.Denied old) { // the server's rules are older than v0.15: friends cannot be seen exploring there yet
+            }
+            return look(true);
+        }
         if (action.equals("summon")) {
             // a friend's hero joins the battle: three times a day
             JSONObject snap = new JSONObject(last);

@@ -806,6 +806,7 @@ function render() {
   $("trip").hidden = !t;
   $("top").hidden = !!t;
   $("tripbar").hidden = !t;
+  $("advfab").hidden = !!t; // during a trip the sword sits in the trip's own button column
   northDraw();
   $("sheet").classList.toggle("small", !!t && small);
   $("tmin").textContent = small ? "▴" : "▾";

@@ -265,6 +265,50 @@ final class Hero {
     static final String[] AREAS = {"wild", "town", "spirit", "sea"}, BOSSES = {"dragon", "kraken", "lich", "titan", "chimera"};
     static final int MOVE_STEPS = 500, MOVE_KM = 1, MAX_READY = 6, EXPLORES = 3, SUMMONS = 3;
 
+    /** v0.15: seal card tiers, more items and gear, more monsters and six new lands (IN, TH, RU, BR, AU, FR). */
+    private static final String CATALOG3 = ""
+            + "{\"shop\":{\"i_seal\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Seal Card\",\"seal\":1,\"price\":30,\"rar\":0,\"d\":\"Seals a weakened monster into a card. The weaker i"
+            + "t is, the better the chance\"},\"i_seal2\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Great Seal Card\",\"seal\":1.6,\"price\":90,\"rar\":1,\"d\":\"A stronger seal: a m"
+            + "uch better chance than a Seal Card\"},\"i_seal3\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Ultra Seal Card\",\"seal\":2.5,\"price\":220,\"rar\":2,\"d\":\"The stronges"
+            + "t seal you can buy: seals most weakened monsters\"},\"i_seal4\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Master Seal Card\",\"seal\":99,\"price\":0,\"rar\":4,\"d\":\""
+            + "Never fails on any monster but a boss. Only found as treasure\"},\"i_xpotion\":{\"kind\":\"item\",\"cat\":\"heal\",\"name\":\"X-Potion\",\"heal\":600,\"price\":0,\"rar\":2"
+            + "},\"i_turbo\":{\"kind\":\"item\",\"cat\":\"heal\",\"name\":\"Turbo Ether\",\"sp\":200,\"price\":0,\"rar\":2},\"i_galegem\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Gale Gem\",\""
+            + "dmg\":75,\"type\":\"wind\",\"to\":\"all\",\"price\":35,\"rar\":1},\"i_shadoworb\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Shadow Orb\",\"dmg\":140,\"type\":\"dark\",\"to\":\"one"
+            + "\",\"price\":45,\"rar\":1},\"i_focus\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Focus Charm\",\"buff\":\"mag\",\"pow\":1.5,\"price\":30,\"rar\":1},\"i_herodrink\":{\"kind\":\"i"
+            + "tem\",\"cat\":\"battle\",\"name\":\"Hero Drink\",\"buff\":\"atk\",\"pow\":1.6,\"price\":0,\"rar\":2},\"i_barrier\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Barrier Scroll\",\"b"
+            + "uff\":\"mdef\",\"pow\":1.5,\"price\":30,\"rar\":1},\"w_rapier\":{\"kind\":\"weapon\",\"type\":\"sword\",\"name\":\"Silver Rapier\",\"atk\":16,\"price\":280,\"rar\":1,\"cat\":\"gear\"}"
+            + ",\"w_masamune\":{\"kind\":\"weapon\",\"type\":\"sword\",\"name\":\"Masamune\",\"atk\":40,\"elem\":\"wind\",\"price\":0,\"rar\":4,\"cat\":\"gear\"},\"w_waraxe\":{\"kind\":\"weapon\",\"ty"
+            + "pe\":\"axe\",\"name\":\"War Axe\",\"atk\":21,\"price\":480,\"rar\":1,\"cat\":\"gear\"},\"w_trident\":{\"kind\":\"weapon\",\"type\":\"spear\",\"name\":\"Sea Trident\",\"atk\":18,\"elem\""
+            + ":\"ice\",\"price\":420,\"rar\":1,\"cat\":\"gear\"},\"w_viper\":{\"kind\":\"weapon\",\"type\":\"dagger\",\"name\":\"Viper Fang\",\"atk\":15,\"elem\":\"dark\",\"price\":300,\"rar\":1,\"ca"
+            + "t\":\"gear\"},\"w_hunterbow\":{\"kind\":\"weapon\",\"type\":\"bow\",\"name\":\"Hunter's Bow\",\"atk\":13,\"price\":240,\"rar\":0,\"cat\":\"gear\"},\"w_flamerod\":{\"kind\":\"weapon\","
+            + "\"type\":\"staff\",\"name\":\"Flame Rod\",\"atk\":7,\"mag\":13,\"elem\":\"fire\",\"price\":420,\"rar\":1,\"cat\":\"gear\"},\"w_ragnarok\":{\"kind\":\"weapon\",\"type\":\"axe\",\"name\":\""
+            + "Ragnarok\",\"atk\":48,\"elem\":\"fire\",\"price\":0,\"rar\":5,\"cat\":\"gear\"},\"a_scale\":{\"kind\":\"armor\",\"name\":\"Scale Mail\",\"def\":15,\"mdef\":7,\"price\":380,\"rar\":1,\""
+            + "cat\":\"gear\"},\"a_shadow\":{\"kind\":\"armor\",\"name\":\"Shadow Garb\",\"def\":12,\"mdef\":12,\"price\":480,\"rar\":1,\"cat\":\"gear\"},\"a_genji\":{\"kind\":\"armor\",\"name\":\"Ge"
+            + "nji Armor\",\"def\":30,\"mdef\":28,\"price\":0,\"rar\":4,\"cat\":\"gear\"},\"m_silk\":{\"kind\":\"mat\",\"cat\":\"mat\",\"name\":\"Spider Silk\",\"price\":0,\"rar\":0},\"m_feather2\":"
+            + "{\"kind\":\"mat\",\"cat\":\"mat\",\"name\":\"Phoenix Feather\",\"price\":0,\"rar\":3}},\"monsters\":{\"spider\":{\"name\":\"Cave Spider\",\"e\":\"\",\"area\":\"wild\",\"hp\":55,\"atk\":1"
+            + "2,\"mag\":2,\"def\":6,\"spd\":13,\"weak\":[\"fire\",\"sword\"],\"sh\":2},\"webqueen\":{\"name\":\"Web Queen\",\"e\":\"\",\"area\":\"wild\",\"hp\":130,\"atk\":15,\"mag\":10,\"def\":10,\"sp"
+            + "d\":10,\"weak\":[\"fire\",\"axe\"],\"sh\":4},\"beetle\":{\"name\":\"Beetle Knight\",\"e\":\"\",\"area\":\"wild\",\"hp\":90,\"atk\":14,\"mag\":0,\"def\":18,\"spd\":6,\"weak\":[\"thunder\","
+            + "\"axe\"],\"sh\":3},\"harpy\":{\"name\":\"Harpy\",\"e\":\"\",\"area\":\"wild\",\"hp\":70,\"atk\":13,\"mag\":6,\"def\":6,\"spd\":15,\"weak\":[\"bow\",\"thunder\"],\"sh\":2},\"orc\":{\"name\":\""
+            + "Orc Brute\",\"e\":\"\",\"area\":\"wild\",\"hp\":120,\"atk\":17,\"mag\":0,\"def\":10,\"spd\":7,\"weak\":[\"spear\",\"ice\"],\"sh\":3},\"wisp\":{\"name\":\"Will-o'-wisp\",\"e\":\"\",\"area\":"
+            + "\"spirit\",\"hp\":45,\"atk\":4,\"mag\":14,\"def\":4,\"spd\":16,\"weak\":[\"ice\",\"staff\"],\"sh\":2},\"wight\":{\"name\":\"Barrow Wight\",\"e\":\"\",\"area\":\"spirit\",\"hp\":100,\"atk\""
+            + ":12,\"mag\":12,\"def\":10,\"spd\":8,\"weak\":[\"light\",\"fire\"],\"sh\":3},\"necro\":{\"name\":\"Necromancer\",\"e\":\"\",\"area\":\"spirit\",\"hp\":95,\"atk\":6,\"mag\":18,\"def\":8,\"s"
+            + "pd\":10,\"weak\":[\"light\",\"dagger\"],\"sh\":3},\"gargoyle\":{\"name\":\"Gargoyle\",\"e\":\"\",\"area\":\"town\",\"hp\":110,\"atk\":15,\"mag\":4,\"def\":20,\"spd\":8,\"weak\":[\"axe\",\""
+            + "thunder\"],\"sh\":3},\"cultist\":{\"name\":\"Cultist\",\"e\":\"\",\"area\":\"town\",\"hp\":75,\"atk\":9,\"mag\":14,\"def\":6,\"spd\":11,\"weak\":[\"light\",\"sword\"],\"sh\":2},\"kobold\""
+            + ":{\"name\":\"Kobold\",\"e\":\"\",\"area\":\"town\",\"hp\":50,\"atk\":11,\"mag\":0,\"def\":6,\"spd\":12,\"weak\":[\"sword\",\"fire\"],\"sh\":2},\"drowned\":{\"name\":\"Drowned One\",\"e\":\""
+            + "\",\"area\":\"sea\",\"hp\":85,\"atk\":13,\"mag\":8,\"def\":8,\"spd\":8,\"weak\":[\"thunder\",\"fire\"],\"sh\":3},\"rakshasa\":{\"name\":\"Rakshasa\",\"e\":\"\",\"area\":\"wild\",\"hp\":160,"
+            + "\"atk\":18,\"mag\":14,\"def\":12,\"spd\":12,\"weak\":[\"light\",\"bow\"],\"sh\":4,\"region\":\"IN\"},\"naga\":{\"name\":\"Naga\",\"e\":\"\",\"area\":\"sea\",\"hp\":150,\"atk\":15,\"mag\":15,"
+            + "\"def\":12,\"spd\":10,\"weak\":[\"thunder\",\"axe\"],\"sh\":4,\"region\":\"IN\"},\"garuda\":{\"name\":\"Garuda\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":17,\"mag\":10,\"def\":10,\"s"
+            + "pd\":16,\"weak\":[\"ice\",\"bow\"],\"sh\":4,\"region\":\"TH\"},\"krasue\":{\"name\":\"Krasue\",\"e\":\"\",\"area\":\"spirit\",\"hp\":120,\"atk\":10,\"mag\":17,\"def\":8,\"spd\":13,\"weak\":"
+            + "[\"light\",\"fire\"],\"sh\":4,\"region\":\"TH\"},\"babayaga\":{\"name\":\"Baba Yaga\",\"e\":\"\",\"area\":\"spirit\",\"hp\":160,\"atk\":10,\"mag\":19,\"def\":12,\"spd\":9,\"weak\":[\"fire"
+            + "\",\"light\"],\"sh\":4,\"region\":\"RU\"},\"domovoi\":{\"name\":\"Domovoi\",\"e\":\"\",\"area\":\"town\",\"hp\":110,\"atk\":14,\"mag\":10,\"def\":12,\"spd\":11,\"weak\":[\"fire\",\"dagger\""
+            + "],\"sh\":3,\"region\":\"RU\"},\"curupira\":{\"name\":\"Curupira\",\"e\":\"\",\"area\":\"wild\",\"hp\":130,\"atk\":15,\"mag\":12,\"def\":10,\"spd\":15,\"weak\":[\"fire\",\"axe\"],\"sh\":4,\""
+            + "region\":\"BR\"},\"boitata\":{\"name\":\"Boitata\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":12,\"mag\":18,\"def\":10,\"spd\":12,\"weak\":[\"ice\",\"spear\"],\"sh\":4,\"region\":\"BR"
+            + "\"},\"bunyip\":{\"name\":\"Bunyip\",\"e\":\"\",\"area\":\"sea\",\"hp\":160,\"atk\":18,\"mag\":8,\"def\":14,\"spd\":8,\"weak\":[\"thunder\",\"spear\"],\"sh\":4,\"region\":\"AU\"},\"yowie\":{"
+            + "\"name\":\"Yowie\",\"e\":\"\",\"area\":\"wild\",\"hp\":170,\"atk\":20,\"mag\":0,\"def\":12,\"spd\":9,\"weak\":[\"fire\",\"sword\"],\"sh\":4,\"region\":\"AU\"},\"tarasque\":{\"name\":\"Taras"
+            + "que\",\"e\":\"\",\"area\":\"wild\",\"hp\":180,\"atk\":19,\"mag\":8,\"def\":18,\"spd\":7,\"weak\":[\"light\",\"thunder\"],\"sh\":4,\"region\":\"FR\"},\"lougarou\":{\"name\":\"Loup-garou\","
+            + "\"e\":\"\",\"area\":\"spirit\",\"hp\":150,\"atk\":19,\"mag\":6,\"def\":10,\"spd\":14,\"weak\":[\"light\",\"fire\"],\"sh\":4,\"region\":\"FR\"}},\"drops\":{\"wild\":[\"m_silk\"]}}"
+            ;
+
     private static JSONObject cat;
 
     static synchronized JSONObject catalog() {
@@ -276,6 +320,13 @@ final class Hero {
                     for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); to.put(k, add.get(k)); }
                 }
                 for (String part : new String[]{"trees", "classes", "drops", "rarity"}) c.put(part, c2.get(part));
+                JSONObject c3 = new JSONObject(CATALOG3);
+                for (String part : new String[]{"shop", "monsters"}) {
+                    JSONObject add = c3.getJSONObject(part), to = c.getJSONObject(part);
+                    for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); to.put(k, add.get(k)); }
+                }
+                JSONObject d3 = c3.getJSONObject("drops"), dTo = c.getJSONObject("drops");
+                for (Iterator<String> i = d3.keys(); i.hasNext(); ) { String k = i.next(); JSONArray a = d3.getJSONArray(k); for (int j = 0; j < a.length(); j++) dTo.getJSONArray(k).put(a.get(j)); }
                 // rarity and bag category for the older things: dearer gear is rarer
                 JSONObject shop = c.getJSONObject("shop");
                 for (Iterator<String> i = shop.keys(); i.hasNext(); ) {
@@ -374,7 +425,22 @@ final class Hero {
             JSONArray party = h.optJSONArray("party");
             if (party == null) h.put("party", party = new JSONArray());
             party.put(id);
-            if (!h.has("ally")) h.put("ally", id);
+            JSONArray tm = team(h);
+            if (tm.length() < TEAM) tm.put(id);
+            save(c, h);
+        } else if (action.equals("team")) { // who fights beside you: up to 3 adventurers you recruited
+            JSONArray ids = a.optJSONArray("ids"), party = h.optJSONArray("party"), tm = new JSONArray();
+            if (ids != null) for (int i = 0; i < ids.length() && tm.length() < TEAM; i++) {
+                String id = ids.optString(i);
+                if (party != null && has(party, id) && !has(tm, id)) tm.put(id);
+            }
+            h.put("team", tm); h.remove("ally");
+            save(c, h);
+        } else if (action.equals("pet")) { // a sealed monster that fights for you: id:variant:shiny of one of your cards, or empty
+            String key = a.optString("key");
+            if (key.isEmpty()) h.remove("pet");
+            else if (cardOf(h, key) != null) h.put("pet", key);
+            else return err("You do not have that card");
             save(c, h);
         } else if (action.equals("ally")) {
             String id = a.optString("id");
@@ -440,6 +506,31 @@ final class Hero {
         } else if (action.equals("daily")) return daily(c, h);
         else if (action.equals("roam")) return roam(c, a);
         return state(c);
+    }
+
+    /** At most this many adventurers fight beside you; the rest wait on the bench and can swap in. */
+    static final int TEAM = 3;
+
+    /** The adventurers in your team. Older heroes had one "ally": that one becomes the team. */
+    static JSONArray team(JSONObject h) throws JSONException {
+        JSONArray tm = h.optJSONArray("team");
+        if (tm == null) {
+            tm = new JSONArray();
+            if (h.has("ally")) tm.put(h.getString("ally"));
+            h.put("team", tm);
+        }
+        return tm;
+    }
+
+    /** One of your cards by id:variant:shiny, or null. */
+    static JSONObject cardOf(JSONObject h, String key) throws JSONException {
+        JSONArray cards = h.optJSONArray("cards");
+        if (cards == null) return null;
+        for (int i = 0; i < cards.length(); i++) {
+            JSONObject cd = cards.getJSONObject(i);
+            if ((cd.getString("id") + ":" + cd.optInt("v") + ":" + (cd.optBoolean("s") ? 1 : 0)).equals(key)) return cd;
+        }
+        return null;
     }
 
     private static String job(JSONObject h) throws JSONException { return catalog().getJSONObject("jobs").getJSONObject(h.getString("job")).getString("name"); }
@@ -762,10 +853,11 @@ final class Hero {
                 if (d == null) dex.put(fs.getJSONObject(i).getString("id"), d = new JSONObject());
                 d.put("won", d.optInt("won") + 1);
             }
-            if (h.has("ally")) { // fighting side by side deepens the bond, up to level 5
+            JSONArray tmB = team(h); // fighting side by side deepens the bond, up to level 5
+            if (tmB.length() > 0) {
                 JSONObject bond = h.optJSONObject("bond");
                 if (bond == null) h.put("bond", bond = new JSONObject());
-                bond.put(h.getString("ally"), bond.optInt(h.getString("ally")) + 1);
+                for (int i = 0; i < tmB.length(); i++) bond.put(tmB.getString(i), bond.optInt(tmB.getString(i)) + 1);
             }
             int before = level(h.optInt("xp"));
             h.put("xp", h.optInt("xp") + fight.getInt("xp"));
@@ -804,10 +896,12 @@ final class Hero {
 
     /** Rough country boxes, the small ones first, for the legends of each land. */
     static final Object[][] REGIONS = {
+            {"IN", 6.7, 68.1, 30.0, 97.4}, // before China, whose box covers northern India
             {"IE", 51.4, -10.7, 55.4, -5.9}, {"KR", 33.0, 124.5, 38.7, 131.0}, {"PH", 4.5, 116.9, 21.2, 126.7}, {"JP", 24.0, 122.9, 45.6, 146.0},
             {"GR", 34.8, 19.3, 41.8, 28.3}, {"GB", 49.9, -8.2, 60.9, 1.8}, {"DE", 47.2, 5.8, 55.1, 15.1}, {"NO", 57.9, 4.5, 71.2, 31.1},
             {"EG", 22.0, 24.6, 31.7, 36.9}, {"ID", -11.0, 95.0, 6.1, 141.0}, {"MX", 14.5, -118.4, 32.7, -86.7}, {"CN", 18.1, 73.5, 53.6, 134.8},
-            {"US", 24.5, -125.0, 49.4, -66.9}};
+            {"US", 24.5, -125.0, 49.4, -66.9}, {"TH", 5.6, 97.3, 20.5, 105.6}, {"FR", 42.3, -4.8, 51.1, 8.2}, {"AU", -43.7, 113.0, -10.7, 153.7},
+            {"BR", -33.8, -74.0, 5.3, -34.8}, {"RU", 41.2, 27.3, 77.7, 180.0}};
 
     static String region(double la, double lo) {
         for (Object[] r : REGIONS)
@@ -1075,14 +1169,22 @@ final class Hero {
         out.put("cur", cur(h));
         JSONObject rs = recruitsState(c, h);
         out.put("recruits", rs);
-        if (h.has("ally") && rs.has(h.getString("ally"))) {
-            JSONObject al = recruitStats(rs.getJSONObject(h.getString("ally")), lv, h.optJSONObject("bond") == null ? 0 : h.getJSONObject("bond").optInt(h.getString("ally")));
-            if (h.optJSONArray("allyAsc") != null && has(h.getJSONArray("allyAsc"), h.getString("ally"))) {
+        JSONArray tmS = team(h), teamOut = new JSONArray(), benchOut = new JSONArray(), partyS = h.optJSONArray("party");
+        JSONObject bondS = h.optJSONObject("bond");
+        if (partyS != null) for (int i = 0; i < partyS.length(); i++) {
+            String id = partyS.getString(i);
+            if (!rs.has(id)) continue;
+            JSONObject al = recruitStats(rs.getJSONObject(id), lv, bondS == null ? 0 : bondS.optInt(id));
+            if (h.optJSONArray("allyAsc") != null && has(h.getJSONArray("allyAsc"), id)) {
                 for (String k : new String[]{"hp", "sp", "atk", "mag", "def", "mdef"}) al.put(k, (int) Math.round(al.getInt(k) * 1.2));
                 al.put("asc", true);
             }
-            out.put("ally", al);
+            (has(tmS, id) ? teamOut : benchOut).put(al);
         }
+        out.put("team", teamOut).put("bench", benchOut);
+        if (teamOut.length() > 0) out.put("ally", teamOut.get(0)); // older pages
+        JSONObject pet = h.has("pet") ? cardOf(h, h.getString("pet")) : null;
+        if (pet != null) out.put("pet", pet);
         String f = p(c).getString("fight", null);
         if (f != null) out.put("fight", new JSONObject(f)); // a battle left open: carry on
         return out;

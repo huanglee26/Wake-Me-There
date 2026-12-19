@@ -89,14 +89,21 @@ function draw() {
   g.fillStyle = "#1a73e8"; g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.beginPath(); g.arc(76, 76, 6, 0, 7); g.fill(); g.stroke();
 }
 
+var waiting = false;
 function start() {
   document.body.dataset.theme = theme;
   if (st.radar) return radar();
   kind = "loading";
-  var fail = setTimeout(radar, 12000);
+  // slow to start (a floating window loads a whole map): show the radar meanwhile, and switch to the map once it is ready
+  // the radar covers the map meanwhile; the map stays in place underneath so it keeps loading at its real size
+  var fail = setTimeout(function () { if (kind === "loading") { kind = "radar"; waiting = true; $("radar").hidden = false; $("radar").style.zIndex = 1; draw(); } }, 12000);
   import("./map-sharp.mjs").then(function (m) {
     map = m.sharpMap($("map"), {lat: st.here ? st.here.lat : st.trip.lat, lon: st.here ? st.here.lon : st.trip.lon, z: 15}, {
-      ready: function () { clearTimeout(fail); kind = "sharp"; },
+      ready: function () {
+        clearTimeout(fail);
+        if (waiting) { waiting = false; $("map").hidden = false; $("radar").hidden = true; $("osm").hidden = false; try { map.resize(); } catch (e) {} }
+        kind = "sharp"; show();
+      },
       broken: function () { clearTimeout(fail); Mini.radar(); },
       piece: function () {}
     }, {theme: theme, mini: true, marker: st.marker, pois: st.pois ? st.pois.split(",") : undefined});

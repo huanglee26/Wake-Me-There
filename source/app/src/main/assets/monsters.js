@@ -357,4 +357,32 @@ function shinyIt(cv, on) {
   cv.classList.add("shiny");
   return cv;
 }
-function rarName(v, shiny) { return (shiny ? "Shiny " : "") + (v === 2 ? "Ultra " : v === 1 ? "Rare " : ""); }
+function monPrefix(v, shiny) { return (shiny ? "Shiny " : "") + (v === 2 ? "Ultra " : v === 1 ? "Rare " : ""); }
+
+// ---------- v0.15: more monsters, and legends of six more lands ----------
+Object.assign(MONSTER_LOOK, {
+  spider: ["crab", {A: "#3a3346", B: "#7a2f8f", E: "#ff4d4d", W: "#c9c2d6"}], webqueen: ["crab", {A: "#2a1f3a", B: "#d9d0e9", E: "#ff2a6d", W: "#ffffff"}],
+  beetle: ["crab", {A: "#2f5d4a", B: "#9ad1b8", E: "#ffe14d", W: "#d9f2e6"}], harpy: ["winged", {A: "#a0623a", B: "#e9c79a", E: "#ffde59", W: "#f5e6cc"}],
+  orc: ["humanoid", {A: "#4f7a3a", B: "#8a5a2a", E: "#ff3b30", W: "#d9c7a0"}], wisp: ["ghost", {A: "#7dfcff", B: "#2a7bd6", E: "#ffffff", W: "#e0ffff"}],
+  wight: ["ghost", {A: "#8a9a8a", B: "#3a4a3a", E: "#7dff6b", W: "#cfd9cf"}], necro: ["humanoid", {A: "#3a2a4a", B: "#9a7ad6", E: "#7dff6b", W: "#e0d6f0"}],
+  gargoyle: ["winged", {A: "#6f7377", B: "#43464a", E: "#ff8a3d", W: "#a9adb1"}], cultist: ["humanoid", {A: "#7a1f2a", B: "#2a1416", E: "#ffde59", W: "#e9c7a0"}],
+  kobold: ["beast", {A: "#b3542a", B: "#e9a06a", E: "#fff36b", W: "#f5d6b8"}], drowned: ["ghost", {A: "#3a6f7a", B: "#1f3a42", E: "#7dfcff", W: "#a9d6dc"}],
+  rakshasa: ["humanoid", {A: "#d97a1f", B: "#2a1a0e", E: "#ffde59", W: "#ffe9c7"}], naga: ["serpent", {A: "#2a8f6f", B: "#d9c75a", E: "#ff3b30", W: "#e9f5d6"}],
+  garuda: ["winged", {A: "#e0a020", B: "#c0392b", E: "#ffffff", W: "#fff1c2"}], krasue: ["ghost", {A: "#f0e0d0", B: "#c0392b", E: "#2a1a1a", W: "#ffffff"}],
+  babayaga: ["humanoid", {A: "#5a4a3a", B: "#9a8a6a", E: "#7dff6b", W: "#d9cfc0"}], domovoi: ["humanoid", {A: "#8a6a4a", B: "#d9c7a0", E: "#ffde59", W: "#f5ead6"}],
+  curupira: ["humanoid", {A: "#2f8f3a", B: "#ff6a1f", E: "#fff36b", W: "#e9f5d6"}], boitata: ["serpent", {A: "#ff6a1f", B: "#ffd23f", E: "#ffffff", W: "#fff1c2"}],
+  bunyip: ["dragon", {A: "#3a4a2a", B: "#6f7a4a", E: "#ff3b30", W: "#c9cfa9"}], yowie: ["humanoid", {A: "#6a4a2a", B: "#a07a4a", E: "#1a1a1a", W: "#d9c7a0"}],
+  tarasque: ["dragon", {A: "#5a7a3a", B: "#c9a96a", E: "#ff3b30", W: "#e9dcc0"}], lougarou: ["beast", {A: "#4a4a52", B: "#8a8a96", E: "#ffde59", W: "#d0d0d9"}]});
+Object.assign(ABIL_OWN, {
+  spider: [["Venom Bite", "poison", null, 1.2], ["Leap", "hit", null, 1.4]], webqueen: [["Silk Storm", "magic", "dark", 1.0, "all"], ["Venom Bite", "poison", null, 1.3]],
+  beetle: [["Horn Charge", "hit", null, 1.6], ["Harden", "buff", "def", 1.6]], harpy: [["Talon Dive", "hit", null, 1.4], ["Gale", "magic", "wind", 1.0, "all"]],
+  orc: [["Cleaver", "hit", null, 1.7], ["Roar", "buff", "atk", 1.4]], wisp: [["Lure Light", "magic", "light", 1.2], ["Fade", "buff", "spd", 1.6]],
+  wight: [["Grave Touch", "drain", null, 1.3], ["Chill", "magic", "ice", 1.2]], necro: [["Bone Spear", "magic", "dark", 1.5], ["Dark Pact", "heal", null, .25]],
+  gargoyle: [["Stone Claw", "hit", null, 1.5], ["Stone Skin", "buff", "def", 1.8]], cultist: [["Hex", "magic", "dark", 1.3], ["Dark Rite", "buff", "mag", 1.4]],
+  kobold: [["Stab", "hit", null, 1.3], ["Sling", "hit", null, 1.0, "all"]], drowned: [["Undertow", "drain", null, 1.2], ["Brine", "magic", "ice", 1.0, "all"]],
+  rakshasa: [["Shapeshift", "buff", "atk", 1.5], ["Tiger Claw", "hit", null, 1.7]], naga: [["Coil", "hit", null, 1.5], ["Monsoon", "magic", "ice", 1.2, "all"]],
+  garuda: [["Sun Wings", "magic", "fire", 1.3, "all"], ["Talon", "hit", null, 1.6]], krasue: [["Floating Glow", "magic", "light", 1.2, "all"], ["Feed", "drain", null, 1.4]],
+  babayaga: [["Hut on Chicken Legs", "hit", null, 1.6, "all"], ["Witch's Brew", "poison", null, 1.3]], domovoi: [["Hearth Fire", "magic", "fire", 1.3], ["Household Ward", "buff", "def", 1.5]],
+  curupira: [["Backward Tracks", "magic", "wind", 1.2, "all"], ["Forest Fury", "hit", null, 1.5]], boitata: [["Fire Serpent", "magic", "fire", 1.6], ["Blinding Glow", "magic", "light", 1.0, "all"]],
+  bunyip: [["Swamp Roar", "magic", "dark", 1.1, "all"], ["Drag Under", "hit", null, 1.7]], yowie: [["Crushing Hug", "hit", null, 1.8], ["Bush Howl", "buff", "atk", 1.4]],
+  tarasque: [["Six-Leg Stomp", "hit", null, 1.3, "all"], ["Shell Wall", "buff", "def", 1.7]], lougarou: [["Moon Fang", "drain", null, 1.4], ["Night Howl", "buff", "atk", 1.5]]});

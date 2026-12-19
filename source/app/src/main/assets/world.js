@@ -34,6 +34,7 @@ function worldOn() {
 }
 function worldOff() {
   WD.on = false; write("worldOn", false);
+  try { advShare(true); } catch (e) {}
   document.body.classList.remove("adventure", "calm");
   $("ghud").hidden = true; $("gpop").hidden = true; if ($("joy")) $("joy").hidden = true;
   clearInterval(WD.timer); WD.timer = 0;
@@ -97,6 +98,7 @@ function worldTick() {
 function worldTick2() {
   WD.tick++;
   if (WD.tick % 40 === 0) worldLoad(false);
+  if (WD.tick % 120 === 2) advShare(); // every 30 seconds: friends see you exploring
   if (WD.tick % 8 === 1 && map.poiFade) map.poiFade(false); // also after the map reloads (a new look)
   // things shrink as you zoom out, and monsters hide when far out
   var z = map.zoom ? map.zoom() : 17, tz = Math.max(.35, Math.min(1, (z - 14) / 3));
@@ -113,13 +115,36 @@ function worldTick2() {
     var p = wander(s, t);
     list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.s ? " shiny" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), shinyIt(monsterCanvas(s.id, s.v), s.s)); }});
   });
+  friendsExploring().forEach(function (f) {
+    list.push({id: "fr:" + f.uid, lat: f.adv.lat, lon: f.adv.lon, make: function () {
+      var look = f.hero && f.hero.look, job = f.hero && f.hero.job;
+      var cv = srwCanvas(look ? srwOf(look, job) : 0, "down", 42, true);
+      return thingEl("pal" + (f.adv.spirit ? " spirit" : ""), cv, (f.name || "Friend") + (f.hero && f.hero.lv ? " · Lv " + f.hero.lv : ""));
+    }});
+  });
   if (w.lair && w.lair.lat) list.push({id: "lair", lat: w.lair.lat, lon: w.lair.lon, make: function () { return thingEl("lair", monsterCanvas(w.lair.boss), "Boss lair"); }});
   if (w.merchant && w.merchant.lat) list.push({id: "merchant", lat: w.merchant.lat, lon: w.merchant.lon, make: function () {
     return thingEl("merchant", srwCanvas(28, "down", 40, false), "Merchant"); }});
   WD.shops.forEach(function (s) { list.push({id: s.id, lat: s.lat, lon: s.lon, make: function () { return thingEl("shopm " + s.sells, shopCanvas(s.sells), s.title); }}); });
   map.things(list, worldTap);
 }
+/** Friends exploring right now (seen in the last 3 minutes). */
+function friendsExploring() {
+  return (window.FR && FR.friends || []).filter(function (f) { return f.adv && f.adv.lat != null && Date.now() - (f.adv.at || 0) < 3 * 60000; });
+}
+/** Tells friends where your explorer is. Only when location sharing is on. */
+function advShare(off) {
+  if (!window.FR || !FR.ready || FR.mode === "off") return;
+  var o = worldOrigin();
+  if (off) { friends("adv", {off: true}); return; }
+  if (o) friends("adv", {lat: o.lat, lon: o.lon, spirit: !!o.spirit});
+}
 function worldTap(id) {
+  if (String(id).indexOf("fr:") === 0) {
+    var f = (FR.friends || []).filter(function (x) { return "fr:" + x.uid === id; })[0], o0 = worldOrigin();
+    if (f) toast((f.name || "Friend") + " is exploring" + (f.adv.spirit ? " as a spirit" : "") + (o0 ? " · " + Math.round(metresApart(o0, f.adv)) + " m away" : "") + ". Call them in battle to fight together");
+    return;
+  }
   if (id === "me") { G.tab = "hero"; gameOpen("hero"); return; }
   var w = WD.data || {}, o = worldOrigin(), card = $("gpop"), box = $("gpopin");
   if (!o) return toast("Finding where you are…");

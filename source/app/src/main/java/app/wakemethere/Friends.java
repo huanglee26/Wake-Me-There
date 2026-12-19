@@ -81,6 +81,13 @@ final class Friends {
 
     void unpublish() throws IOException { f.delete("loc/" + f.uid()); }
 
+    /** Exploring: where your explorer is on the adventure map (your spirit's place on a spirit journey), so friends see you like in an online game. */
+    void publishAdv(double lat, double lon, boolean spirit) throws IOException, JSONException {
+        f.put("adv/" + f.uid(), new JSONObject().put("lat", Math.round(lat * 1e5) / 1e5).put("lon", Math.round(lon * 1e5) / 1e5).put("at", now()).put("spirit", spirit));
+    }
+
+    void unpublishAdv() throws IOException { f.delete("adv/" + f.uid()); }
+
     /** Your hero for friends to see and summon, and your guild progress this week. Sent only when it changed. */
     void hero(JSONObject card) throws IOException, JSONException {
         if (card == null || card.toString().equals(s.get("fr.hero"))) return;
@@ -229,6 +236,11 @@ final class Friends {
                         .put("icon", ((JSONObject) p).optString("icon"));
                 Object l = f.get("loc/" + k);
                 if (l instanceof JSONObject) one.put("loc", l);
+                try {
+                    Object av = f.get("adv/" + k);
+                    if (av instanceof JSONObject) one.put("adv", av);
+                } catch (Fire.Denied old) { // a server whose rules are older than v0.15
+                }
                 try {
                     Object hc = f.get("heroes/" + k);
                     if (hc instanceof JSONObject) one.put("hero", hc);

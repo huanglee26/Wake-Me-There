@@ -49,7 +49,9 @@ Object.assign(ABIL_OWN, {
 var TRAITS = {
   slime: {split: true}, gleam: {metal: true, flee: .35}, tortoise: {counter: .3}, mimic: {ambush: true, counter: .15}, imp: {thief: true, evade: .2},
   armor: {counter: .2}, bomb: {bomb: true}, wraith: {evade: .4}, boneknight: {revive: true}, hydra: {heads: 2, regen: .05}, chimera: {chimera: true},
-  hawk: {evade: .15, flying: true}, bat: {flying: true}, bee: {flying: true}, manananggal: {flying: true}, tengu: {flying: true}, cockatrice: {flying: true}};
+  hawk: {evade: .15, flying: true}, bat: {flying: true}, bee: {flying: true}, manananggal: {flying: true}, tengu: {flying: true}, cockatrice: {flying: true},
+  harpy: {flying: true, evade: .15}, garuda: {flying: true}, gargoyle: {flying: true, counter: .15}, wisp: {evade: .35, flee: .2}, beetle: {counter: .25},
+  krasue: {flying: true}, kobold: {thief: true}, necro: {revive: true}, lougarou: {regen: .05}, tarasque: {counter: .2}, webqueen: {ambush: true}};
 var TRAIT_TEXT = {split: "Splits in two when hurt", metal: "Shrugs off most damage", flee: "Flees when it can", ambush: "Strikes first",
   thief: "Steals an item and runs", counter: "Counters physical hits", evade: "Hard to hit", revive: "Rises again unless burned or blessed",
   bomb: "Swells, then explodes", heads: "Acts twice a round", regen: "Regrows unless burned", chimera: "Three heads, three weaknesses", flying: "Flies"};
@@ -170,11 +172,7 @@ battleStart = function (fight) {
   B.foes.forEach(function (f) { Object.assign(f, TRAITS[f.id] || {}); f.st = {}; if (f.chimera) chimeraHead(f, 0, true); });
   var hero = B.party[0];
   try { hero.lim = +localStorage.getItem("rpgLimit") || 0; } catch (e) { hero.lim = 0; }
-  if (G.st.ally) {
-    var al = B.party[1]; al.rid = G.st.ally.id; al.bond = G.st.ally.bond || 0; al.lim = 0; al.cd = 1;
-    var r = rec(al); if (r) al.look = Object.assign({}, al.look, {srw: r.srw});
-  }
-  B.party.forEach(function (u) { u.st = {}; });
+  B.party.concat(B.bench || []).forEach(function (u) { u.st = {}; });
   $("heroes").replaceChildren(); // redrawn below with each one's top-down character
   if (hasPassive("scholar")) B.foes.forEach(function (f) { var w = f.weak[Math.floor(Math.random() * f.weak.length)]; if (w) f.known[w] = true; });
   if (hasPassive("encore")) B.party.forEach(function (u) { u.bp = Math.min(5, u.bp + 1); });
@@ -506,7 +504,7 @@ monsterMove = function (u, a, against, isFoe) {
     return done(800);
   }
   if (kind === "steal") {
-    var have = itemsLeft().filter(function (p) { return p[0] !== "i_seal"; });
+    var have = itemsLeft().filter(function (p) { return !gcat().shop[p[0]].seal; });
     if (!isFoe || !have.length || u.loot) { blog(u.name + " finds nothing to take"); return done(700); }
     var it = have[Math.floor(Math.random() * have.length)][0];
     B.used[it] = (B.used[it] || 0) + 1; u.loot = it;
@@ -834,8 +832,7 @@ var ASC_TITLE = {brom: "Brom the Paladin", lira: "Lira Windrunner", sela: "Sela 
 var _battleStart14 = battleStart;
 battleStart = function (fight) {
   _battleStart14(fight);
-  var al = B.party[1];
-  if (al && al.rid && G.st.ally && G.st.ally.asc) { al.asc = true; al.name = ASC_TITLE[al.rid] || al.name; bdraw(); }
+  bdraw(); // ascended adventurers already carry their titles (allyUnit)
 };
 var _runEffect14 = runEffect;
 runEffect = function (u, e, targets, partner) {

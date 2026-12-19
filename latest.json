@@ -1,7 +1,7 @@
 {
-  "version": "0.9.4",
-  "code": 14,
-  "apk": "builds/WakeMeThere-v0.9.4.apk",
-  "sha256": "b946e39327173068fe958e720db39e1759534423d737b1a0c7f6cdffef962a21",
-  "notes": "Road routes without internet, and quest tabs"
+  "version": "0.10",
+  "code": 15,
+  "apk": "builds/WakeMeThere-v0.10.apk",
+  "sha256": "1d2752bb59d2eed6bf90c793a3760c0fef1993d532944848df33bba310325b9e",
+  "notes": "RPG mode: heroes, battles, shops, spells, guild and summons"
 }

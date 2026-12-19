@@ -170,6 +170,69 @@
           ".validate": "newData.isString() && newData.val().length < 400000 && newData.val().beginsWith('data:image/jpeg;base64,')"
         }
       }
+    },
+    "heroes": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('friends').child($uid).child(auth.uid).exists())",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name', 'job', 'lv'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "job": {
+          ".validate": "newData.val().matches(/^(warrior|mage|thief|cleric)$/)"
+        },
+        "look": {
+          "$k": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+          }
+        },
+        "lv": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50"
+        },
+        "hp": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5000"
+        },
+        "sp": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+        },
+        "atk": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+        },
+        "mag": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+        },
+        "def": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+        },
+        "mdef": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+        },
+        "spd": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+        },
+        "wtype": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "welem": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "skills": {
+          ".validate": "newData.isString() && newData.val().length <= 300"
+        },
+        "week": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "kills": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+        },
+        "boss": {
+          ".validate": "newData.isBoolean()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

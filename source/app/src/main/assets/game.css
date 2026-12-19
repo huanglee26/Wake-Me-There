@@ -770,3 +770,16 @@ body #game .tile.r6{box-shadow:0 0 0 2px #ff4fd8}
 .dodge{animation:dodgehop .3s ease-out}
 @keyframes dodgehop{40%{transform:translateX(-22px) scale(.95)}}
 .dexcard .gcard .boxnew{font-family:KMini,monospace;color:#2e5b1f;margin:0 0 4px}
+/* ---------- v0.17: map buttons in one tidy column ----------
+   On the map the sword sits with the other round buttons; while exploring, every button on the right is the same wooden square. */
+#sheet #advfab{position:absolute;top:auto;bottom:100%;margin-bottom:150px;right:12px;width:48px;height:48px;border:none;border-image:none;border-radius:50%;
+  background:#c0392b;box-shadow:0 2px 10px #0004;filter:none}
+#sheet #advfab canvas.ico{width:24px;height:24px}
+#sheet #advfab .badge{top:-6px;right:-6px}
+body.calm #sheet #advfab,body.adventure #sheet #advfab{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);bottom:auto;margin:0;right:14px;width:48px;height:48px;border-radius:0;
+  background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:10px;border-image:url(art/ui/steeldark.png) 8 fill/14px;filter:drop-shadow(0 2px 3px #0007)}
+body.calm #advside{top:calc(env(safe-area-inset-top,0px) + 72px);right:14px}
+body.calm #filt,body.calm #locate{right:14px;width:48px;height:48px;padding:0;border-radius:0;background:none;box-shadow:none;color:#fff1d2;
+  border-style:solid;border-color:transparent;border-width:10px;border-image:url(art/ui/wood.png) 8 fill/14px;image-rendering:pixelated;filter:drop-shadow(0 2px 3px #0007);display:grid;place-items:center}
+body.calm #filt canvas.ico{filter:brightness(2.2)}
+body.calm #locate svg{stroke:#fff1d2}

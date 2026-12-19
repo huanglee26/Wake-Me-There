@@ -1,7 +1,7 @@
 {
-  "version": "0.7.1",
-  "code": 8,
-  "apk": "builds/WakeMeThere-v0.7.1.apk",
-  "sha256": "4ced37a6496a06075c52f6c19bcea78b63ea6d3a71e8142eb44326cc56149f9b",
-  "notes": "Crash protection and safe mode"
+  "version": "0.8",
+  "code": 9,
+  "apk": "builds/WakeMeThere-v0.8.apk",
+  "sha256": "a358c51197a61fb4a58108883f68c4986055fb1c4adce5634ac6ed612c04c7d6",
+  "notes": "Route line, place icons, AR mode and your own picture"
 }

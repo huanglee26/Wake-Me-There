@@ -1,7 +1,7 @@
 {
-  "version": "0.11",
-  "code": 16,
-  "apk": "builds/WakeMeThere-v0.11.apk",
-  "sha256": "2c5e22f51b3818f5a1fa34afd9c549d92972906ebd399882e5fa25ddd868ad4a",
-  "notes": "HD-2D sprites and animations, force encounters, spirit journeys"
+  "version": "0.12",
+  "code": 17,
+  "apk": "builds/WakeMeThere-v0.12.apk",
+  "sha256": "f787ccbf27d73d39557c89b656e3321107da87bf1dbd3c7758ce53148a58662c",
+  "notes": "Adventure on the map: walking monsters, shops at real places, legends, sealing, adventurers"
 }

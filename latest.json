@@ -1,7 +1,7 @@
 {
-  "version": "0.10",
-  "code": 15,
-  "apk": "builds/WakeMeThere-v0.10.apk",
-  "sha256": "1d2752bb59d2eed6bf90c793a3760c0fef1993d532944848df33bba310325b9e",
-  "notes": "RPG mode: heroes, battles, shops, spells, guild and summons"
+  "version": "0.11",
+  "code": 16,
+  "apk": "builds/WakeMeThere-v0.11.apk",
+  "sha256": "2c5e22f51b3818f5a1fa34afd9c549d92972906ebd399882e5fa25ddd868ad4a",
+  "notes": "HD-2D sprites and animations, force encounters, spirit journeys"
 }

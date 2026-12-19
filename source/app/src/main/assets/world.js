@@ -52,6 +52,7 @@ function worldLoad(force) {
   if (r.error) return;
   G.st = r; WD.data = r.world; WD.at = o; WD.last = Date.now();
   WD.shops = findShops(o);
+  WD.duns = typeof findDungeons === "function" ? findDungeons(o) : [];
   hudDraw();
 }
 /** Shops at real places nearby: up to 3 of each kind within about 1.2 km. */
@@ -115,7 +116,7 @@ function worldTick2() {
   if (far) { map.things(list, worldTap); return; }
   (w.spawns || []).forEach(function (s) {
     var p = wander(s, t);
-    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.s ? " shiny" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), shinyIt(monsterCanvas(s.id, s.v), s.s)); }});
+    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.s ? " shiny" : "") + (gcat().monsters[s.id] && gcat().monsters[s.id].special ? " special" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), shinyIt(monsterCanvas(s.id, s.v), s.s)); }});
   });
   friendsExploring().forEach(function (f) {
     list.push({id: "fr:" + f.uid, lat: f.adv.lat, lon: f.adv.lon, make: function () {
@@ -128,6 +129,7 @@ function worldTick2() {
   if (w.merchant && w.merchant.lat) list.push({id: "merchant", lat: w.merchant.lat, lon: w.merchant.lon, make: function () {
     return thingEl("merchant", srwCanvas(28, "down", 40, false), "Merchant"); }});
   WD.shops.forEach(function (s) { list.push({id: s.id, lat: s.lat, lon: s.lon, make: function () { return thingEl("shopm " + s.sells, shopCanvas(s.sells), s.title); }}); });
+  (WD.duns || []).forEach(function (g) { list.push({id: g.id, lat: g.lat, lon: g.lon, make: function () { return thingEl("dunm " + g.theme, dungeonIcon(g.theme), DG_NAME[g.theme]); }}); });
   map.things(list, worldTap);
 }
 /** Friends on the adventure map: where they explore (seen in the last 3 minutes), else where they share their location from (the last 30 minutes). */
@@ -154,6 +156,7 @@ function worldTap(id) {
     return;
   }
   if (id === "me") { G.tab = "hero"; gameOpen("hero"); return; }
+  if (String(id).indexOf("dun:") === 0) { var dg = (WD.duns || []).filter(function (x) { return x.id === id; })[0]; if (dg) dungeonCard(dg); return; }
   var w = WD.data || {}, o = worldOrigin(), card = $("gpop"), box = $("gpopin");
   if (!o) return toast("Finding where you are…");
   box.replaceChildren();
@@ -211,6 +214,7 @@ function monsterPreview(box, s, m, d) {
     var c = el("div"); c.append(el("i", "", x[0]), el("b", "", String(Math.round(x[1] * (x[0] === "Speed" ? 1 : k))))); stats.append(c);
   });
   box.append(stats);
+  if (m.special) { var sp0 = el("p", "dealnote", "★ Special: " + (m.about || "pays far better than other monsters")); box.append(sp0); }
   var tr = window.TRAITS && TRAITS[s.id] || {};
   var line = function (label, text) { var p = el("p", "mline"); p.append(el("b", "", label + ": "), document.createTextNode(text)); box.append(p); };
   line("Moves", (abilities(s.id) || []).map(function (a) { return a[0]; }).join(", ") || "Attack");

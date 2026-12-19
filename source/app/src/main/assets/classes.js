@@ -55,3 +55,15 @@ Object.assign(ABIL_OWN, {
   mushroom: [["Spore Cloud", "poison", null, 1.0], ["Bonk", "hit", null, 1.2]], vampbat: [["Blood Suck", "drain", null, 1.3], ["Screech", "magic", "dark", .8, "all"]],
   bandking: [["Plunder", "hit", null, 1.6], ["Rally Thieves", "buff", "atk", 1.5]], icewolf: [["Frost Fang", "magic", "ice", 1.4], ["Blizzard Howl", "magic", "ice", .9, "all"]]});
 Object.assign(TRAITS, {vampbat: {flying: true, evade: .2}, sunbird: {flying: true}, nightmare: {evade: .2}, golemite: {counter: .2}, bandking: {thief: true}, wraithlord: {evade: .3}});
+
+// ---------- v0.16: special enemies. Rare, they try to get away, and they pay far better than anything else ----------
+Object.assign(MON_T, {cait: 373, goldmimic: 302, sagewisp: 366});
+Object.assign(MONSTER_LOOK, {
+  cait: ["beast", {A: "#ffcf3a", B: "#e08a1a", E: "#2a7b3a", W: "#fff6cf"}],
+  goldmimic: ["crab", {A: "#c9922a", B: "#ffd23f", E: "#ff3b30", W: "#fff1c2"}],
+  sagewisp: ["ghost", {A: "#7de0ff", B: "#e9fbff", E: "#2a6bd6", W: "#ffffff"}]});
+Object.assign(ABIL_OWN, {
+  cait: [["Lucky Swipe", "hit", null, 1.0], ["Pilfer", "steal", null, 0]],
+  goldmimic: [["Chomp", "hit", null, 1.6], ["Golden Glare", "status", null, 0, null, {st: "stun", ch: .3}]],
+  sagewisp: [["Mind Spark", "magic", "light", 1.2], ["Fade", "buff", "def", 1.6]]});
+Object.assign(TRAITS, {cait: {flee: .4, evade: .3}, goldmimic: {ambush: true, counter: .2}, sagewisp: {flee: .3, evade: .25}});

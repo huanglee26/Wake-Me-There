@@ -34,6 +34,7 @@ function skillsTab(b, st) {
       var x = el("button", "node" + (have ? " have" : open ? " open" : " locked"));
       x.append(n.skill ? ico(skillIco(skillOf(n.skill)), 22) : (rico("t_tree", 22) || ico("star", 22)), el("span", "", n.name));
       x.onclick = function () { nodeCard(n, have, open, s.points); };
+      if (n.skill && typeof holdTip === "function") holdTip(x, function () { return skillOf(n.skill); });
       col.append(x);
     });
     grid.append(col);
@@ -42,7 +43,7 @@ function skillsTab(b, st) {
   if (mine.length) { var rs = btn("Reset the tree (100 coins)", function () { var r = gcall("reset"); if (!r.error) { toast("Skill points returned"); gameDraw(); } }); rs.className = "plain"; b.append(rs); }
   // spells grow with use
   b.append(el("h2", "", "Mastery"));
-  b.append(el("p", "sub", "Use a skill 20 times in battle to master it, then evolve it with Arcane Dust and a Mana Crystal."));
+  b.append(el("p", "sub", "Hold any skill to see what it does. Use a skill 20 times in battle to master it, then evolve it with Arcane Dust and a Mana Crystal."));
   var ms = h.mastery || {}, ev = h.evolved || [], items = h.items || {};
   s.skills.forEach(function (id) {
     var x = skillOf(id), n = ms[id] || 0, done = ev.indexOf(id) >= 0, ready = !done && n >= 20;
@@ -50,6 +51,7 @@ function skillsTab(b, st) {
       done ? "" : "Evolve", function () { var r = gcall("evolve", {skill: id}); if (!r.error) { toast(x.name + " evolved into " + (EVO_NAME[id] || x.name + " II") + "!"); gameDraw(); } },
       !ready || !items.m_dust || !items.m_crystal);
     row.append(bBar("xpbar", Math.min(n, 20), 20));
+    if (typeof holdTip === "function") holdTip(row, function () { return x; });
     b.append(row);
   });
   // adventurers ascend too
@@ -68,7 +70,7 @@ function skillsTab(b, st) {
 }
 function nodeCard(n, have, open, points) {
   var box = el("div", "dexcard"), inner = el("div", "gcard");
-  var what = n.skill ? skillText(skillOf(n.skill)) : bonusText(n.bonus);
+  var what = n.skill ? (typeof skillLong === "function" ? (function (d) { return d.tags.map(function (t) { return t.t; }).join(" · ") + ". " + d.lines.join(" "); })(skillLong(skillOf(n.skill))) : skillText(skillOf(n.skill))) : bonusText(n.bonus);
   inner.append(el("h3", "", n.name), el("p", "", (n.skill ? "New skill: " + gcat().skills[n.skill].name + ". " : "") + what),
     el("p", "", have ? "Learned" : open ? "Costs 1 skill point. You have " + points : "Learn the one above it first"));
   if (!have && open) { var l = btn("Learn", function () { var r = gcall("learn", {node: n.id}); box.remove(); if (!r.error) { toast(n.name + " learned!"); gameDraw(); } }); l.className = "gbig"; l.disabled = points <= 0; inner.append(l); }
@@ -131,6 +133,11 @@ function bagCard(x, eq) {
   var ic = gearIco(x.id, "potion", 64); inner.append(ic, el("h3", "", it.name), el("p", "rar", rarName(it.rar)), el("p", "", itemText(it)));
   if (!x.gear) inner.append(el("p", "", "You have " + x.n));
   var use = function (label, fn) { var u = btn(label, fn); u.className = "gbig"; inner.append(u); };
+  if (it.dkey && typeof dungeonStart === "function") use("Open a dungeon", function () {
+    box.remove(); var pick = el("div", "dexcard"), inner = el("div", "gcard"); inner.append(el("h3", "", "Which dungeon?"));
+    ["cave", "crypt", "ruins", "sea"].forEach(function (t) { var b = btn(DG_NAME[t], function () { pick.remove(); dungeonStart({theme: t, key: true}); }); b.className = "gbig"; inner.append(b); });
+    var c = btn("Back", function () { pick.remove(); }); c.className = "plain"; inner.append(c); pick.append(inner); document.body.append(pick);
+  });
   if (it.kind === "item" && (it.heal || it.sp)) use("Use", function () { var r = gcall("use", {id: x.id}); box.remove(); if (!r.error) { toast(it.name + " used"); gameDraw(); } });
   if (x.gear && !eq) use("Equip", function () { var r = gcall("equip", {id: x.id}); box.remove(); if (!r.error) gameDraw(); });
   var c = btn("Close", function () { box.remove(); }); c.className = "plain"; inner.append(c);

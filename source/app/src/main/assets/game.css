@@ -662,3 +662,69 @@ body.calm:has(#tripbar:not([hidden])) #advside{display:none}
 #battle.live .atbbar i{display:block;height:100%;background:#9ad1ff;transition:width .25s linear}
 #battle.live .atbbar.full i{background:#ffd23f}
 body #party .pc span .atbbar{display:block!important;grid-column:1/3}
+/* ---------- v0.16: readable everywhere ----------
+   Parchment panels keep dark ink whatever the app's theme (a dark theme used to give light-grey text, or dark buttons with dark words, on them). */
+body #game,body .dexcard,body #gpopin,body #bresult,body #trade,body #lvend,body #cmds{--ink:#3e2612;--soft:#6e4a2a;--card:#fff1d2;--fill:#ead3a2;--line:#b98a52;--bad:#a3271d;color:var(--pa-ink)}
+body .dexcard .plain,body #gpopin .plain,body #bresult .plain,body #trade .plain,body #trade .seg button,body .dexcard .seg button,body #battle .plain,body #lvend .plain{
+  border-style:solid;border-color:transparent;border-width:10px;border-image:url(art/ui/wood.png) 8 fill/16px stretch;background:none;border-radius:0;
+  color:var(--pa-cream);text-shadow:0 2px 0 #4a2a12;font-family:KMini,monospace;font-weight:400;image-rendering:pixelated;min-height:48px;display:block;width:100%;margin-top:8px}
+body .dexcard .plain:active,body #gpopin .plain:active,body .dexcard .plain.pressed,body #gpopin .plain.pressed{border-image-source:url(art/ui/wood_p.png);transform:translateY(1px)}
+body .dexcard .seg button[aria-pressed=true],body #trade .seg button[aria-pressed=true]{border-image-source:url(art/ui/goldbtn.png);color:#4a2f0a;text-shadow:none}
+body .plain[disabled],body #game button[disabled]:not(.gbig){border-image-source:url(art/ui/steeldark.png);color:#dfe6ec;text-shadow:0 1px 0 #1c242c;opacity:1}
+/* locked skill tree nodes: brighter words on the dark steel */
+body #game .node{color:#e6edf3;text-shadow:0 1px 0 #1c242c}
+body #game .node.open{text-shadow:0 2px 0 #4a2a12}
+body #game .node.have{text-shadow:0 1px 0 #fff4c0}
+body #game .branch .bname{color:#7a2620}
+.tile.own{opacity:.7}
+/* hold a skill to read it */
+.skilltip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);z-index:7000;width:min(340px,92vw);pointer-events:none;
+  border-style:solid;border-color:transparent;border-width:12px;border-image:url(art/ui/parch2.png) 9 fill/18px stretch;image-rendering:pixelated;color:var(--pa-ink);padding:2px 4px;
+  font-family:system-ui,Roboto,sans-serif;font-size:14px;line-height:1.35;animation:up .15s ease-out}
+.skilltip b{display:block;font-family:KMini,monospace;font-weight:400;font-size:16px;color:#7a2620;margin-bottom:2px}
+.skilltip .tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.skilltip .tags i{font-style:normal;font-family:KMini,monospace;font-size:12px;background:#6d4b27;color:#fff1d2;padding:1px 6px}
+.skilltip .tags i.el{background:var(--ec,#6d4b27)}
+.hold-hint{font-size:11px;color:var(--pa-soft);text-align:center;margin:2px 0 0}
+/* store deals */
+body #game .tile .deal{position:absolute;top:-6px;right:-6px;background:#b3261e;color:#fff;font-family:KMini,monospace;font-size:12px;padding:2px 6px;border:2px solid #5a120d;z-index:1}
+body #game .tile .was{text-decoration:line-through;color:#7a5634;font-size:11px;margin-right:4px}
+body #game .tile.hasdeal{position:relative}
+.dealnote{font-family:KMini,monospace;color:#a3271d;text-align:center;margin:4px 0}
+/* special enemies */
+.thing.mon.special .body{filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 2px #fff)}
+.thing.mon.special::after{content:"★";position:absolute;top:-10px;right:-6px;color:#ffd23f;font-size:18px;text-shadow:0 0 4px #7a4a00,0 1px 0 #000}
+.foe.special .em{filter:drop-shadow(0 0 8px #ffd23f)}
+/* ---------- dungeons ---------- */
+#dungeon{position:fixed;inset:0;z-index:4500;background:#0c0a10;overflow:hidden;touch-action:none;user-select:none}
+#dungeon.hurt{animation:dghurt .3s}
+@keyframes dghurt{30%{background:#5a0f0f}}
+#dgview{position:absolute;inset:0;overflow:hidden}
+#dgworld{position:absolute;left:0;top:0;transition:transform .14s linear;will-change:transform}
+#dgmap{display:block;image-rendering:pixelated}
+.dge{position:absolute;display:grid;place-items:center;pointer-events:none}
+.dge.me canvas{filter:drop-shadow(0 3px 0 #0008)}
+.dge.mon canvas{animation:dgbob 1.2s ease-in-out infinite}
+.dge.boss canvas{transform:scale(1.5);filter:drop-shadow(0 0 8px #ff4a3a)}
+.dge.portal{animation:dgglow 1s ease-in-out infinite}
+.dge.stairs{filter:drop-shadow(0 0 6px #ffd23f)}
+@keyframes dgbob{50%{transform:translateY(-4px)}}
+@keyframes dgglow{50%{filter:drop-shadow(0 0 12px #8ec8ff) brightness(1.4)}}
+#dungeon.crypt #dgview{box-shadow:inset 0 0 160px 60px #000}
+#dungeon.cave #dgview,#dungeon.ruins #dgview,#dungeon.sea #dgview{box-shadow:inset 0 0 140px 40px #000c}
+#dgtop{position:absolute;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;align-items:center;gap:8px;z-index:2;
+  border-style:solid;border-color:transparent;border-width:10px;border-image:url(art/ui/parch.png) 8 fill/16px stretch;image-rendering:pixelated;color:var(--pa-ink);font-family:KMini,monospace}
+#dgtop b{flex:1;font-weight:400;font-size:14px}
+#dgtop span{font-size:13px;color:#2e6b38}
+#dgexit{min-height:40px;padding:0 10px;font-family:KMini,monospace;color:var(--pa-cream);text-shadow:0 2px 0 #4a2a12;border-style:solid;border-color:transparent;border-width:8px;border-image:url(art/ui/wood.png) 8 fill/14px;background:none}
+#dgpad{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:174px;height:174px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);z-index:2}
+#dgpad button{font-size:22px;color:var(--pa-cream);text-shadow:0 2px 0 #4a2a12;border-style:solid;border-color:transparent;border-width:10px;border-image:url(art/ui/wood.png) 8 fill/16px;background:none;image-rendering:pixelated;padding:0}
+#dgpad button:active{border-image-source:url(art/ui/wood_p.png)}
+#dgpad [data-d="0,-1"]{grid-area:1/2}#dgpad [data-d="-1,0"]{grid-area:2/1}#dgpad [data-d="1,0"]{grid-area:2/3}#dgpad [data-d="0,1"]{grid-area:3/2}
+#dgmsg{position:absolute;left:12px;right:200px;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);margin:0;z-index:2;color:#fff1d2;font-family:KMini,monospace;font-size:14px;text-shadow:0 2px 0 #000;opacity:0}
+#dgmsg.show{animation:dgmsg 3.5s forwards}
+@keyframes dgmsg{0%{opacity:0;transform:translateY(8px)}8%,80%{opacity:1;transform:none}to{opacity:0}}
+@media (orientation:landscape){#dgpad{width:150px;height:150px}#dgmsg{right:180px}}
+.thing.dunm .body{filter:drop-shadow(0 0 6px #b98aff)}
+body #cmds button.nosp{border-image-source:url(art/ui/steeldark.png);color:#dfe6ec;text-shadow:0 1px 0 #1c242c}
+body #cmds .hold-hint{margin:0;font-size:11px;color:var(--pa-soft)}

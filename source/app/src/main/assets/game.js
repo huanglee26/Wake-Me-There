@@ -329,20 +329,39 @@ function shopTab(b, st) {
     b.append(chips); kinds = [f];
   }
   b.append(el("p", "sub", sh.title + (sh.name ? " · " + sh.name : "") + " · you have " + st.coins + " coins"));
+  var dl = shopDeals(sh), nd = Object.keys(dl.deals).length;
+  if (nd) b.append(el("p", "dealnote", "This week's deals here: " + nd + " item" + (nd > 1 ? "s" : "") + " on sale. Other shops have other deals"));
   var grid = el("div", "tiles");
-  Object.keys(shop).filter(function (id) { return kinds.indexOf(shop[id].kind) >= 0 && shop[id].price > 0; }).forEach(function (id) {
+  Object.keys(shop).filter(function (id) { return kinds.indexOf(shop[id].kind) >= 0 && shop[id].price > 0; })
+    .sort(function (a, c) { return (dl.deals[c] ? 1 : 0) - (dl.deals[a] ? 1 : 0); }).forEach(function (id) {
     var it = shop[id], have = it.kind === "tome" ? h.spells.indexOf(it.spell) >= 0 : it.kind !== "item" && h.owned.indexOf(id) >= 0;
     var count = it.kind === "item" ? (h.items || {})[id] || 0 : 0;
-    var t = el("button", "tile shopt" + (have ? " own" : "") + (st.coins < it.price && !have ? " dear" : ""));
+    var pr = shopPrice(id), off = dl.deals[id] || 0;
+    var t = el("button", "tile shopt" + (have ? " own" : "") + (st.coins < pr && !have ? " dear" : "") + (off ? " hasdeal" : ""));
+    if (off && !have) t.append(el("i", "deal", "−" + off + "%"));
     var ti = el("div", "ti"); ti.append(gearIco(it.kind === "tome" ? "tome" : id, itemIcon(id), 30));
     if (it.kind === "tome" && ICO[gcat().skills[it.spell].type]) { var sm = ico(gcat().skills[it.spell].type, 16); sm.className = "ico badge2"; ti.append(sm); }
-    t.append(ti, el("b", "", it.name.replace("Tome of ", "")), el("span", "pr", have ? "Owned" : it.price + " coins"));
+    var prs = el("span", "pr"); if (!have && pr !== it.price) prs.append(el("s", "was", it.price + "")); prs.append(have ? "Owned" : pr + " coins");
+    t.append(ti, el("b", "", it.name.replace("Tome of ", "")), prs);
     if (count) t.append(el("i", "have", "×" + count));
     t.onclick = function () { shopPop(id); };
     grid.append(t);
   });
   b.append(grid);
 }
+/** This shop's deals this week, and what each thing costs you (deals and haggling counted). Asked once per visit. */
+function shopDeals(sh) {
+  var key = sh.sells + ":" + sh.lat + ":" + sh.lon + ":" + (G.st.week || "");
+  if (!sh.dl || sh.dlKey !== key) {
+    var keep = G.st, r = {};
+    try { r = JSON.parse(Phone.game("deals", JSON.stringify({shop: {sells: sh.sells, lat: sh.lat, lon: sh.lon}})) || "{}"); } catch (e) {}
+    if (r.error || !r.deals) r = {deals: {}, prices: {}}; else G.st = r;
+    if (!G.st) G.st = keep;
+    sh.dl = {deals: r.deals || {}, prices: r.prices || {}}; sh.dlKey = key;
+  }
+  return sh.dl;
+}
+function shopPrice(id) { var d = G.shop && shopDeals(G.shop); return d && d.prices[id] != null ? d.prices[id] : gcat().shop[id].price; }
 /** An item from the shop, in a pop-up: what it does, what you have, and Buy. */
 function shopPop(id) {
   var old = document.querySelector(".dexcard"); if (old) old.remove();
@@ -355,13 +374,16 @@ function shopPop(id) {
   inner.append(el("p", "", itemInfo(id)));
   if (it.kind === "weapon" && gcat().jobs[h.job].arms.indexOf(it.type) < 0) inner.append(el("p", "warn", "A " + gcat().jobs[h.job].name + " cannot use this"));
   inner.append(el("p", "sub", have ? "You already have this" : (count ? "In your bag: " + count + " · " : "") + "Your coins: " + st.coins));
-  var buy = btn(have ? "Owned" : st.coins < it.price ? "Need " + (it.price - st.coins) + " more coins" : "Buy for " + it.price + " coins", function () {
+  var pr = shopPrice(id), off = shopDeals(sh).deals[id] || 0;
+  if (off && !have) inner.append(el("p", "dealnote", "On sale here this week: " + off + "% off (was " + it.price + ")"));
+  else if (pr < it.price && !have) inner.append(el("p", "dealnote", "Your haggling: " + pr + " instead of " + it.price));
+  var buy = btn(have ? "Owned" : st.coins < pr ? "Need " + (pr - st.coins) + " more coins" : "Buy for " + pr + " coins", function () {
     var r = gcall("buy", {id: id, shop: {sells: sh.sells, lat: sh.lat, lon: sh.lon}});
     if (r.error) return toast(r.error);
     toast("Bought " + it.name); gameDraw(); if (typeof hudDraw === "function") hudDraw();
     shopPop(id); // stays open with the new count, to buy more
   }, true);
-  buy.className = "gbig"; buy.disabled = have || st.coins < it.price; inner.append(buy);
+  buy.className = "gbig"; buy.disabled = have || st.coins < pr; inner.append(buy);
   var back = btn("Back", function () { box.remove(); }); back.className = "plain"; inner.append(back);
   box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
   document.body.append(box);
@@ -426,7 +448,7 @@ function battleStart(fight) {
   gcat();
   if (!G.st || !G.st.stats) gstate();
   B = {fight: fight, party: [unitFromHero(G.st)], foes: fight.foes.map(function (f, i) {
-    return {side: "foe", i: i, id: f.id, v: f.v || 0, shiny: !!f.shiny, name: monPrefix(f.v, f.shiny) + f.name, e: f.e, lv: f.lv, mhp: f.hp, hp: f.hp, atk: f.atk, mag: f.mag, def: f.def, mdef: Math.round(f.def * .8), spd: f.spd,
+    return {side: "foe", i: i, id: f.id, v: f.v || 0, shiny: !!f.shiny, special: f.special || "", name: monPrefix(f.v, f.shiny) + f.name, e: f.e, lv: f.lv, mhp: f.hp, hp: f.hp, atk: f.atk, mag: f.mag, def: f.def, mdef: Math.round(f.def * .8), spd: f.spd,
       weak: f.weak, msh: f.sh, sh: f.sh, known: {}, broken: 0, boss: f.boss, buff: {}};
   }), used: {}, stolen: 0, sealed: [], round: 0, queue: [], boost: 0, pick: null, over: false, called: false};
   (G.st.team || (G.st.ally ? [G.st.ally] : [])).forEach(function (a) { B.party.push(allyUnit(a)); });
@@ -706,7 +728,7 @@ function bdraw() {
   B.foes.forEach(function (f, i) {
     var d = fz.children[i];
     var keep = ["lunge", "flash", "hit"].filter(function (k) { return d.classList.contains(k); }).map(function (k) { return " " + k; }).join("");
-    d.className = "foe" + (f.boss ? " boss" : "") + (f.v === 2 ? " ultra" : f.v === 1 ? " rare" : "") + (f.shiny ? " shiny" : "") + (f.sealed ? " sealed" : f.hp <= 0 ? " dead" : "") + (f.broken > 0 ? " broken" : "") + (B.menu === "target" && f.hp > 0 ? " target" : "") + keep;
+    d.className = "foe" + (f.boss ? " boss" : "") + (f.v === 2 ? " ultra" : f.v === 1 ? " rare" : "") + (f.shiny ? " shiny" : "") + (f.special ? " special" : "") + (f.sealed ? " sealed" : f.hp <= 0 ? " dead" : "") + (f.broken > 0 ? " broken" : "") + (B.menu === "target" && f.hp > 0 ? " target" : "") + keep;
     d.children[3].replaceWith(bBar("hpbar", f.hp, f.mhp));
     d.children[4].textContent = f.broken > 0 ? "0" : f.sh;
     var wk = d.children[5]; wk.replaceChildren();
@@ -764,9 +786,12 @@ function cmds() {
     boostRow();
     u.skills.forEach(function (id) {
       var x = skillOf(id);
-      add(icoText(skillIco(x), x.name + " · " + x.sp), function () { bChoose(x); }, null, x.sp > u.sp
-        || (x.kind === "revive" && !B.party.some(function (p) { return p.hp <= 0; })));
+      var cant = x.sp > u.sp ? "Not enough SP (" + u.sp + " / " + x.sp + ")" : x.kind === "revive" && !B.party.some(function (p) { return p.hp <= 0; }) ? "No one has fallen" : "";
+      // not disabled, so it can still be held to read; a tap says why it cannot be used
+      var sb = add(icoText(skillIco(x), x.name + " · " + x.sp), function () { if (cant) return toast(cant); bChoose(x); }, cant ? "nosp" : null);
+      if (typeof holdTip === "function") holdTip(sb, function () { return x; });
     });
+    var hh = el("p", "hold-hint", "Hold a skill to see what it does"); hh.style.gridColumn = "1/-1"; c.append(hh);
     add("Back", function () { heroCmd("back"); }, "wide");
   } else if (B.menu === "items") {
     itemsLeft().forEach(function (p) {
@@ -812,6 +837,7 @@ function gameBack() {
   if (!$("gpop").hidden) { $("gpop").hidden = true; return true; }
   if (window.LV && LV.rid) return true; // a live battle has its own Leave button
   if (B) return true; // a battle has its own buttons
+  if (window.DG && DG.on && $("game").hidden) { $("dgexit").click(); return true; } // twice to leave a dungeon
   if (!$("game").hidden) { if (G.creating && G.st && G.st.hero && G.st.hero.job) { G.creating = false; gameDraw(); } else $("game").hidden = true; return true; }
   return false;
 }

@@ -429,17 +429,22 @@ final class Hero {
             + "pon\",\"type\":\"whip\",\"name\":\"Dragon Lash\",\"atk\":40,\"price\":0,\"rar\":4,\"cat\":\"gear\",\"elem\":\"fire\"},\"w_knuckle\":{\"kind\":\"weapon\",\"type\":\"fist\",\"name\":\"Bras"
             + "s Knuckles\",\"atk\":9,\"price\":120,\"rar\":0,\"cat\":\"gear\"},\"w_goldfist\":{\"kind\":\"weapon\",\"type\":\"fist\",\"name\":\"Golden Gauntlets\",\"atk\":22,\"price\":520,\"rar\""
             + ":1,\"cat\":\"gear\",\"elem\":\"light\"},\"w_fang\":{\"kind\":\"weapon\",\"type\":\"dagger\",\"name\":\"Blood Fang\",\"atk\":20,\"price\":460,\"rar\":1,\"cat\":\"gear\",\"elem\":\"dark\"}"
-            + ",\"w_crossbow\":{\"kind\":\"weapon\",\"type\":\"bow\",\"name\":\"Crossbow\",\"atk\":20,\"price\":420,\"rar\":1,\"cat\":\"gear\"}},\"monsters\":{\"nightmare\":{\"name\":\"Nightmare\","
-            + "\"e\":\"\",\"area\":\"spirit\",\"hp\":120,\"atk\":15,\"mag\":15,\"def\":10,\"spd\":15,\"weak\":[\"light\",\"spear\"],\"sh\":3,\"night\":true},\"wraithlord\":{\"name\":\"Wraith Lord\",\""
-            + "e\":\"\",\"area\":\"spirit\",\"hp\":160,\"atk\":12,\"mag\":19,\"def\":10,\"spd\":12,\"weak\":[\"light\",\"fire\"],\"sh\":4,\"night\":true},\"sunbird\":{\"name\":\"Sun Bird\",\"e\":\"\",\"a"
-            + "rea\":\"wild\",\"hp\":90,\"atk\":14,\"mag\":14,\"def\":8,\"spd\":17,\"weak\":[\"ice\",\"bow\"],\"sh\":3,\"day\":true},\"golemite\":{\"name\":\"Rock Golem\",\"e\":\"\",\"area\":\"town\",\"h"
-            + "p\":170,\"atk\":18,\"mag\":0,\"def\":24,\"spd\":5,\"weak\":[\"axe\",\"ice\"],\"sh\":4},\"sandworm\":{\"name\":\"Sand Worm\",\"e\":\"\",\"area\":\"wild\",\"hp\":140,\"atk\":17,\"mag\":4,\"d"
-            + "ef\":14,\"spd\":8,\"weak\":[\"ice\",\"spear\"],\"sh\":3},\"seahorse\":{\"name\":\"Storm Seahorse\",\"e\":\"\",\"area\":\"sea\",\"hp\":90,\"atk\":12,\"mag\":14,\"def\":9,\"spd\":16,\"weak"
-            + "\":[\"fire\",\"bow\"],\"sh\":2},\"mushroom\":{\"name\":\"Spore Cap\",\"e\":\"\",\"area\":\"wild\",\"hp\":70,\"atk\":10,\"mag\":10,\"def\":8,\"spd\":9,\"weak\":[\"fire\",\"axe\"],\"sh\":2},\""
-            + "vampbat\":{\"name\":\"Vampire Bat\",\"e\":\"\",\"area\":\"spirit\",\"hp\":60,\"atk\":12,\"mag\":6,\"def\":6,\"spd\":18,\"weak\":[\"light\",\"bow\"],\"sh\":2,\"night\":true},\"bandking\""
-            + ":{\"name\":\"Bandit King\",\"e\":\"\",\"area\":\"town\",\"hp\":150,\"atk\":18,\"mag\":6,\"def\":13,\"spd\":13,\"weak\":[\"sword\",\"gun\"],\"sh\":4},\"icewolf\":{\"name\":\"Frost Wolf\","
-            + "\"e\":\"\",\"area\":\"wild\",\"hp\":100,\"atk\":15,\"mag\":8,\"def\":10,\"spd\":15,\"weak\":[\"fire\",\"gun\"],\"sh\":3}}}"
-            ;
+            + ",\"w_crossbow\":{\"kind\":\"weapon\",\"type\":\"bow\",\"name\":\"Crossbow\",\"atk\":20,\"price\":420,\"rar\":1,\"cat\":\"gear\"},\"i_dkey\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\""
+            + ":\"Dungeon Key\",\"price\":80,\"rar\":1,\"dkey\":true,\"d\":\"Opens a dungeon right where you are: rooms of monsters, chests, traps and a boss\"}},\"monsters\":{\"ni"
+            + "ghtmare\":{\"name\":\"Nightmare\",\"e\":\"\",\"area\":\"spirit\",\"hp\":120,\"atk\":15,\"mag\":15,\"def\":10,\"spd\":15,\"weak\":[\"light\",\"spear\"],\"sh\":3,\"night\":true},\"wraith"
+            + "lord\":{\"name\":\"Wraith Lord\",\"e\":\"\",\"area\":\"spirit\",\"hp\":160,\"atk\":12,\"mag\":19,\"def\":10,\"spd\":12,\"weak\":[\"light\",\"fire\"],\"sh\":4,\"night\":true},\"sunbird\""
+            + ":{\"name\":\"Sun Bird\",\"e\":\"\",\"area\":\"wild\",\"hp\":90,\"atk\":14,\"mag\":14,\"def\":8,\"spd\":17,\"weak\":[\"ice\",\"bow\"],\"sh\":3,\"day\":true},\"golemite\":{\"name\":\"Rock G"
+            + "olem\",\"e\":\"\",\"area\":\"town\",\"hp\":170,\"atk\":18,\"mag\":0,\"def\":24,\"spd\":5,\"weak\":[\"axe\",\"ice\"],\"sh\":4},\"sandworm\":{\"name\":\"Sand Worm\",\"e\":\"\",\"area\":\"wild\""
+            + ",\"hp\":140,\"atk\":17,\"mag\":4,\"def\":14,\"spd\":8,\"weak\":[\"ice\",\"spear\"],\"sh\":3},\"seahorse\":{\"name\":\"Storm Seahorse\",\"e\":\"\",\"area\":\"sea\",\"hp\":90,\"atk\":12,\"m"
+            + "ag\":14,\"def\":9,\"spd\":16,\"weak\":[\"fire\",\"bow\"],\"sh\":2},\"mushroom\":{\"name\":\"Spore Cap\",\"e\":\"\",\"area\":\"wild\",\"hp\":70,\"atk\":10,\"mag\":10,\"def\":8,\"spd\":9,\"w"
+            + "eak\":[\"fire\",\"axe\"],\"sh\":2},\"vampbat\":{\"name\":\"Vampire Bat\",\"e\":\"\",\"area\":\"spirit\",\"hp\":60,\"atk\":12,\"mag\":6,\"def\":6,\"spd\":18,\"weak\":[\"light\",\"bow\"],\"s"
+            + "h\":2,\"night\":true},\"bandking\":{\"name\":\"Bandit King\",\"e\":\"\",\"area\":\"town\",\"hp\":150,\"atk\":18,\"mag\":6,\"def\":13,\"spd\":13,\"weak\":[\"sword\",\"gun\"],\"sh\":4},\"i"
+            + "cewolf\":{\"name\":\"Frost Wolf\",\"e\":\"\",\"area\":\"wild\",\"hp\":100,\"atk\":15,\"mag\":8,\"def\":10,\"spd\":15,\"weak\":[\"fire\",\"gun\"],\"sh\":3},\"cait\":{\"name\":\"Cait\",\"e\":"
+            + "\"\",\"area\":\"town\",\"hp\":60,\"atk\":8,\"mag\":8,\"def\":30,\"spd\":24,\"weak\":[\"light\",\"bow\"],\"sh\":1,\"special\":\"gold\",\"about\":\"A lucky golden cat. Flees fast, but"
+            + " drops a fortune in coins\"},\"goldmimic\":{\"name\":\"Gilded Mimic\",\"e\":\"\",\"area\":\"spirit\",\"hp\":110,\"atk\":16,\"mag\":6,\"def\":22,\"spd\":10,\"weak\":[\"thunder\",\"a"
+            + "xe\"],\"sh\":3,\"special\":\"loot\",\"about\":\"A treasure chest with teeth. Packed with rare items\"},\"sagewisp\":{\"name\":\"Sage Wisp\",\"e\":\"\",\"area\":\"wild\",\"hp\":5"
+            + "0,\"atk\":6,\"mag\":14,\"def\":12,\"spd\":26,\"weak\":[\"dark\",\"gun\"],\"sh\":1,\"special\":\"xp\",\"about\":\"A wisp of old wisdom. Beat it before it fades for a burst of"
+            + " experience\"}}}";
 
     private static JSONObject cat;
 
@@ -537,16 +542,23 @@ final class Hero {
             JSONObject shopAt = a.optJSONObject("shop");
             if (shopAt == null) return err("Visit a shop on the map to buy this");
             String sells = shopAt.optString("sells");
-            if (!sells.equals("all") && !(sells.equals("arms") ? kind.equals("weapon") || kind.equals("armor") : sells.equals("tomes") ? kind.equals("tome") : kind.equals("item")))
-                return err("This shop does not sell that");
+            if (!sells(sells, kind)) return err("This shop does not sell that");
             if (far(c, shopAt.optDouble("lat"), shopAt.optDouble("lon"), 150) > 0) return err("Walk to the shop first");
             if (!kind.equals("item") && has(h.getJSONArray("owned"), id)) return err("You have it already");
             if (kind.equals("tome") && has(h.getJSONArray("spells"), it.getString("spell"))) return err("You know that spell");
-            if (!Wallet.spend(c, price(h, it), it.getString("name"))) return err("Not enough coins");
+            int deal = deals(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon")).optInt(id);
+            if (!Wallet.spend(c, price(h, it, deal), it.getString("name"))) return err("Not enough coins");
             if (kind.equals("item")) h.getJSONObject("items").put(id, h.getJSONObject("items").optInt(id) + 1);
             else if (kind.equals("tome")) h.getJSONArray("spells").put(it.getString("spell"));
             else h.getJSONArray("owned").put(id);
             save(c, h);
+        } else if (action.equals("deals")) { // what a shop charges you this week: its deals and your prices
+            JSONObject shopAt = a.optJSONObject("shop");
+            if (shopAt == null) return err("?");
+            String sells = shopAt.optString("sells");
+            JSONObject d = deals(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon")), pr = new JSONObject(), shop = catalog().getJSONObject("shop");
+            for (Iterator<String> it = shop.keys(); it.hasNext(); ) { String id = it.next(); JSONObject x = shop.getJSONObject(id); if (x.getInt("price") > 0 && sells(sells, x.getString("kind"))) pr.put(id, price(h, x, d.optInt(id))); }
+            return state(c).put("deals", d).put("prices", pr);
         } else if (action.equals("encounter")) return encounter(c, h, a);
         else if (action.equals("end")) return end(c, h, a);
         else if (action.equals("spirit")) return spirit(c, a);
@@ -642,10 +654,91 @@ final class Hero {
             take(h, "m_heart", 1);
             asc.put(id); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
+        else if (action.equals("dungeon")) return dungeon(c, h, a);
         else if (action.equals("trade")) return trade(c, h, a);
         else if (action.equals("daily")) return daily(c, h);
         else if (action.equals("roam")) return roam(c, a);
         return state(c);
+    }
+
+    // ---------- dungeons: a run through rooms of monsters, chests and traps, with a boss at the end ----------
+    static JSONObject dungeonRun(Context c) {
+        try { String d = p(c).getString("dun", null); return d == null ? null : new JSONObject(d); } catch (JSONException e) { return null; }
+    }
+
+    private static JSONObject dungeon(Context c, JSONObject h, JSONObject a) throws JSONException {
+        String op = a.optString("op");
+        SharedPreferences s = p(c);
+        JSONObject run = dungeonRun(c);
+        if (op.equals("start")) { // at a dungeon on the map (walk there), or anywhere with a Dungeon Key
+            String theme = a.optString("theme");
+            if (!theme.matches("cave|crypt|ruins|sea")) return err("?");
+            boolean key = a.optBoolean("key");
+            if (key) {
+                JSONObject items = h.getJSONObject("items");
+                if (items.optInt("i_dkey") <= 0) return err("You need a Dungeon Key");
+                items.put("i_dkey", items.optInt("i_dkey") - 1); save(c, h);
+            } else {
+                if (far(c, a.optDouble("lat"), a.optDouble("lon"), 150) > 0) return err("Walk to the dungeon first");
+                String done = s.getString("dunDone", "");
+                if (done.contains(week() + ":" + a.optString("place") + ";")) return err("You cleared this dungeon this week. It changes on Monday");
+            }
+            String area = theme.equals("cave") ? "wild" : theme.equals("crypt") ? "spirit" : theme.equals("sea") ? "sea" : "town";
+            int lv = level(h.optInt("xp")) + (key ? 1 : 0);
+            run = new JSONObject().put("id", Long.toHexString(new SecureRandom().nextLong())).put("theme", theme).put("area", area).put("lv", lv)
+                    .put("seed", new SecureRandom().nextInt(1 << 30)).put("place", a.optString("place")).put("key", key).put("chests", new JSONArray())
+                    .put("region", region(a.optDouble("lat", 0), a.optDouble("lon", 0))).put("at", System.currentTimeMillis());
+            s.edit().putString("dun", run.toString()).commit();
+            return state(c).put("dungeon", run);
+        }
+        if (run == null) return err("You are not in a dungeon");
+        if (op.equals("chest")) { // each chest opens once per run
+            int i = a.optInt("i", -1);
+            JSONArray opened = run.getJSONArray("chests");
+            if (i < 0 || i > 40 || has(opened, String.valueOf(i))) return err("Empty");
+            opened.put(String.valueOf(i));
+            Random r = new SecureRandom();
+            JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", 1).put("boss", false);
+            roll(h, fake, run.getString("area"), r, drops);
+            if (drops.length() == 0) drops.put(r.nextInt(3) == 0 ? "i_hipotion" : "i_potion", 1);
+            int coins = 5 + r.nextInt(10 + run.getInt("lv"));
+            JSONObject items = h.getJSONObject("items");
+            for (Iterator<String> k = drops.keys(); k.hasNext(); ) {
+                String id = k.next(); JSONObject it = catalog().getJSONObject("shop").getJSONObject(id);
+                if (it.getString("kind").matches("weapon|armor")) { if (!has(h.getJSONArray("owned"), id)) h.getJSONArray("owned").put(id); } else items.put(id, items.optInt(id) + drops.getInt(id));
+            }
+            save(c, h); s.edit().putString("dun", run.toString()).commit();
+            Wallet.add(c, coins, "Dungeon chest");
+            return state(c).put("loot", new JSONObject().put("drops", drops).put("coins", coins));
+        }
+        if (op.equals("trap")) { // spikes: lose a tenth of your HP, never the last point
+            JSONObject cur = cur(h), stt = stats(h);
+            int lose = Math.max(1, stt.getInt("hp") / 10);
+            h.put("cur", cur.put("hp", Math.max(1, cur.getInt("hp") - lose)).put("at", System.currentTimeMillis()));
+            save(c, h);
+            return state(c).put("hurt", lose);
+        }
+        if (op.equals("clear")) { // the boss is beaten: the treasure room
+            if (!run.optBoolean("boss")) return err("Beat the boss first");
+            if (run.optBoolean("cleared")) return err("Already claimed");
+            run.put("cleared", true); s.edit().putString("dun", run.toString()).commit();
+            if (!run.optBoolean("key")) s.edit().putString("dunDone", (s.getString("dunDone", "") + week() + ":" + run.optString("place") + ";")).commit();
+            Random r = new SecureRandom();
+            JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", 2).put("boss", true);
+            roll(h, fake, "boss", r, drops); roll(h, fake, run.getString("area"), r, drops);
+            JSONObject items = h.getJSONObject("items");
+            for (Iterator<String> k = drops.keys(); k.hasNext(); ) {
+                String id = k.next(); JSONObject it = catalog().getJSONObject("shop").getJSONObject(id);
+                if (it.getString("kind").matches("weapon|armor")) { if (!has(h.getJSONArray("owned"), id)) h.getJSONArray("owned").put(id); } else items.put(id, items.optInt(id) + drops.getInt(id));
+            }
+            h.put("dungeons", h.optInt("dungeons") + 1);
+            save(c, h);
+            int coins = 40 + run.getInt("lv") * 5;
+            Wallet.add(c, coins, "Dungeon cleared");
+            return state(c).put("loot", new JSONObject().put("drops", drops).put("coins", coins));
+        }
+        if (op.equals("leave")) { s.edit().remove("dun").commit(); return state(c); }
+        return err("?");
     }
 
     /** A live battle with friends ended. Co-op: the same monsters as the host, paid by the usual rules. A duel: the win record, and a bet both agreed to. */
@@ -738,10 +831,32 @@ final class Hero {
         for (int i = 0; i < a.length(); i++) if (a.optString(i).equals(v)) { a.remove(i); return; }
     }
 
-    /** The price for you: merchants and businessmen haggle 15% off. */
-    static int price(JSONObject h, JSONObject it) throws JSONException {
-        int p = it.getInt("price");
-        return h.optString("job").matches("merchant|business") ? (int) Math.ceil(p * .85) : p;
+    /** The price for you: this shop's deal first, then merchants and businessmen haggle 15% off. */
+    static int price(JSONObject h, JSONObject it) throws JSONException { return price(h, it, 0); }
+    static int price(JSONObject h, JSONObject it, int dealPct) throws JSONException {
+        double p = it.getInt("price") * (100 - dealPct) / 100.0;
+        return (int) Math.ceil(h.optString("job").matches("merchant|business") ? p * .85 : p);
+    }
+
+    static boolean sells(String sells, String kind) {
+        return sells.equals("all") || (sells.equals("arms") ? kind.equals("weapon") || kind.equals("armor") : sells.equals("tomes") ? kind.equals("tome") : kind.equals("item"));
+    }
+
+    /** This week's deals at one shop: each shop has its own few items 20 to 50% off, so the same thing is cheaper somewhere. */
+    static JSONObject deals(String sells, double lat, double lon) throws JSONException {
+        JSONObject shop = catalog().getJSONObject("shop"), out = new JSONObject();
+        java.util.List<String> ids = new java.util.ArrayList<String>();
+        for (Iterator<String> it = shop.keys(); it.hasNext(); ) { String id = it.next(); JSONObject x = shop.getJSONObject(id); if (x.getInt("price") > 0 && sells(sells, x.getString("kind"))) ids.add(id); }
+        java.util.Collections.sort(ids);
+        if (ids.isEmpty()) return out;
+        Random r = new Random((week() + ":" + sells + ":" + Math.round(lat * 2000) + ":" + Math.round(lon * 2000)).hashCode());
+        int n = Math.min(ids.size(), sells.equals("all") ? 5 : 3);
+        int[] cuts = {20, 25, 30, 35, 40, 50};
+        for (int i = 0; i < n; i++) {
+            String id = ids.remove(r.nextInt(ids.size()));
+            out.put(id, cuts[r.nextInt(i == 0 ? cuts.length : cuts.length - 1)]); // the first may be the big one, half off
+        }
+        return out;
     }
 
     /** At most this many adventurers fight beside you; the rest wait on the bench and can swap in. */
@@ -856,6 +971,27 @@ final class Hero {
             for (int i = 0; i < more; i++) foes.put(foe(mons, pick(pool, r), Math.max(1, lvl - 1 + r.nextInt(2)), r));
             return start(c, h, foes, ar, "spawn", sid, r);
         }
+        if (how.equals("dungeon")) { // a fight inside a dungeon run: its monsters, its level, and the boss at the end
+            JSONObject run = dungeonRun(c);
+            if (run == null) return err("You are not in a dungeon");
+            JSONObject mons = catalog().getJSONObject("monsters");
+            String ar = run.getString("area");
+            java.util.List<String> pool = pool(ar, run.optString("region"));
+            int dl = run.getInt("lv");
+            JSONArray foes = new JSONArray();
+            if (a.optBoolean("boss")) {
+                if (run.optBoolean("boss")) return err("The boss is already beaten");
+                String best = pool.get(0); for (String id : pool) if (mons.getJSONObject(id).getInt("hp") > mons.getJSONObject(best).getInt("hp")) best = id;
+                JSONObject b = foe(mons, best, dl + 2, r);
+                b.put("hp", b.getInt("hp") * 3).put("atk", (int) (b.getInt("atk") * 1.3)).put("mag", (int) (b.getInt("mag") * 1.3)).put("sh", b.getInt("sh") + 2).put("dboss", true)
+                        .put("name", "Elder " + b.getString("name"));
+                foes.put(b);
+            } else {
+                int n = 1 + r.nextInt(3);
+                for (int i = 0; i < n; i++) foes.put(variant(foe(mons, pick(pool, r), Math.max(1, dl - 1 + r.nextInt(3)), r), r.nextInt(100) < 4 ? 1 : 0));
+            }
+            return start(c, h, foes, ar, "dungeon", null, r);
+        }
         if (how.equals("move")) {
             int n = ready(c);
             if (n <= 0) return err("Walk or travel a little more for the next encounter");
@@ -922,15 +1058,20 @@ final class Hero {
         SharedPreferences s = p(c);
         String token = Long.toHexString(r.nextLong());
         int coins = 0, xp = 0;
+        boolean special = false;
         JSONArray fx = new JSONArray(), fc = new JSONArray(); // each foe's share, so one that flees pays nothing
         JSONObject monsAll = catalog().getJSONObject("monsters"), dex = h.optJSONObject("dex");
         if (dex == null) h.put("dex", dex = new JSONObject());
         for (int i = 0; i < foes.length(); i++) {
             JSONObject f = foes.getJSONObject(i);
             int v = f.optInt("v");
-            int c1 = f.optBoolean("boss") ? 80 : Math.min(4, 1 + f.getInt("lv") / 4) * (1 + v);
-            int x1 = (f.optBoolean("boss") ? 300 + f.getInt("lv") * 20 : 8 + f.getInt("lv") * 6) * (v == 2 ? 3 : v == 1 ? 2 : 1)
-                    * monsAll.getJSONObject(f.getString("id")).optInt("xpx", 1);
+            JSONObject mm = monsAll.getJSONObject(f.getString("id"));
+            int c1 = f.optBoolean("boss") ? 200 : (6 + f.getInt("lv") * 2) * (1 + v); // about three times what fights paid before
+            int x1 = (f.optBoolean("boss") ? 300 + f.getInt("lv") * 20 : 8 + f.getInt("lv") * 6) * (v == 2 ? 3 : v == 1 ? 2 : 1) * mm.optInt("xpx", 1);
+            String spc = mm.optString("special");
+            if (!spc.isEmpty()) { // special enemies: a lot more of everything, most of all their own kind
+                c1 *= spc.equals("gold") ? 12 : 4; x1 *= spc.equals("xp") ? 10 : 3; f.put("special", spc); special = true;
+            }
             if (f.optBoolean("shiny")) { c1 *= 2; x1 *= 2; } // a shiny pays double
             if (h.optString("job").equals("business")) c1 = (int) Math.round(c1 * 1.25); // a businessman earns more
             coins += c1; xp += x1; fc.put(c1); fx.put(x1);
@@ -948,17 +1089,29 @@ final class Hero {
             String g = loot(h, r, area.equals("boss"));
             if (g != null) drops.put(g, 1);
         }
-        for (int i = 0; i < foes.length(); i++) roll(h, foes.getJSONObject(i), area, r, drops);
+        for (int i = 0; i < foes.length(); i++) {
+            JSONObject f = foes.getJSONObject(i);
+            roll(h, f, area, r, drops);
+            String spc = f.optString("special");
+            if (spc.isEmpty()) continue;
+            int n = spc.equals("loot") ? 3 : 1; // a special always drops treasure; the Gilded Mimic drops a pile
+            for (int k = 0; k < n; k++) { String g = loot(h, r, true); if (g != null) drops.put(g, drops.optInt(g) + 1); }
+            drops.put(spc.equals("loot") ? "i_seal3" : "i_hipotion", drops.optInt(spc.equals("loot") ? "i_seal3" : "i_hipotion") + 1);
+            if (r.nextInt(100) < (spc.equals("loot") ? 40 : 15)) drops.put("i_dkey", drops.optInt("i_dkey") + 1);
+        }
         if (area.equals("boss")) { // the boss pays in full once a week; later wins are for practice
             JSONObject kills = h.optJSONObject("kills");
             if (kills != null && week().equals(kills.optString("week")) && kills.optInt(boss()) > 0) { coins = 5; xp /= 3; drops = new JSONObject(); }
         }
         JSONObject fight = new JSONObject().put("token", token).put("area", area).put("how", how).put("foes", foes).put("sid", sid == null ? "" : sid)
-                .put("coins", Math.min(how.equals("boss") ? 100 : 25, coins)).put("xp", xp).put("drops", drops).put("at", System.currentTimeMillis())
-                .put("fx", fx).put("fc", fc).put("cap", how.equals("boss") ? 100 : 25);
+                .put("coins", Math.min(cap(how, special), coins)).put("xp", xp).put("drops", drops).put("at", System.currentTimeMillis())
+                .put("fx", fx).put("fc", fc).put("cap", cap(how, special));
         s.edit().putString("fight", fight.toString()).commit();
         return state(c).put("fight", fight);
     }
+
+    /** The most coins one battle pays. */
+    static int cap(String how, boolean special) { return special ? 1500 : how.equals("boss") ? 300 : how.equals("dungeon") ? 120 : 80; }
 
     private static String areaOf(String cls) {
         if (cls == null) return "wild";
@@ -983,6 +1136,8 @@ final class Hero {
 
     /** One monster in this many is shiny. */
     static final int SHINY = 500;
+    /** Special enemies (Cait, Gilded Mimic, Sage Wisp), per 1000 spawns. */
+    static final int SPECIAL = 14;
 
     /** Rare (v 1) and ultra rare (v 2) monsters: stronger, and worth more. */
     static JSONObject variant(JSONObject f, int v) throws JSONException {
@@ -1129,6 +1284,10 @@ final class Hero {
             }
             h.put("wins", h.optInt("wins") + 1);
             if (fight.optString("how").equals("boss")) h.put("bossWins", h.optInt("bossWins") + 1);
+            if (fight.optString("how").equals("dungeon")) {
+                JSONArray ff = fight.getJSONArray("foes");
+                for (int i = 0; i < ff.length(); i++) if (ff.getJSONObject(i).optBoolean("dboss")) { JSONObject run = dungeonRun(c); if (run != null) { run.put("boss", true); p(c).edit().putString("dun", run.toString()).commit(); } }
+            }
             if (level(h.optInt("xp")) > lvBefore) { // a new level: full health
                 JSONObject ns = stats(h);
                 h.put("cur", new JSONObject().put("hp", ns.getInt("hp")).put("sp", ns.getInt("sp")).put("at", System.currentTimeMillis()));
@@ -1162,7 +1321,7 @@ final class Hero {
         for (Iterator<String> it = mons.keys(); it.hasNext(); ) {
             String id = it.next();
             JSONObject m = mons.getJSONObject(id);
-            if (!m.getString("area").equals(area)) continue;
+            if (!m.getString("area").equals(area) || m.has("special")) continue;
             String rg = m.optString("region");
             if (rg.isEmpty() || rg.equals(region)) out.add(id);
         }
@@ -1237,6 +1396,8 @@ final class Hero {
             String area = roll < (night ? 35 : 10) ? "spirit" : roll < 55 ? "wild" : roll < 93 ? "town" : "sea";
             java.util.List<String> pool = pool(area, rg);
             String id = !legs.isEmpty() && r.nextInt(100) < 30 ? legs.get(r.nextInt(legs.size())) : pick(pool, r);
+            int spr = r.nextInt(1000);
+            if (spr < SPECIAL) id = spr < SPECIAL / 2 ? "cait" : spr < SPECIAL * 3 / 4 ? "goldmimic" : "sagewisp"; // special: rare, and worth far more
             double la = (cy + r.nextDouble()) * CELL, lo = (cx + r.nextDouble()) * CELL;
             int vr = r.nextInt(1000), v = vr < 3 ? 2 : vr < 23 ? 1 : 0; // ultra rare 0.3%, rare 2%: precious finds
             boolean shiny = r.nextInt(SHINY) == 0; // shiny: other colours and sparkles, on top of any rarity

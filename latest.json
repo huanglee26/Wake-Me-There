@@ -1,7 +1,7 @@
 {
-  "version": "0.7",
-  "code": 7,
-  "apk": "builds/WakeMeThere-v0.7.apk",
-  "sha256": "3a11967ef2150d67479e3a928936d7094292597588e47d7ca4835c5faf387d1b",
-  "notes": "Coins, levels and a shop with new looks, icons and sounds"
+  "version": "0.7.1",
+  "code": 8,
+  "apk": "builds/WakeMeThere-v0.7.1.apk",
+  "sha256": "4ced37a6496a06075c52f6c19bcea78b63ea6d3a71e8142eb44326cc56149f9b",
+  "notes": "Crash protection and safe mode"
 }

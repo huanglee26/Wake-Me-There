@@ -504,6 +504,7 @@ final class Hero {
             take(h, "m_heart", 1);
             asc.put(id); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
+        else if (action.equals("trade")) return trade(c, h, a);
         else if (action.equals("daily")) return daily(c, h);
         else if (action.equals("roam")) return roam(c, a);
         return state(c);
@@ -544,6 +545,59 @@ final class Hero {
         if (a.has("sp")) e.put("sp", a.optInt("sp"));
         if (a.optJSONObject("used") != null) e.put("used", a.getJSONObject("used"));
         return end(c, me(c), e);
+    }
+
+    /** A trade with a friend: both agreed on the table. give and get: {items: {id: n}, gear: [id], cards: {"id:v:s": n}, coins: n}. */
+    private static JSONObject trade(Context c, JSONObject h, JSONObject a) throws JSONException {
+        JSONObject give = a.optJSONObject("give"), get = a.optJSONObject("get"), shop = catalog().getJSONObject("shop"), mons = catalog().getJSONObject("monsters");
+        if (give == null || get == null) return err("?");
+        JSONObject items = h.getJSONObject("items");
+        JSONArray owned = h.getJSONArray("owned"), cards = h.optJSONArray("cards");
+        if (cards == null) h.put("cards", cards = new JSONArray());
+        // first check that everything given is really here
+        JSONObject gi = give.optJSONObject("items"), gc = give.optJSONObject("cards");
+        JSONArray gg = give.optJSONArray("gear");
+        if (gi != null) for (Iterator<String> i = gi.keys(); i.hasNext(); ) { String id = i.next(); if (gi.optInt(id) < 0 || items.optInt(id) < gi.optInt(id)) return err("You no longer have that"); }
+        if (gg != null) for (int i = 0; i < gg.length(); i++) { String id = gg.optString(i); if (!has(owned, id) || id.equals(h.optString("weapon")) || id.equals(h.optString("armor"))) return err("Unequip it before trading it"); }
+        if (gc != null) for (Iterator<String> i = gc.keys(); i.hasNext(); ) { String k = i.next(); if (countCards(cards, k) < gc.optInt(k)) return err("You no longer have that card"); }
+        int coinsOut = Math.max(0, give.optInt("coins")), coinsIn = Math.max(0, Math.min(100000, get.optInt("coins")));
+        if (coinsOut > 0 && !Wallet.spend(c, coinsOut, "Trade")) return err("Not enough coins");
+        // give
+        if (gi != null) for (Iterator<String> i = gi.keys(); i.hasNext(); ) { String id = i.next(); items.put(id, items.optInt(id) - gi.optInt(id)); }
+        if (gg != null) for (int i = 0; i < gg.length(); i++) removeOne(owned, gg.optString(i));
+        if (gc != null) for (Iterator<String> i = gc.keys(); i.hasNext(); ) { String k = i.next(); for (int n = 0; n < gc.optInt(k); n++) removeCard(cards, k); }
+        // get
+        JSONObject ri = get.optJSONObject("items"), rc = get.optJSONObject("cards");
+        JSONArray rg = get.optJSONArray("gear");
+        if (ri != null) for (Iterator<String> i = ri.keys(); i.hasNext(); ) { String id = i.next(); JSONObject it = shop.optJSONObject(id); if (it != null && !it.getString("kind").matches("weapon|armor|tome")) items.put(id, items.optInt(id) + Math.max(0, Math.min(99, ri.optInt(id)))); }
+        if (rg != null) for (int i = 0; i < rg.length(); i++) { String id = rg.optString(i); JSONObject it = shop.optJSONObject(id); if (it != null && it.getString("kind").matches("weapon|armor") && !has(owned, id)) owned.put(id); }
+        if (rc != null) for (Iterator<String> i = rc.keys(); i.hasNext(); ) {
+            String k = i.next(); String[] p = k.split(":");
+            if (p.length != 3 || !mons.has(p[0])) continue;
+            for (int n = 0; n < Math.min(10, rc.optInt(k)) && cards.length() < 99; n++) {
+                JSONObject cd = new JSONObject().put("id", p[0]).put("lv", Math.max(1, Math.min(60, a.optJSONObject("lv") == null ? 1 : a.getJSONObject("lv").optInt(k, 1)))).put("v", Math.max(0, Math.min(2, Integer.parseInt(p[1])))).put("at", System.currentTimeMillis());
+                if (p[2].equals("1")) cd.put("s", true);
+                cards.put(cd);
+            }
+        }
+        if (h.has("pet") && cardOf(h, h.getString("pet")) == null) h.remove("pet"); // traded your pet away
+        save(c, h);
+        if (coinsIn > 0) Wallet.add(c, coinsIn, "Trade");
+        return state(c).put("traded", true);
+    }
+
+    private static int countCards(JSONArray cards, String key) throws JSONException {
+        int n = 0;
+        for (int i = 0; i < cards.length(); i++) { JSONObject cd = cards.getJSONObject(i); if ((cd.getString("id") + ":" + cd.optInt("v") + ":" + (cd.optBoolean("s") ? 1 : 0)).equals(key)) n++; }
+        return n;
+    }
+
+    private static void removeCard(JSONArray cards, String key) throws JSONException {
+        for (int i = 0; i < cards.length(); i++) { JSONObject cd = cards.getJSONObject(i); if ((cd.getString("id") + ":" + cd.optInt("v") + ":" + (cd.optBoolean("s") ? 1 : 0)).equals(key)) { cards.remove(i); return; } }
+    }
+
+    private static void removeOne(JSONArray a, String v) throws JSONException {
+        for (int i = 0; i < a.length(); i++) if (a.optString(i).equals(v)) { a.remove(i); return; }
     }
 
     /** At most this many adventurers fight beside you; the rest wait on the bench and can swap in. */

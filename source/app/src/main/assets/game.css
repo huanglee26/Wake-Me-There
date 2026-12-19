@@ -621,3 +621,17 @@ body #game .tile.shopt i.have{position:absolute;top:-4px;right:-4px;font-style:n
 .dexcard .gcard .plain{margin-top:6px}
 body .dexcard .gcard button.plain{display:block;width:100%;margin-top:8px;min-height:44px;text-align:center;border-style:solid;border-color:transparent;border-width:10px;border-image:url(art/ui/wood.png) 8 fill/16px stretch;background:none;border-radius:0;color:#fff1d2;font-family:KMini,monospace;font-weight:400;image-rendering:pixelated}
 .dexcard .gcard.shoppop h3{font-size:16px}
+/* trading */
+#trade .gcard.trade{max-width:440px;max-height:90vh;overflow:auto;text-align:left}
+#trade .toffer{margin:8px 0;padding:8px;background:#f3e0b8;border:2px solid #c58747}
+#trade .toffer>b{display:block;margin-bottom:4px}
+#trade .trow{display:flex;align-items:center;gap:8px;padding:2px 0;font-size:13px}
+#trade .trow span{flex:1}
+#trade .trow button{width:32px;min-height:28px;text-align:center;border:2px solid #6d4b27;background:#fff1d2;border-radius:4px}
+#trade .tcoins{display:flex;align-items:center;gap:8px;margin-top:6px}
+#trade .tcoins span{flex:1;text-align:center;font-family:KMini,monospace}
+#trade .tcoins button{min-height:34px;padding:0 10px;border:2px solid #6d4b27;background:#fff1d2;border-radius:4px}
+#trade .tiles{grid-template-columns:repeat(3,1fr);gap:6px}
+#trade .tile.shopt{min-height:84px;border-style:solid;border-color:transparent;border-width:8px;border-image:url(art/ui/tile.png) 8 fill/12px;background:none;border-radius:0;font:inherit;color:inherit;text-align:center}
+#trade .tile.shopt b{font-size:11px;display:block}
+#trade .tile.shopt .pr{font-size:11px;color:#a0412f}

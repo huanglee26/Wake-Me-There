@@ -794,6 +794,7 @@ function cmds() {
   }
 }
 function gameBack() {
+  if ($("trade")) { if (window.TR && TR.pick) tradeDraw(); else tradeClose(); return true; }
   var pop = document.querySelector(".dexcard"); if (pop) { pop.remove(); return true; } // a pop-up closes first
   if (!$("gpop").hidden) { $("gpop").hidden = true; return true; }
   if (window.LV && LV.rid) return true; // a live battle has its own Leave button

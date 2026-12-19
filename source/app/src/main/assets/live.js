@@ -49,6 +49,7 @@ function lvInvite(kind, list, opt) {
         lvNet("put", "invites/" + f.uid + "/" + me, {rid: rid, at: Date.now(), kind: kind, what: opt.what || "", name: G.st.hero.name || "A friend", bet: opt.bet || 0});
       });
       LV.rid = rid; LV.room = room; LV.host = true; LV.kind = kind; LV.st = null; LV.done = false;
+      if (kind === "trade") return tradeOpen();
       lvOpen(); lvPoll();
     });
   });
@@ -74,10 +75,10 @@ function lvInvites() {
 function lvAsk(from, iv) {
   var card = $("gpop"), box = $("gpopin");
   box.replaceChildren();
-  box.append(el("h3", "", iv.kind === "pvp" ? "A duel!" : "Fight together?"));
-  box.append(el("p", "", iv.kind === "pvp" ? iv.name + " challenges you to a duel" + (iv.bet ? ". Bet: " + iv.bet + " coins each, the winner takes them" : ", just for fun") + "."
+  box.append(el("h3", "", iv.kind === "trade" ? "A trade?" : iv.kind === "pvp" ? "A duel!" : "Fight together?"));
+  box.append(el("p", "", iv.kind === "trade" ? iv.name + " wants to trade items, gear or monster cards with you." : iv.kind === "pvp" ? iv.name + " challenges you to a duel" + (iv.bet ? ". Bet: " + iv.bet + " coins each, the winner takes them" : ", just for fun") + "."
     : iv.name + " asks you to fight " + (iv.what || "a monster") + " together."));
-  var go = btn(iv.kind === "pvp" ? "Accept the duel" : "Join", function () {
+  var go = btn(iv.kind === "trade" ? "Trade" : iv.kind === "pvp" ? "Accept the duel" : "Join", function () {
     if (iv.bet && (G.st.coins || 0) < iv.bet) return toast("You need " + iv.bet + " coins for this bet");
     card.hidden = true; lvJoin(from, iv);
   }, true); go.className = "gbig"; box.append(go);
@@ -91,6 +92,7 @@ function lvJoin(from, iv) {
     lvNet("delete", "invites/" + LV.me + "/" + from);
     if (!ok) return toast("That battle is over");
     LV.rid = iv.rid; LV.host = false; LV.kind = iv.kind; LV.st = null; LV.done = false; LV.room = null; LV.myAct = null;
+    if (iv.kind === "trade") return tradeOpen();
     lvOpen(); lvPoll();
   });
 }
@@ -416,8 +418,126 @@ function lvFriendCard(f, o) {
       if (bet && (G.st.coins || 0) < bet) return toast("You need " + bet + " coins for that bet");
       card.hidden = true; lvInvite("pvp", [f], {what: "a duel", bet: bet});
     }, true); go.className = "gbig"; box.append(go);
+    var tr = btn("Trade", function () { card.hidden = true; lvInvite("trade", [f], {what: "a trade"}); }); tr.className = "gbig"; box.append(tr);
     box.append(el("p", "sub", "To fight monsters together, tap a monster while " + (f.name || "they") + " is near you."));
   } else box.append(el("p", "sub", f.adv.here ? "They need to open Adventure to duel or team up." : "Walk within " + LIVE_NEAR + " m to duel or team up."));
   var x = btn("Close", function () { card.hidden = true; }); x.className = "plain"; box.append(x);
   card.hidden = false;
+}
+
+// ---------- trading items, gear, monster cards and coins ----------
+/* rooms/<id>/offers/<uid>: {items: {id: n}, gear: [id], cards: {"id:v:s": n}, lv: {"id:v:s": level}, coins, v, okFor}.
+   okFor is the version of the other offer you accept; changing your offer raises your v, so the other must accept again. */
+var TR = {mine: null, other: null, otherUid: "", done: false, pick: false};
+function tradeOpen() {
+  TR = {mine: {items: {}, gear: [], cards: {}, lv: {}, coins: 0, v: 1, okFor: 0, name: G.st.hero.name || "Hero"}, other: null, otherUid: "", done: false, pick: false};
+  var old = $("trade"); if (old) old.remove();
+  var box = el("div", "dexcard"); box.id = "trade";
+  box.append(el("div", "gcard trade"));
+  document.body.append(box);
+  tradeSave(); tradeDraw(); tradePoll();
+}
+function tradeSave() { lvNet("put", "rooms/" + LV.rid + "/offers/" + LV.me, TR.mine); }
+function tradeChange(fn) { fn(TR.mine); TR.mine.v++; TR.mine.okFor = 0; tradeSave(); tradeDraw(); }
+function tradePoll() {
+  clearTimeout(LV.timer);
+  if (!LV.rid || !$("trade")) return;
+  lvNet("get", "rooms/" + LV.rid, null, function (room, ok) {
+    if (!LV.rid || !$("trade")) return;
+    if (ok && !room) { toast("The trade was closed"); return tradeClose(); }
+    if (room) {
+      LV.room = room;
+      var offers = room.offers || {}, uid = Object.keys(offers).filter(function (u) { return u !== LV.me; })[0];
+      TR.otherUid = uid || ""; TR.other = uid ? offers[uid] : null;
+      if (TR.other && TR.other.left) { toast((TR.other.name || "Your friend") + " left the trade"); return tradeClose(); }
+      if (TR.other && !TR.done && TR.mine.okFor && TR.mine.okFor === TR.other.v && TR.other.okFor === TR.mine.v) return tradeDo();
+      if (!TR.pick) tradeDraw();
+    }
+    LV.timer = setTimeout(tradePoll, 1000);
+  });
+}
+/** Both accepted each other's table: your game gives yours and takes theirs. */
+function tradeDo() {
+  TR.done = true;
+  var r = gcall("trade", {give: TR.mine, get: TR.other, lv: TR.other.lv || {}});
+  if (r.error) { toast(r.error); TR.mine.okFor = 0; TR.mine.v++; TR.done = false; tradeSave(); tradeDraw(); LV.timer = setTimeout(tradePoll, 1000); return; }
+  lvNet("put", "rooms/" + LV.rid + "/done/" + LV.me, true);
+  var g = $("trade").firstElementChild; g.replaceChildren(el("h3", "", "Trade complete!"), el("p", "", "You got: " + tradeText(TR.other)), el("p", "sub", "You gave: " + tradeText(TR.mine)));
+  var ok = btn("Done", tradeClose); ok.className = "gbig"; g.append(ok);
+  if (typeof hudDraw === "function") hudDraw();
+}
+function tradeClose() {
+  clearTimeout(LV.timer);
+  if (LV.rid && !TR.done) lvNet("update", "rooms/" + LV.rid + "/offers/" + LV.me, {left: true});
+  if (LV.rid && LV.host) { var rid = LV.rid; setTimeout(function () { lvNet("delete", "rooms/" + rid); }, 30000); }
+  LV.rid = ""; LV.room = null;
+  var t = $("trade"); if (t) t.remove();
+}
+function tradeText(o) {
+  if (!o) return "nothing";
+  var shop = gcat().shop, mons = gcat().monsters, out = [];
+  Object.keys(o.items || {}).forEach(function (id) { if (o.items[id] > 0 && shop[id]) out.push(shop[id].name + (o.items[id] > 1 ? " × " + o.items[id] : "")); });
+  (o.gear || []).forEach(function (id) { if (shop[id]) out.push(shop[id].name); });
+  Object.keys(o.cards || {}).forEach(function (k) { var p = k.split(":"); if (o.cards[k] > 0 && mons[p[0]]) out.push(monPrefix(+p[1], p[2] === "1") + mons[p[0]].name + " card" + (o.cards[k] > 1 ? " × " + o.cards[k] : "")); });
+  if (o.coins) out.push(o.coins + " coins");
+  return out.length ? out.join(", ") : "nothing";
+}
+/** The table: your offer, theirs, and Ready. */
+function tradeDraw() {
+  var g = $("trade") && $("trade").firstElementChild; if (!g || TR.done) return;
+  TR.pick = false;
+  g.replaceChildren();
+  var other = TR.other, oname = other ? other.name || "Your friend" : lvOwnerName(TR.otherUid) || "Your friend";
+  g.append(el("h3", "", "Trade"));
+  var you = el("div", "toffer"); you.append(el("b", "", "You give"), tradeList(TR.mine, true));
+  var add = btn("+ Add something", tradePicker); add.className = "plain"; you.append(add);
+  var coins = el("div", "tcoins");
+  coins.append(btn("−10", function () { tradeChange(function (m) { m.coins = Math.max(0, m.coins - 10); }); }), el("span", "", TR.mine.coins + " coins"),
+    btn("+10", function () { if (TR.mine.coins + 10 > (G.st.coins || 0)) return toast("You have " + (G.st.coins || 0) + " coins"); tradeChange(function (m) { m.coins += 10; }); }));
+  you.append(coins);
+  var them = el("div", "toffer"); them.append(el("b", "", oname + " gives"), other ? tradeList(other, false) : el("p", "sub", "Waiting for " + oname + " to join…"));
+  g.append(you, them);
+  var meOk = TR.mine.okFor && other && TR.mine.okFor === other.v, themOk = other && other.okFor === TR.mine.v;
+  g.append(el("p", "sub", !other ? "" : meOk && themOk ? "Trading…" : meOk ? "Waiting for " + oname + " to press Ready" : themOk ? oname + " is ready. Check their side, then press Ready" : "When both of you press Ready, the trade happens. Changing anything cancels Ready."));
+  var rd = btn(meOk ? "Not ready" : "Ready", function () { TR.mine.okFor = meOk ? 0 : other.v; tradeSave(); tradeDraw(); }, true);
+  rd.className = "gbig"; rd.disabled = !other; g.append(rd);
+  var x = btn("Back", tradeClose); x.className = "plain"; g.append(x);
+}
+function tradeList(o, mine) {
+  var list = el("div", "tlist"), shop = gcat().shop, mons = gcat().monsters, any = false;
+  var row = function (art, label, rm) { var r = el("div", "trow"); r.append(art, el("span", "", label)); if (rm) { var b = btn("−", rm); r.append(b); } list.append(r); any = true; };
+  Object.keys(o.items || {}).forEach(function (id) { if (!(o.items[id] > 0) || !shop[id]) return; row(gearIco(id, itemIcon(id), 24), shop[id].name + " × " + o.items[id], mine && function () { tradeChange(function (m) { m.items[id]--; if (m.items[id] <= 0) delete m.items[id]; }); }); });
+  (o.gear || []).forEach(function (id) { if (!shop[id]) return; row(gearIco(id, itemIcon(id), 24), shop[id].name, mine && function () { tradeChange(function (m) { m.gear = m.gear.filter(function (q) { return q !== id; }); }); }); });
+  Object.keys(o.cards || {}).forEach(function (k) {
+    var p = k.split(":"), m = mons[p[0]]; if (!(o.cards[k] > 0) || !m) return;
+    var cv = shinyIt(monsterCanvas(p[0], +p[1]), p[2] === "1"); cv.style.cssText = "width:24px;height:24px;image-rendering:pixelated";
+    row(cv, monPrefix(+p[1], p[2] === "1") + m.name + " card Lv " + ((o.lv || {})[k] || 1) + (o.cards[k] > 1 ? " × " + o.cards[k] : ""), mine && function () { tradeChange(function (mm) { mm.cards[k]--; if (mm.cards[k] <= 0) delete mm.cards[k]; }); });
+  });
+  if (o.coins) row(ico("coin", 24), o.coins + " coins", null);
+  if (!any) list.append(el("p", "sub", "Nothing yet"));
+  return list;
+}
+/** Choose what to put on the table from your bag, gear and cards. */
+function tradePicker() {
+  var g = $("trade").firstElementChild, h = G.st.hero, shop = gcat().shop, mons = gcat().monsters, m = TR.mine;
+  TR.pick = true; g.replaceChildren(el("h3", "", "Add to the trade"));
+  var grid = el("div", "tiles"), add = function (art, label, sub, fn) { var t = el("button", "tile shopt"); var ti = el("div", "ti"); ti.append(art); t.append(ti, el("b", "", label), el("span", "pr", sub)); t.onclick = fn; grid.append(t); };
+  Object.keys(h.items || {}).forEach(function (id) {
+    var n = (h.items[id] || 0) - (m.items[id] || 0), it = shop[id]; if (n <= 0 || !it) return;
+    add(gearIco(id, itemIcon(id), 28), it.name, "× " + n, function () { tradeChange(function (o) { o.items[id] = (o.items[id] || 0) + 1; }); });
+  });
+  (h.owned || []).forEach(function (id) {
+    var it = shop[id]; if (!it || id === h.weapon || id === h.armor || m.gear.indexOf(id) >= 0) return;
+    add(gearIco(id, itemIcon(id), 28), it.name, "Gear", function () { tradeChange(function (o) { o.gear.push(id); }); });
+  });
+  var counts = {}, lvs = {};
+  (h.cards || []).forEach(function (cd) { var k = cd.id + ":" + (cd.v || 0) + ":" + (cd.s ? 1 : 0); counts[k] = (counts[k] || 0) + 1; lvs[k] = Math.max(lvs[k] || 1, cd.lv || 1); });
+  Object.keys(counts).forEach(function (k) {
+    var p = k.split(":"), n = counts[k] - (m.cards[k] || 0); if (n <= 0 || !mons[p[0]]) return;
+    var cv = shinyIt(monsterCanvas(p[0], +p[1]), p[2] === "1"); cv.style.cssText = "width:28px;height:28px;image-rendering:pixelated";
+    add(cv, monPrefix(+p[1], p[2] === "1") + mons[p[0]].name, "Card × " + n + (k === h.pet ? " · pet" : ""), function () { tradeChange(function (o) { o.cards[k] = (o.cards[k] || 0) + 1; o.lv[k] = lvs[k]; }); });
+  });
+  if (!grid.children.length) g.append(el("p", "sub", "Nothing to trade yet."));
+  g.append(grid);
+  var b = btn("Back to the trade", tradeDraw); b.className = "plain"; g.append(b);
 }

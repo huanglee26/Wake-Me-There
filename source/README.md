@@ -16,7 +16,7 @@ Needs Android 9 or newer.
 ## Build
 The source lives in `source/` of https://github.com/huanglee26/Wake-Me-There. Push a change there and the **Build APK** action tests it and makes the APK. Download it from the finished run.
 
-`app/signing.jks` is the key that lets updates install over older versions. **Never commit it: this repo is public.** Store it as the repository secret `SIGNING_KEY` (the file in base64: `base64 -w0 signing.jks`). Without that secret the action still builds, but with a test key, so that APK will not install over the released app.
+`app/signing.jks` is the key that lets updates install over older versions. **Never commit it: this repo is public.** Store it as the repository secret `SIGNING_KEY` (the file in base64: `base64 -w0 signing.jks`) and its password as `SIGNING_PASSWORD`. A new key was made on 2026-12-19, so v0.15 cannot install over v0.14.2 or older: people must uninstall first. Without those secrets the action still builds, but with a test key, so that APK will not install over the released app.
 
 ## Publish a new version
 Public downloads live in https://github.com/huanglee26/Wake-Me-There. Put the APK in `builds/`, its notes in `notes/`, and update `latest.json` there. Phones find it within about 6 hours. Never put `signing.jks` in the repo.

@@ -17,7 +17,7 @@ An Android alarm that rings by place, not by time. Pick your stop, choose how fa
 2. Allow your browser to install apps if Android asks. On Samsung, Auto Blocker may need to be off.
 3. Open the app, go to Settings and run the 10 second test before your first trip.
 
-From version 0.3 the app finds new versions by itself.
+From version 0.6 the app downloads and installs new versions by itself. Android asks you to confirm the first one.
 
 This is an early version. GPS can fail, so try it on a trip while awake before you rely on it.
 

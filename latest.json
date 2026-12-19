@@ -1,7 +1,7 @@
 {
-  "version": "0.5",
-  "code": 5,
-  "apk": "builds/WakeMeThere-v0.5.apk",
-  "sha256": "fe85450e7a39e14b228b7cb99ae8f7bf3800867a64104800c2a02e6e8eeb6fc6",
-  "notes": "RPG mode: game looks and a floating minimap"
+  "version": "0.6",
+  "code": 6,
+  "apk": "builds/WakeMeThere-v0.6.apk",
+  "sha256": "8d7717d45f75606550343a10134c6e8eaa0623254d2a7c0d274b734670b32afe",
+  "notes": "Minimap zoom, compass turning, and updates by itself"
 }

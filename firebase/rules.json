@@ -180,7 +180,7 @@
           ".validate": "newData.isString() && newData.val().length <= 16"
         },
         "job": {
-          ".validate": "newData.val().matches(/^(warrior|mage|thief|cleric)$/)"
+          ".validate": "newData.val().matches(/^(warrior|mage|thief|cleric|archer|vampire|tamer|merchant|apothecary|gunner|business|smith)$/)"
         },
         "look": {
           "$k": {
@@ -188,28 +188,28 @@
           }
         },
         "lv": {
-          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50"
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200"
         },
         "hp": {
-          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5000"
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000"
         },
         "sp": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000"
         },
         "atk": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000"
         },
         "mag": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000"
         },
         "def": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000"
         },
         "mdef": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000"
         },
         "spd": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
         },
         "wtype": {
           ".validate": "newData.isString() && newData.val().length <= 10"
@@ -218,7 +218,7 @@
           ".validate": "newData.isString() && newData.val().length <= 10"
         },
         "skills": {
-          ".validate": "newData.isString() && newData.val().length <= 300"
+          ".validate": "newData.isString() && newData.val().length <= 800"
         },
         "week": {
           ".validate": "newData.isString() && newData.val().length <= 10"
@@ -231,6 +231,12 @@
         },
         "$other": {
           ".validate": false
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "tower": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
         }
       }
     },

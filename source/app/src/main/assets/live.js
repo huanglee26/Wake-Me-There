@@ -410,7 +410,8 @@ function lvEndBox() {
 }
 
 // ---------- on the map ----------
-setInterval(function () { try { lvInvites(); } catch (e) {} }, 4000);
+// invites only matter when a friend is close enough to play with: check every 10 seconds then, and not at all otherwise (saves Firebase data)
+setInterval(function () { try { if (typeof lvNearby === "function" && lvNearby().length) lvInvites(); } catch (e) {} }, 10000);
 
 /** Tapping a friend on the adventure map: how far, and a duel when they are close and exploring. */
 function lvFriendCard(f, o) {

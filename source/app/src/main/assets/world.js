@@ -102,7 +102,7 @@ function worldTick() {
 function worldTick2() {
   WD.tick++;
   if (WD.tick % 40 === 0) worldLoad(false);
-  if (WD.tick % 120 === 2) advShare(); // every 30 seconds: friends see you exploring
+  if (WD.tick % 240 === 2 && (window.FR && (FR.friends || []).length)) advShare(); // every 60 seconds, and only with friends to see you
   if (WD.tick % 8 === 1 && map.poiFade) map.poiFade(false); // also after the map reloads (a new look)
   // things shrink as you zoom out, and monsters hide when far out
   var z = map.zoom ? map.zoom() : 17, tz = Math.max(.35, Math.min(1, (z - 14) / 3));

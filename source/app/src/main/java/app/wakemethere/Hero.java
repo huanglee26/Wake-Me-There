@@ -532,7 +532,24 @@ final class Hero {
             + "ts\":{\"horse\":{\"name\":\"Horse\",\"d\":\"Fast on roads and open ground. Will not swim\",\"speed\":{\"road\":2.2,\"open\":1.8,\"forest\":1.1,\"water\":0},\"range\":1500},\""
             + "wolf\":{\"name\":\"Dire Wolf\",\"d\":\"Runs through forests and parks like no other\",\"speed\":{\"road\":1.5,\"open\":1.6,\"forest\":2.0,\"water\":0.4},\"range\":1500},\"t"
             + "urtle\":{\"name\":\"Sea Turtle\",\"d\":\"Swims fast; slow on land\",\"speed\":{\"road\":0.9,\"open\":0.9,\"forest\":0.8,\"water\":2.5},\"range\":1500},\"griffin\":{\"name\":\"G"
-            + "riffin\",\"d\":\"Flies over everything\",\"speed\":{\"road\":2.0,\"open\":2.0,\"forest\":2.0,\"water\":2.0},\"range\":2500,\"fly\":true}}}";
+            + "riffin\",\"d\":\"Flies over everything\",\"speed\":{\"road\":2.0,\"open\":2.0,\"forest\":2.0,\"water\":2.0},\"range\":2500,\"fly\":true}},\"treeplus\":{\"warrior\":[[0,\"Ripo"
+            + "ste\",\"counter\"],[0,\"Executioner\",\"executioner\"],[1,\"Guardian\",\"guardian\"],[1,\"Second Wind\",\"secondwind\"],[2,\"Momentum\",\"momentum\"],[2,\"Thorns\",\"thorns"
+            + "\"]],\"mage\":[[0,\"Spell Echo\",\"echo\"],[0,\"Elementalist\",\"elemental\"],[1,\"Mana Flow\",\"manaflow\"],[1,\"Iron Resolve\",\"resolve\"],[2,\"Keen Eye\",\"keen\"],[2,\"F"
+            + "irst Strike\",\"firststrike\"]],\"thief\":[[0,\"Keen Eye\",\"keen\"],[0,\"Executioner\",\"executioner\"],[1,\"Nimble Feet\",\"nimble\"],[1,\"First Strike\",\"firststrike\""
+            + "],[2,\"Life Leech\",\"leech\"],[2,\"Momentum\",\"momentum\"]],\"cleric\":[[0,\"Guardian\",\"guardian\"],[0,\"Iron Resolve\",\"resolve\"],[1,\"Mana Flow\",\"manaflow\"],[1,\""
+            + "Second Wind\",\"secondwind\"],[2,\"Elementalist\",\"elemental\"],[2,\"Thorns\",\"thorns\"]],\"archer\":[[0,\"Keen Eye\",\"keen\"],[0,\"Executioner\",\"executioner\"],[1,\"F"
+            + "irst Strike\",\"firststrike\"],[1,\"Nimble Feet\",\"nimble\"],[2,\"Elementalist\",\"elemental\"],[2,\"Momentum\",\"momentum\"]],\"vampire\":[[0,\"Life Leech\",\"leech\"],["
+            + "0,\"Second Wind\",\"secondwind\"],[1,\"Executioner\",\"executioner\"],[1,\"Nimble Feet\",\"nimble\"],[2,\"Spell Echo\",\"echo\"],[2,\"Iron Resolve\",\"resolve\"]],\"tamer\""
+            + ":[[0,\"Guardian\",\"guardian\"],[0,\"Momentum\",\"momentum\"],[1,\"Riposte\",\"counter\"],[1,\"Thorns\",\"thorns\"],[2,\"Iron Resolve\",\"resolve\"],[2,\"Second Wind\",\"sec"
+            + "ondwind\"]],\"merchant\":[[0,\"Keen Eye\",\"keen\"],[0,\"Momentum\",\"momentum\"],[1,\"Guardian\",\"guardian\"],[1,\"Thorns\",\"thorns\"],[2,\"Life Leech\",\"leech\"],[2,\"Ex"
+            + "ecutioner\",\"executioner\"]],\"apothecary\":[[0,\"Mana Flow\",\"manaflow\"],[0,\"Iron Resolve\",\"resolve\"],[1,\"Spell Echo\",\"echo\"],[1,\"Elementalist\",\"elemental\""
+            + "],[2,\"Guardian\",\"guardian\"],[2,\"Second Wind\",\"secondwind\"]],\"gunner\":[[0,\"Keen Eye\",\"keen\"],[0,\"Executioner\",\"executioner\"],[1,\"First Strike\",\"firstst"
+            + "rike\"],[1,\"Momentum\",\"momentum\"],[2,\"Elementalist\",\"elemental\"],[2,\"Nimble Feet\",\"nimble\"]],\"business\":[[0,\"Momentum\",\"momentum\"],[0,\"Keen Eye\",\"keen\""
+            + "],[1,\"Guardian\",\"guardian\"],[1,\"Iron Resolve\",\"resolve\"],[2,\"Life Leech\",\"leech\"],[2,\"Riposte\",\"counter\"]],\"smith\":[[0,\"Thorns\",\"thorns\"],[0,\"Riposte\""
+            + ",\"counter\"],[1,\"Guardian\",\"guardian\"],[1,\"Second Wind\",\"secondwind\"],[2,\"Elementalist\",\"elemental\"],[2,\"Executioner\",\"executioner\"]]},\"passives\":{\"sec"
+            + "ondwind\":\"Second Wind\",\"counter\":\"Riposte\",\"firststrike\":\"First Strike\",\"keen\":\"Keen Eye\",\"echo\":\"Spell Echo\",\"leech\":\"Life Leech\",\"thorns\":\"Thorns\",\""
+            + "nimble\":\"Nimble Feet\",\"momentum\":\"Momentum\",\"resolve\":\"Iron Resolve\",\"executioner\":\"Executioner\",\"guardian\":\"Guardian\",\"manaflow\":\"Mana Flow\",\"element"
+            + "al\":\"Elementalist\"}}";
 
     private static JSONObject cat;
 
@@ -553,6 +570,21 @@ final class Hero {
                     }
                 if (c4.has("recipes")) c.put("recipes", c4.get("recipes")); // v0.18: crafting
                 if (c4.has("mounts")) c.put("mounts", c4.get("mounts"));
+                if (c4.has("passives")) c.put("passives", c4.get("passives"));
+                // v0.19: passive skills at the end of every path of every tree, and a gift for every ascended class
+                JSONObject tp = c4.optJSONObject("treeplus"), trees = c.getJSONObject("trees");
+                if (tp != null) for (Iterator<String> i = tp.keys(); i.hasNext(); ) {
+                    String job = i.next(); JSONObject tree = trees.optJSONObject(job); if (tree == null) continue;
+                    JSONArray nodes = tree.getJSONArray("nodes"), add = tp.getJSONArray(job);
+                    for (int k = 0; k < add.length(); k++) {
+                        JSONArray x = add.getJSONArray(k); int b = x.getInt(0);
+                        String last = null; for (int n = 0; n < nodes.length(); n++) if (nodes.getJSONObject(n).getInt("b") == b) last = nodes.getJSONObject(n).getString("id");
+                        nodes.put(new JSONObject().put("id", job + "_p" + b + k).put("name", x.getString(1)).put("b", b).put("passive", x.getString(2)).put("need", last));
+                    }
+                }
+                String[] gifts = {"laststand", "doubleturn", "aura", "sanctuary"};
+                JSONObject cls = c.getJSONObject("classes"); int gi = 0;
+                for (Iterator<String> i = cls.keys(); i.hasNext(); ) { JSONArray l = cls.getJSONArray(i.next()); for (int k = 0; k < l.length(); k++) if (!l.getJSONObject(k).has("passive")) l.getJSONObject(k).put("passive", gifts[(gi + k) % 4]); gi++; }
                 JSONObject d3 = c3.getJSONObject("drops"), dTo = c.getJSONObject("drops");
                 for (Iterator<String> i = d3.keys(); i.hasNext(); ) { String k = i.next(); JSONArray a = d3.getJSONArray(k); for (int j = 0; j < a.length(); j++) dTo.getJSONArray(k).put(a.get(j)); }
                 // rarity and bag category for the older things: dearer gear is rarer
@@ -658,6 +690,8 @@ final class Hero {
         } else if (action.matches("forgeseal|refine|appraise|potsmith|potseal|potreroll")) { return potAction(c, h, action, a);
         } else if (action.equals("scrap")) { return scrap(c, h, a.optString("id"));
         } else if (action.equals("openbox")) { return openBox(c, h, a.optString("id"));
+        } else if (action.matches("shrine|title|titleseen|seasonclaim|roadboss|tower")) { return lifeAction(c, h, action, a);
+        } else if (action.equals("weather")) { return new JSONObject().put("weather", weather(c, a.optDouble("lat"), a.optDouble("lon")));
         } else if (action.equals("craft")) { return craft(c, h, a.optString("id"), a.optInt("times", 1));
         } else if (action.equals("evolvecard")) { return evolveCard(c, h, a.optString("key"));
         } else if (action.equals("mount")) { // ride a mount you have, or walk (id "")
@@ -1443,6 +1477,18 @@ final class Hero {
                 kills.put("all", kills.optInt("all") + 1);
             }
             h.put("wins", h.optInt("wins") + 1);
+            seasonXp(h, fight.optString("how").matches("boss|road") ? 60 : fight.optString("how").equals("dungeon") ? 15 : 10);
+            JSONArray fw = fight.getJSONArray("foes");
+            for (int i = 0; i < fw.length(); i++) {
+                JSONObject f = fw.getJSONObject(i);
+                if (f.has("roadboss") && h.optJSONObject("roads") != null) { JSONObject r = h.getJSONObject("roads").optJSONObject(f.getString("roadboss")); if (r != null) r.put("boss", false).put("bosses", r.optInt("bosses") + 1); }
+            }
+            if (fight.optString("how").equals("tower") && h.optJSONObject("tower") != null) { // up one floor
+                JSONObject tw = h.getJSONObject("tower"); int fl = tw.getInt("floor");
+                tw.put("floor", fl + 1).put("best", Math.max(tw.optInt("best"), fl)).put("allBest", Math.max(tw.optInt("allBest"), fl));
+                if (fl % 5 == 0) { JSONObject it = h.getJSONObject("items"); String g = fl % 10 == 0 ? "i_wbox" : "m_crystal"; it.put(g, it.optInt(g) + 1); drops.put(g, drops.optInt(g) + 1); }
+            }
+            checkTitles(c, h);
             if (fight.optString("how").equals("boss")) h.put("bossWins", h.optInt("bossWins") + 1);
             if (fight.optString("how").equals("dungeon")) {
                 JSONArray ff = fight.getJSONArray("foes");
@@ -1728,8 +1774,19 @@ final class Hero {
         JSONObject h = me(c), out = new JSONObject().put("coins", Wallet.coins(c)).put("hero", h);
         if (!h.has("job")) return out.put("new", true);
         if (starterPack(h)) save(c, h);
+        String seasonBefore = h.optJSONObject("season") == null ? "" : h.getJSONObject("season").toString(), titlesBefore = String.valueOf(h.opt("titles")), passBefore = String.valueOf(h.opt("passport"));
+        season(h); checkTitles(c, h); milestones(c, h);
+        Location loc = TripService.lastKnown(c);
+        if (loc != null) { // the passport: a stamp for every land you are in, in person
+            String rg = region(loc.getLatitude(), loc.getLongitude()), land = rg.isEmpty() ? continent(loc.getLatitude(), loc.getLongitude()) : rg;
+            JSONObject pp = h.optJSONObject("passport");
+            if (pp == null) h.put("passport", pp = new JSONObject());
+            if (!pp.has(land)) { pp.put(land, System.currentTimeMillis()); if (pp.length() > 1) { Wallet.add(c, 100, "Passport stamp: " + land); seasonXp(h, 100); } }
+        }
+        if (!seasonBefore.equals(String.valueOf(h.opt("season"))) || !titlesBefore.equals(String.valueOf(h.opt("titles"))) || !passBefore.equals(String.valueOf(h.opt("passport")))) save(c, h);
         int xp = h.optInt("xp"), lv = level(xp);
-        out.put("pots", potState(c, h)).put("rumors", rumors(h));
+        out.put("pots", potState(c, h)).put("rumors", rumors(h)).put("seasonTierXp", SEASON_TIER_XP).put("seasonTiers", SEASON_TIERS);
+        JSONArray sr = new JSONArray(); for (int t = 1; t <= SEASON_TIERS; t++) sr.put(seasonReward(t)); out.put("seasonRewards", sr);
         out.put("level", lv).put("xpNext", need(lv)).put("xpFrom", lv == 1 ? 0 : need(lv - 1)).put("stats", stats(h))
                 .put("ready", ready(c)).put("board", board()).put("week", week())
                 .put("explores", EXPLORES - (day().equals(p(c).getString("exDay", "")) ? p(c).getInt("ex", 0) : 0))
@@ -1788,27 +1845,31 @@ final class Hero {
         if (sp != null) for (int i = 0; i < sp.length(); i++) skills.put(sp.getString(i));
         // v0.14: the skill tree and the ascended class add stats (as fractions) and skills
         java.util.Map<String, Double> plus = new java.util.HashMap<String, Double>();
-        JSONArray tree = h.optJSONArray("tree");
+        JSONArray tree = h.optJSONArray("tree"), passives = new JSONArray();
         if (tree != null) for (int i = 0; i < tree.length(); i++) {
             JSONObject n = node(h.getString("job"), tree.optString(i));
             if (n == null) continue;
             if (n.has("skill")) skills.put(n.getString("skill"));
+            if (n.has("passive")) passives.put(n.getString("passive"));
             JSONObject b = n.optJSONObject("bonus");
             if (b != null) for (Iterator<String> it = b.keys(); it.hasNext(); ) { String q = it.next(); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + b.getDouble(q)); }
         }
         JSONObject cl = cls(h);
         if (cl != null) {
             skills.put(cl.getString("skill"));
+            if (cl.has("passive")) passives.put(cl.getString("passive"));
             JSONObject b = cl.getJSONObject("bonus");
             for (Iterator<String> it = b.keys(); it.hasNext(); ) { String q = it.next(); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + b.getDouble(q)); }
             s.put("cls", cl.getString("id")).put("clsName", cl.getString("name"));
         }
+        double sb = shrineBonus(h); // shrines visited: a little better at everything
+        if (sb > 0) for (String q : new String[]{"hp", "atk", "mag", "def", "mdef"}) plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + sb);
         JSONArray pa = potActive(h); // open potentials of equipped gear
         for (int i = 0; i < pa.length(); i++) { JSONObject e = pa.getJSONObject(i); if (e.getString("k").equals("stat")) { String q = e.getString("s"); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + e.getDouble("v")); } }
         s.put("pots", pa);
         for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"}) if (plus.containsKey(q)) s.put(q, (int) Math.round(s.getInt(q) * (1 + plus.get(q))));
         s.put("points", Math.max(0, lv - 1 + (cl != null ? 3 : 0) - (tree == null ? 0 : tree.length())));
-        return s.put("skills", skills);
+        return s.put("skills", skills).put("passives", passives);
     }
 
     // ---------- v0.17: weapon potential, refining, the Blacksmith and the seven god weapons ----------
@@ -2312,6 +2373,182 @@ final class Hero {
         return state(c).put("evolved", evo + 1);
     }
 
+    // ---------- v0.19: real life gameplay and long-term goals ----------
+    /* Roads: every stop you arrive at with the alarm becomes a road you travel. Arrivals pay a little more the longer your weekly streak,
+       and every 5 arrivals a road boss waits there. Shrines: famous places you visit in person. Passport: a stamp for every land you reach.
+       Seasons: two months of season XP and a reward track. The endless tower: one more floor every win, reset each week.
+       Titles: earned from all of these, and the one you pick shows to friends. */
+    static void tripArrived(Context c, String name, double metres) {
+        try {
+            JSONObject h = me(c);
+            if (!h.has("job") || name == null || name.trim().isEmpty()) return;
+            String key = name.trim().toLowerCase(java.util.Locale.ROOT);
+            if (key.length() > 60) key = key.substring(0, 60);
+            JSONObject roads = h.optJSONObject("roads");
+            if (roads == null) h.put("roads", roads = new JSONObject());
+            JSONObject r = roads.optJSONObject(key);
+            if (r == null) roads.put(key, r = new JSONObject().put("name", name.trim()));
+            String wk = week();
+            int streak = r.optInt("streak");
+            if (!wk.equals(r.optString("week"))) streak = lastWeek().equals(r.optString("week")) ? streak + 1 : 1;
+            r.put("n", r.optInt("n") + 1).put("week", wk).put("streak", streak).put("at", System.currentTimeMillis());
+            if (r.getInt("n") % 5 == 0) r.put("boss", true); // a road boss waits at the stop
+            int bonus = Math.min(60, 5 + streak * 5);
+            Wallet.add(c, bonus, "Road to " + name.trim() + " (week " + streak + ")");
+            seasonXp(h, 40);
+            save(c, h);
+        } catch (Exception e) { }
+    }
+    /** The weather where you are (Open-Meteo, free and without a key), asked at most every 30 minutes. kind: clear, cloudy, fog, rain, storm or snow. */
+    static JSONObject weather(Context c, double lat, double lon) {
+        SharedPreferences s = p(c);
+        try {
+            JSONObject old = new JSONObject(s.getString("wx", "{}"));
+            if (System.currentTimeMillis() - old.optLong("at") < 30 * 60000 && Math.abs(old.optDouble("lat") - lat) < .2 && Math.abs(old.optDouble("lon") - lon) < .2) return old;
+            java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(String.format(java.util.Locale.US,
+                    "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f&current=weather_code,is_day,temperature_2m", lat, lon)).openConnection();
+            h.setConnectTimeout(5000); h.setReadTimeout(5000);
+            java.io.InputStream in = h.getInputStream();
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            in.close();
+            JSONObject cur = new JSONObject(b.toString("UTF-8")).getJSONObject("current");
+            int code = cur.optInt("weather_code");
+            String kind = code >= 95 ? "storm" : (code >= 71 && code <= 77) || code == 85 || code == 86 ? "snow" : (code >= 51 && code <= 67) || (code >= 80 && code <= 82) ? "rain"
+                    : code == 45 || code == 48 ? "fog" : code <= 1 ? "clear" : "cloudy";
+            JSONObject out = new JSONObject().put("kind", kind).put("day", cur.optInt("is_day") == 1).put("temp", cur.optDouble("temperature_2m")).put("at", System.currentTimeMillis()).put("lat", lat).put("lon", lon);
+            s.edit().putString("wx", out.toString()).commit();
+            return out;
+        } catch (Exception e) {
+            try { return new JSONObject().put("kind", "").put("error", "offline"); } catch (JSONException x) { return new JSONObject(); }
+        }
+    }
+    static String lastWeek() { Calendar k = Calendar.getInstance(); k.setFirstDayOfWeek(Calendar.MONDAY); k.setMinimalDaysInFirstWeek(4); k.add(Calendar.DATE, -7); return k.get(Calendar.YEAR) + "w" + k.get(Calendar.WEEK_OF_YEAR); }
+
+    // seasons: January-February, March-April, and so on
+    static String seasonId() { Calendar k = Calendar.getInstance(); return k.get(Calendar.YEAR) + "s" + (k.get(Calendar.MONTH) / 2 + 1); }
+    static final String[] SEASON_NAMES = {"Season of Frost", "Season of Blossoms", "Season of Sun", "Season of Storms", "Season of Harvest", "Season of Embers"};
+    static final int SEASON_TIER_XP = 150, SEASON_TIERS = 30;
+    static JSONObject season(JSONObject h) throws JSONException {
+        JSONObject s = h.optJSONObject("season");
+        if (s == null || !seasonId().equals(s.optString("id"))) {
+            if (s != null && s.optInt("xp") >= SEASON_TIER_XP * SEASON_TIERS) addTitle(h, s.optString("name") + " Champion");
+            h.put("season", s = new JSONObject().put("id", seasonId()).put("xp", 0).put("claimed", new JSONArray())
+                    .put("name", SEASON_NAMES[Calendar.getInstance().get(Calendar.MONTH) / 2]));
+        }
+        return s;
+    }
+    static void seasonXp(JSONObject h, int n) throws JSONException { JSONObject s = season(h); s.put("xp", s.optInt("xp") + n); }
+    /** What tier t of the season pays. */
+    static JSONObject seasonReward(int t) throws JSONException {
+        if (t % 10 == 0) return new JSONObject().put("items", new JSONObject().put(t == 30 ? "i_appseal" : "i_smithseal", 1).put("i_wbox", 1)).put("coins", 300 * t / 10);
+        if (t % 5 == 0) return new JSONObject().put("items", new JSONObject().put(t % 2 == 0 ? "i_abox" : "i_wbox", 1));
+        String[] mats = {"m_ore", "m_crystal", "m_dust", "i_seal2", "i_hipotion", "i_dkey", "i_qstone", "m_heart"};
+        if (t % 3 == 0) return new JSONObject().put("items", new JSONObject().put(mats[(t / 3) % mats.length], t > 20 ? 2 : 1));
+        return new JSONObject().put("coins", 50 + t * 10);
+    }
+
+    static void addTitle(JSONObject h, String t) throws JSONException {
+        JSONArray ts = h.optJSONArray("titles");
+        if (ts == null) h.put("titles", ts = new JSONArray());
+        if (!has(ts, t)) { ts.put(t); h.put("newTitle", t); }
+    }
+    /** Titles from what you have done: distance walked and travelled, shrines, lands, roads and the tower. */
+    static void checkTitles(Context c, JSONObject h) throws JSONException {
+        long km = Wallet.kmTotal(c), steps = Steps.total(c);
+        int[] kms = {10, 50, 100, 250, 500, 1000};
+        String[] kmT = {"Commuter", "Road Regular", "Hundred-Kilometer Traveler", "Long Hauler", "Voyager", "Thousand-Kilometer Legend"};
+        for (int i = 0; i < kms.length; i++) if (km >= kms[i]) addTitle(h, kmT[i]);
+        long[] st = {50000, 250000, 1000000, 5000000};
+        String[] stT = {"Wanderer", "Trailblazer", "Million-Step Walker", "Pilgrim of the Roads"};
+        for (int i = 0; i < st.length; i++) if (steps >= st[i]) addTitle(h, stT[i]);
+        int shrines = h.optJSONObject("shrines") == null ? 0 : h.getJSONObject("shrines").length();
+        if (shrines >= 1) addTitle(h, "Shrine Visitor"); if (shrines >= 10) addTitle(h, "Pilgrim"); if (shrines >= 30) addTitle(h, "Keeper of Shrines");
+        int lands = h.optJSONObject("passport") == null ? 0 : h.getJSONObject("passport").length();
+        if (lands >= 2) addTitle(h, "Traveler"); if (lands >= 5) addTitle(h, "Globetrotter"); if (lands >= 10) addTitle(h, "World Walker");
+        JSONObject roads = h.optJSONObject("roads");
+        if (roads != null) for (Iterator<String> k = roads.keys(); k.hasNext(); ) { JSONObject r = roads.getJSONObject(k.next()); if (r.optInt("streak") >= 4) addTitle(h, "Road Warrior"); if (r.optInt("n") >= 50) addTitle(h, "Master of the Daily Road"); }
+        JSONObject tw = h.optJSONObject("tower");
+        if (tw != null) { if (tw.optInt("best") >= 10) addTitle(h, "Tower Climber"); if (tw.optInt("best") >= 30) addTitle(h, "Tower Lord"); }
+        if (h.optJSONArray("owned") != null) for (String[] g : GODS) if (has(h.getJSONArray("owned"), g[0])) addTitle(h, "Chosen of the Gods");
+    }
+    /** Distance milestones pay once: a reward for every 50 km travelled, and every 100,000 steps. */
+    static void milestones(Context c, JSONObject h) throws JSONException {
+        long km = Wallet.kmTotal(c), steps = Steps.total(c);
+        int kmDone = h.optInt("kmPaid"), stDone = h.optInt("stPaid");
+        while ((kmDone + 1) * 50 <= km) { kmDone++; Wallet.add(c, 200, "Travelled " + kmDone * 50 + " km"); JSONObject it = h.getJSONObject("items"); it.put("i_wbox", it.optInt("i_wbox") + 1); }
+        while ((stDone + 1) * 100000L <= steps) { stDone++; Wallet.add(c, 150, "Walked " + (stDone * 100) + ",000 steps"); JSONObject it = h.getJSONObject("items"); it.put("m_crystal", it.optInt("m_crystal") + 1); }
+        h.put("kmPaid", kmDone).put("stPaid", stDone);
+    }
+
+    /** Every 5 shrines, +1% to everything (up to +10%). */
+    static double shrineBonus(JSONObject h) { JSONObject s = h.optJSONObject("shrines"); return s == null ? 0 : Math.min(.10, s.length() / 5 * .01); }
+
+    static JSONObject lifeAction(Context c, JSONObject h, String action, JSONObject a) throws JSONException {
+        if (action.equals("shrine")) { // a famous place, visited in person: once each
+            String key = a.optString("key"), name = cut(a.optString("name"), 50);
+            if (key.isEmpty() || name.isEmpty()) return err("?");
+            if (a.optBoolean("spirit") || a.optBoolean("roam")) return err("Visit shrines in person");
+            if (far(c, a.optDouble("lat"), a.optDouble("lon"), 120) > 0) return err("Walk to the shrine first");
+            JSONObject sh = h.optJSONObject("shrines");
+            if (sh == null) h.put("shrines", sh = new JSONObject());
+            if (sh.has(key)) return err("You already prayed here");
+            sh.put(key, new JSONObject().put("name", name).put("at", System.currentTimeMillis()).put("region", region(a.optDouble("lat"), a.optDouble("lon"))));
+            Wallet.add(c, 50, "Shrine: " + name);
+            seasonXp(h, 60); checkTitles(c, h);
+            save(c, h);
+            return state(c).put("shrine", new JSONObject().put("name", name).put("n", sh.length()).put("bonus", shrineBonus(h)));
+        }
+        if (action.equals("title")) { String t = a.optString("t"); if (!t.isEmpty() && (h.optJSONArray("titles") == null || !has(h.getJSONArray("titles"), t))) return err("?"); h.put("title", t); h.remove("newTitle"); save(c, h); return state(c); }
+        if (action.equals("titleseen")) { h.remove("newTitle"); save(c, h); return state(c); }
+        if (action.equals("seasonclaim")) {
+            JSONObject s = season(h); int t = a.optInt("tier");
+            if (t < 1 || t > SEASON_TIERS || s.optInt("xp") < t * SEASON_TIER_XP) return err("Not reached yet");
+            if (has(s.getJSONArray("claimed"), String.valueOf(t))) return err("Already claimed");
+            s.getJSONArray("claimed").put(String.valueOf(t));
+            JSONObject rw = seasonReward(t), items = h.getJSONObject("items"), ri = rw.optJSONObject("items");
+            if (ri != null) for (Iterator<String> k = ri.keys(); k.hasNext(); ) { String id = k.next(); items.put(id, items.optInt(id) + ri.getInt(id)); }
+            if (rw.optInt("coins") > 0) Wallet.add(c, rw.getInt("coins"), s.optString("name") + " tier " + t);
+            if (t == SEASON_TIERS) addTitle(h, s.optString("name") + " Champion");
+            save(c, h);
+            return state(c).put("reward", rw);
+        }
+        if (action.equals("roadboss")) { // the boss of one of your roads: at the stop itself or on the way
+            JSONObject roads = h.optJSONObject("roads"), r = roads == null ? null : roads.optJSONObject(a.optString("key"));
+            if (r == null || !r.optBoolean("boss")) return err("No road boss there yet");
+            JSONObject mons = catalog().getJSONObject("monsters");
+            Random rr = new SecureRandom();
+            String rarea = new String[]{"wild", "town", "spirit", "sea"}[Math.abs(a.optString("key").hashCode()) % 4];
+            java.util.List<String> pool = pool(rarea, "");
+            String best = pool.get(0); for (String id : pool) if (mons.getJSONObject(id).getInt("hp") > mons.getJSONObject(best).getInt("hp")) best = id;
+            int lv = level(h.optInt("xp")) + 2 + Math.min(10, r.optInt("streak"));
+            JSONObject b = foe(mons, best, lv, rr);
+            b.put("hp", b.getInt("hp") * 4).put("atk", (int) (b.getInt("atk") * 1.3)).put("sh", b.getInt("sh") + 2).put("boss", true).put("roadboss", a.optString("key"))
+                    .put("name", "Warden of " + cut(r.optString("name"), 20));
+            JSONArray foes = new JSONArray().put(b);
+            return start(c, h, foes, rarea, "road", null, rr);
+        }
+        if (action.equals("tower")) { // the endless tower: this week's floor, one fight per floor
+            JSONObject tw = h.optJSONObject("tower");
+            if (tw == null || !week().equals(tw.optString("week"))) h.put("tower", tw = new JSONObject().put("week", week()).put("floor", 1).put("best", tw == null ? 0 : tw.optInt("allBest")).put("allBest", tw == null ? 0 : tw.optInt("allBest")));
+            int fl = tw.getInt("floor");
+            JSONObject mons = catalog().getJSONObject("monsters");
+            Random rr = new SecureRandom();
+            String[] areas = {"wild", "town", "spirit", "sea"};
+            java.util.List<String> pool = pool(areas[(fl / 5) % 4], "");
+            int lv = Math.max(1, level(h.optInt("xp")) - 2 + fl / 2), n = Math.min(4, 1 + fl / 4);
+            JSONArray foes = new JSONArray();
+            if (fl % 10 == 0) { // every tenth floor: a floor boss
+                String best = pool.get(0); for (String id : pool) if (mons.getJSONObject(id).getInt("hp") > mons.getJSONObject(best).getInt("hp")) best = id;
+                JSONObject b = foe(mons, best, lv + 3, rr); b.put("hp", b.getInt("hp") * 4).put("boss", true).put("name", "Tower Lord " + b.getString("name")).put("tower", fl);
+                foes.put(b);
+            } else for (int i = 0; i < n; i++) foes.put(variant(foe(mons, pick(pool, rr), lv, rr), rr.nextInt(100) < 5 + fl ? 1 : 0).put("tower", fl));
+            save(c, h);
+            return start(c, h, foes, areas[(fl / 5) % 4], "tower", null, rr);
+        }
+        return err("?");
+    }
+
     /** What each hero class keeps for itself: its level, skill tree, ascended class and mastery. */
     static final String[] JOB_OWN = {"xp", "tree", "cls", "ascBase", "mastery", "evolved"};
     /** Each class's dexterity at level 1: more of it, more often you dodge. */
@@ -2557,6 +2794,7 @@ final class Hero {
                 .put("atk", s.getInt("atk")).put("mag", s.getInt("mag")).put("def", s.getInt("def")).put("mdef", s.getInt("mdef")).put("spd", s.getInt("spd"))
                 .put("wtype", s.getString("wtype")).put("welem", s.getString("welem")).put("skills", sk.toString())
                 .put("week", week()).put("kills", kills != null && week().equals(kills.optString("week")) ? kills.optInt("all") : 0)
-                .put("boss", kills != null && week().equals(kills.optString("week")) && kills.optInt(boss()) > 0);
+                .put("boss", kills != null && week().equals(kills.optString("week")) && kills.optInt(boss()) > 0)
+                .put("title", h.optString("title")).put("tower", h.optJSONObject("tower") != null && week().equals(h.getJSONObject("tower").optString("week")) ? h.getJSONObject("tower").optInt("best") : 0);
     }
 }

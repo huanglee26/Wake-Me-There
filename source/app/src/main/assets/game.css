@@ -789,3 +789,24 @@ body.calm #groundtag{display:block;position:fixed;left:16px;top:calc(env(safe-ar
   font-family:KMini,monospace;font-size:12px;color:#fff1d2;background:#3e2612cc;border:2px solid #6d4b27;padding:3px 8px;pointer-events:none;white-space:nowrap}
 body.adventure.night #map{filter:brightness(.62) saturate(.8) hue-rotate(200deg) contrast(1.05)}
 body #game .gcard.evo .gbig{margin-top:8px}
+/* ---------- v0.19: life ---------- */
+#wxtag{display:none}
+body.calm #wxtag:not([hidden]){display:block;position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 136px);z-index:1200;
+  font-family:KMini,monospace;font-size:12px;color:#fff1d2;background:#1e3a5acc;border:2px solid #4a6a8a;padding:3px 8px;pointer-events:none;white-space:nowrap}
+.thing.shrine .body{filter:drop-shadow(0 0 8px #ffd23f)}
+.thing.shrine.done .body{filter:grayscale(.7) opacity(.7)}
+.seasontrack{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
+.stier{min-height:64px;padding:4px 2px;border:2px solid #b98a52;background:#f3e2bb;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:#3e2612}
+.stier b{font-family:KMini,monospace;font-weight:400;font-size:14px}
+.stier small{font-size:9px;line-height:1.15;text-align:center;color:#6e4a2a}
+.stier.can{background:#ffe27a;border-color:#a06a00;animation:glowb 1.2s ease-in-out infinite}
+.stier.got{background:#cfe9c6;border-color:#3f7a3a;opacity:.75}
+.passport{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.stamp{border:3px double #7a2620;color:#7a2620;padding:6px 4px;text-align:center;transform:rotate(-3deg);background:#fff6e0}
+.stamp:nth-child(2n){transform:rotate(2deg);border-color:#1e4a7a;color:#1e4a7a}
+.stamp b{display:block;font-family:KMini,monospace;font-weight:400;font-size:12px}
+.stamp small{font-size:10px}
+body #game .seg.titles{flex-wrap:wrap}
+.foe.warded .em{filter:drop-shadow(0 0 10px #8ec8ff) drop-shadow(0 0 4px #fff)}
+/* the command panel keeps one height in every menu, so the battle above does not jump when you pick a skill or a target */
+@media (orientation:portrait){body #cmds{min-height:282px;align-content:start}}

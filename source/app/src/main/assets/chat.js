@@ -35,7 +35,7 @@ function chBadge() {
   var n = Object.keys(CH.unread).length;
   document.querySelectorAll("#palbtn .chatdot, #tbpal .chatdot, #advpal .chatdot").forEach(function (d) { d.hidden = !n; });
 }
-setInterval(chPings, 15000);
+setInterval(function () { if (!document.hidden) chPings(); }, 30000);
 setTimeout(chPings, 4000);
 
 // ---------- the chat screen ----------
@@ -57,7 +57,7 @@ function chatOpen(f) {
   box.hidden = false;
   delete CH.unread[f.uid]; chBadge();
   lvMe(function (me) { CH.me = me; chatLoad(); });
-  clearInterval(CH.poll); CH.poll = setInterval(chatLoad, 3000);
+  clearInterval(CH.poll); CH.poll = setInterval(function () { if (!document.hidden) chatLoad(); }, 5000);
   setTimeout(function () { $("chatin").focus(); }, 200);
 }
 function chatClose() {

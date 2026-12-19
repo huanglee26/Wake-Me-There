@@ -148,6 +148,7 @@ final class Wallet {
             if (secs >= 0 && secs <= 15) goal(c, "fast");
             int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
             if (h >= 22 || h < 4) goal(c, "night");
+            Hero.tripArrived(c, name, metres); // the adventure: roads, streaks and season XP
         }
         if (metres < 200 && !arrived) return; // a trip that never went anywhere is not worth a line
         try {

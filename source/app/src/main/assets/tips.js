@@ -16,17 +16,19 @@ function skillLong(x) {
   String(x.type || "").split(",").forEach(function (t) { if (t && EL_NAME[t]) tags.push({t: EL_NAME[t], c: EL_COL[t]}); });
   tags.push({t: x.sp + " SP"});
   var pct = function (p) { return Math.round(p * 100) + "%"; };
+  var boosted = function (p) { return [1, 2, 3].map(function (b) { return Math.round(p * (1 + b * .7) * 100) + "%"; }).join(" / "); };
   if (x.kind === "hit" || x.kind === "magic") {
     lines.push("Hits " + to + (x.hits ? " " + x.hits + " times" : "") + " for " + pct(x.pow || 1) + " of your " + (x.kind === "magic" ? "magic" : "attack") + (x.hits ? " each" : "") + ".");
+    lines.push("Boosted with 1 / 2 / 3 BP: " + boosted(x.pow || 1) + (x.hits ? " each hit" : "") + ".");
     if (x.kind === "magic" && x.type && EL_NAME[x.type.split(",")[0]]) lines.push("Strong against foes weak to " + x.type.split(",").map(function (t) { return EL_NAME[t]; }).join(" and ") + ".");
-  } else if (x.kind === "heal") lines.push("Heals " + to + " for about " + pct(x.pow || 1) + " of your magic.");
-  else if (x.kind === "buff") lines.push("Raises the " + (STAT_NAME[x.stat] || x.stat) + " of " + to + " by " + pct((x.pow || 1) - 1) + " for a few turns.");
+  } else if (x.kind === "heal") { lines.push("Heals " + to + " for " + pct((x.pow || 1) * 2.2) + " of your magic, plus 10."); lines.push("Boosted with 1 / 2 / 3 BP: " + boosted((x.pow || 1) * 2.2) + " of your magic."); }
+  else if (x.kind === "buff") { lines.push("Raises the " + (STAT_NAME[x.stat] || x.stat) + " of " + to + " by " + pct((x.pow || 1) - 1) + " for 3 turns."); lines.push("Boosted with 1 / 2 / 3 BP: lasts 4 / 5 / 6 turns."); }
   else if (x.kind === "steal") lines.push("A light hit on " + to + " that also takes some of its coins.");
   else if (x.kind === "revive") lines.push("Brings a fallen ally back with some HP.");
   else if (x.kind === "cure") lines.push("Clears bad effects from " + to + ".");
-  else if (x.kind === "status") lines.push("Does no damage but tries to affect " + to + ".");
-  if (x.st) lines.push((x.ch >= 1 ? "Always" : pct(x.ch || .3) + " chance:") + " the target " + (ST_DO[x.st] || "is hit by " + x.st) + " (" + (STATUS[x.st] ? STATUS[x.st].name : x.st) + ").");
-  if (x.drain) lines.push("You heal for part of the damage.");
+  else if (x.kind === "status") { lines.push("Does no damage but tries to affect " + to + "."); lines.push("Boosting makes its effect stronger: ×1.7 / ×2.4 / ×3.1 power."); }
+  if (x.st) lines.push((x.ch >= 1 ? "Always" : pct(x.ch || .3) + " chance:") + " the target " + (ST_DO[x.st] || "is hit by " + x.st) + " (" + (STATUS[x.st] ? STATUS[x.st].name : x.st) + ") for " + ((window.STATUS_TURNS || {})[x.st] || 2) + " turn" + (((window.STATUS_TURNS || {})[x.st] || 2) > 1 ? "s" : "") + ".");
+  if (x.drain) lines.push("You heal for half the damage you deal.");
   if (x.poison) lines.push("Poisons what it hits.");
   if (x.brk) lines.push("Breaks " + x.brk + " shield point" + (x.brk > 1 ? "s" : "") + ": a broken foe takes more damage.");
   if (x.reveal) lines.push("Shows the foe's weaknesses.");

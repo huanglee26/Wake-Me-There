@@ -231,10 +231,11 @@ export function sharpMap(box, start, on, opt = {}) {
   map.on("styleimagemissing", e => { if (e.id.startsWith("i-") && !map.hasImage(e.id)) badge(map, e.id, theme); });
   let line = null, pals = [];
   const things = {};
+  let poisOn = true;
   const drawRoute = () => { if (ready) map.getSource("route").setData(line || {type: "FeatureCollection", features: []}); };
   map.on("load", () => { ready = true; draw(); drawRoute(); if (on.ready) on.ready(); });
   map.on("click", e => {
-    const hit = map.queryRenderedFeatures(e.point, {layers: ["poi-icon"]})[0];
+    const hit = poisOn && map.queryRenderedFeatures(e.point, {layers: ["poi-icon"]})[0];
     if (hit && on.poi) {
       const g = hit.geometry.coordinates;
       return on.poi({name: hit.properties.name || POI[poiGroup(hit.properties["class"])].name, cls: hit.properties["class"], lat: g[1], lon: g[0]});
@@ -279,6 +280,9 @@ export function sharpMap(box, start, on, opt = {}) {
       line = coords && coords.length > 1 ? {type: "Feature", properties: {straight: !!straight}, geometry: {type: "LineString", coordinates: coords}} : null;
       drawRoute();
     },
+    /** Shows or hides the round place icons (hidden while exploring: shops and monsters take their place). */
+    // faded out rather than removed, so the shops can still be found in the same map data
+    pois: on => { poisOn = on; try { if (map.getLayer("poi-icon")) { map.setPaintProperty("poi-icon", "icon-opacity", on ? 1 : 0); map.setPaintProperty("poi-icon", "text-opacity", on ? 1 : 0); } } catch (e) {} },
     /** Game things on the map: [{id, lat, lon, make()}]. Moves the ones already there, so they can walk. */
     things: (list, tap) => {
       const seen = {};

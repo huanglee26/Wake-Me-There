@@ -23,6 +23,7 @@ function worldOn() {
   $("ghud").hidden = false;
   if (G.st && G.st.roam) WD.roam = {lat: G.st.roam.lat, lon: G.st.roam.lon};
   hudDraw(); joyMake();
+  if (map && map.pois) map.pois(false);
   worldLoad(true);
   setTimeout(dailyCheck, 600);
   if (!WD.timer) WD.timer = setInterval(worldTick, 250);
@@ -36,6 +37,7 @@ function worldOff() {
   $("ghud").hidden = true; $("gpop").hidden = true; if ($("joy")) $("joy").hidden = true;
   clearInterval(WD.timer); WD.timer = 0;
   if (map && map.things) map.things([]);
+  if (map && map.pois) map.pois(true);
 }
 function worldLoad(force) {
   var o = worldOrigin();
@@ -61,8 +63,13 @@ function findShops(o) {
     seen[key] = 1;
     out.push({id: "shop:" + key, sells: kind[1], icon: kind[2], title: kind[3], name: p.name, lat: p.lat, lon: p.lon, d: d});
   });
-  var pick = [];
-  ["arms", "tomes", "items"].forEach(function (k) { pick = pick.concat(out.filter(function (s) { return s.sells === k; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3)); });
+  // the nearest first; at most 2 of each kind, and never two shops close together, so their signs do not pile up
+  var pick = [], per = {};
+  out.sort(function (a, b) { return a.d - b.d; }).forEach(function (s) {
+    if ((per[s.sells] || 0) >= 2) return;
+    if (pick.some(function (q) { return metresApart(q, s) < 220; })) return;
+    per[s.sells] = (per[s.sells] || 0) + 1; pick.push(s);
+  });
   return pick;
 }
 function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
@@ -83,6 +90,7 @@ function worldTick() {
   if (!WD.on || !map || !map.things) return;
   WD.tick++;
   if (WD.tick % 40 === 0) worldLoad(false);
+  if (WD.tick % 8 === 1 && map.pois) map.pois(false); // also after the map reloads (a new look)
   // calm: no search bar or stop card while you explore (a trip still shows)
   document.body.classList.toggle("calm", !(st && st.trip) && $("pick").hidden);
   // things shrink as you zoom out, and monsters hide when far out
@@ -116,10 +124,7 @@ function worldTap(id) {
   var s = (w.spawns || []).filter(function (x) { return x.sid === id; })[0];
   if (s) {
     var p = wander(s, Date.now()), d = Math.round(metresApart(o, p)), m = gcat().monsters[s.id];
-    if (typeof fogClear0 === "function" && !fogClear0(p.lat, p.lon)) {
-      var sh0 = monsterCanvas(s.id, 0); sh0.style.filter = "brightness(0) opacity(.6)";
-      row(sh0, "Something in the fog", d + " m away. Walk or ride closer to clear the fog and see what it is");
-    } else monsterPreview(box, s, m, d);
+    monsterPreview(box, s, m, d);
     go(d <= 110 ? "Fight" : "Walk closer (" + d + " m)", function () { if (d > 110) return toast("Walk within about 100 m"); card.hidden = true; encounter({how: "spawn", sid: s.sid}); });
   } else if (id === "lair") {
     var dl = Math.round(metresApart(o, w.lair)), bm = gcat().monsters[w.lair.boss];
@@ -175,7 +180,7 @@ function hudDraw() {
   who.append(srwCanvas(srwOf(me.look, me.job), "down", 40), el("span", "", "Lv " + G.st.level));
   who.onclick = function () { G.tab = "hero"; gameOpen("hero"); };
   h.append(who);
-  var b = function (icon, label, fn, n) { var x = btn("", fn); x.append(icon); x.setAttribute("aria-label", label); if (n != null) x.append(el("i", "n", String(n))); h.append(x); };
+  var b = function (icon, label, fn, n) { var x = btn("", fn); x.append(icon); x.setAttribute("aria-label", label); if (n > 0) x.append(el("i", "n", String(n))); else if (n === 0) x.classList.add("none"); h.append(x); };
   b(rico("bag", 26) || ico("bag", 24), "Bag", function () { G.tab = "bag"; gameOpen("bag"); });
   b(ico("scroll", 24), "Guild", function () { G.tab = "guild"; gameOpen("guild"); });
   b(rico("i_lure", 26) || ico("lure", 24), "Monster Lure", lureCard, (me.items || {}).i_lure || 0);

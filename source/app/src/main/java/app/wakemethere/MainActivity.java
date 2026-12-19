@@ -39,7 +39,7 @@ import org.json.JSONObject;
 
 /** The map screen. The page itself is in assets/index.html; this class gives it the phone's abilities. */
 public class MainActivity extends Activity implements LocationListener {
-    static final String VERSION = "0.14.2";
+    static final String VERSION = "0.15";
     private static final int ASK_ALL = 1, PICK_SOUND = 2, ASK_CAMERA = 3;
     private android.webkit.PermissionRequest camAsk;
     private android.webkit.ValueCallback<Uri[]> pick;
@@ -253,8 +253,6 @@ public class MainActivity extends Activity implements LocationListener {
         /** The catalog: jobs, skills, shop and monsters. */
         @JavascriptInterface public String gameCatalog() { return Hero.catalog().toString(); }
 
-        /** Fog of war: the cells cleared so far, and cells the page cleared (pad walking, spirit journeys). */
-        @JavascriptInterface public String fog(String add) { Fog.merge(MainActivity.this, add); return Fog.cells(MainActivity.this); }
 
         /** Daily, weekly and monthly quests. */
         @JavascriptInterface public String quests() {
@@ -649,7 +647,6 @@ public class MainActivity extends Activity implements LocationListener {
         if (here != null && l.getAccuracy() > 2 * here.getAccuracy() + 20
                 && l.getElapsedRealtimeNanos() - here.getElapsedRealtimeNanos() < 15_000_000_000L) return;
         here = l;
-        Fog.add(this, l); // walking or riding with the app open clears the fog
     }
 
     @Override public void onStatusChanged(String p, int s, Bundle b) {}

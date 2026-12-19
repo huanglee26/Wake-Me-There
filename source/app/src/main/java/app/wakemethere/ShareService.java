@@ -67,7 +67,6 @@ public final class ShareService extends Service implements LocationListener {
 
     @Override public void onLocationChanged(Location l) {
         last = l;
-        Fog.add(this, l);
         if (TripService.live == null) Social.get(this).located(l, false, null); // a trip sends its own, sharper positions
     }
 

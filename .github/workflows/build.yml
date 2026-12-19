@@ -36,7 +36,7 @@ jobs:
           fi
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.11.1 }
-      - run: gradle assembleRelease
+      - run: gradle assembleRelease assembleBeta
         env:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
       - name: Remove the key
@@ -46,3 +46,7 @@ jobs:
         with:
           name: WakeMeThere
           path: source/app/build/outputs/apk/release/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WakeMeTest
+          path: source/app/build/outputs/apk/beta/*.apk

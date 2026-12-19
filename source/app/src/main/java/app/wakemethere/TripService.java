@@ -257,7 +257,6 @@ public class TripService extends Service implements LocationListener {
         if (compass != null) compass.place(l.getLatitude(), l.getLongitude());
         miniState();
         try {
-            Fog.add(this, l);
             Social.get(this).located(l, true, trip == null ? "" : trip.optString("name"));
         } catch (RuntimeException ignored) { // friends must never stop the alarm
         }

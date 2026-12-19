@@ -83,7 +83,7 @@ function bagTab(b, st) {
   var h = st.hero, shop = gcat().shop, list = [];
   Object.keys(h.items || {}).forEach(function (id) { if (h.items[id] > 0 && shop[id]) list.push({id: id, n: h.items[id], it: shop[id]}); });
   (h.owned || []).forEach(function (id) { if (shop[id]) list.push({id: id, n: 1, it: shop[id], gear: true}); });
-  var seg = el("div", "seg");
+  var seg = el("div", "seg cats");
   [["all", "All"], ["heal", "Healing"], ["battle", "Battle"], ["spirit", "Spirit"], ["mat", "Materials"], ["gear", "Gear"]].forEach(function (c) {
     var x = btn(c[1], function () { BAG.cat = c[0]; gameDraw(); }); x.setAttribute("aria-pressed", BAG.cat === c[0]); seg.append(x);
   });

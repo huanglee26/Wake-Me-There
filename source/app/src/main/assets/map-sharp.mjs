@@ -282,7 +282,7 @@ export function sharpMap(box, start, on, opt = {}) {
     },
     /** Shows or hides the round place icons (hidden while exploring: shops and monsters take their place). */
     // faded out rather than removed, so the shops can still be found in the same map data
-    pois: on => { poisOn = on; try { if (map.getLayer("poi-icon")) { map.setPaintProperty("poi-icon", "icon-opacity", on ? 1 : 0); map.setPaintProperty("poi-icon", "text-opacity", on ? 1 : 0); } } catch (e) {} },
+    poiFade: on => { poisOn = on; try { if (map.getLayer("poi-icon")) { map.setPaintProperty("poi-icon", "icon-opacity", on ? 1 : 0); map.setPaintProperty("poi-icon", "text-opacity", on ? 1 : 0); } } catch (e) {} },
     /** Game things on the map: [{id, lat, lon, make()}]. Moves the ones already there, so they can walk. */
     things: (list, tap) => {
       const seen = {};

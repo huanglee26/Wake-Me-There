@@ -22,9 +22,10 @@ function worldOn() {
   document.body.classList.add("adventure");
   $("ghud").hidden = false;
   if (G.st && G.st.roam) WD.roam = {lat: G.st.roam.lat, lon: G.st.roam.lon};
-  hudDraw(); joyMake();
-  if (map && map.pois) map.pois(false);
-  worldLoad(true);
+  document.body.classList.toggle("calm", !(st && st.trip) && $("pick").hidden);
+  try { hudDraw(); joyMake(); } catch (e) { console.error(e); }
+  try { if (map && map.poiFade) map.poiFade(false); } catch (e) {}
+  try { worldLoad(true); } catch (e) { console.error(e); }
   setTimeout(dailyCheck, 600);
   if (!WD.timer) WD.timer = setInterval(worldTick, 250);
   var o = worldOrigin();
@@ -37,7 +38,7 @@ function worldOff() {
   $("ghud").hidden = true; $("gpop").hidden = true; if ($("joy")) $("joy").hidden = true;
   clearInterval(WD.timer); WD.timer = 0;
   if (map && map.things) map.things([]);
-  if (map && map.pois) map.pois(true);
+  if (map && map.poiFade) map.poiFade(true);
 }
 function worldLoad(force) {
   var o = worldOrigin();
@@ -87,12 +88,16 @@ function thingEl(cls, child, label) {
   return d;
 }
 function worldTick() {
-  if (!WD.on || !map || !map.things) return;
+  if (!WD.on) return;
+  // calm: no search bar or stop card while you explore (a trip still shows). Set first, so nothing below can stop it
+  document.body.classList.toggle("calm", !(st && st.trip) && $("pick").hidden);
+  if (!map || !map.things) return;
+  try { worldTick2(); } catch (e) { if (!WD.err) { WD.err = 1; console.error("worldTick", e); } }
+}
+function worldTick2() {
   WD.tick++;
   if (WD.tick % 40 === 0) worldLoad(false);
-  if (WD.tick % 8 === 1 && map.pois) map.pois(false); // also after the map reloads (a new look)
-  // calm: no search bar or stop card while you explore (a trip still shows)
-  document.body.classList.toggle("calm", !(st && st.trip) && $("pick").hidden);
+  if (WD.tick % 8 === 1 && map.poiFade) map.poiFade(false); // also after the map reloads (a new look)
   // things shrink as you zoom out, and monsters hide when far out
   var z = map.zoom ? map.zoom() : 17, tz = Math.max(.35, Math.min(1, (z - 14) / 3));
   document.body.style.setProperty("--tz", tz.toFixed(2)); document.body.classList.toggle("tzsmall", tz < .6);

@@ -539,3 +539,13 @@ button,.tile,.gprow,[role=button]{transition:transform .07s ease-out,filter .07s
 button.pressed,.tile.pressed,.gprow.pressed,[role=button].pressed{transform:translateY(2px) scale(.96);filter:brightness(.82)}
 button[disabled].pressed{transform:none;filter:none}
 .thing.pressed .body{filter:brightness(1.35) drop-shadow(0 0 6px #fff8)}
+/* exploring during a trip (the search bar and trip card stay): the bar sits below the search bar, the sword beside it */
+body.adventure:not(.calm) #ghud{top:122px;right:90px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+body.adventure:not(.calm) #ghud::-webkit-scrollbar{display:none}
+body.adventure:not(.calm) #advfab{top:124px}
+body.adventure:not(.calm) #joy{top:226px;bottom:auto}
+@media(min-aspect-ratio:1/1){
+  /* landscape: everything stays over the map, not over the side card */
+  body.adventure:not(.calm) #ghud{left:calc(min(44%, 420px) + 12px)}
+  body.adventure:not(.calm) #joy{left:calc(min(44%, 420px) + 18px);top:auto;bottom:44px}
+}

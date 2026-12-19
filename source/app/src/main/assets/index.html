@@ -383,6 +383,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 input.txt{display:block;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:14px;background:var(--fill);color:inherit;font:inherit;padding:0 16px;-webkit-user-select:text;user-select:text}
 input.txt::placeholder{color:var(--soft)}
 .field{display:block;padding:12px 0 0}
+#chat{position:fixed;inset:0;z-index:6500;background:var(--card);color:var(--ink);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#chat header{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--line)}
+#chat header h1{font-size:19px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chat .face{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--ink);font-weight:800}
+#chatlog{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+#chatlog .empty{color:var(--soft);text-align:center;margin:auto 20px}
+.chatday{align-self:center;font-size:12px;color:var(--soft);margin:8px 0 2px}
+.bub{max-width:78%;align-self:flex-start;background:var(--fill);color:var(--ink);padding:8px 12px;border-radius:18px 18px 18px 6px;word-wrap:break-word;white-space:pre-wrap}
+.bub.mine{align-self:flex-end;background:var(--amber);color:var(--on,#14171c);border-radius:18px 18px 6px 18px}
+.bub small{display:block;font-size:11px;opacity:.75;margin-top:2px;text-align:right}
+.bub.pending{opacity:.6}
+#chatform{display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid var(--line)}
+#chatform .txt{flex:1;min-height:48px;margin:0}
+#chatform .big{width:auto;padding:0 20px;min-height:48px;margin:0}
+.chatdot{position:absolute;bottom:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#2fae68;border:2px solid var(--card)}
+.acts .new{box-shadow:0 0 0 3px #2fae68}
 #updcard{padding:6px 0 12px}
 #updcard #ver{margin:0;font-weight:700;font-size:17px}
 #updcard #updnote{margin:4px 0 10px}
@@ -409,14 +425,14 @@ body{flex-direction:row-reverse}
 <div id="map"><div id="fx"></div><div id="edge" hidden><svg width="56" height="56" viewBox="0 0 56 56"><path id="edgearrow" d="M28 4l10 14H18z"/></svg><b></b></div></div>
 
 <button id="advfab" aria-label="Adventure: explore on the map" data-ico="sword2"><span class="badge" hidden></span></button>
-<div id="advside"><button id="advpal" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span></button><button id="advset" aria-label="Settings" data-ico="gear"></button></div>
+<div id="advside"><button id="advpal" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span><span class="chatdot" hidden></span></button><button id="advset" aria-label="Settings" data-ico="gear"></button></div>
 <div id="top">
   <form id="bar">
     <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Where do you get off?" aria-label="Search for your stop">
     <button type="button" class="ic" id="clear" aria-label="Clear" hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <button type="submit" class="ic" aria-label="Search"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button type="button" class="ic" id="gamebtn" aria-label="Adventure" data-ico="sword2"><span class="badge" hidden></span></button>
-    <button type="button" class="ic" id="palbtn" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span></button>
+    <button type="button" class="ic" id="palbtn" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span><span class="chatdot" hidden></span></button>
     <button type="button" class="ic" id="gear" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
   </form>
   <div id="list" hidden></div>
@@ -519,7 +535,7 @@ body{flex-direction:row-reverse}
 <div id="tripbar" hidden>
   <button id="tbset" aria-label="Settings" data-ico="gear"></button>
   <button id="tbgame" aria-label="Adventure" data-ico="sword2"><span class="badge" hidden></span></button>
-  <button id="tbpal" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span></button>
+  <button id="tbpal" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span><span class="chatdot" hidden></span></button>
   <button id="tbshop" aria-label="Coins and shop" data-ico="coin"></button>
   <button id="tbfull" aria-label="Full screen" data-ico="full"></button>
 </div>
@@ -1050,6 +1066,7 @@ var App = {
     if (App.told !== what) { App.told = what; setTimeout(function () { Phone.fix("voice"); }, 3500); }
   },
   back: function () {
+    if ($("chat") && !$("chat").hidden) { chatClose(); return; }
     if (typeof gameBack === "function" && gameBack()) return;
     if (popNow) popLater();
     else if (!$("seepic").hidden) $("seepic").hidden = true;
@@ -1531,16 +1548,18 @@ $("tbshop").onclick = openShop;
 $("tbfull").onclick = function () { full = !full; write("full", full); fullNow(); };
 
 // ---------- friends ----------
-var FR = read("frLast", {}), frJobs = {}, frJob = 0, frBusy = false, qto = null, qplace = null, picking = false, palShown = {};
+var FR = read("frLast", {}), frJobs = {}, frQuiet = {}, frJob = 0, frBusy = false, qto = null, qplace = null, picking = false, palShown = {};
 function friends(action, args, then) {
   var id = ++frJob;
   frJobs[id] = then || function () {};
+  if (args && args.quiet) frQuiet[id] = true; // background checks: no error toasts
   try { Phone.friends(id, action, args ? JSON.stringify(args) : ""); } catch (e) { delete frJobs[id]; }
 }
 App.friendsDone = function (id, r) {
   var then = frJobs[id]; delete frJobs[id];
+  var quiet = frQuiet[id]; delete frQuiet[id];
   if (r && !r.error && r.ready !== undefined) { FR = r; write("frLast", r); drawPals(); frBadge(); if (!$("friends").hidden) frDraw(); popCheck(); }
-  if (r && r.error) toast({denied: "The friends server said no. Its rules may not be set up yet.", offline: "No internet. Try again in a moment."}[r.error] || r.error);
+  if (r && r.error && !quiet) toast({denied: "The friends server said no. Its rules may not be set up yet.", offline: "No internet. Try again in a moment."}[r.error] || r.error);
   if (then) then(r || {});
 };
 App.openFriends = function (tab) { if (typeof tab === "string") qbTab = tab; questsLoad(); $("friends").hidden = false; frDraw(); friends("state"); };
@@ -1645,6 +1664,7 @@ function frDraw() {
     t.append(el("b", "", (f.name || "Friend") + (f.level ? "  ·  Lv " + f.level : "")), el("small", "", where));
     who.append(el("div", "face" + (l && l.trip ? " trip" : ""), initial(f.name)), t);
     if (l) a.append(btn("Show", function () { App.back(); if (map) map.go(l.lat, l.lon, 15); }));
+    if (!f.waiting && typeof chatOpen === "function") { var cb = btn(window.CH && CH.unread[f.uid] ? "Chat · new" : "Chat", function () { chatOpen(f); }, true); if (window.CH && CH.unread[f.uid]) cb.className = "yes new"; a.append(cb); }
     if (!f.waiting) a.append(btn("Give a quest", function () { questForm(f); }, true));
     var rm = btn("Remove", function () {
       if (rm.dataset.sure) friends("remove", {uid: f.uid}); else { rm.dataset.sure = 1; rm.textContent = "Tap again to remove"; }
@@ -1948,6 +1968,7 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
 <script src="live.js"></script>
 <script src="dungeon.js"></script>
 <script src="tips.js"></script>
+<script src="chat.js"></script>
 <script>
 // the adventure button, with how many encounters are waiting
 function gameBadge() {

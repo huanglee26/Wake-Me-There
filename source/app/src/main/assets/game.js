@@ -758,20 +758,47 @@ function bdraw() {
   $("bturn").textContent = "Round " + B.round;
   cmds();
 }
+/** Drag a battle button upward to boost it: every 34 px is one more BP, shown on the button. Letting go uses it. */
+function dragBoost(b, u, use) {
+  b.classList.add("boostable");
+  b.addEventListener("pointerdown", function (e) {
+    var y0 = e.clientY, lvl = 0, dragged = false, max = Math.min(3, u.bp);
+    var tag = el("i", "bstag"); b.append(tag);
+    try { b.setPointerCapture(e.pointerId); } catch (x) {}
+    var move = function (m) {
+      var dy = y0 - m.clientY;
+      if (dy > 14) dragged = true;
+      var n = Math.max(0, Math.min(max, Math.floor((dy - 10) / 34) + (dy > 10 ? 1 : 0)));
+      if (n !== lvl) { lvl = n; try { navigator.vibrate && navigator.vibrate(15 + n * 10); } catch (x) {} }
+      tag.textContent = dragged ? (max ? "Boost " + lvl + (lvl === max ? " · max" : "") : "No BP") : "";
+      b.dataset.boost = lvl; b.classList.toggle("boosting", dragged); b.style.setProperty("--lift", Math.min(40, Math.max(0, dy) / 3) + "px");
+    };
+    var up = function () {
+      b.removeEventListener("pointermove", move); b.removeEventListener("pointerup", up); b.removeEventListener("pointercancel", cancel);
+      tag.remove(); b.classList.remove("boosting"); b.style.removeProperty("--lift");
+      if (!dragged) return; // a plain tap: the button's own click does it, without a boost
+      var eat = function (c) { c.stopImmediatePropagation(); c.preventDefault(); }; b.addEventListener("click", eat, {capture: true, once: true}); setTimeout(function () { b.removeEventListener("click", eat, true); }, 400);
+      B.boost = lvl; use();
+    };
+    var cancel = function () { dragged = false; up(); };
+    b.addEventListener("pointermove", move); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", cancel);
+  });
+}
 function cmds() {
   var c = $("cmds"), u = B.now, sk = gcat().skills, shop = gcat().shop;
   c.replaceChildren();
   if (!u || u.side !== "hero" || !B.menu || B.over) return;
   var add = function (label, fn, cls, off) { var b = btn(typeof label === "string" ? label : "", fn); if (typeof label !== "string") b.append(label); if (cls) b.className = cls; if (off) b.disabled = true; c.append(b); return b; };
+  // boosting, as in Octopath Traveler: drag Attack or a skill upward; each step spends one more BP (up to 3)
   var boostRow = function () {
     var r = el("div", "boost");
-    r.append(btn("−", function () { B.boost = Math.max(0, B.boost - 1); bdraw(); }), el("b", "", "Boost " + B.boost + "  (BP " + u.bp + ")"),
-      btn("+", function () { B.boost = Math.min(3, u.bp, B.boost + 1); bdraw(); }));
+    var pips = el("span", "bpips"); for (var i = 0; i < 5; i++) pips.append(el("i", i < u.bp ? "on" : ""));
+    r.append(el("b", "", "BP"), pips, el("small", "", u.bp ? "Drag Attack or a skill up to boost" : "Defend or wait a turn to gain BP"));
     c.append(r);
   };
   if (B.menu === "main") {
     boostRow();
-    add(icoText("sword2", "Attack"), function () { heroCmd("attack"); }, "go");
+    dragBoost(add(icoText("sword2", "Attack"), function () { B.boost = 0; heroCmd("attack"); }, "go"), u, function () { heroCmd("attack"); });
     add(icoText("star", "Skills"), function () { heroCmd("skills"); });
     add(icoText("potion", "Items"), function () { heroCmd("items"); }, null, !itemsLeft().length);
     add(icoText("shield", "Defend"), function () { heroCmd("defend"); });
@@ -788,8 +815,9 @@ function cmds() {
       var x = skillOf(id);
       var cant = x.sp > u.sp ? "Not enough SP (" + u.sp + " / " + x.sp + ")" : x.kind === "revive" && !B.party.some(function (p) { return p.hp <= 0; }) ? "No one has fallen" : "";
       // not disabled, so it can still be held to read; a tap says why it cannot be used
-      var sb = add(icoText(skillIco(x), x.name + " · " + x.sp), function () { if (cant) return toast(cant); bChoose(x); }, cant ? "nosp" : null);
+      var sb = add(icoText(skillIco(x), x.name + " · " + x.sp), function () { if (cant) return toast(cant); B.boost = 0; bChoose(x); }, cant ? "nosp" : null);
       if (typeof holdTip === "function") holdTip(sb, function () { return x; });
+      if (!cant) dragBoost(sb, u, function () { bChoose(x); });
     });
     var hh = el("p", "hold-hint", "Hold a skill to see what it does"); hh.style.gridColumn = "1/-1"; c.append(hh);
     add("Back", function () { heroCmd("back"); }, "wide");

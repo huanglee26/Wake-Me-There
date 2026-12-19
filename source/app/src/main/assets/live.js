@@ -6,8 +6,8 @@ var LV = {me: "", rid: "", room: null, st: null, host: false, kind: "", timer: 0
 var LIVE_NEAR = 150, LIVE_PLAYERS = 4;
 
 /** One read or write on the friend server. cb(data, ok). */
-function lvNet(op, path, data, cb) {
-  friends("live", {op: op, path: path, data: data === undefined ? null : data}, function (r) {
+function lvNet(op, path, data, cb, quiet) {
+  friends("live", {op: op, path: path, data: data === undefined ? null : data, quiet: !!quiet}, function (r) {
     if (r && r.me) LV.me = r.me;
     if (cb) cb(r && r.ok ? r.data : null, !!(r && r.ok));
   });
@@ -434,6 +434,7 @@ function lvFriendCard(f, o) {
     var tr = btn("Trade", function () { card.hidden = true; lvInvite("trade", [f], {what: "a trade"}); }); tr.className = "gbig"; box.append(tr);
     box.append(el("p", "sub", "To fight monsters together, tap a monster while " + (f.name || "they") + " is near you."));
   } else box.append(el("p", "sub", f.adv.here ? "They need to open Adventure to duel or team up." : "Walk within " + LIVE_NEAR + " m to duel or team up."));
+  if (typeof chatOpen === "function" && f.uid) { var ch = btn("Chat", function () { card.hidden = true; chatOpen((FR.friends || []).filter(function (x) { return x.uid === f.uid; })[0] || f); }); ch.className = "plain"; box.append(ch); }
   var x = btn("Close", function () { card.hidden = true; }); x.className = "plain"; box.append(x);
   card.hidden = false;
 }

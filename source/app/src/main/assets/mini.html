@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* The floating minimap. The window is 176 by 208 points. */
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;font:700 13px/1.2 system-ui,Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#disc{position:absolute;left:12px;top:12px;width:152px;height:152px;border-radius:50%;overflow:hidden;background:#dfe5e8;box-shadow:0 0 0 4px #fff,0 3px 12px #0008}
+#map,#radar{position:absolute;inset:0}
+#radar{display:block;width:100%;height:100%}
+#rim{position:absolute;left:12px;top:12px;width:152px;height:152px;pointer-events:none}
+#pill{position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:4px 12px;border-radius:12px;background:#0b0d10;color:#ffb300;font-size:17px;white-space:nowrap;box-shadow:0 2px 6px #0007}
+#pill small{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;text-align:center}
+#zoom{position:absolute;right:16px;top:16px;font-size:10px;padding:2px 6px;border-radius:8px;background:#000a;color:#fff;opacity:0;transition:opacity .3s}
+#zoom.on{opacity:1}
+#osm{position:absolute;left:50%;top:138px;transform:translateX(-50%);font-size:7px;font-weight:600;color:#0009;background:#fff9;border-radius:4px;padding:0 3px;white-space:nowrap}
+.mark svg{display:block;filter:drop-shadow(0 1px 2px #0006)}
+.myicon{display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 1px 5px #0008}
+.myicon.px{image-rendering:pixelated}
+.me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 5px #0007}
+.pinsvg{fill:#14171c;stroke:#fff;stroke-width:1.5;width:30px;height:36px}.pinsvg circle{fill:#ffb300;stroke:none}
+.pixelated canvas{image-rendering:pixelated}
+.ringing #disc{animation:pulse .8s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 6px #ffb300,0 0 24px #ffb300}}
+body[data-theme=fantasy] #disc{background:#ead7a4;box-shadow:0 0 0 3px #e3c46f,0 0 0 6px #5b3b1e,0 3px 12px #0008}
+body[data-theme=fantasy] #pill{background:#f1e2b8;color:#8b1e1e;border:2px solid #5b3b1e;font-family:"Cinzel Bold",serif}
+body[data-theme=pixel] #disc{border-radius:0;background:#88c070;box-shadow:0 0 0 4px #f8f8f8,0 0 0 8px #202020}
+body[data-theme=pixel] #pill{border-radius:0;background:#f8f8f8;color:#202020;border:3px solid #202020;font:400 12px/1.4 Pixel,monospace}
+body[data-theme=pixel] #pill small{font-size:7px}
+body[data-theme=blueprint] #disc{background:#1d4e89;box-shadow:0 0 0 3px #cfe3ff,0 3px 12px #0008}
+body[data-theme=blueprint] #pill{background:#173f70;color:#ffd166;border:1.5px dashed #cfe3ff;font-family:"Rajdhani Bold",sans-serif;font-size:19px}
+body[data-theme=xmas] #disc{background:#f4f7fb;box-shadow:0 0 0 4px #d62839,0 0 0 7px #fff,0 0 0 9px #1e8f4e,0 3px 12px #0008}
+body[data-theme=xmas] #pill{background:#d62839;color:#fff;border:2px solid #ffd166;font-family:"Cinzel Bold",serif}
+body[data-theme=neon] #disc{background:#120b24;box-shadow:0 0 0 2px #ff3fb4,0 0 18px #ff3fb4,0 3px 12px #000a}
+body[data-theme=neon] #pill{background:#0b0616;color:#00e5ff;border:1.5px solid #ff3fb4;font-family:"Rajdhani Bold",sans-serif;font-size:19px;text-shadow:0 0 8px #00e5ff;box-shadow:0 0 12px #ff3fb488}
+body[data-theme=world] #disc{background:#1e2a30;box-shadow:0 0 0 3px #10181c,0 0 0 5px #ffffff40,0 3px 12px #000a}
+body[data-theme=world] #pill{background:#10181c;color:#ffd23f;border:1.5px solid #ffd23f;border-radius:4px;font-family:"Rajdhani Bold",sans-serif;font-size:19px}
+</style>
+</head>
+<body data-theme="normal">
+<div id="disc"><div id="map"></div><canvas id="radar" hidden></canvas><div id="osm">© OpenStreetMap</div></div>
+<svg id="rim" viewBox="0 0 152 152"><g id="arrow" style="display:none"><path id="arrowpath" d="M76 -2l9 13H67z"/></g><g id="north" style="display:none"><circle cx="76" cy="6" r="8" fill="#10181c" stroke="#fff" stroke-width="1.5"/><text x="76" y="10" text-anchor="middle" fill="#fff" font-size="11" font-family="Rajdhani Bold,sans-serif">N</text></g></svg>
+<div id="zoom"></div>
+<div id="pill"><small id="tag"></small><span id="far">…</span></div>
+<script src="themes.js"></script>
+<script>
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var line = null, st = null, map = null, theme = "normal", kind = "", turn = 0, compass = null, compassAt = 0, mz = 15, pinchFrom = 15, zt;
+function metres(m) {
+  if (m < 995) return Math.round(m / 10) * 10 + " m";
+  return m < 9950 ? (m / 1000).toFixed(1).replace(".0", "") + " km" : Math.round(m / 1000) + " km";
+}
+function apart(a, b) {
+  var k = Math.PI / 180, x = Math.sin((b.lat - a.lat) * k / 2), y = Math.sin((b.lon - a.lon) * k / 2);
+  return 12742000 * Math.asin(Math.sqrt(x * x + Math.cos(a.lat * k) * Math.cos(b.lat * k) * y * y));
+}
+function bearing(a, b) {
+  var k = Math.PI / 180, y = Math.sin((b.lon - a.lon) * k) * Math.cos(b.lat * k),
+    x = Math.cos(a.lat * k) * Math.sin(b.lat * k) - Math.sin(a.lat * k) * Math.cos(b.lat * k) * Math.cos((b.lon - a.lon) * k);
+  return (Math.atan2(y, x) / k + 360) % 360;
+}
+
+/** Without the graphics chip: a radar, with the stop as a dot. */
+function radar() {
+  kind = "radar";
+  $("map").hidden = true; $("radar").hidden = false; $("osm").hidden = true;
+  draw();
+}
+function draw() {
+  if (kind !== "radar" || !st) return;
+  var c = $("radar"), px = devicePixelRatio || 2, n = 152 * px, g = c.getContext("2d");
+  c.width = c.height = n; g.setTransform(px, 0, 0, px, 0, 0);
+  var col = {normal: ["#e9edf0", "#b9c2ca", "#ffb300"], fantasy: ["#ead7a4", "#a98559", "#8b1e1e"], pixel: ["#88c070", "#405038", "#d82800"], world: ["#1e2a30", "#3e4c54", "#ffd23f"],
+    blueprint: ["#1d4e89", "#5f8fcf", "#ffd166"], xmas: ["#f4f7fb", "#c9d4df", "#d62839"], neon: ["#120b24", "#3a2660", "#ff3fb4"]}[theme];
+  g.fillStyle = col[0]; g.fillRect(0, 0, 152, 152);
+  g.strokeStyle = col[1]; g.lineWidth = 1.5;
+  for (var r = 20; r < 76; r += 20) { g.beginPath(); g.arc(76, 76, r, 0, 7); g.stroke(); }
+  g.beginPath(); g.moveTo(76, 4); g.lineTo(76, 148); g.moveTo(4, 76); g.lineTo(148, 76); g.stroke();
+  if (st.here && st.trip) {
+    var d = apart(st.here, st.trip), a = (bearing(st.here, st.trip) - turn) * Math.PI / 180;
+    // far is drawn on the edge, near ones move in: 1 km is halfway
+    var rr = Math.min(62, 62 * d / (d + 1000 * Math.pow(2, 15 - mz)));
+    g.fillStyle = col[2]; g.beginPath(); g.arc(76 + Math.sin(a) * rr, 76 - Math.cos(a) * rr, 7, 0, 7); g.fill();
+  }
+  g.fillStyle = "#1a73e8"; g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.beginPath(); g.arc(76, 76, 6, 0, 7); g.fill(); g.stroke();
+}
+
+function start() {
+  document.body.dataset.theme = theme;
+  if (st.radar) return radar();
+  kind = "loading";
+  var fail = setTimeout(radar, 12000);
+  import("./map-sharp.mjs").then(function (m) {
+    map = m.sharpMap($("map"), {lat: st.here ? st.here.lat : st.trip.lat, lon: st.here ? st.here.lon : st.trip.lon, z: 15}, {
+      ready: function () { clearTimeout(fail); kind = "sharp"; },
+      broken: function () { clearTimeout(fail); Mini.radar(); },
+      piece: function () {}
+    }, {theme: theme, mini: true, marker: st.marker, pois: st.pois ? st.pois.split(",") : undefined});
+    show();
+  }).catch(function () { clearTimeout(fail); radar(); });
+}
+var Mini = {
+  /** Called by the trip with every new position. */
+  state: function (s) {
+    var first = !st, changed = st && (st.theme !== s.theme || st.radar !== s.radar || st.marker !== s.marker || st.iconV !== s.iconV);
+    if (s.route) line = s.route;
+    customMarker(s.iconV);
+    if (!s.pois && st) s.pois = st.pois;
+    st = s;
+    if (first && s.zoom) mz = s.zoom;
+    theme = themeOf(s.theme);
+    if (changed) { if (map) map.remove(); map = null; $("map").replaceChildren(); $("map").hidden = false; $("radar").hidden = true; }
+    if (first || changed) start();
+    show();
+  },
+  /** From the phone's compass. null when it cannot be trusted. */
+  heading: function (h) {
+    compass = h; compassAt = Date.now();
+    if (st) face();
+  },
+  /** Two fingers on the minimap. */
+  pinch: function (scale, end) {
+    if (!pinching) { pinching = true; pinchFrom = mz; }
+    zoom(pinchFrom + Math.log2(scale), end);
+    if (end) pinching = false;
+  },
+  radar: function () { if (map) { try { map.remove(); } catch (e) {} } map = null; radar(); }
+};
+var pinching = false;
+function zoom(z, save) {
+  mz = Math.max(10, Math.min(17.5, z));
+  if (map) map.zoomNow(mz);
+  draw();
+  var far = 156543 * Math.cos((st && st.here ? st.here.lat : 13) * Math.PI / 180) / Math.pow(2, mz) * 76; // metres from middle to edge
+  $("zoom").textContent = metres(far); $("zoom").className = "on";
+  clearTimeout(zt); zt = setTimeout(function () { $("zoom").className = ""; }, 1200);
+  if (save) Phone.zoom(mz);
+}
+/** Which way to point: the compass while it is fresh, else the direction of travel. */
+var lastHeading = null;
+function heading() {
+  var h = compass != null && Date.now() - compassAt < 3000 ? compass : st && st.here ? st.here.bearing : null;
+  if (h != null) lastHeading = h;
+  return lastHeading;
+}
+function face() {
+  var h = heading();
+  turn = theme === "world" && h != null ? h : 0;
+  if (map && st.here) {
+    map.me(st.here.lat, st.here.lon, h);
+    if (theme === "world") map.face(h);
+  }
+  rim();
+  draw();
+}
+function rim() {
+  var t = st.trip, h = st.here, d = t.dist != null ? t.dist : h ? apart(h, t) : null;
+  var reach = 156543 * Math.cos((h ? h.lat : 13) * Math.PI / 180) / Math.pow(2, mz) * 70;
+  $("arrow").style.display = !h || (d != null && d < reach) ? "none" : "";
+  if (h) $("arrow").setAttribute("transform", "rotate(" + (bearing(h, t) - turn) + " 76 76)");
+  $("north").style.display = theme === "world" ? "" : "none";
+  $("north").setAttribute("transform", "rotate(" + -turn + " 76 76)");
+}
+function show() {
+  var t = st.trip, h = st.here, w = THEMES[theme].words;
+  document.body.classList.toggle("ringing", !!st.ringing);
+  $("tag").textContent = st.ringing ? "!!!" : w.tag || "to go";
+  var d = t.dist != null ? t.dist : h ? apart(h, t) : null;
+  $("far").textContent = d == null ? "…" : metres(d);
+  var hd = heading();
+  turn = theme === "world" && hd != null ? hd : 0;
+  if (map && h) {
+    map.me(h.lat, h.lon, hd);
+    map.follow(h.lat, h.lon, theme === "world" ? hd : 0, mz);
+    map.dest(t, t.radius);
+    var a = routeAhead(line, h.lat, h.lon);
+    if (a && apart({lat: a[1][1], lon: a[1][0]}, h) < 300) map.route(a); else map.route([[h.lon, h.lat], [t.lon, t.lat]], true);
+  }
+  // a pointer on the rim, unless the stop is already inside the circle
+  rim();
+  $("arrowpath").setAttribute("fill", LOOK[theme].accent);
+  $("arrowpath").setAttribute("stroke", theme === "pixel" ? "#202020" : "#0008");
+  draw();
+}
+// one tap opens the app, two quick taps zoom out a step
+var tapT = 0;
+document.body.onclick = function () {
+  if (tapT) { clearTimeout(tapT); tapT = 0; zoom(mz > 12.5 ? mz - 1.5 : 16, true); return; }
+  tapT = setTimeout(function () { tapT = 0; Phone.open(); }, 280);
+};
+Phone.ready();
+</script>
+</body>
+</html>

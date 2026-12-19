@@ -1,0 +1,322 @@
+/* The sharp map: drawn by the phone's graphics chip, so it stays sharp at every zoom. Four looks. */
+import * as gl from "./maplibre-gl.mjs";
+
+const NAME = ["coalesce", ["get", "name:latin"], ["get", "name:en"], ["get", "name"]];
+const grow = (...stops) => ["interpolate", ["exponential", 1.5], ["zoom"], ...stops];
+const is = (key, ...v) => ["in", ["get", key], ["literal", v]];
+const up = s => ["upcase", s];
+
+/* Colors. edge is the outline of roads; ring is the circle around the stop. */
+const PAL = {
+  normal: {
+    light: {land: "#f5f4f0", town: "#eceae4", green: "#d9e8d0", water: "#b4d7ea", waterText: "#3f7896", edge: "#d5d1c7", path: "#c9c4b8",
+      minor: "#ffffff", main: "#ffffff", big: "#ffdf94", rail: "#a9a9b2", border: "#a7a2b5", house: "#e4e1d8", text: "#23282f", soft: "#59626d", halo: "#ffffff", transit: "#9a5b00", ring: "#ffb300"},
+    dark: {land: "#171b20", town: "#1d2228", green: "#18261e", water: "#10283a", waterText: "#6f9fbd", edge: "#0f1216", path: "#3a424d",
+      minor: "#343b45", main: "#465060", big: "#6b5a2c", rail: "#4d5663", border: "#5a6472", house: "#20262d", text: "#d5dae0", soft: "#97a1ad", halo: "#14171c", transit: "#ffc247", ring: "#ffb300"}},
+  fantasy: {
+    light: {land: "#ead7a4", town: "#e2cb92", green: "#c9c88f", water: "#9fc4b6", waterText: "#3c6a60", edge: "#ead7a4", path: "#9a7a52",
+      minor: "#a98559", main: "#7a4e26", big: "#8b2e1a", rail: "#5b3b1e", border: "#8b2e1a", house: "#d9bf86", text: "#3b2a17", soft: "#6b4f2f", halo: "#f0e2b8", transit: "#8b1e1e", ring: "#8b1e1e", coast: "#5f8277"},
+    dark: {land: "#2c2418", town: "#33291c", green: "#2e321f", water: "#1b3433", waterText: "#93b8aa", edge: "#2c2418", path: "#7a6040",
+      minor: "#8a6d48", main: "#c49a5c", big: "#d0643f", rail: "#a5875d", border: "#a8573a", house: "#3a2f20", text: "#ead7a4", soft: "#bfa679", halo: "#1e180f", transit: "#ff8f6b", ring: "#ff7b54", coast: "#5e8a7d"}},
+  pixel: {
+    light: {land: "#88c070", town: "#b8d890", green: "#489848", water: "#5898f8", waterText: "#f8f8f8", edge: "#405038", path: "#d8c080",
+      minor: "#f8e8b0", main: "#f8d878", big: "#f8a858", rail: "#585858", border: "#c03030", house: "#e86858", text: "#202020", soft: "#283828", halo: "#f8f8f8", transit: "#d82800", ring: "#f8f8f8", waterHalo: "#2050a0"},
+    dark: {land: "#2f4a2f", town: "#3d5a3a", green: "#1f3a24", water: "#183870", waterText: "#d0e0f8", edge: "#101810", path: "#807048",
+      minor: "#a89868", main: "#c8a860", big: "#d88848", rail: "#888888", border: "#c05050", house: "#a04840", text: "#f8f8f8", soft: "#d8e8c8", halo: "#101810", transit: "#f8a020", ring: "#f8f8f8", waterHalo: "#0c1c40"}},
+  blueprint: {
+    any: {land: "#1d4e89", town: "#22579a", green: "#1f5390", water: "#163d6d", waterText: "#cfe3ff", edge: "#1d4e89", path: "#9cc3ff",
+      minor: "#a9cdfb", main: "#ffffff", big: "#ffffff", rail: "#cfe3ff", border: "#cfe3ff", house: "#2a62a8", text: "#ffffff", soft: "#cfe3ff", halo: "#1d4e89", transit: "#ffd166", ring: "#ffffff"}},
+  xmas: {
+    light: {land: "#f4f7fb", town: "#e9eef5", green: "#2f7d4f", water: "#9cc9e8", waterText: "#2b5f80", edge: "#c9d4df", path: "#b9c6d3",
+      minor: "#ffffff", main: "#ffffff", big: "#ffffff", rail: "#8a96a3", border: "#1e8f4e", house: "#f0d9c8", text: "#7a1616", soft: "#2f5d44", halo: "#ffffff", transit: "#d62839", ring: "#d62839", stripe: "#d62839", mainStripe: "#1e8f4e"},
+    dark: {land: "#18202d", town: "#1e2838", green: "#173b2a", water: "#0f2a44", waterText: "#9cc9e8", edge: "#0f141c", path: "#3a4656",
+      minor: "#3b4757", main: "#ffd166", big: "#ffffff", rail: "#5a6676", border: "#2fae68", house: "#2a3446", text: "#fdf6e3", soft: "#b8c9d9", halo: "#141b26", transit: "#ff6b6b", ring: "#ff4d5e", stripe: "#e63946", mainStripe: "#ffd166"}},
+  neon: {
+    any: {land: "#120b24", town: "#1a1030", green: "#10241f", water: "#0b1640", waterText: "#5ee7ff", edge: "#120b24", path: "#4b2a6b",
+      minor: "#5b2d8a", main: "#ff3fb4", big: "#00e5ff", rail: "#8a5cff", border: "#ff3fb4", house: "#23163d", text: "#f6e9ff", soft: "#b9a3d9", halo: "#0b0616", transit: "#ffe14d", ring: "#ff3fb4"}},
+  world: {
+    any: {land: "#1e2a30", town: "#243238", green: "#1f3a2b", water: "#2c5a78", waterText: "#9cc9e6", edge: "#1e2a30", path: "#3e4c54",
+      minor: "#55646d", main: "#8c9aa3", big: "#d8a43a", rail: "#6c7a83", border: "#6f8592", house: "#2b3a41", text: "#e9eef2", soft: "#9fb0bb", halo: "#10181c", transit: "#ffd23f", ring: "#ffd23f"}}
+};
+const FONT = {
+  normal: {r: ["Roboto", "sans-serif"], b: ["Roboto Bold", "sans-serif"], i: ["Roboto Italic", "sans-serif"], k: 1},
+  fantasy: {r: ["Fell", "serif"], b: ["Cinzel Bold", "serif"], i: ["Fell", "serif"], k: 1.12},
+  pixel: {r: ["Pixel", "monospace"], b: ["Pixel", "monospace"], i: ["Pixel", "monospace"], k: .85},
+  world: {r: ["Rajdhani Bold", "sans-serif"], b: ["Rajdhani Bold", "sans-serif"], i: ["Rajdhani", "sans-serif"], k: 1.12},
+  blueprint: {r: ["Rajdhani", "sans-serif"], b: ["Rajdhani Bold", "sans-serif"], i: ["Rajdhani", "sans-serif"], k: 1.12},
+  xmas: {r: ["Fell", "serif"], b: ["Cinzel Bold", "serif"], i: ["Fell", "serif"], k: 1.1},
+  neon: {r: ["Rajdhani Bold", "sans-serif"], b: ["Rajdhani Bold", "sans-serif"], i: ["Rajdhani", "sans-serif"], k: 1.12}
+};
+
+/* the route line's colors in each look */
+const ROUTE = {normal: {color: "#1a73e8", edge: "#ffffff"}, fantasy: {color: "#8b1e1e", edge: "#f3e5bd", dash: [2, 1.2]},
+  pixel: {color: "#f8f8f8", edge: "#202020", dash: [2, 1]}, world: {color: "#ffd23f", edge: "#10181c"}, blueprint: {color: "#ffd166", edge: "#173f70", dash: [3, 1.5]},
+  xmas: {color: "#d62839", edge: "#ffffff", dash: [1.5, 1]}, neon: {color: "#00e5ff", edge: "#0b0616"}};
+const poiFilter = groups => {
+  const all = [];
+  for (const g of groups) if (window.POI && POI[g]) all.push(...Object.keys(POI[g].classes));
+  return ["in", ["get", "class"], ["literal", all.length ? all : ["-"]]];
+};
+let shownPois = window.POI ? Object.keys(POI) : [], poiNames = false;
+
+function look(theme, dark) {
+  const p = PAL[theme] || PAL.normal, c = p.any || (dark ? p.dark : p.light), f = FONT[theme] || FONT.normal, R = ROUTE[theme] || ROUTE.normal;
+  const pix = theme === "pixel", fan = theme === "fantasy", world = theme === "world" || theme === "neon" || theme === "blueprint";
+  const neon = theme === "neon", xmas = theme === "xmas", blue = theme === "blueprint";
+  const k = n => Math.round(n * f.k);
+  // pixel art: no soft outlines, thicker lines so they survive the chunky pixels
+  const thick = pix ? 1.6 : 1;
+  const W = (...s) => grow(...s.map((v, i) => i % 2 ? v * thick : v));
+  const line = (id, src, filter, color, width, more) => ({id, type: "line", source: "m", "source-layer": src, filter,
+    layout: {"line-cap": pix ? "butt" : "round", "line-join": pix ? "miter" : "round"}, paint: Object.assign({"line-color": color, "line-width": width}, more)});
+  const road = (id, classes, color, width, gap, minzoom, dash) => [
+    {...line(id + "-edge", "transportation", is("class", ...classes), c.edge, W(...width.map((v, i) => i % 2 ? v + gap : v))), minzoom},
+    {...line(id, "transportation", is("class", ...classes), color, W(...width), dash ? {"line-dasharray": dash} : {}), minzoom}];
+  const halo = pix ? 0 : 1.6;
+  const label = (id, src, filter, size, color, more = {}, paint = {}) => ({id, type: "symbol", source: "m", "source-layer": src, filter,
+    layout: Object.assign({"text-field": NAME, "text-font": f.r, "text-size": size, "text-max-width": pix ? 10 : 8}, more),
+    paint: Object.assign({"text-color": color, "text-halo-color": c.halo, "text-halo-width": pix ? 2 : halo, "text-halo-blur": 0}, paint)});
+  const town = (extra) => Object.assign(world ? {"text-transform": "uppercase", "text-letter-spacing": .08} : fan ? {"text-letter-spacing": .06} : {}, extra);
+  // in the fantasy look small roads are inked trails, not white streets
+  const minor = road("minor", ["minor", "service", "track", "busway", "bus_guideway"], c.minor, [12, .6, 14, 2.5, 18, 16], fan ? 0 : 1.5, 12, fan ? [3, 1.5] : null);
+  const main = road("main", ["primary", "secondary", "tertiary"], c.main, [8, .8, 12, 2.4, 14, 5, 18, 24], fan ? 0 : 2, 8);
+  const big = road("big", ["motorway", "trunk"], c.big, [5, .8, 9, 2.2, 14, 7, 18, 28], fan ? 0 : 2, 5);
+  const layers = [
+    {id: "land", type: "background", paint: {"background-color": c.land}},
+    {id: "town", type: "fill", source: "m", "source-layer": "landuse", filter: is("class", "residential", "commercial", "industrial", "retail", "school", "university", "hospital"), paint: {"fill-color": c.town}},
+    {id: "green", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "wood", "grass", "wetland"), paint: {"fill-color": c.green, "fill-opacity": pix ? 1 : .8, "fill-antialias": !pix}},
+    {id: "park", type: "fill", source: "m", "source-layer": "park", paint: {"fill-color": c.green, "fill-opacity": .6}},
+    {id: "water", type: "fill", source: "m", "source-layer": "water", paint: {"fill-color": c.water, "fill-antialias": !pix}},
+    {...line("river", "waterway", ["!=", ["get", "brunnel"], "tunnel"], c.water, W(8, .5, 14, 2.5, 18, 8)), minzoom: 8},
+    {id: "house", type: "fill", source: "m", "source-layer": "building", minzoom: pix ? 14 : 15, paint: {"fill-color": c.house, "fill-antialias": !pix}},
+    {...line("path", "transportation", is("class", "path"), c.path, W(14, .8, 18, 3), {"line-dasharray": [2, 1.5]}), minzoom: 14},
+    minor[0], main[0], big[0], minor[1], main[1], big[1],
+    {...line("rail", "transportation", is("class", "rail", "transit"), c.rail, W(9, .8, 14, 2, 18, 4), {"line-dasharray": [3, 2]}), minzoom: 9},
+    {...line("ferry", "transportation", is("class", "ferry"), c.waterText, 1.2 * thick, {"line-dasharray": [4, 4], "line-opacity": .7}), minzoom: 7},
+    line("border", "boundary", ["all", ["<=", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]], c.border, W(4, .6, 10, 1.6), {"line-dasharray": [4, 2]}),
+    {id: "ring-fill", type: "fill", source: "ring", paint: {"fill-color": c.ring, "fill-opacity": fan ? .12 : pix ? .25 : .18}},
+    {id: "ring-line", type: "line", source: "ring", paint: Object.assign({"line-color": c.ring, "line-width": pix ? 4 : 3}, fan ? {"line-dasharray": [2, 1.2]} : {})},
+    // the route to the stop, like the line in a game. A dashed straight line when there is no road route.
+    {id: "route-edge", type: "line", source: "route", filter: ["!", ["get", "straight"]], layout: {"line-cap": pix ? "butt" : "round", "line-join": "round"},
+      paint: {"line-color": R.edge, "line-width": grow(8, 4, 14, 8, 18, 16), }},
+    {id: "route", type: "line", source: "route", filter: ["!", ["get", "straight"]], layout: {"line-cap": pix ? "butt" : "round", "line-join": "round"},
+      paint: Object.assign({"line-color": R.color, "line-width": grow(8, 2.5, 14, 5, 18, 11)}, R.dash ? {"line-dasharray": R.dash} : {})},
+    {id: "route-straight", type: "line", source: "route", filter: ["get", "straight"], layout: {"line-cap": "round"},
+      paint: {"line-color": R.color, "line-width": 3, "line-dasharray": [1, 2], "line-opacity": .9}},
+    label("sea", "water_name", ["has", "name"], k(13), c.waterText, {"text-font": f.i, "text-letter-spacing": fan ? .3 : 0},
+      pix ? {"text-halo-color": c.waterHalo, "text-halo-width": 1.2} : {}),
+    {...label("street", "transportation_name", ["has", "name"], grow(12, k(11), 18, k(15)), c.soft, {"symbol-placement": "line", "text-max-width": 99}), minzoom: 12},
+    // places are icons, not names: tap one to see its name
+    {id: "poi-icon", type: "symbol", source: "m", "source-layer": "poi", minzoom: 13, filter: poiFilter(shownPois),
+      layout: {"icon-image": ["concat", "i-", ["get", "class"]], "icon-size": grow(13, .7, 17, 1), "icon-allow-overlap": false, "icon-padding": 1,
+        "symbol-sort-key": ["coalesce", ["get", "rank"], 99],
+        // with names on, the name sits under the icon and is dropped first when places crowd together
+        "text-field": poiNames ? NAME : "", "text-font": f.r, "text-size": grow(13, k(10.5), 17, k(13)), "text-max-width": pix ? 9 : 7,
+        "text-anchor": "top", "text-offset": [0, 1.1], "text-optional": true, "text-padding": 2},
+      paint: {"text-color": c.soft, "text-halo-color": c.halo, "text-halo-width": pix ? 2 : halo, "text-halo-blur": 0}},
+    {...label("airport", "aerodrome_label", ["has", "name"], k(12), c.transit), minzoom: 10},
+    {...label("area", "place", is("class", "suburb", "quarter", "neighbourhood", "hamlet", "isolated_dwelling", "island", "islet"), grow(11, k(11), 16, k(15)), c.soft), minzoom: 11},
+    {...label("village", "place", is("class", "village"), grow(10, k(11), 16, k(17)), c.text), minzoom: 10},
+    {...label("towns", "place", is("class", "town"), grow(7, k(11), 14, k(19)), c.text, town({"text-font": f.b})), minzoom: 7},
+    {...label("city", "place", is("class", "city"), grow(4, k(12), 12, k(24)), c.text, town({"text-font": f.b, "symbol-sort-key": ["coalesce", ["get", "rank"], 99]})), minzoom: 4},
+    {...label("country", "place", is("class", "country"), k(15), c.soft, {"text-font": f.b, "text-transform": "uppercase", "text-letter-spacing": .2}), maxzoom: 7}
+  ];
+  const at = id => layers.findIndex(l => l.id === id);
+  // neon: every big road glows
+  if (neon) for (const id of ["big", "main", "route"]) {
+    const l = layers[at(id)];
+    layers.splice(at(id), 0, {...l, id: id + "-glow", paint: {...l.paint, "line-blur": 6, "line-opacity": .55, "line-width": W(5, 4, 9, 8, 14, 18, 18, 40)}});
+  }
+  // christmas: candy cane stripes on the big roads, tinsel on the others
+  if (xmas) {
+    layers.splice(at("big") + 1, 0, {...line("big-stripe", "transportation", is("class", "motorway", "trunk"), c.stripe, W(5, .8, 9, 2.2, 14, 7, 18, 28), {"line-dasharray": [1.2, 1.2]}), minzoom: 5});
+    layers.splice(at("main") + 1, 0, {...line("main-stripe", "transportation", is("class", "primary", "secondary", "tertiary"), c.mainStripe, W(8, .5, 12, 1, 14, 2, 18, 8), {"line-dasharray": [2, 2]}), minzoom: 10});
+  }
+  // blueprint: houses as outlines, like a technical drawing
+  if (blue) layers.splice(at("house") + 1, 0, {id: "house-line", type: "line", source: "m", "source-layer": "building", minzoom: 15, paint: {"line-color": "#cfe3ff", "line-width": .8, "line-opacity": .7}});
+  // an inked coastline, like on an old chart
+  if (fan) layers.splice(5, 0, {id: "coast", type: "line", source: "m", "source-layer": "water", paint: {"line-color": c.coast, "line-width": grow(5, .6, 14, 1.6), "line-opacity": .8}},
+    {id: "coast2", type: "line", source: "m", "source-layer": "water", paint: {"line-color": c.coast, "line-width": .7, "line-offset": grow(5, 2, 14, 5), "line-opacity": .35}});
+  if (world) layers.find(l => l.id === "towns").layout["text-field"] = up(NAME);
+  return {version: 8, sources: {m: {type: "vector", tiles: ["drawn://{z}/{x}/{y}"], minzoom: 0, maxzoom: 14},
+    ring: {type: "geojson", data: {type: "FeatureCollection", features: []}},
+    route: {type: "geojson", data: {type: "FeatureCollection", features: []}}}, layers};
+}
+
+function circle(p, r) {
+  const pts = [], k = r / 6371000, la = p.lat * Math.PI / 180, lo = p.lon * Math.PI / 180;
+  for (let i = 0; i <= 72; i++) {
+    const a = i / 72 * 2 * Math.PI, y = Math.asin(Math.sin(la) * Math.cos(k) + Math.cos(la) * Math.sin(k) * Math.cos(a));
+    pts.push([(lo + Math.atan2(Math.sin(a) * Math.sin(k) * Math.cos(la), Math.cos(k) - Math.sin(la) * Math.sin(y))) * 180 / Math.PI, y * 180 / Math.PI]);
+  }
+  return {type: "Feature", properties: {}, geometry: {type: "Polygon", coordinates: [pts]}};
+}
+
+/** A round badge with an emoji, in the look's style. */
+function badge(map, id, theme) {
+  const cls = id.slice(2), g = window.POI && poiGroup(cls);
+  if (!g) { map.addImage(id, {width: 1, height: 1, data: new Uint8Array(4)}); return; }
+  const s = 64, cv = document.createElement("canvas"), x = cv.getContext("2d"), col = POI[g].color, emoji = POI[g].classes[cls];
+  cv.width = cv.height = s;
+  const dark = {world: "#10181c", neon: "#0b0616", blueprint: "#173f70"}[theme];
+  x.beginPath();
+  if (theme === "pixel") x.rect(6, 6, 52, 52); else x.arc(32, 32, 26, 0, 7);
+  x.fillStyle = theme === "fantasy" ? "#f1e2b8" : dark || col; x.fill();
+  x.lineWidth = theme === "pixel" ? 6 : 5;
+  x.strokeStyle = theme === "fantasy" ? "#5b3b1e" : theme === "pixel" ? "#202020" : dark ? col : theme === "xmas" ? "#ffd166" : "#ffffff";
+  if (theme === "neon") { x.shadowColor = col; x.shadowBlur = 8; }
+  x.stroke();
+  x.shadowBlur = 0;
+  x.font = "30px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(emoji, 32, 34);
+  map.addImage(id, x.getImageData(0, 0, s, s), {pixelRatio: 2});
+}
+
+let tell = () => {};
+gl.addProtocol("drawn", async (q, stop) => {
+  const r = await fetch("drawn/" + q.url.slice(8), {signal: stop.signal});
+  if (!r.ok) { tell(false); throw new Error("map piece " + r.status); }
+  const data = r.status === 204 ? new ArrayBuffer(0) : await r.arrayBuffer();
+  tell(true);
+  return {data};
+});
+
+/** opt.theme: normal, fantasy, pixel or world. opt.mini: the small floating map, which cannot be touched. */
+export function sharpMap(box, start, on, opt = {}) {
+  tell = on.piece || tell;
+  const theme = window.THEMES && THEMES[opt.theme] ? opt.theme : "normal", T = window.THEMES ? THEMES[theme] : null;
+  const myIcon = window.MARKERS && MARKERS[opt.marker] ? MARKERS[opt.marker] : T && T.me;
+  const pix = theme === "pixel";
+  const night = matchMedia("(prefers-color-scheme: dark)");
+  if (opt.pois) shownPois = opt.pois;
+  poiNames = !!opt.poiNames;
+  const map = new gl.Map({container: box, style: look(theme, night.matches), center: [start.lon, start.lat], zoom: start.z - 1, maxZoom: 18.5,
+    attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: opt.mini ? 0 : 150,
+    interactive: !opt.mini, renderWorldCopies: true,
+    // the pixel look draws each map pixel as exactly 3 screen pixels, without smoothing: chunky, but text stays readable
+    pixelRatio: pix ? Math.max(.5, (devicePixelRatio || 2) / 3) : undefined, canvasContextAttributes: pix ? {antialias: false} : undefined});
+  if (pix) box.classList.add("pixelated");
+  if (!opt.mini) {
+    // two fingers turn the map, as in other map apps
+    map.on("rotatestart", e => { if (e.originalEvent) touched = Date.now(); });
+    map.addControl(new gl.AttributionControl({compact: false, customAttribution:
+      '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}), "bottom-left");
+  }
+  const mark = (spec, cls, fallback) => {
+    const e = document.createElement("div");
+    e.className = cls + " " + (spec ? spec.cls || "" : "");
+    e.innerHTML = spec ? spec.html : fallback;
+    e.style.pointerEvents = "none";
+    return new gl.Marker({element: e, anchor: spec && spec.anchor || "center", offset: spec && spec.offset || [0, 0],
+      rotationAlignment: spec && spec.turn ? "map" : "viewport"});
+  };
+  const me = mark(myIcon, "mark youmk", ""), pin = mark(T ? T.pin : {html: window.PIN, anchor: "bottom"}, "mark pin", "");
+  let shown = null, ready = false, touched = 0, goal = null, raf = 0;
+  // following glides the camera a little closer every frame, so turning and moving stay smooth together
+  const wrap = d => ((d % 360) + 540) % 360 - 180;
+  const step = () => {
+    raf = 0;
+    if (!goal || Date.now() - touched < 15000) return;
+    const c = map.getCenter(), b = map.getBearing(), z = map.getZoom(), k = opt.mini ? .3 : .15;
+    const db = goal.bearing == null ? 0 : wrap(goal.bearing - b);
+    const lon = c.lng + wrap(goal.lon - c.lng) * k, lat = c.lat + (goal.lat - c.lat) * k;
+    const nz = goal.zoom == null ? z : z + (goal.zoom - z) * k;
+    map.jumpTo({center: [lon, lat], bearing: b + db * k, zoom: nz});
+    if (goal.zoom != null && Math.abs(goal.zoom - nz) < .01 && !opt.mini) goal.zoom = null; // keep the zoom the person picks
+    const done = Math.abs(goal.lon - lon) < 2e-6 && Math.abs(goal.lat - lat) < 2e-6 && Math.abs(db) < .3 && goal.zoom == null;
+    if (!done) raf = requestAnimationFrame(step);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+  const draw = () => { if (ready) map.getSource("ring").setData(shown || {type: "FeatureCollection", features: []}); };
+  map.on("styleimagemissing", e => { if (e.id.startsWith("i-") && !map.hasImage(e.id)) badge(map, e.id, theme); });
+  let line = null, pals = [];
+  const things = {};
+  const drawRoute = () => { if (ready) map.getSource("route").setData(line || {type: "FeatureCollection", features: []}); };
+  map.on("load", () => { ready = true; draw(); drawRoute(); if (on.ready) on.ready(); });
+  map.on("click", e => {
+    const hit = map.queryRenderedFeatures(e.point, {layers: ["poi-icon"]})[0];
+    if (hit && on.poi) {
+      const g = hit.geometry.coordinates;
+      return on.poi({name: hit.properties.name || POI[poiGroup(hit.properties["class"])].name, cls: hit.properties["class"], lat: g[1], lon: g[0]});
+    }
+    const p = e.lngLat.wrap(); if (on.tap) on.tap(p.lat, p.lng);
+  });
+  map.on("dragstart", () => { touched = Date.now(); });
+  map.on("rotate", () => { if (on.turn) on.turn(map.getBearing()); });
+  map.on("zoomstart", e => { if (e.originalEvent) touched = Date.now(); });
+  map.on("moveend", () => { const p = map.getCenter().wrap(); if (on.moved) on.moved({lat: p.lat, lon: p.lng, z: map.getZoom() + 1}); });
+  let lost = 0;
+  map.on("webglcontextlost", () => { lost = setTimeout(() => on.broken("graphics"), 3000); });
+  map.on("webglcontextrestored", () => clearTimeout(lost));
+  return {
+    kind: "sharp", theme,
+    zoom: () => map.getZoom() + 1,
+    turned: () => map.getBearing(),
+    go: (lat, lon, z) => map.easeTo({center: [lon, lat], zoom: z - 1, bearing: 0, duration: 400}),
+    fit: b => map.fitBounds([[b.w, b.s], [b.e, b.n]], {padding: 30, maxZoom: 15, bearing: 0, duration: 400}),
+    /** Keep the traveler in the middle, heading up. Waits a while after the person moves the map by hand. */
+    /** Keep the traveler in the middle. heading null keeps the turn, z null keeps the zoom. Waits 15 s after a hand moves the map. */
+    follow: (lat, lon, heading, z) => {
+      goal = {lat, lon, bearing: heading == null ? goal && goal.bearing : heading, zoom: z == null ? goal && goal.zoom : z - 1};
+      kick();
+    },
+    /** Stop following and turning with you. */
+    unfollow: () => { goal = null; },
+    /** North up again. */
+    north: () => { if (goal) goal.bearing = 0; map.easeTo({bearing: 0, duration: 400}); },
+    face: heading => { if (goal && heading != null) { goal.bearing = heading; kick(); } },
+    zoomNow: z => { map.jumpTo({zoom: z - 1}); if (goal) goal.zoom = z - 1; },
+    project: (lat, lon) => map.project([lon, lat]),
+    center: () => { const c = map.getCenter(); return {lat: c.lat, lon: c.lng}; },
+    me: (lat, lon, heading) => { me.setLngLat([lon, lat]).setRotation(myIcon && myIcon.turn ? heading || 0 : 0).addTo(map); },
+    dest: (p, r) => {
+      shown = p ? circle(p, r) : null;
+      if (p) pin.setLngLat([p.lon, p.lat]).addTo(map); else pin.remove();
+      draw();
+    },
+    /** coords: the road route ahead, or null. straight: draw a dashed line from you to the stop instead. */
+    route: (coords, straight) => {
+      line = coords && coords.length > 1 ? {type: "Feature", properties: {straight: !!straight}, geometry: {type: "LineString", coordinates: coords}} : null;
+      drawRoute();
+    },
+    /** Game things on the map: [{id, lat, lon, make()}]. Moves the ones already there, so they can walk. */
+    things: (list, tap) => {
+      const seen = {};
+      (list || []).forEach(t => {
+        seen[t.id] = 1;
+        let m = things[t.id];
+        if (!m) {
+          const e = t.make();
+          e.addEventListener("click", ev => { ev.stopPropagation(); if (tap) tap(t.id); });
+          m = things[t.id] = new gl.Marker({element: e, anchor: "bottom"}).setLngLat([t.lon, t.lat]).addTo(map);
+        } else m.setLngLat([t.lon, t.lat]);
+        if (t.flip != null) m.getElement().classList.toggle("flip", !!t.flip);
+      });
+      Object.keys(things).forEach(id => { if (!seen[id]) { things[id].remove(); delete things[id]; } });
+    },
+    /** Places in the map data around the view, for shops: [{name, cls, lat, lon}]. */
+    places: () => {
+      if (!ready) return [];
+      try {
+        return map.querySourceFeatures("m", {sourceLayer: "poi"}).filter(f => f.geometry.type === "Point")
+          .map(f => ({name: f.properties.name || "", cls: f.properties["class"] || "", sub: f.properties.subclass || "", lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0]}));
+      } catch (e) { return []; }
+    },
+    friends: (list, tap) => {
+      pals.forEach(m => m.remove());
+      pals = (list || []).map(f => {
+        const e = document.createElement("div");
+        e.className = "mark";
+        e.innerHTML = f.html;
+        e.addEventListener("click", ev => { ev.stopPropagation(); if (tap) tap(f.uid); });
+        return new gl.Marker({element: e, anchor: "center"}).setLngLat([f.lon, f.lat]).addTo(map);
+      });
+    },
+    /** Names under the place icons, or icons alone. */
+    poiNames: on => { poiNames = !!on; if (ready) map.setLayoutProperty("poi-icon", "text-field", on ? NAME : ""); },
+    pois: groups => { shownPois = groups; if (ready) map.setFilter("poi-icon", poiFilter(groups)); },
+    resize: () => map.resize(),
+    refresh: () => map.refreshTiles("m"),
+    remove: () => { clearTimeout(lost); map.remove(); }
+  };
+}

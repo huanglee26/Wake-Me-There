@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Wake Me There</title>
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="game.css">
+
+<style>
+:root{--card:#fff;--ink:#14171c;--soft:#5b6470;--line:#e3e6ea;--fill:#f1f3f5;--amber:#ffb300;--deep:#8a5a00;--bad:#b3261e;--map:#dfe5e8}
+@media(prefers-color-scheme:dark){
+:root{--card:#14171c;--ink:#f0f2f4;--soft:#a2abb6;--line:#2a2f37;--fill:#20252c;--deep:#ffc247;--bad:#ff9d94;--map:#1a1f25}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.88)}
+}
+body[data-theme=fantasy]{--card:#f1e2b8;--ink:#3b2a17;--soft:#6b4f2f;--line:#cdb27a;--fill:#e6d19c;--amber:#8b1e1e;--deep:#8b1e1e;--on:#f3e5bd;--map:#ead7a4;--bad:#8b1e1e;font-family:Fell,Georgia,serif}
+body[data-theme=pixel]{--card:#f8f8f8;--ink:#202020;--soft:#505050;--line:#202020;--fill:#e0e8d0;--amber:#f8d030;--deep:#d82800;--on:#202020;--map:#88c070}
+body[data-theme=world]{--card:#0e1519;--ink:#eef2f5;--soft:#9fb0bb;--line:#2a3a42;--fill:#1a262c;--amber:#ffd23f;--deep:#ffd23f;--on:#10181c;--map:#1e2a30;--bad:#ff8a80;font-family:Rajdhani,system-ui,sans-serif;font-weight:600}
+body[data-theme=blueprint]{--card:#173f70;--ink:#ffffff;--soft:#cfe3ff;--line:#2f63a3;--fill:#1f4f8a;--amber:#ffd166;--deep:#ffd166;--on:#173f70;--map:#1d4e89;--bad:#ffb4a8;font-family:Rajdhani,system-ui,sans-serif;font-weight:600}
+body[data-theme=xmas]{--card:#fffaf3;--ink:#3a1414;--soft:#6b4a3a;--line:#ead9c8;--fill:#f6ebdd;--amber:#d62839;--deep:#1e8f4e;--on:#ffffff;--map:#f4f7fb;font-family:Fell,Georgia,serif}
+body[data-theme=neon]{--card:#120b24;--ink:#f6e9ff;--soft:#b9a3d9;--line:#3a2660;--fill:#1e1338;--amber:#ff3fb4;--deep:#00e5ff;--on:#0b0616;--map:#120b24;--bad:#ff8fb8;font-family:Rajdhani,system-ui,sans-serif;font-weight:600}
+@media(prefers-color-scheme:dark){
+body[data-theme=xmas]{--card:#141b26;--ink:#fdf6e3;--soft:#b8c9d9;--line:#2a3446;--fill:#1e2838;--amber:#e63946;--deep:#2fae68;--map:#18202d}
+body[data-theme=fantasy]{--card:#241d14;--ink:#ead7a4;--soft:#bfa679;--line:#4a3c28;--fill:#33291c;--amber:#d0643f;--deep:#ff8f6b;--on:#1e180f;--map:#2c2418}
+body[data-theme=pixel]{--card:#101810;--ink:#f8f8f8;--soft:#b8c8a8;--line:#f8f8f8;--fill:#283828;--map:#2f4a2f}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#15181d}
+/* the page is pinned to the screen: Android can pan the whole view after the keyboard or full screen, leaving a blank band */
+body{position:fixed;inset:0;width:100%;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;overflow:clip;background:var(--card);color:var(--ink);font:16px/1.4 system-ui,Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+body{display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+#map{flex:1;min-height:0;min-width:0;position:relative;overflow:hidden;background:var(--map);font:inherit}
+.maplibregl-canvas{outline:none}
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl{margin:0!important}
+.maplibregl-ctrl-attrib{font-size:11px;line-height:1.4;background:var(--card)!important;color:var(--soft)!important;padding:1px 6px!important}
+.maplibregl-ctrl-attrib a{color:inherit!important}
+.leaflet-control-attribution{font-size:11px;background:var(--card)!important;color:var(--soft)!important;padding:1px 6px!important}
+.leaflet-control-attribution a{color:inherit!important}
+.me{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 5px #0007}
+.pinsvg{fill:var(--ink);stroke:var(--card);stroke-width:1.5}
+.pinsvg circle{fill:var(--amber);stroke:none}
+.mark svg{display:block;filter:drop-shadow(0 1px 2px #0006)}
+.mark svg{stroke:none;stroke-width:0}
+.mark svg.pinsvg{stroke:var(--card);stroke-width:1.5}
+.mark.sprite svg,.mark.pin svg[shape-rendering]{filter:none}
+.leaflet-marker-icon.mark{width:0!important;height:0!important;overflow:visible}
+.anchor-center{transform:translate(-50%,-50%)}.anchor-bottom{transform:translate(-50%,-100%)}.anchor-bottom-left{transform:translate(-6px,-100%)}
+.pixelated canvas{image-rendering:pixelated}
+.look-pixel .leaflet-tile-pane img{image-rendering:pixelated}
+.look-fantasy .leaflet-tile-pane{filter:sepia(.8) saturate(.85) contrast(.92) brightness(1.02)!important}
+.look-pixel .leaflet-tile-pane{filter:saturate(1.7) contrast(1.15)!important}
+.look-world .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.5) brightness(.8) contrast(.9)!important}
+@media(prefers-color-scheme:dark){.look-fantasy .leaflet-tile-pane{filter:sepia(.9) brightness(.55) contrast(1.1)!important}.look-pixel .leaflet-tile-pane{filter:saturate(1.5) brightness(.6) contrast(1.2)!important}}
+#edge{position:absolute;z-index:800;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:none;display:grid;place-items:center}
+#edge svg{position:absolute;inset:0;filter:drop-shadow(0 1px 3px #0008)}
+/* ---------- game looks ---------- */
+.tag{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.barname{position:absolute;left:0;top:-14px;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--soft)}
+body[data-theme=fantasy] h1,body[data-theme=fantasy] .big,body[data-theme=fantasy] #led .to,body[data-theme=fantasy] #led .go{font-family:"Cinzel Bold",Georgia,serif;font-weight:700}
+body[data-theme=fantasy] #led{background:var(--fill);color:var(--ink);border:3px double var(--soft);box-shadow:inset 0 0 30px #8a6a3a40}
+body[data-theme=fantasy] #led .go{font-size:42px}
+body[data-theme=fantasy] #led .tag{font-family:Fell,serif;font-style:italic;text-transform:none;letter-spacing:0;font-size:17px;color:var(--amber)}
+body[data-theme=fantasy] #road i{background:repeating-linear-gradient(90deg,var(--soft) 0 8px,transparent 8px 14px);height:3px}
+body[data-theme=fantasy] #road i+i{background:var(--amber)}
+body[data-theme=fantasy] #road .bus{background:#8b1e1e;border-color:#e3c46f;box-shadow:none}
+body[data-theme=fantasy] #edge b{background:#f1e2b8;color:#8b1e1e;border:1.5px solid #8b1e1e;font-family:"Cinzel Bold",serif}
+body[data-theme=pixel] h1,body[data-theme=pixel] .big,body[data-theme=pixel] .plain,body[data-theme=pixel] .chips button,body[data-theme=pixel] #led,body[data-theme=pixel] .tag,body[data-theme=pixel] .barname,body[data-theme=pixel] #edge b{font-family:Pixel,monospace;font-weight:400}
+body[data-theme=pixel] h1{font-size:15px;line-height:1.7}
+body[data-theme=pixel] .big{font-size:16px;border-radius:0;border:4px solid var(--line);box-shadow:4px 4px 0 var(--line)}
+body[data-theme=pixel] .plain,body[data-theme=pixel] .chips button{font-size:11px;border-radius:0;border:3px solid var(--line)}
+body[data-theme=pixel] #bar,body[data-theme=pixel] #list,body[data-theme=pixel] #locate,body[data-theme=pixel] input.txt,body[data-theme=pixel] #toast{border-radius:0;border:3px solid var(--line);box-shadow:4px 4px 0 #0005}
+body[data-theme=pixel] #sheet{border-top:4px solid var(--line)}
+body[data-theme=pixel] #led{background:var(--card);color:var(--ink);border-radius:0;border:4px solid var(--ink);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 6px var(--ink);padding:18px 20px}
+body[data-theme=pixel] #led .to{font-size:12px;font-weight:400;line-height:1.8}
+body[data-theme=pixel] #led .go{font-size:26px;line-height:1.6;font-weight:400}
+body[data-theme=pixel] #led .go.words{font-size:14px}
+body[data-theme=pixel] #led .tag{font-size:9px;color:var(--deep)}
+body[data-theme=pixel] #road i{height:12px;top:9px;border-radius:0;background:#404040;outline:3px solid var(--ink)}
+body[data-theme=pixel] #road i+i{background:#48c848}
+body[data-theme=pixel] #road span{display:none}
+body[data-theme=pixel] #edge b{background:#f8f8f8;color:#202020;border:2px solid #202020;border-radius:0;font-size:8px;padding:3px 4px}
+body[data-theme=world] h1,body[data-theme=world] .big,body[data-theme=world] .plain,body[data-theme=world] #led{font-family:"Rajdhani Bold",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+body[data-theme=world] .big{border-radius:6px}
+body[data-theme=world] .plain,body[data-theme=world] #bar,body[data-theme=world] #list{border-radius:6px}
+body[data-theme=world] #led{background:#0a0f12;color:var(--ink);border-radius:4px;border-left:5px solid var(--amber)}
+body[data-theme=world] #led .tag{color:var(--amber)}
+body[data-theme=world] #led .to{font-size:22px}
+body[data-theme=world] #led .go{font-size:56px;font-weight:700}
+body[data-theme=world] #road i{height:3px;top:14px;border-radius:0}
+body[data-theme=world] #road span{width:14px;height:14px;margin-left:-7px;top:8px}
+body[data-theme=world] #edge b{background:#10181c;color:#ffd23f;border:1.5px solid #ffd23f;border-radius:3px;font-family:"Rajdhani Bold",sans-serif;font-size:13px}
+body:not([data-theme=normal]) #led .go:not(.words)::after{content:none}
+body[data-theme=blueprint] h1,body[data-theme=blueprint] .big,body[data-theme=blueprint] #led,body[data-theme=neon] h1,body[data-theme=neon] .big,body[data-theme=neon] #led{font-family:"Rajdhani Bold",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+body[data-theme=blueprint] #led{background:#12345e;border:2px dashed #cfe3ff;color:#fff}
+body[data-theme=blueprint] #led .tag{color:#ffd166}
+body[data-theme=xmas] h1,body[data-theme=xmas] .big,body[data-theme=xmas] #led .to,body[data-theme=xmas] #led .go{font-family:"Cinzel Bold",serif}
+body[data-theme=xmas] #led{background:#b81d2e;color:#fff;border:3px solid #ffd166;box-shadow:inset 0 0 0 3px #b81d2e,inset 0 0 0 5px #fff6}
+body[data-theme=xmas] #led .tag{font-family:Fell,serif;font-style:italic;text-transform:none;letter-spacing:0;font-size:16px;color:#ffd166}
+body[data-theme=xmas] #road i+i{background:repeating-linear-gradient(135deg,#d62839 0 8px,#fff 8px 16px)}
+body[data-theme=neon] #led{background:#0b0616;color:#00e5ff;border:2px solid #ff3fb4;box-shadow:0 0 18px #ff3fb466,inset 0 0 18px #ff3fb433;text-shadow:0 0 10px #00e5ff}
+body[data-theme=neon] #led .tag{color:#ff3fb4;text-shadow:0 0 8px #ff3fb4}
+body[data-theme=neon] .big{box-shadow:0 0 18px #ff3fb499}
+body[data-theme=neon] #road i+i{box-shadow:0 0 10px #ff3fb4}
+.look-blueprint .leaflet-tile-pane{filter:grayscale(1) invert(.92) sepia(1) saturate(4) hue-rotate(175deg) brightness(.72)!important}
+.look-xmas .leaflet-tile-pane{filter:saturate(.55) brightness(1.08)!important}
+.look-neon .leaflet-tile-pane{filter:invert(1) hue-rotate(250deg) saturate(2.6) brightness(.7) contrast(1.25)!important}
+#fx{position:absolute;inset:0;z-index:700;pointer-events:none;display:none}
+body[data-theme=xmas] #fx{display:block;background-image:radial-gradient(circle,#fffe 0 1.6px,transparent 2.2px),radial-gradient(circle,#fffc 0 1.1px,transparent 1.6px);background-size:90px 90px,55px 55px;animation:snow 9s linear infinite;filter:drop-shadow(0 0 1px #0004)}
+@keyframes snow{to{background-position:30px 180px,-20px 110px}}
+body[data-theme=blueprint] #fx{display:block;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:24px 24px}
+body[data-theme=neon] #fx{display:block;background:repeating-linear-gradient(#0000 0 3px,#ff3fb40c 3px 4px)}
+@media(prefers-reduced-motion:reduce){#fx{animation:none!important}}
+.coin{display:inline-block;vertical-align:-4px;flex:none}
+#purse{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:40px;padding:0 14px 0 10px;border-radius:20px;background:var(--card);box-shadow:0 2px 12px #0003;font-weight:800;font-variant-numeric:tabular-nums}
+#purse small{font-weight:700;color:var(--soft);font-size:13px}
+#shop{position:absolute;z-index:2000;inset:0;background:var(--card);overflow:auto;padding:0 20px 40px}
+#shop header{display:flex;align-items:center;gap:8px;margin:8px 0 8px -12px}
+#shop h2{font-size:17px;margin:26px 0 6px}
+.wallet{background:var(--fill);border-radius:18px;padding:16px 18px}
+.wallet .big2{font-size:40px;font-weight:800;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.wallet .big2 .coin{width:36px;height:36px}
+.lvl{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:10px}
+.xp{height:10px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden}
+.xp i{display:block;height:100%;background:var(--deep);border-radius:5px}
+.stats{display:flex;gap:18px;margin-top:12px;font-size:14px;color:var(--soft)}
+.stats b{display:block;font-size:20px;color:var(--ink)}
+.item{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:8px 0;border-bottom:1px solid var(--line)}
+.item .pic{width:52px;height:52px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--fill);overflow:hidden}
+.item .pic svg{max-width:44px;max-height:40px}
+.item .pic .me{width:20px;height:20px}
+.item .pic .mk svg{stroke:none;stroke-width:0}
+.item>span{flex:1;min-width:0}
+.item small{display:block;color:var(--soft);font-size:14px}
+.item .buy{flex:none;min-width:84px;min-height:44px;border-radius:22px;padding:0 14px;font-weight:800;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--amber);color:var(--on,#14171c)}
+.item .buy.poor{background:var(--fill);color:var(--soft)}
+.item .buy.have{background:none;border:2px solid var(--line);color:var(--ink)}
+.item .buy.using{background:none;color:var(--soft)}
+.goal{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
+.goal>span{flex:1}.goal small{display:block;color:var(--soft);font-size:14px}
+.goal em{font-style:normal;font-weight:800;white-space:nowrap}
+.goal.done{opacity:.6}.goal.done em{color:var(--deep)}
+.trip{padding:10px 0;border-bottom:1px solid var(--line)}.trip small{display:block;color:var(--soft);font-size:14px}
+#reward{position:absolute;z-index:3100;left:50%;top:18%;transform:translate(-50%,0) scale(.6);opacity:0;pointer-events:none;background:var(--ink);color:var(--card);border-radius:22px;padding:14px 22px;text-align:center;font-weight:800;font-size:24px;transition:transform .25s,opacity .25s;white-space:nowrap}
+#reward small{display:block;font-size:14px;font-weight:600;opacity:.8}
+#reward.on{transform:translate(-50%,0) scale(1);opacity:1}
+.looks button .lock{display:block;font-size:12px;font-weight:800;margin-top:2px}
+.myicon{display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 1px 5px #0008}
+.myicon.sq{border-radius:6px}
+.item .pic .myicon{width:42px;height:42px}
+#iconed{position:absolute;z-index:2600;inset:0;background:var(--card);overflow:auto;padding:0 20px 40px}
+#iconed header{display:flex;align-items:center;gap:8px;margin:8px 0 8px -12px}
+#iprev{display:block;margin:16px auto;width:180px;height:180px;border-radius:50%;object-fit:cover;background:var(--fill);border:4px solid var(--line)}
+#iprev.px{image-rendering:pixelated}#iprev.sq{border-radius:18px}
+#ifile{display:none}
+#filt{position:absolute;z-index:900;right:12px;bottom:100%;margin-bottom:90px;background:var(--card);border-radius:50%;box-shadow:0 2px 10px #0003;font-size:22px}
+#filters{position:absolute;z-index:1500;left:12px;right:12px;bottom:calc(100% + 12px);background:var(--card);border-radius:18px;box-shadow:0 4px 18px #0005;padding:14px}
+#filters .chips{margin:8px 0 0;padding:0;flex-wrap:wrap;overflow:visible}
+#filters .chips button{min-height:44px;padding:0 14px;opacity:.45}
+#filters .chips button[aria-pressed=true]{opacity:1;background:var(--deep);color:var(--on,#fff)}
+#poicard{position:absolute;z-index:1400;left:12px;right:12px;bottom:calc(100% + 12px);background:var(--card);border-radius:18px;box-shadow:0 4px 18px #0005;padding:12px 14px;display:flex;align-items:center;gap:12px}
+#poicard .e{font-size:30px}
+#poicard span{flex:1;min-width:0}
+#poicard b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#poicard small{color:var(--soft)}
+#poicard .go2{min-height:44px;padding:0 16px;border-radius:22px;background:var(--amber);color:var(--on,#14171c);font-weight:800}
+.trow{display:flex;gap:10px;margin-top:14px}
+.trow .plain{margin-top:0;flex:1}
+/* ---------- AR mode: black (see-through on AR glasses) or the camera, with a game HUD ---------- */
+#ar{position:fixed;inset:0;z-index:5000;background:#000;color:#fff;overflow:hidden}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#compass{position:absolute;left:0;right:0;top:14px;height:58px}
+#compass canvas{width:100%;height:100%;display:block}
+#arinfo{position:absolute;left:18px;bottom:22px;max-width:52%;text-shadow:0 1px 4px #000}
+#arinfo .tag{color:var(--ar,#ffd23f)}
+#arinfo .to{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#arinfo .go{font-size:44px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+#arinfo small{display:block;font-size:14px;opacity:.85}
+#armap{position:absolute;width:170px;height:170px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--ar,#ffd23f),0 0 18px #0008;background:#1e2a30}
+#ar.c-br #armap{right:18px;bottom:22px}#ar.c-bl #armap{left:18px;bottom:22px}#ar.c-tr #armap{right:18px;top:86px}#ar.c-tl #armap{left:18px;top:86px}
+#ar.c-bl #arinfo{left:auto;right:18px;text-align:right}
+#arbtns{position:absolute;right:12px;top:80px;display:flex;flex-direction:column;gap:10px}
+#ar.c-tr #arbtns{right:auto;left:12px}
+#arbtns button{width:48px;height:48px;border-radius:50%;background:#ffffff1f;color:#fff;font-size:20px;text-align:center}
+#arhint{position:absolute;left:0;right:0;top:46%;text-align:center;opacity:0;transition:opacity 1s;font-size:15px;pointer-events:none}
+#arhint.on{opacity:.7}
+body[data-theme=pixel] #armap{border-radius:0}
+.looks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 0 14px;border-bottom:1px solid var(--line)}
+.looks button{min-height:64px;border-radius:12px;text-align:center;font-size:13px;font-weight:700;padding:30px 2px 6px;background-size:100% 26px;background-repeat:no-repeat;border:2px solid var(--line)}
+.looks button[aria-pressed=true]{border-color:var(--deep);box-shadow:0 0 0 2px var(--deep)}
+#edge b{position:relative;font-size:11px;font-weight:800;color:#14171c;background:var(--amber);border-radius:8px;padding:1px 5px;white-space:nowrap}
+
+/* ---------- v0.9: buttons during a trip, a smaller trip card, friends ---------- */
+#tripbar{position:absolute;z-index:1000;top:12px;right:12px;display:flex;flex-direction:column;gap:10px}
+#tripbar button,#palbtn{position:relative}
+#tripbar button{width:50px;height:50px;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 2px 12px #0003;font-size:21px;display:grid;place-items:center}
+.badge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;line-height:19px;border-radius:10px;background:#e53935;color:#fff;font-size:11px;font-weight:800;padding:0 5px;text-align:center;font-family:system-ui,sans-serif}
+#led{position:relative}
+#tmin{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;font-size:18px;color:inherit;opacity:.8}
+#sheet.small #road,#sheet.small #sig,#sheet.small #trip .trow{display:none}
+#sheet.small #led{padding-top:10px;padding-bottom:10px}
+#sheet.small #led .go{font-size:30px}
+#sheet.small #led .tag{display:none}
+body[data-theme=pixel] #sheet.small #led .go{font-size:18px}
+#friends,#qform{position:absolute;z-index:2100;inset:0;background:var(--card);overflow:auto;padding:0 20px 40px}
+#qform{z-index:2200}
+#friends header,#qform header{display:flex;align-items:center;gap:8px;margin:8px 0 8px -12px}
+#friends h2,#qform h2{font-size:17px;margin:26px 0 6px}
+#mycode{font-size:34px;font-weight:800;letter-spacing:.18em;font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text}
+.seg{display:flex;gap:6px;background:var(--fill);border-radius:16px;padding:4px;margin-top:8px}
+.seg button{flex:1;min-height:46px;border-radius:12px;font-weight:700;font-size:14px}
+.seg button{color:inherit;text-align:center;padding:0 6px;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--amber);color:var(--on,#14171c)}
+.addrow input.txt::placeholder{text-transform:none;letter-spacing:0;font-weight:400}
+details.own summary::after,#ownhow summary::after{content:"›";margin-left:auto;font-size:22px;transition:transform .2s}details[open].own>summary::after,#ownhow[open]>summary::after{transform:rotate(90deg)}
+#ownhow summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--deep)}
+#filters .seg{margin:8px 0 4px}
+#ownhow ol{margin:8px 0 0;padding-left:22px}#ownhow li{margin:0 0 10px;line-height:1.45}#ownhow b{font-weight:700}#ownhow code{font-size:13px;background:var(--fill);padding:1px 5px;border-radius:6px;word-break:break-all}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow input.txt{margin:0;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.addrow button{flex:none;min-height:52px;padding:0 18px;border-radius:14px;background:var(--amber);color:var(--on,#14171c);font-weight:800}
+.pal-row,.q{padding:12px 0;border-bottom:1px solid var(--line)}
+.pal-row .who{display:flex;align-items:center;gap:12px}
+.pal-row .who span{flex:1;min-width:0}
+.pal-row .who b,.q b{display:block}
+.pal-row small,.q small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acts button{min-height:44px;padding:0 14px;border-radius:14px;background:var(--fill);font-weight:700;font-size:14px}
+.acts button.yes{background:var(--amber);color:var(--on,#14171c)}
+.face{width:44px;height:44px;flex:none;border-radius:50%;background:var(--deep);color:var(--on,#fff);display:grid;place-items:center;font-weight:800;font-size:18px}
+.face.trip{background:#e8711a;color:#fff}
+.q .coins{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-variant-numeric:tabular-nums}
+.q .coins svg{width:16px;height:16px}
+.empty{color:var(--soft);padding:10px 0}
+.pal{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.pal i{width:34px;height:34px;border-radius:50%;background:var(--deep);color:#fff;font-style:normal;font-weight:800;font-size:15px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 1px 6px #0008}
+.pal i.trip{background:#e8711a}
+.pal b{margin-top:2px;font-size:11px;font-weight:700;background:var(--card);color:var(--ink);padding:1px 6px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #0004}
+.pal.old{opacity:.55}
+textarea.txt{display:block;width:100%;margin-top:6px;border:0;border-radius:14px;background:var(--fill);color:inherit;font:inherit;padding:12px 16px;resize:vertical;-webkit-user-select:text;user-select:text}
+.todo{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;font-size:15px}
+.todo i{width:26px;height:26px;flex:none;border-radius:8px;border:2px solid var(--soft);display:grid;place-items:center;font-style:normal;font-weight:800}
+.todo.on i{background:var(--amber);border-color:var(--amber);color:var(--on,#14171c)}
+.todo.on span{text-decoration:line-through;opacity:.6}
+.todo[disabled]{opacity:1}
+#snap{position:absolute;z-index:2300;inset:0;background:var(--card);overflow:auto;padding:0 20px 40px}
+#snap header{display:flex;align-items:center;gap:8px;margin:8px 0 8px -12px}
+#snapview{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:58vh;margin:0 auto}
+#snapview video,#snapview img{width:100%;height:100%;object-fit:cover;display:block}
+#seepic{position:fixed;z-index:6000;inset:0;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff}
+#seepic img{max-width:100%;max-height:80vh;border-radius:12px}
+#seepic p{margin-top:12px;text-align:center}
+#spiritbar{position:absolute;z-index:1450;left:12px;right:12px;top:80px;background:#4b3b8f;color:#fff;border-radius:16px;padding:12px 14px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 2px 12px #0005}
+#spiritbar[hidden]{display:none}
+#spiritbar span{flex:1;font-size:14px}
+#spiritbar button{min-height:44px;padding:0 14px;border-radius:12px;background:#ffffff2a;color:#fff;font-weight:700}
+#picking{position:absolute;z-index:1500;left:12px;right:12px;top:12px;background:var(--deep);color:var(--on,#fff);border-radius:16px;padding:14px 16px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 2px 12px #0004}
+#picking span{flex:1}
+#picking button{min-height:44px;padding:0 14px;border-radius:12px;background:#ffffff2a;color:inherit;font-weight:700}
+details.own{margin-top:26px;border-top:1px solid var(--line);padding-top:6px}
+details.own summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:17px}
+/* ---------- quest board and the quest pop-up ---------- */
+.acts button,.tabs button,#qcard .two button,.seg button{text-align:center;justify-content:center}
+.qb{padding:12px 0;border-bottom:1px solid var(--line)}
+.qb .top{display:flex;gap:12px;align-items:flex-start}
+.qb .ico{font-size:28px;line-height:1;width:36px;text-align:center;flex:none}
+.qb .top span{flex:1;min-width:0}
+.qb b{display:block}
+.qb small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.qb.done{opacity:.6}
+.qb.no{display:none}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber);border-radius:4px}
+.tabs{display:flex;gap:6px;margin-top:4px}
+#qtabs{position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0 10px;margin-bottom:4px}
+.tabs button{flex:1;min-height:40px;border-radius:12px;background:var(--fill);font-weight:700;font-size:14px;color:inherit}
+.tabs button[aria-pressed=true]{background:var(--amber);color:var(--on,#14171c)}
+#qpop{position:fixed;z-index:5500;inset:0;background:#000a;display:grid;place-items:center;padding:24px}
+#qpop[hidden]{display:none}
+#qcard{width:100%;max-width:380px;background:var(--card);color:var(--ink);border-radius:22px;padding:22px 20px 18px;text-align:center;
+  box-shadow:0 0 0 3px var(--amber),0 10px 40px #000a;animation:qin .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes qin{from{transform:scale(.6) translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#qcard .new{font-size:13px;font-weight:800;letter-spacing:.2em;color:var(--amber);text-transform:uppercase}
+#qcard .ico{font-size:52px;line-height:1.1;margin:10px 0 4px}
+#qcard h3{font-size:23px;margin:4px 0 6px;line-height:1.2}
+#qcard p{margin:0;color:var(--soft)}
+#qcard .from{font-size:14px;margin-top:4px}
+#qcard .rw{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:8px 14px;border-radius:14px;background:var(--fill);font-weight:800}
+#qcard .rw svg{width:20px;height:20px}
+#qcard .two{display:flex;gap:10px;margin-top:18px}
+#qcard .two button{flex:1;min-height:54px;border-radius:16px;font-weight:800;font-size:17px;background:var(--fill);color:inherit}
+#qcard .two button.yes{background:var(--amber);color:var(--on,#14171c)}
+body[data-theme=fantasy] #qcard{border-radius:6px;box-shadow:0 0 0 3px var(--amber),0 0 0 7px var(--card),0 0 0 9px var(--amber),0 10px 40px #000a}
+body[data-theme=fantasy] #qcard h3{font-family:"Cinzel Bold",serif}
+body[data-theme=pixel] #qcard,body[data-theme=pixel] #qcard .two button{border-radius:0;font-family:Pixel,monospace;font-weight:400}
+body[data-theme=pixel] #qcard{box-shadow:0 0 0 4px var(--ink),8px 8px 0 #0008}
+body[data-theme=pixel] #qcard h3{font-size:15px;line-height:1.6}
+body[data-theme=pixel] #qcard .new{font-size:10px}
+/* hints and tips can be switched off for a calmer screen; values stay */
+body.notips .tip,body.notips .opt small,body.notips #set p.sub,body.notips #game p.sub,body.notips #friends p.sub,body.notips #qform p.sub,
+body.notips .gcard>small,body.notips #gpopin>small,body.notips #arhint{display:none}
+#top{position:absolute;z-index:1000;top:12px;left:12px;right:12px}
+#bar{display:flex;align-items:center;background:var(--card);border-radius:16px;box-shadow:0 2px 12px #0003;min-height:56px}
+#bar input{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;font-size:17px;padding:16px 4px 16px 18px;outline:none;-webkit-user-select:text;user-select:text}
+#bar input::placeholder{color:var(--soft)}
+.ic{width:48px;height:48px;display:grid;place-items:center;border-radius:14px}
+#list{background:var(--card);border-radius:16px;margin-top:8px;box-shadow:0 2px 12px #0003;max-height:52vh;overflow:auto}
+#list button{display:block;width:100%;padding:12px 18px;border-bottom:1px solid var(--line)}
+#list button:last-child{border:0}
+#list b,#list span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list b{font-weight:600}
+#list span,#list p{color:var(--soft);font-size:14px}
+#list p{margin:0;padding:16px 18px}
+#off{display:inline-block;margin-top:8px;background:var(--ink);color:var(--card);border-radius:10px;padding:8px 14px;font-size:14px}
+
+#north{position:absolute;z-index:900;right:12px;bottom:100%;margin-bottom:150px;background:var(--card);border-radius:50%;box-shadow:0 2px 10px #0003}
+#north svg{transition:transform .1s}
+#north.on{box-shadow:0 0 0 3px var(--amber),0 2px 10px #0003}
+#locate{position:absolute;z-index:900;right:12px;bottom:100%;margin-bottom:30px;background:var(--card);border-radius:50%;box-shadow:0 2px 10px #0003}
+#sheet{position:relative;z-index:1000;background:var(--card);padding:18px 20px 20px;box-shadow:0 -2px 14px #0002}
+h1{font-size:22px;line-height:1.25;margin:0;font-weight:700;text-wrap:balance}
+.sub{color:var(--soft);margin:2px 0 0;font-size:15px}
+.row{display:flex;align-items:center;gap:12px}
+.row>div{flex:1;min-width:0}
+.name{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;max-width:70vw;min-height:48px;padding:0 18px;border-radius:24px;background:var(--fill);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.big{display:block;width:100%;min-height:60px;border-radius:18px;background:var(--amber);color:var(--on,#14171c);font-size:19px;font-weight:700;text-align:center;margin-top:16px}
+.plain{display:block;width:100%;min-height:54px;border-radius:18px;background:var(--fill);font-weight:600;text-align:center;margin-top:14px}
+.big:active,.plain:active,.chips button:active,.ic:active{opacity:.7}
+.star.on svg{fill:var(--amber);stroke:var(--amber)}
+.dist{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-size:15px;color:var(--soft)}
+.dist b{font-size:22px;color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--amber) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--ink);border:4px solid var(--card);box-shadow:0 1px 5px #0006}
+
+/* the trip screen borrows the LED destination sign on the front of a bus */
+#led{position:relative;background:#0b0d10;border-radius:16px;padding:16px 18px 14px;color:var(--amber);overflow:hidden}
+#led .go:not(.words){position:relative;width:fit-content}
+#led .go:not(.words)::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0000 52%,#0b0d10b0 78%) 0 0/4px 4px;pointer-events:none}
+#led .to{font-size:19px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#led .go{font-size:54px;line-height:1.05;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#led .go.words{font-size:30px;line-height:1.8}
+#road{position:relative;height:30px;margin:16px 6px 0}
+#road i{position:absolute;top:13px;height:4px;border-radius:2px;background:var(--line);left:0;right:0}
+#road i+i{background:var(--amber);right:auto}
+#road span{position:absolute;top:5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--card);border:4px solid var(--soft)}
+#road .bus{background:#1a73e8;border-color:var(--card);box-shadow:0 0 0 2px #1a73e8}
+#road .bell{border-color:var(--amber)}
+#sig{margin:6px 0 0;font-size:15px;color:var(--soft)}
+#sig.bad{color:var(--bad);font-weight:600}
+
+#warn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;min-height:48px;color:var(--bad);font-weight:600;font-size:15px}
+#set{position:absolute;z-index:2000;inset:0;background:var(--card);overflow:auto;padding:0 20px 32px}
+#set header{display:flex;align-items:center;gap:8px;margin:8px 0 8px -12px}
+#set h2{font-size:17px;margin:28px 0 4px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line)}
+.opt em{font-style:normal;color:var(--soft);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt small{display:block;color:var(--soft);font-size:14px}
+.opt .yes{color:var(--soft)}
+.opt .fix{color:var(--deep);font-weight:700}
+.tog{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.tog::after{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;border-radius:50%;background:var(--card);transition:transform .15s}
+[aria-checked=true] .tog{background:var(--amber)}
+[aria-checked=true] .tog::after{transform:translateX(20px)}
+input.txt{display:block;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:14px;background:var(--fill);color:inherit;font:inherit;padding:0 16px;-webkit-user-select:text;user-select:text}
+input.txt::placeholder{color:var(--soft)}
+.field{display:block;padding:12px 0 0}
+#up{display:flex;align-items:center;gap:16px;width:100%;margin-bottom:16px;padding:12px 18px;border-radius:16px;background:#0b0d10;color:var(--amber)}
+#up span{flex:1;min-width:0;font-weight:600}
+#up small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#c9ced6;font-size:14px;font-weight:400}
+#up b{flex:none}
+#toast{position:absolute;z-index:3000;left:20px;right:20px;bottom:28px;background:var(--ink);color:var(--card);border-radius:14px;padding:14px 18px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-aspect-ratio:1/1){
+body{flex-direction:row-reverse}
+#sheet{width:44%;max-width:420px;overflow:auto}
+#top{left:auto;width:calc(56% - 24px);min-width:calc(100% - 444px)}
+#locate{display:none}
+}
+</style>
+</head>
+<body>
+<div id="map"><div id="fx"></div><div id="edge" hidden><svg width="56" height="56" viewBox="0 0 56 56"><path id="edgearrow" d="M28 4l10 14H18z"/></svg><b></b></div></div>
+
+<button id="advfab" aria-label="Adventure: explore on the map" data-ico="sword2"><span class="badge" hidden></span></button>
+<div id="top">
+  <form id="bar">
+    <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Where do you get off?" aria-label="Search for your stop">
+    <button type="button" class="ic" id="clear" aria-label="Clear" hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button type="submit" class="ic" aria-label="Search"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+    <button type="button" class="ic" id="gamebtn" aria-label="Adventure" data-ico="sword2"><span class="badge" hidden></span></button>
+    <button type="button" class="ic" id="palbtn" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span></button>
+    <button type="button" class="ic" id="gear" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  </form>
+  <div id="list" hidden></div>
+  <div id="off" hidden>No internet for the map. The alarm still works.</div>
+  <div style="text-align:right"><button id="purse" aria-label="Coins and shop"><svg class="coin" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#ffc83d" stroke="#a86b00" stroke-width="1.5"/><circle cx="10" cy="10" r="5.5" fill="none" stroke="#a86b00" stroke-width="1.3"/><path d="M10 6.5v7" stroke="#a86b00" stroke-width="1.6" stroke-linecap="round"/></svg><span id="pcoins">0</span><small id="plvl"></small></button></div>
+</div>
+
+<div id="sheet">
+  <button class="ic" id="north" aria-label="Turn the map north up" hidden><svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 3l4.5 10h-9z" fill="#e53935" stroke="none"/><path d="M13 23l4.5-10h-9z" fill="currentColor" stroke="none" opacity=".55"/><text x="13" y="11.5" text-anchor="middle" font-size="5.5" font-weight="800" fill="#fff" stroke="none" font-family="system-ui,sans-serif">N</text></svg></button>
+  <button class="ic" id="filt" aria-label="Which places to show" data-ico="tag"></button>
+  <div id="filters" hidden><b>Places on the map</b><div class="seg" id="fnames"><button data-n="0">Icons only</button><button data-n="1">Icons and names</button></div><div class="chips" id="fchips"></div><div class="trow"><button class="plain" id="fall">All or none</button><button class="plain" id="fdone">Done</button></div></div>
+  <div id="poicard" hidden><span class="e"></span><span><b></b><small></small></span><button class="go2 hunt" id="poihunt" hidden data-ico="sword2">Hunt</button><button class="go2">Go here</button><button class="ic" id="poix" aria-label="Close">✕</button></div>
+  <button class="ic" id="locate" aria-label="Show where I am"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
+
+  <section id="idle">
+    <button id="up" hidden><span></span><b></b></button>
+    <h1 id="hello">Sleep. I will wake you there.</h1>
+    <p class="sub tip">Search for your stop or tap it on the map</p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section id="pick" hidden>
+    <div class="row">
+      <div><h1 class="name" id="pname"></h1><p class="sub" id="paway"></p></div>
+      <button class="ic star" id="star" aria-label="Save this place"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.600 9.700l5.8-.8z"/></svg></button>
+    </div>
+    <div class="dist"><span>Ring before my stop</span><b id="rval"></b></div>
+    <input type="range" id="r" min="0" max="12" step="1" aria-label="Distance before my stop">
+    <p class="sub" id="rmin"></p>
+    <button class="big" id="go">Wake me there</button>
+  </section>
+
+  <section id="trip" hidden>
+    <div id="led"><button class="ic" id="tmin" aria-label="Make the trip card smaller">▾</button><div class="tag" id="ttag" hidden></div><div class="to" id="tname"></div><div class="go" id="tdist"></div></div>
+    <div id="road" aria-hidden="true"><span class="barname" id="bname"></span><i></i><i id="done"></i><span class="bell" id="bell"></span><span style="left:100%"></span><span class="bus" id="bus"></span></div>
+    <p id="sig"></p>
+    <div class="trow"><button class="plain" id="arbtn">AR mode</button><button class="plain" id="end">End trip</button></div>
+  </section>
+
+  <button id="warn" hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 4L2.800 19.500h18.400zM12 10v4.500M12 17.200v.1"/></svg><span></span></button>
+</div>
+
+<div id="set" hidden>
+  <header><button class="ic" id="shut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Settings</h1></header>
+  <button class="opt" id="sound"><span>Alarm sound</span><em id="sname"></em></button>
+  <div class="opt" style="display:block;padding-top:14px"><label for="vol">Loudness</label><input type="range" id="vol" min="10" max="100" step="10"></div>
+  <button class="opt" data-turn="vibrate" role="switch"><span>Vibrate</span><span class="tog"></span></button>
+  <button class="plain" id="test">Test in 10 seconds</button>
+  <h2>Sleep proof</h2>
+  <button class="opt" data-turn="arSaver" role="switch"><span>AR screen saver<small>On a trip, after 40 seconds untouched: black screen with the minimap. Black is see-through on AR glasses</small></span><span class="tog"></span></button>
+  <button class="opt" data-turn="game" role="switch"><span>Tap the bus to stop<small>A moving bus, 5 taps, no sleepy thumbs</small></span><span class="tog"></span></button>
+  <button class="opt" data-turn="light" role="switch"><span>Blink the light<small>After 20 seconds</small></span><span class="tog"></span></button>
+  <button class="opt" data-turn="voice" role="switch"><span>Ask people to wake me<small>Out loud, after 10 seconds</small></span><span class="tog"></span></button>
+  <div id="talk">
+    <button class="opt" id="lang"><span>Voice</span><em></em></button>
+    <label class="field">What should it call you?<input class="txt" id="name" maxlength="30" placeholder="The owner of this phone" autocomplete="off"></label>
+    <label class="field">Your own line<input class="txt" id="line" maxlength="200" placeholder="Wake me up and I will share my snacks" autocomplete="off"></label>
+    <button class="plain" id="hear">Hear it</button>
+    <p class="sub" style="margin-top:10px">It never says the name of your stop.</p>
+  </div>
+  <h2>Map</h2>
+  <div class="opt" style="border:0;min-height:40px">Look</div>
+  <div class="looks" id="looks"></div>
+  <button class="opt" id="tipsbtn" role="switch"><span>Hints and tips<small>Short explanations on each screen</small></span><span class="tog"></span></button>
+  <button class="opt" id="mini" role="switch"><span>Floating minimap<small>Shows over other apps during a trip</small></span><span class="tog"></span></button>
+  <button class="opt" id="style"><span>Map type<small></small></span><em></em></button>
+  <button class="opt" id="save"><span>Offline map<small></small></span><em></em></button>
+  <h2>So the alarm always rings</h2>
+  <div id="checks"></div>
+  <h2 class="tip">Good to know</h2>
+  <p class="sub">The alarm needs GPS, not internet. Keep the phone near a window or on top of your bag.</p>
+  <p class="sub" style="margin-top:8px">If GPS is lost for too long, it rings early so you can check where you are.</p>
+  <h2>About</h2>
+  <button class="opt" id="check"><span id="ver"></span><em></em></button>
+  <button class="opt" data-turn="autoUpdate" role="switch"><span>Update by itself<small>Never during a trip or while you use the app</small></span><span class="tog"></span></button>
+  <details class="credits"><summary>Art credits</summary><p>Game art by Kenney (kenney.nl, CC0): 1-Bit Pack, Tiny Town, Tiny Dungeon, Roguelike Characters.
+  Icons: Raven Fantasy Icons by Clockwork Raven Studios; Cute RPG Icons by PixyMoon.
+  Characters: Super Retro World Character Pack by Gif (@gif_not_jif), Noiracide (@Noiracide) and Romi (@DessRomaric); the slime from Free Characters Animations.
+  Menus: Kenney's UI Pack Pixel Adventure and Kenney Fonts (CC0).
+  Effects: Free Pixel Effects Pack by Davit Masia and CodeManu; Pixel Holy Spell Effect; Will's Pixel Explosions by Will Tice (unTied Games); VFX Free Pack.
+  Slashes, smoke and magic: CraftPix.net free packs.</p></details>
+</div>
+<div id="tripbar" hidden>
+  <button id="tbset" aria-label="Settings" data-ico="gear"></button>
+  <button id="tbgame" aria-label="Adventure" data-ico="sword2"><span class="badge" hidden></span></button>
+  <button id="tbpal" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span></button>
+  <button id="tbshop" aria-label="Coins and shop" data-ico="coin"></button>
+  <button id="tbfull" aria-label="Full screen" data-ico="full"></button>
+</div>
+<div id="ghud" hidden></div>
+<div id="gpop" hidden><div id="gpopin"></div></div>
+<div id="spiritbar" hidden><span id="spirittext"></span><button id="spiritback">Return</button></div>
+<div id="picking" hidden><span>Tap the map where the quest is</span><button id="pickno">Cancel</button></div>
+<div id="friends" hidden>
+  <header><button class="ic" id="frshut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Quests &amp; friends</h1></header>
+  <div id="frbody"></div>
+  <details class="own" id="own">
+    <summary>Private server</summary>
+    <p class="sub">For a group that wants its own place for locations and quests. One person makes a free Firebase project, then everyone in the group pastes the same web key and database link here. Friends on another server cannot see you.</p>
+    <details id="ownhow"><summary>How to make one (about 10 minutes)</summary>
+    <ol class="sub">
+      <li>Go to <b>console.firebase.google.com</b> and sign in with a Google account. Tap <b>Create a project</b>, give it any name and finish. Analytics is not needed.</li>
+      <li>In the menu (the three lines at the top left): <b>Security › Authentication › Get started › Sign-in method › Anonymous</b>. Turn it on and <b>Save</b>.</li>
+      <li>In the menu (the three lines at the top left): <b>Databases &amp; Storage › Realtime Database › Create database</b>. Pick Singapore, choose <b>locked mode</b>, then <b>Enable</b>. Not Firestore.</li>
+      <li>Open the <b>Rules</b> tab, delete everything, and paste the rules from <code>raw.githubusercontent.com/huanglee26/Wake-Me-There/main/firebase/rules.json</code>. Tap <b>Publish</b>.</li>
+      <li>On the <b>Data</b> tab, copy the link at the top. That is the <b>database link</b>.</li>
+      <li>Tap the gear, then <b>Project settings</b>. Under Your apps tap <b>&lt;/&gt;</b>, give any nickname and <b>Register app</b>. Copy the <code>apiKey</code> (starts with AIza). That is the <b>web key</b>.</li>
+      <li>Paste both below and tap <b>Use this server</b>. Send the same two to your group.</li>
+    </ol>
+    <p class="sub">The key and link are safe to share with your group. Never share your Google password or a "service account" file. Your coins stay on your phone.</p>
+    </details>
+    <label class="field">Web API key<input class="txt" id="ownkey" autocomplete="off" spellcheck="false" placeholder="AIza..."></label>
+    <label class="field">Database link<input class="txt" id="owndb" autocomplete="off" spellcheck="false" placeholder="https://....firebasedatabase.app"></label>
+    <div class="trow"><button class="plain" id="ownsave">Use this server</button><button class="plain" id="ownoff">Use the app's server</button></div>
+  </details>
+</div>
+<div id="qform" hidden>
+  <header><button class="ic" id="qshut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="qto">Quest</h1></header>
+  <div class="seg" id="qkind"><button data-k="place" aria-pressed="true">Go to a place</button><button data-k="task" aria-pressed="false">Do something</button><button data-k="list" aria-pressed="false">To-do list</button></div>
+  <label class="field">The quest<input class="txt" id="qtitle" maxlength="80" autocomplete="off" placeholder="Meet me at the terminal"></label>
+  <div id="qplacebox">
+    <h2>Where</h2>
+    <p class="sub" id="qplace">No place yet</p>
+    <div class="acts"><button id="qhere">Where I am</button><button id="qmap">Pick on the map</button><button id="qstop" hidden>My stop</button></div>
+    <div class="seg" id="qrad"><button data-r="100" aria-pressed="false">100 m</button><button data-r="300" aria-pressed="true">300 m</button><button data-r="1000" aria-pressed="false">1 km</button></div>
+    <p class="sub" style="margin-top:6px">Done by itself when they get this close.</p>
+  </div>
+  <div id="qlistbox" hidden>
+    <label class="field">One thing per line, up to 10<textarea class="txt" id="qitems" rows="5" placeholder="Rice&#10;Eggs&#10;Pandesal"></textarea></label>
+  </div>
+  <p class="sub" id="qtaskhow" hidden>When they say it is done, you confirm it.</p>
+  <button class="opt" id="qphoto" role="switch" aria-checked="false" hidden><span>Ask for a photo as proof<small>They send a picture before it counts as done</small></span><span class="tog"></span></button>
+  <h2>Reward</h2>
+  <div class="opt" style="display:block;padding-top:6px;border:0"><label for="qcoins">Coins: <b id="qcoinsv">0</b></label><input type="range" id="qcoins" min="0" max="10" step="1" value="0"></div>
+  <p class="sub" id="qcap"></p>
+  <label class="field">A real prize too (optional)<input class="txt" id="qtreat" maxlength="60" autocomplete="off" placeholder="Milk tea on me"></label>
+  <button class="big" id="qgive">Give the quest</button>
+</div>
+<div id="snap" hidden>
+  <header><button class="ic" id="snapshut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Photo proof</h1></header>
+  <div id="snapview"><video id="snapcam" playsinline muted autoplay></video><img id="snapimg" alt="Your photo" hidden></div>
+  <p class="sub" id="snaphow">Only the friend who gave the quest can see it.</p>
+  <div class="trow"><button class="plain" id="snaptake">Take photo</button><button class="plain" id="snappick">Choose from gallery</button></div>
+  <input type="file" id="snapfile" accept="image/*" hidden>
+  <button class="big" id="snapsend" disabled>Send photo</button>
+</div>
+<div id="seepic" hidden><img id="seeimg" alt="Photo proof"><p id="seecap"></p></div>
+<div id="qpop" hidden><div id="qcard" role="dialog" aria-modal="true" aria-labelledby="qph">
+  <div class="new" id="qpnew">New quest</div><div class="ico" id="qpico"></div><h3 id="qph"></h3><p id="qphow"></p><p class="from" id="qpfrom"></p>
+  <div class="rw" id="qprw"></div>
+  <div class="two"><button id="qpno">Decline</button><button class="yes" id="qpyes">Accept</button></div>
+</div></div>
+<div id="game" hidden>
+  <header><button class="ic" id="gshut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Adventure</h1></header>
+  <div id="gbody"></div>
+</div>
+<div id="battle" hidden><div id="bstage"><div class="sky"></div><div class="bloom"></div><div class="rays"></div><div class="far"></div><div class="ground"></div><div class="dof"></div><div class="vig"></div></div><span id="bturn"></span><button id="bquit">Run</button><div id="foes"></div><div id="heroes"></div><div id="blog"></div><div id="party"></div><div id="cmds"></div><div id="bresult" hidden><div></div></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="ar" hidden class="c-br">
+  <video id="cam" playsinline muted autoplay hidden></video>
+  <div id="compass"><canvas id="ccv"></canvas></div>
+  <div id="arinfo"><div class="tag" id="artag"></div><div class="to" id="arto"></div><div class="go" id="argo"></div><small id="areta"></small></div>
+  <div id="armap"></div>
+  <div id="arbtns"><button id="arcam" aria-label="Camera on or off" data-ico="camera"></button><button id="arcorner" aria-label="Move the minimap">⤢</button></div>
+  <p id="arhint">Tap anywhere to leave AR mode</p>
+</div>
+
+<div id="reward" role="status" aria-live="polite"></div>
+<div id="iconed" hidden>
+  <header><button class="ic" id="ishut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Your own picture</h1></header>
+  <p class="sub">Any photo, drawing or GIF. It becomes you on the map and on the minimap.</p>
+  <img id="iprev" alt="Preview">
+  <input type="file" id="ifile" accept="image/*">
+  <button class="plain" id="ipick">Choose a picture</button>
+  <button class="opt" id="ipx" role="switch" aria-checked="false"><span>Pixel art<small>Turns it into chunky pixels. A GIF stops moving</small></span><span class="tog"></span></button>
+  <div class="opt" style="display:block;padding-top:14px" id="isizebox"><label for="isize">Pixels across: <b id="isizev"></b></label><input type="range" id="isize" min="12" max="48" step="4" value="24"></div>
+  <button class="opt" id="isq" role="switch" aria-checked="false"><span>Square<small>Round when off</small></span><span class="tog"></span></button>
+  <button class="big" id="isave" disabled>Use this picture</button>
+</div>
+<div id="shop" hidden>
+  <header><button class="ic" id="shopshut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Shop</h1></header>
+  <div class="wallet">
+    <div class="big2"><svg class="coin" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#ffc83d" stroke="#a86b00" stroke-width="1.5"/><circle cx="10" cy="10" r="5.5" fill="none" stroke="#a86b00" stroke-width="1.3"/><path d="M10 6.5v7" stroke="#a86b00" stroke-width="1.6" stroke-linecap="round"/></svg><span id="wcoins">0</span></div>
+    <div class="sub" id="wword"></div>
+    <div class="lvl"><b id="wlvl"></b><span id="wnext"></span></div>
+    <div class="xp"><i id="wxp"></i></div>
+    <div class="stats"><span><b id="wkm">0</b>km</span><span><b id="wtrips">0</b>arrivals</span><span><b id="wstreak">0</b>day streak</span></div>
+  </div>
+  <h2>Looks</h2><div id="sthemes"></div>
+  <h2>Your icon on the map</h2><div id="smarkers"></div>
+  <h2>Alarm sounds</h2><div id="ssounds"></div>
+  <h2>Extras</h2><div id="sextras"></div>
+  <div id="logbox" hidden><h2>Trip log</h2><div id="slog"></div></div>
+  <h2>Achievements</h2><div id="sgoals"></div>
+  <h2>How to earn</h2>
+  <p class="sub">1 for every km you travel on a trip. 20 when you reach your stop. 5 for winning the bus game. A bonus for travelling on days in a row. Achievements pay extra.</p>
+  <p class="sub" style="margin-top:8px">Your level grows with every coin you earn, even the ones you spend. Coins can only be earned in the app, never bought.</p>
+</div>
+
+
+<script src="leaflet.js"></script>
+<script src="themes.js"></script>
+<script src="art.js"></script>
+<script src="map-simple.js"></script>
+<script>
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var STEPS = [200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 15000, 20000];
+var CHECKS = [
+  ["location", "Precise location", "To know when you arrive"],
+  ["gps", "Location turned on", "Needed during the trip"],
+  ["notes", "Notifications", "To show the Stop button"],
+  ["screen", "Show over lock screen", "To light up the phone"],
+  ["battery", "No battery limits", "So the phone does not close the app"]
+];
+
+function metres(m) {
+  if (m < 995) return Math.round(m / 10) * 10 + " m";
+  return m < 9950 ? (m / 1000).toFixed(1).replace(".0", "") + " km" : Math.round(m / 1000) + " km";
+}
+function read(key, or) { try { return JSON.parse(Phone.load(key)) || or; } catch (e) { return or; } }
+function write(key, v) { Phone.save(key, JSON.stringify(v)); }
+function near(a, b) { return Math.abs(a.lat - b.lat) < 2e-4 && Math.abs(a.lon - b.lon) < 2e-4; }
+var tt, sure = false;
+function toast(s) {
+  $("toast").textContent = s; $("toast").hidden = false;
+  clearTimeout(tt); tt = setTimeout(function () { $("toast").hidden = true; }, 4000);
+}
+
+var st = {ok: {}}, dest = null, places = read("places", []), job = 0, nameJob = 0, centred = false, wasTrip = false, mapWas = "";
+var radius = read("radius", 2000);
+var view = read("view", {lat: 12.6, lon: 122.6, z: 5});
+
+var PIN = window.PIN = '<svg width="40" height="48" viewBox="0 0 20 24"><path d="M10 1C5 1 1.500 4.700 1.500 9.300 1.500 15.500 10 23 10 23s8.500-7.500 8.500-13.700C18.500 4.700 15 1 10 1z"/><circle cx="10" cy="9.200" r="3.400"/></svg>';
+
+// ---------- the map, and changing to the simple one when there is trouble ----------
+var theme = themeOf(read("theme", "normal")), marker = read("marker", ""), map = null, shownDest = null, shownRadius = 0, mode = read("map", "auto"), starting = 0, good = 0, misses = 0, patience;
+
+function metresApart(a, b) {
+  var k = Math.PI / 180, x = Math.sin((b.lat - a.lat) * k / 2), y = Math.sin((b.lon - a.lon) * k / 2);
+  return 12742000 * Math.asin(Math.sqrt(x * x + Math.cos(a.lat * k) * Math.cos(b.lat * k) * y * y));
+}
+function bounds(p, r) {
+  var a = r / 111195, o = a / Math.cos(p.lat * Math.PI / 180);
+  return {s: p.lat - a, n: p.lat + a, w: p.lon - o, e: p.lon + o};
+}
+function include(b, p) {
+  return {s: Math.min(b.s, p.lat), n: Math.max(b.n, p.lat), w: Math.min(b.w, p.lon), e: Math.max(b.e, p.lon)};
+}
+
+var on = {
+  tap: function (lat, lon) {
+    if (picking) return pickDone({lat: lat, lon: lon, name: "A spot on the map"});
+    if (typeof spiritPicking !== "undefined" && spiritPicking) return spiritGo(lat, lon);
+    if (st.trip) return;
+    $("q").blur();
+    if (!$("list").hidden) { $("list").hidden = true; return; }
+    choose({name: "Spot on the map", lat: lat, lon: lon}, true);
+    Phone.nameOf(++nameJob, lat, lon);
+  },
+  moved: function (v) { view = v; write("view", v); },
+  piece: function (ok) {
+    if (ok) good++; else misses++;
+    $("off").hidden = ok;
+    // the sharp map's server does not answer at all: the simple one may still work
+    if (!ok && mode === "auto" && map && map.kind === "sharp" && !good && misses >= 4) setTimeout(function () { useSimple(); }, 0);
+  },
+  ready: function () { clearTimeout(patience); setTimeout(safe, 5000); },
+  turn: function (b) { mapTurn = b; northDraw(); },
+  broken: function () { write("mapBad", st.version || "?"); useSimple("The sharp map had a problem, so this is the simple one"); }
+};
+function safe() { write("trying", false); }
+// ---------- the compass button: north up, or the map turning with you ----------
+var turnMap = !read("northUp", false), mapTurn = 0; // saved as north up, since a saved false reads back as the default
+function northDraw() {
+  var game = !!st.trip && theme === "world";
+  $("north").hidden = !game && Math.abs(((mapTurn % 360) + 540) % 360 - 180) < 1;
+  $("north").firstChild.style.transform = "rotate(" + (-mapTurn) + "deg)";
+  $("north").classList.toggle("on", game && turnMap);
+  $("north").setAttribute("aria-label", game ? (turnMap ? "The map turns with you. Tap for north up" : "North up. Tap to turn the map with you") : "Turn the map north up");
+}
+$("north").onclick = function () {
+  if (!map) return;
+  if (st.trip && theme === "world") {
+    turnMap = !turnMap; write("northUp", !turnMap);
+    if (turnMap && st.here) map.follow(st.here.lat, st.here.lon, heading(), null); else map.north();
+    toast(turnMap ? "The map turns with you" : "North up");
+  } else map.north();
+  northDraw();
+};
+
+function swap(make) {
+  starting++;
+  clearTimeout(patience);
+  if (map) { try { map.remove(); } catch (e) {} }
+  map = null;
+  good = misses = 0;
+  // a fresh box, because neither map cleans up everything after itself
+  var box = document.createElement("div");
+  box.style.cssText = "position:absolute;inset:0;background:none";
+  $("map").replaceChildren(box, $("fx"), $("edge"));
+  map = make(box);
+  drawRoute();
+  if (st.here) map.me(st.here.lat, st.here.lon, heading());
+  if (shownDest) map.dest(shownDest, shownRadius);
+  drawPals();
+  mapTurn = 0; northDraw();
+}
+function useSimple(why) {
+  safe();
+  swap(function (box) { return simpleMap(box, {lat: view.lat, lon: view.lon, z: Math.round(view.z)}, on, {theme: theme, marker: marker}); });
+  if (why) toast(why);
+}
+function useSharp() {
+  write("trying", true); // still set at the next start means the phone crashed here
+  var turn = ++starting;
+  patience = setTimeout(function () { if (turn === starting || (map && map.kind === "sharp")) on.broken(); }, 12000);
+  import("./map-sharp.mjs").then(function (m) {
+    if (turn !== starting) return;
+    var p = patience;
+    swap(function (box) { return m.sharpMap(box, view, on, {theme: theme, marker: marker, pois: pois, poiNames: poiNames}); });
+    patience = setTimeout(function () { on.broken(); }, 12000);
+    clearTimeout(p);
+  }).catch(function () {
+    clearTimeout(patience);
+    useSimple(mode === "sharp" ? "This phone cannot show the sharp map" : "");
+  });
+}
+function startMap() {
+  if (read("trying", false)) { write("mapBad", st.version || "?"); safe(); }
+  if (mode === "simple") useSimple();
+  else if (mode === "auto" && read("mapBad", "") && (!st.version || read("mapBad", "") === st.version)) useSimple();
+  else useSharp();
+}
+// leaving the app early is not a crash
+document.addEventListener("visibilitychange", function () { if (document.hidden) safe(); });
+new ResizeObserver(function () { if (map) map.resize(); }).observe($("map"));
+
+// ---------- the look ----------
+function darkColor(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) < 140; }
+function words() { return THEMES[theme].words; }
+var compassH = null, compassAt = 0, keptOn = false;
+/** The compass while it is fresh, else the direction of travel. */
+var lastHeading = null;
+function heading() {
+  var h = compassH != null && Date.now() - compassAt < 3000 ? compassH : st.here ? st.here.bearing : null;
+  if (h != null) lastHeading = h;
+  return lastHeading;
+}
+function dressUp() {
+  document.body.dataset.theme = theme;
+  var w = words(), night = matchMedia("(prefers-color-scheme: dark)").matches, bar = LOOK[theme].bars[night ? 1 : 0];
+  $("hello").textContent = w.idle; $("go").textContent = w.go; $("end").textContent = w.end;
+  $("ttag").textContent = w.tag; $("ttag").hidden = !w.tag; $("bname").textContent = w.bar;
+  Phone.bars(bar, !darkColor(bar));
+}
+function setTheme(t) {
+  theme = themeOf(t);
+  write("theme", theme);
+  Phone.text("theme", theme); // the floating minimap uses it too
+  dressUp();
+  if (map && map.kind === "simple") useSimple(); else if (map) useSharp();
+  render();
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dressUp);
+
+/** An arrow at the edge of the map that points to the stop when it is off the screen. */
+function edge() {
+  var t = st.trip || dest, e = $("edge");
+  if (!t || !map || document.hidden) { e.hidden = true; return; }
+  var box = $("map"), w = box.clientWidth, h = box.clientHeight, p = map.project(t.lat, t.lon), m = 30;
+  if (p.x > m && p.x < w - m && p.y > m && p.y < h - m) { e.hidden = true; return; }
+  var cx = w / 2, cy = h / 2, dx = p.x - cx, dy = p.y - cy, k = Math.min((cx - m) / Math.abs(dx || 1e-9), (cy - m) / Math.abs(dy || 1e-9));
+  e.hidden = false;
+  e.style.transform = "translate(" + (cx + dx * k) + "px," + (cy + dy * k) + "px)";
+  $("edgearrow").setAttribute("transform", "rotate(" + (Math.atan2(dx, -dy) * 180 / Math.PI) + " 28 28)");
+  $("edgearrow").setAttribute("fill", theme === "pixel" ? "#f8f8f8" : LOOK[theme].accent);
+  $("edgearrow").setAttribute("stroke", theme === "pixel" ? "#202020" : "none");
+  var d = t.dist != null ? t.dist : st.here ? metresApart(st.here, t) : null;
+  e.lastChild.textContent = d == null ? words().mine : metres(d);
+}
+setInterval(edge, 250);
+
+function drawDest(p, r) { shownDest = p; shownRadius = r; if (map) map.dest(p, r); }
+function fit() { if (dest && map) map.fit(bounds(dest, radius)); }
+
+function choose(p, stay) {
+  if (typeof spiritPicking !== "undefined" && spiritPicking) { $("list").hidden = true; $("q").blur(); return spiritGo(p.lat, p.lon); } // a searched place: the spirit goes there
+  nameJob++;
+  dest = p;
+  $("list").hidden = true;
+  drawDest(p, radius);
+  render();
+  if (!stay || view.z < 10) requestAnimationFrame(function () { if (map) map.resize(); fit(); });
+}
+function unchoose() { dest = null; drawDest(null); render(); }
+
+function away(p) { return st.here ? metresApart(st.here, p) : null; }
+
+function render() {
+  var t = st.trip;
+  $("idle").hidden = !!(t || dest);
+  $("pick").hidden = !!t || !dest;
+  $("trip").hidden = !t;
+  $("top").hidden = !!t;
+  $("tripbar").hidden = !t;
+  northDraw();
+  $("sheet").classList.toggle("small", !!t && small);
+  $("tmin").textContent = small ? "▴" : "▾";
+  $("tmin").setAttribute("aria-label", small ? "Show the whole trip card" : "Make the trip card smaller");
+  fullNow();
+  if (t) {
+    var known = t.dist != null;
+    $("tname").textContent = t.name;
+    $("tdist").textContent = known ? metres(t.dist) : "Finding you";
+    $("tdist").classList.toggle("words", !known);
+    var full = Math.max(known ? t.first : 0, known ? t.dist : 0, t.radius * 1.2);
+    var at = known ? Math.max(0, Math.min(1, 1 - t.dist / full)) * 100 : 0;
+    $("bus").style.left = $("done").style.width = at + "%";
+    $("bell").style.left = (1 - t.radius / full) * 100 + "%";
+    var bad = known && !t.signal;
+    $("sig").className = bad ? "bad" : "";
+    var road = eta();
+    $("sig").textContent = bad ? "Weak GPS. Move the phone near a window." : (road ? road + ". " : "") + "Rings " + metres(t.radius) + " before.";
+  } else if (dest) {
+    var d = away(dest), km = radius / 1000, mins = Math.max(1, Math.round(km / 50 * 60));
+    $("pname").textContent = dest.name;
+    $("paway").textContent = d == null ? (dest.where || "") : metres(d) + " away";
+    $("rval").textContent = metres(radius);
+    $("rmin").textContent = "About " + mins + (mins > 1 ? " minutes" : " minute") + " early at 50 km/h";
+    var i = STEPS.indexOf(radius);
+    $("r").value = i; $("r").style.setProperty("--p", i / 12 * 100 + "%");
+    var on = places.some(function (p) { return near(p, dest); });
+    $("star").classList.toggle("on", on);
+    $("star").setAttribute("aria-pressed", on);
+  }
+  update();
+  var miss = CHECKS.filter(function (c) { return st.ok[c[0]] === false; });
+  // before the first trip Android has not asked yet, so stay quiet
+  $("warn").hidden = !miss.length || !read("started", false);
+  $("warn").lastChild.textContent = miss.length === 1 ? "Fix 1 setting so the alarm can ring" : "Fix " + miss.length + " settings so the alarm can ring";
+}
+
+function update() {
+  var u = st.update || {}, b = $("up");
+  b.hidden = !u.name || u.stage === "current";
+  if (b.hidden) return;
+  var t = {loading: "Downloading version " + u.name, asking: "Installing", later: "Version " + u.name + " is downloaded", failed: "The update did not work", blocked: "Your phone blocked the update"}[u.stage];
+  var s = document.createElement("small");
+  s.textContent = {later: st.autoUpdate ? "It installs by itself when you leave the app" : "Tap to install", failed: "Check your internet and try again", blocked: "On Samsung, turn off Auto Blocker and try again", asking: "Open the app again when it is done"}[u.stage] || u.notes;
+  b.firstChild.textContent = t || "Version " + u.name + " is ready";
+  b.firstChild.append(s);
+  b.lastChild.textContent = u.stage === "loading" ? u.percent + "%" : u.stage === "asking" ? "" : u.stage === "later" ? "Now" : t ? "Retry" : "Update";
+}
+
+function chips() {
+  $("chips").replaceChildren.apply($("chips"), places.map(function (p) {
+    var b = document.createElement("button");
+    b.textContent = p.name;
+    b.onclick = function () { if (p.radius) radius = p.radius; choose(p); };
+    return b;
+  }));
+  $("chips").hidden = !places.length;
+}
+
+function settings() {
+  $("sname").textContent = st.sound || "";
+  if (document.activeElement !== $("vol")) $("vol").value = st.volume;
+  $("vol").style.setProperty("--p", ($("vol").value - 10) / 90 * 100 + "%");
+  document.querySelectorAll("[data-turn]").forEach(function (b) { b.setAttribute("aria-checked", !!st[b.dataset.turn]); });
+  $("talk").hidden = !st.voice;
+  $("lang").lastChild.textContent = st.lang === "fil" ? "Filipino" : "English";
+  ["name", "line"].forEach(function (k) { if (document.activeElement !== $(k)) $(k).value = st[k] || ""; });
+  $("test").hidden = !!st.trip;
+  $("ver").textContent = "Version " + st.version;
+  var u = st.update || {}, w = {checking: "Checking", current: "Up to date", offline: "No internet", loading: "Downloading", asking: "Installing", later: "Ready to install"}[u.stage];
+  $("check").lastChild.textContent = w || (u.name ? "Update to " + u.name : "Check for updates");
+  $("check").lastChild.className = u.name && !w ? "fix" : "";
+  if ($("looks").dataset.k !== (st.wallet ? st.wallet.owned.join() : "")) { $("looks").dataset.k = st.wallet ? st.wallet.owned.join() : ""; looks(); }
+  $("looks").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.t === theme); });
+  var mini = st.mini && st.ok.overlay;
+  $("mini").setAttribute("aria-checked", !!mini);
+  $("mini").querySelector("small").textContent = st.mini && !st.ok.overlay ? "Tap to allow it over other apps" : "Shows over other apps during a trip";
+  $("style").lastChild.textContent = {auto: "Automatic", sharp: "Sharp", simple: "Simple"}[mode];
+  $("style").querySelector("small").textContent = {auto: "Sharp, or simple if there is trouble", sharp: "Clear at every zoom", simple: "Ready-made pictures, works on any phone"}[mode];
+  var m = st.map || {}, mb = m.size ? Math.round(m.size / 1048576) + " MB" : "";
+  if (m.stage !== "saved") sure = false;
+  $("save").lastChild.textContent = {checking: "Starting", loading: m.percent + "%", waiting: "Waiting for internet", testing: "Checking", saved: sure ? "Tap again to delete" : "Saved", failed: "Retry", full: "Retry"}[m.stage] || "Save";
+  $("save").lastChild.className = /checking|testing|waiting|loading/.test(m.stage) || (m.stage === "saved" && !sure) ? "" : "fix";
+  $("save").querySelector("small").textContent = {loading: "Tap to stop. It goes on with the app closed.", waiting: "Tap to stop", saved: "Philippines, with place search", failed: "The download did not work", full: "Not enough space on the phone"}[m.stage] || "Philippines, with place search" + (mb ? ", " + mb : "");
+  var key = JSON.stringify(st.ok);
+  if ($("checks").dataset.k === key) return;
+  $("checks").dataset.k = key;
+  $("checks").replaceChildren.apply($("checks"), CHECKS.map(function (c) {
+    var good = st.ok[c[0]], b = document.createElement("button"), s = document.createElement("span"),
+      m = document.createElement("small"), e = document.createElement("em");
+    b.className = "opt"; s.textContent = c[1]; m.textContent = c[2]; s.append(m);
+    e.textContent = good ? "Ready" : "Fix"; e.className = good ? "yes" : "fix";
+    b.append(s, e);
+    b.onclick = function () { if (!good) { if (c[0] === "location") Phone.askLocation(); else Phone.fix(c[0]); } };
+    return b;
+  }));
+}
+
+// ---------- called by the phone ----------
+var App = {
+  state: function (s) {
+    st = s;
+    takeRoute(s);
+    if (s.iconV !== iconV) {
+      iconV = s.iconV; customMarker(iconV);
+      if (MARKERS.custom) MARKERS.custom.html = MARKERS.custom.html.replace('class="myicon"', 'class="myicon ' + read("iconStyle", "") + '"');
+      if (marker === "custom" && map) { if (map.kind === "simple") useSimple(); else useSharp(); }
+    }
+    if (!starting) startMap(); // the version is known now, so an update gets a fresh try
+    if (s.here) {
+      if (map) map.me(s.here.lat, s.here.lon, heading());
+      // open world: the map follows you and turns with you, like a game minimap. Your zoom is kept.
+      if (s.trip && theme === "world" && map) map.follow(s.here.lat, s.here.lon, turnMap ? heading() : 0, wasTrip ? null : 16);
+      if (!centred && !dest && !s.trip) {
+        view = {lat: s.here.lat, lon: s.here.lon, z: 13};
+        if (map) map.go(view.lat, view.lon, 13);
+      }
+      centred = true;
+    }
+    if (s.map && s.map.stage === "saved" && mapWas && mapWas !== "saved") {
+      if (mode === "auto" && map && map.kind === "simple") write("mapBad", ""), useSharp();
+      else if (map) map.refresh();
+      toast("The Philippines map is saved. You can use it offline.");
+    }
+    if (s.map) mapWas = s.map.stage;
+    if (s.trip) {
+      if (!wasTrip) {
+        write("started", true);
+        dest = null;
+        $("q").value = ""; $("clear").hidden = true;
+        drawDest(s.trip, s.trip.radius);
+        var b = bounds(s.trip, s.trip.radius);
+        if (s.here) b = include(b, s.here);
+        render();
+        if (theme !== "world" || !s.here) requestAnimationFrame(function () { if (map) { map.resize(); map.fit(b); } });
+      }
+      if (shownRadius !== s.trip.radius) drawDest(s.trip, s.trip.radius);
+    } else if (wasTrip) {
+      drawDest(null);
+      if (map && map.unfollow) { map.unfollow(); map.north(); } // the trip is over: stop turning the map
+    }
+    wasTrip = !!s.trip;
+    render();
+    if (!$("set").hidden) settings();
+    wallet();
+    drawRoute();
+    if (ar) arDraw();
+    if (!s.trip && ar) arOff();
+    if (s.trip !== undefined && keptOn !== !!(s.trip && s.arSaver) && !ar) { keptOn = !!(s.trip && s.arSaver); Phone.keepOn(keptOn); }
+  },
+  found: function (id, r) {
+    if (id !== job) return;
+    var l = $("list");
+    l.hidden = false;
+    if (!r || !r.length) {
+      l.innerHTML = "<p></p>";
+      l.firstChild.textContent = r ? "No match. Try the town name, or tap the map." : "Search needs internet. You can still use saved places.";
+      return;
+    }
+    l.replaceChildren.apply(l, r.map(function (p) {
+      var b = document.createElement("button"), n = document.createElement("b"), w = document.createElement("span");
+      n.textContent = p.name; w.textContent = p.where;
+      b.append(n, w);
+      b.onclick = function () { choose(p); };
+      return b;
+    }));
+    l.scrollTop = 0;
+  },
+  /** From the phone's compass, many times a second. null when it cannot be trusted. */
+  heading: function (h) {
+    compassH = h; compassAt = Date.now();
+    if (ar) { compass(); if (ar.map && st.here) { ar.map.me(st.here.lat, st.here.lon, heading()); ar.map.face(heading()); } }
+    if (!map || !st.here) return;
+    map.me(st.here.lat, st.here.lon, heading());
+    if (st.trip && theme === "world" && turnMap) map.face(heading());
+  },
+  named: function (id, n) { if (id === nameJob && dest) { dest.name = n; render(); } },
+  need: function (what) {
+    if (what === "location") { toast("Allow precise location so I know when you arrive"); Phone.fix("app"); }
+    else if (what === "gps") { toast("Turn on Location first"); Phone.fix("gps"); }
+    else if (what === "install") toast("Allow updates from this app, then come back");
+    else toast("Could not start. Please try again.");
+  },
+  voice: function (what) {
+    toast(what === "english" ? "No Filipino voice on this phone yet, so it speaks English. Add one in the next screen." : "This phone has no voice yet. Add one in the next screen.");
+    if (App.told !== what) { App.told = what; setTimeout(function () { Phone.fix("voice"); }, 3500); }
+  },
+  back: function () {
+    if (typeof gameBack === "function" && gameBack()) return;
+    if (popNow) popLater();
+    else if (!$("seepic").hidden) $("seepic").hidden = true;
+    else if (!$("snap").hidden) snapClose();
+    else if (!$("iconed").hidden) $("iconed").hidden = true;
+    else if (picking) pickDone(null);
+    else if (!$("qform").hidden) $("qform").hidden = true;
+    else if (!$("friends").hidden) $("friends").hidden = true;
+    else if (ar) arOff();
+    else if (!$("poicard").hidden || !$("filters").hidden) { $("poicard").hidden = true; $("filters").hidden = true; }
+    else if (!$("shop").hidden) { $("shop").hidden = true; Phone.hearSound(""); }
+    else if (!$("set").hidden) { $("set").hidden = true; Phone.quiet(); }
+    else if (!$("list").hidden) $("list").hidden = true;
+    else if (dest && !st.trip) unchoose();
+    else Phone.leave();
+  }
+};
+
+// ---------- coins and the shop ----------
+var W = {coins: 0, earned: 0, owned: [], goals: [], prices: {}, all: []}, rewards = [], rewardT = 0, shopKey = "";
+function owns(id) { return !(id in W.prices) || W.owned.indexOf(id) >= 0; }
+function price(id) { return W.prices[id] || 0; }
+function coinWord() { return LOOK[theme].coin; }
+var COIN = '<svg class="coin" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#ffc83d" stroke="#a86b00" stroke-width="1.5"/><circle cx="10" cy="10" r="5.5" fill="none" stroke="#a86b00" stroke-width="1.3"/><path d="M10 6.5v7" stroke="#a86b00" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function wallet() {
+  if (!st.wallet) return;
+  W = st.wallet;
+  (W.news || []).forEach(function (n) { rewards.push(n); });
+  if (rewards.length && !rewardT) nextReward();
+  $("pcoins").textContent = W.coins; $("plvl").textContent = "Lv " + levelOf(W.earned);
+  if (!$("shop").hidden) shop();
+}
+function nextReward() {
+  var n = rewards.shift(), r = $("reward");
+  if (!n) { rewardT = 0; r.className = ""; return; }
+  r.innerHTML = COIN + " +" + n.n + " " + coinWord() + "<small></small>";
+  r.lastChild.textContent = n.why;
+  r.className = "on";
+  rewardT = setTimeout(function () { r.className = ""; rewardT = setTimeout(nextReward, 300); }, 2600);
+}
+function openShop() { $("set").hidden = true; $("shop").hidden = false; shopKey = ""; shop(); }
+function row(id, pic, name, sub, using, use) {
+  var b = document.createElement("div"), p = document.createElement("div"), t = document.createElement("span"), m = document.createElement("small"), k = document.createElement("button");
+  b.className = "item"; p.className = "pic"; if (typeof pic === "string") p.innerHTML = pic; else p.style.backgroundImage = pic.bg;
+  t.textContent = name; m.textContent = sub; t.append(m);
+  var mine = owns(id), cost = price(id);
+  k.className = "buy" + (using ? " using" : mine ? " have" : W.coins < cost ? " poor" : "");
+  if (using) k.textContent = "In use";
+  else if (mine) k.textContent = "Use";
+  else { k.innerHTML = COIN; k.append(" " + cost); k.setAttribute("aria-label", "Buy for " + cost + " " + coinWord()); }
+  k.onclick = function () {
+    if (using) return;
+    if (!mine) {
+      var r = Phone.buy(id);
+      if (r === "poor") return toast("You need " + (cost - W.coins) + " more " + coinWord() + ". Keep travelling!");
+      if (r !== "ok" && r !== "owned") return;
+      if (r === "ok") W.coins -= cost;
+      W.owned.push(id);
+      toast("Unlocked: " + name);
+    }
+    use(); shopKey = ""; shop(); wallet();
+  };
+  b.append(p, t, k);
+  return b;
+}
+function shop() {
+  var key = JSON.stringify([W.coins, W.owned, W.goals, theme, marker, st.sound, (W.log || []).length]);
+  if (key === shopKey) return;
+  shopKey = key;
+  var lvl = levelOf(W.earned), a = levelStart(lvl), b = levelStart(lvl + 1);
+  $("wcoins").textContent = W.coins; $("wword").textContent = coinWord();
+  $("wlvl").textContent = "Level " + lvl; $("wnext").textContent = (b - W.earned) + " to level " + (lvl + 1);
+  $("wxp").style.width = Math.round((W.earned - a) / (b - a) * 100) + "%";
+  $("wkm").textContent = W.km; $("wtrips").textContent = W.trips; $("wstreak").textContent = W.streak;
+  $("sthemes").replaceChildren.apply($("sthemes"), Object.keys(THEMES).filter(function (t) { return THEMES[t].price; }).map(function (t) {
+    return row("theme." + t, {bg: swatch(t)}, THEMES[t].name, THEMES[t].words.idle, theme === t, function () { setTheme(t); });
+  }));
+  var icons = [["", null]].concat(Object.keys(MARKERS).filter(function (k) { return k !== "custom"; }).map(function (k) { return [k, MARKERS[k]]; }));
+  $("smarkers").replaceChildren.apply($("smarkers"), icons.map(function (e) {
+    var k = e[0], m = e[1];
+    return row(k ? "marker." + k : "free", '<div class="mk">' + (m ? m.html : THEMES[theme].me.html || '<div class="me"></div>') + "</div>", m ? m.name : "The look's own",
+      m ? (m.turn ? "Turns with you" : "Always upright") : "Changes with the look", marker === k, function () { setMarker(k); });
+  }));
+  // your own picture: buy the slot once, then change the picture as often as you like
+  var mine = row("marker.custom", '<div class="mk">' + (MARKERS.custom ? MARKERS.custom.html : '<img src="art/spirit.png" alt="" style="width:28px;image-rendering:pixelated;opacity:.6">') + "</div>", "Your own picture",
+    st.iconV ? "Tap the picture to change it" : "A photo, drawing or GIF", marker === "custom" && !!st.iconV, function () { if (st.iconV) setMarker("custom"); else openEditor(); });
+  mine.firstChild.onclick = function () { if (owns("marker.custom")) openEditor(); };
+  $("smarkers").append(mine);
+  $("ssounds").replaceChildren.apply($("ssounds"), Object.keys(SOUNDS).map(function (k) {
+    var r = row("sound." + k, '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+      SOUNDS[k], "Tap the speaker to hear it", st.sound === SOUNDS[k], function () { Phone.useSound(k); st.sound = SOUNDS[k]; });
+    r.firstChild.onclick = function () { Phone.hearSound(k); };
+    return r;
+  }));
+  $("sextras").replaceChildren(row("feature.log", '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h10l3 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>',
+    "Trip log", "Your last 50 trips, with distances", owns("feature.log"), function () {}));
+  if (owns("feature.log")) $("sextras").querySelector(".buy").textContent = "Owned";
+  $("logbox").hidden = !owns("feature.log");
+  $("slog").replaceChildren.apply($("slog"), (W.log || []).length ? W.log.map(function (t) {
+    var d = document.createElement("div"), s = document.createElement("small");
+    d.className = "trip"; d.textContent = (t.arrived ? "✓ " : "") + t.name;
+    s.textContent = new Date(t.at).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) + " · " + t.km + " km";
+    d.append(s); return d;
+  }) : [Object.assign(document.createElement("p"), {className: "sub", textContent: "Your next trips will show here."})]);
+  $("sgoals").replaceChildren.apply($("sgoals"), W.all.map(function (g) {
+    var d = document.createElement("div"), t = document.createElement("span"), s = document.createElement("small"), e = document.createElement("em"), done = W.goals.indexOf(g.id) >= 0;
+    d.className = "goal" + (done ? " done" : ""); t.textContent = g.name; s.textContent = g.how; t.append(s);
+    if (done) e.textContent = "✓ Done"; else { e.innerHTML = COIN; e.append(" " + g.n); }
+    d.append(t, e); return d;
+  }));
+}
+// ---------- your own picture ----------
+var pic = null, iconV = 0;
+function openEditor() { $("iconed").hidden = false; if (!pic) $("ipick").click(); }
+$("ishut").onclick = function () { $("iconed").hidden = true; };
+$("ipick").onclick = function () { $("ifile").value = ""; $("ifile").click(); };
+$("ifile").onchange = function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  if (f.size > 8e6) return toast("That picture is too big. Choose one under 8 MB");
+  var r = new FileReader();
+  r.onload = function () {
+    var img = new Image();
+    img.onload = function () { pic = {img: img, gif: f.type === "image/gif", raw: r.result, size: f.size}; preview(); };
+    img.onerror = function () { toast("That file is not a picture this phone can show"); };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+};
+function opt(id) { return $(id).getAttribute("aria-checked") === "true"; }
+["ipx", "isq"].forEach(function (id) { $(id).onclick = function () { $(id).setAttribute("aria-checked", !opt(id)); preview(); }; });
+$("isize").oninput = preview;
+/** The picture cut to a square from the middle, then shrunk: to chunky pixels, or to 160 for a smooth one. */
+function drawPic() {
+  var img = pic.img, s = Math.min(img.naturalWidth, img.naturalHeight), px = opt("ipx"), n = px ? +$("isize").value : 160;
+  var c = document.createElement("canvas"); c.width = c.height = n;
+  var g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, n, n);
+  if (px) { // fewer colours, like old games
+    var d = g.getImageData(0, 0, n, n), a = d.data;
+    for (var i = 0; i < a.length; i += 4) for (var j = 0; j < 3; j++) a[i + j] = Math.round(a[i + j] / 51) * 51;
+    g.putImageData(d, 0, 0);
+  }
+  return c.toDataURL("image/png");
+}
+function preview() {
+  $("isizev").textContent = $("isize").value; $("isizebox").hidden = !opt("ipx");
+  $("iprev").className = (opt("ipx") ? "px " : "") + (opt("isq") ? "sq" : "");
+  if (!pic) return;
+  // a moving GIF stays as it is, unless it becomes pixel art
+  $("iprev").src = pic.gif && !opt("ipx") && pic.size < 1e6 ? pic.raw : drawPic();
+  $("isave").disabled = false;
+}
+$("isave").onclick = function () {
+  if (!pic) return;
+  if (!Phone.saveIcon($("iprev").src)) return toast("Could not save that picture. Try a smaller one");
+  write("iconStyle", (opt("ipx") ? "px " : "") + (opt("isq") ? "sq" : ""));
+  $("iconed").hidden = true; pic = null;
+  setTimeout(function () { setMarker("custom"); shopKey = ""; shop(); }, 600);
+  toast("Looking good!");
+};
+function setMarker(k) {
+  marker = k; write("marker", k); Phone.text("marker", k);
+  if (map && map.kind === "simple") useSimple(); else if (map) useSharp();
+}
+
+// ---------- the route line ----------
+var routeV = -1, routeLine = null, routeInfo = null;
+function drawRoute() {
+  if (!map) return;
+  var t = st.trip, h = st.here;
+  if (!t || !h) return map.route(null);
+  var ahead = routeAhead(routeLine, h.lat, h.lon);
+  // off the road route by more than 300 m means it is stale: a straight line until the new one comes
+  if (ahead && metresApart({lat: ahead[1][1], lon: ahead[1][0]}, h) < 300) map.route(ahead);
+  else map.route([[h.lon, h.lat], [t.lon, t.lat]], true);
+  if (ar) ar.map && arDraw();
+}
+function routeLeft() {
+  var h = st.here, a = h && routeAhead(routeLine, h.lat, h.lon);
+  if (!a || !routeInfo || metresApart({lat: a[1][1], lon: a[1][0]}, h) > 300) return null;
+  var m = 0;
+  for (var i = 1; i + 1 < a.length; i++) m += metresApart({lat: a[i][1], lon: a[i][0]}, {lat: a[i + 1][1], lon: a[i + 1][0]});
+  return {m: m, secs: routeInfo.metres > 0 ? m / routeInfo.metres * routeInfo.secs : null};
+}
+function eta() {
+  var r = routeLeft();
+  if (!r) return "";
+  var min = r.secs == null ? null : Math.max(1, Math.round(r.secs / 60));
+  return "By road " + metres(r.m) + (min ? ", about " + (min < 60 ? min + " min" : Math.floor(min / 60) + " h " + (min % 60) + " min") : "")
+    + (routeInfo && routeInfo.offline ? " (no internet: from your saved map)" : "");
+}
+function takeRoute(s) {
+  var r = s.route;
+  if (!r || r.v === routeV) return;
+  routeV = r.v;
+  try { var j = JSON.parse(Phone.routeLine() || "null"); routeLine = j && j.line; routeInfo = j; } catch (e) { routeLine = null; }
+  // you took another way: say so once for each new route
+  var n = routeInfo && routeInfo.rerouted || 0;
+  if (n > rerouteSeen && s.trip) toast("Another way? New route: " + metres(routeInfo.metres) + " by road");
+  else if (routeInfo && routeInfo.offline && !routeOff && s.trip) toast("No internet. The road route comes from your saved map");
+  routeOff = !!(routeInfo && routeInfo.offline);
+  rerouteSeen = n;
+}
+var rerouteSeen = 0, routeOff = false;
+
+// ---------- icons for places, and which ones to show ----------
+var pois = read("pois", Object.keys(POI));
+$("filt").onclick = function () {
+  $("poicard").hidden = true;
+  if (!$("filters").hidden) { $("filters").hidden = true; return; }
+  var c = $("fchips");
+  c.replaceChildren.apply(c, Object.keys(POI).map(function (g) {
+    var b = document.createElement("button");
+    b.append(placeIco(POI[g].icon, POI[g].color, 20), document.createTextNode(" " + POI[g].name));
+    b.setAttribute("aria-pressed", pois.indexOf(g) >= 0);
+    b.onclick = function () {
+      var i = pois.indexOf(g);
+      if (i >= 0) pois.splice(i, 1); else pois.push(g);
+      b.setAttribute("aria-pressed", i < 0);
+      write("pois", pois); Phone.text("pois", pois.join(","));
+      if (map) map.pois(pois);
+    };
+    return b;
+  }));
+  $("filters").hidden = false;
+};
+$("fdone").onclick = function () { $("filters").hidden = true; };
+var poiNames = read("poiNames", false);
+function namesDraw() { $("fnames").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", (b.dataset.n === "1") === poiNames); }); }
+$("fnames").querySelectorAll("button").forEach(function (b) {
+  b.onclick = function () { poiNames = b.dataset.n === "1"; write("poiNames", poiNames); namesDraw(); if (map && map.poiNames) map.poiNames(poiNames); };
+});
+namesDraw();
+$("fall").onclick = function () {
+  pois = pois.length ? [] : Object.keys(POI);
+  write("pois", pois); Phone.text("pois", pois.join(",")); if (map) map.pois(pois);
+  $("filters").hidden = true; $("filt").onclick();
+};
+on.poi = function (p) {
+  $("filters").hidden = true;
+  var g = poiGroup(p.cls), c = $("poicard");
+  c.querySelector(".e").replaceChildren(g ? placeIco(POI[g].classes[p.cls], POI[g].color, 30) : ico("pin", 30));
+  c.querySelector("b").textContent = p.name;
+  c.querySelector("small").textContent = (g ? POI[g].name : "Place") + (st.here ? ", " + metres(metresApart(st.here, p)) + " away" : "");
+  c.querySelector(".go2").hidden = !!st.trip;
+  c.querySelector(".go2:not(.hunt)").onclick = function () { c.hidden = true; choose({name: p.name, lat: p.lat, lon: p.lon}); };
+  c.querySelector(".hunt").onclick = function () {
+    c.hidden = true;
+    gcat(); gstate();
+    if (!G.st || G.st["new"]) { gameOpen(); return toast("Make your hero first"); }
+    encounter({how: "place", lat: p.lat, lon: p.lon, cls: p.cls || ""});
+  };
+  c.hidden = false;
+};
+$("poix").onclick = function () { $("poicard").hidden = true; };
+
+// ---------- AR mode ----------
+var ar = null, idleAt = Date.now(), corners = ["c-br", "c-bl", "c-tl", "c-tr"];
+function arOn() {
+  if (ar || !st.trip) return;
+  ar = {cam: false};
+  $("ar").hidden = false;
+  fullNow();
+  $("ar").className = corners[read("arCorner", 0) % 4];
+  $("ar").style.setProperty("--ar", theme === "pixel" ? "#f8f8f8" : LOOK[theme].accent);
+  $("arhint").className = "on"; setTimeout(function () { $("arhint").className = ""; }, 2500);
+  Phone.keepOn(true);
+  import("./map-sharp.mjs").then(function (m) {
+    if (!ar) return;
+    ar.map = m.sharpMap($("armap"), {lat: st.here ? st.here.lat : st.trip.lat, lon: st.here ? st.here.lon : st.trip.lon, z: 16},
+      {ready: function () {}, broken: function () {}, piece: function () {}}, {theme: theme, mini: true, marker: marker, pois: pois});
+    ar.map.dest(st.trip, st.trip.radius);
+    arDraw();
+  }).catch(function () {});
+  arDraw();
+}
+function arOff() {
+  if (!ar) return;
+  if (ar.map) { try { ar.map.remove(); } catch (e) {} }
+  camOff();
+  ar = null;
+  $("ar").hidden = true; $("armap").replaceChildren();
+  fullNow();
+  idleAt = Date.now();
+  Phone.keepOn(!!(st.trip && st.arSaver));
+}
+function arDraw() {
+  if (!ar || !st.trip) return arOff();
+  var t = st.trip, h = st.here, w = words(), hd = heading();
+  $("artag").textContent = w.tag || "To";
+  $("arto").textContent = t.name;
+  $("argo").textContent = t.dist != null ? metres(t.dist) : "…";
+  $("areta").textContent = eta();
+  if (ar.map && h) {
+    ar.map.me(h.lat, h.lon, hd);
+    ar.map.follow(h.lat, h.lon, hd == null ? 0 : hd, 16);
+    var a = routeAhead(routeLine, h.lat, h.lon);
+    if (a && metresApart({lat: a[1][1], lon: a[1][0]}, h) < 300) ar.map.route(a); else ar.map.route([[h.lon, h.lat], [t.lon, t.lat]], true);
+  }
+  compass();
+}
+/** A game compass across the top: the letters slide as you turn, the stop is marked. */
+function compass() {
+  if (!ar) return;
+  var c = $("ccv"), px = devicePixelRatio || 2, W = c.clientWidth, H = c.clientHeight, g = c.getContext("2d");
+  if (c.width !== Math.round(W * px)) { c.width = Math.round(W * px); c.height = Math.round(H * px); }
+  g.setTransform(px, 0, 0, px, 0, 0); g.clearRect(0, 0, W, H);
+  var hd = heading() || 0, span = 75, mid = W / 2, col = theme === "pixel" ? "#f8f8f8" : LOOK[theme].accent;
+  var x = function (deg) { return mid + (((deg - hd) % 360 + 540) % 360 - 180) / span * (W / 2 - 20); };
+  g.strokeStyle = "#ffffffb0"; g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "bold 16px sans-serif";
+  for (var d = 0; d < 360; d += 15) {
+    var xx = x(d); if (xx < 8 || xx > W - 8) continue;
+    var name = {0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW"}[d];
+    g.lineWidth = name ? 2 : 1.2; g.beginPath(); g.moveTo(xx, name ? 4 : 8); g.lineTo(xx, name ? 18 : 14); g.stroke();
+    if (name) { g.fillStyle = d === 0 ? col : "#fff"; g.fillText(name, xx, 38); }
+  }
+  g.fillStyle = "#fff"; g.beginPath(); g.moveTo(mid - 7, 56); g.lineTo(mid + 7, 56); g.lineTo(mid, 47); g.fill();
+  if (st.here && st.trip) {
+    var k = Math.PI / 180, a = st.here, b = st.trip;
+    var brg = Math.atan2(Math.sin((b.lon - a.lon) * k) * Math.cos(b.lat * k), Math.cos(a.lat * k) * Math.sin(b.lat * k) - Math.sin(a.lat * k) * Math.cos(b.lat * k) * Math.cos((b.lon - a.lon) * k)) / k;
+    var off = ((brg - hd) % 360 + 540) % 360 - 180, bx = Math.max(16, Math.min(W - 16, x(brg)));
+    g.fillStyle = col; g.beginPath(); g.arc(bx, 11, 8, 0, 7); g.fill();
+    if (Math.abs(off) > span) { g.beginPath(); var s = off > 0 ? 1 : -1; g.moveTo(bx + s * 12, 11); g.lineTo(bx + s * 4, 4); g.lineTo(bx + s * 4, 18); g.fill(); }
+  }
+}
+$("ar").onclick = function (e) {
+  if (e.target.closest("#arbtns") || e.target.closest("#armap")) return;
+  arOff();
+};
+$("arcam").onclick = function () { if (ar && ar.cam) camOff(); else camOn(); };
+$("arcorner").onclick = function () { var i = (read("arCorner", 0) + 1) % 4; write("arCorner", i); $("ar").className = corners[i]; if (ar && ar.map) setTimeout(ar.map.resize, 50); };
+function camOn() {
+  if (!navigator.mediaDevices) return toast("No camera here");
+  navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}, audio: false}).then(function (s) {
+    if (!ar) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    ar.cam = s; $("cam").srcObject = s; $("cam").hidden = false;
+  }).catch(function () { toast("Allow the camera to see through the phone"); });
+}
+function camOff() {
+  if (ar && ar.cam && ar.cam.getTracks) ar.cam.getTracks().forEach(function (t) { t.stop(); });
+  if (ar) ar.cam = false;
+  $("cam").hidden = true; $("cam").srcObject = null;
+}
+$("arbtn").onclick = arOn;
+// the screen saver: during a trip, after 40 seconds without a touch
+document.addEventListener("pointerdown", function () { idleAt = Date.now(); }, true);
+setInterval(function () {
+  if (st.trip && st.arSaver && !ar && $("set").hidden && $("shop").hidden && Date.now() - idleAt > 40000) arOn();
+}, 2000);
+
+// ---------- taps ----------
+$("bar").onsubmit = function (e) {
+  e.preventDefault();
+  var q = $("q").value.trim();
+  if (!q) return;
+  $("q").blur();
+  var m = q.match(/^(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)$/); // pasted coordinates
+  if (m && Math.abs(m[1]) <= 90 && Math.abs(m[2]) <= 180) return choose({name: "Spot on the map", lat: +m[1], lon: +m[2]});
+  $("list").hidden = false;
+  $("list").innerHTML = "<p>Searching</p>";
+  Phone.search(++job, q, st.here ? st.here.lat : 0, st.here ? st.here.lon : 0);
+};
+$("q").oninput = function () { $("clear").hidden = !this.value; if (!this.value) $("list").hidden = true; };
+$("clear").onclick = function () { $("q").value = ""; this.hidden = true; $("list").hidden = true; job++; $("q").focus(); };
+$("locate").onclick = function () {
+  if (st.here) { if (map) map.go(st.here.lat, st.here.lon, Math.max(14, map.zoom())); }
+  else { Phone.askLocation(); if (st.ok.location) toast("Finding your location"); }
+};
+$("r").oninput = function () {
+  radius = STEPS[this.value];
+  write("radius", radius);
+  drawDest(dest, radius);
+  render();
+};
+$("r").onchange = fit;
+$("star").onclick = function () {
+  var i = places.findIndex(function (p) { return near(p, dest); });
+  if (i >= 0) places.splice(i, 1);
+  else places.unshift({name: dest.name, lat: dest.lat, lon: dest.lon, radius: radius});
+  write("places", places);
+  chips(); render();
+};
+$("go").onclick = function () {
+  var d = away(dest);
+  if (d != null && st.here.age < 120 && d <= radius) return toast("You are already within " + metres(radius) + ". Choose a shorter distance.");
+  places.forEach(function (p) { if (near(p, dest)) p.radius = radius; });
+  write("places", places);
+  Phone.start(JSON.stringify({name: dest.name, lat: dest.lat, lon: dest.lon, radius: radius}));
+};
+$("end").onclick = function () { Phone.stop(); };
+$("gear").onclick = $("warn").onclick = function () { $("set").hidden = false; settings(); };
+$("up").onclick = function () { if (!/loading|asking|checking/.test(st.update.stage)) Phone.update(); };
+$("check").onclick = function () {
+  var u = st.update || {};
+  if (st.trip && u.name) toast("Finish your trip first");
+  else if (u.name) { App.back(); $("up").onclick(); }
+  else Phone.checkUpdate();
+};
+$("shut").onclick = App.back;
+$("shopshut").onclick = App.back;
+$("purse").onclick = openShop;
+$("sound").onclick = function () { Phone.pickSound(); };
+$("vol").oninput = function () { this.style.setProperty("--p", (this.value - 10) / 90 * 100 + "%"); };
+$("vol").onchange = function () { Phone.volume(+this.value); this.blur(); };
+document.querySelectorAll("[data-turn]").forEach(function (b) {
+  b.onclick = function () { var k = b.dataset.turn; st[k] = !st[k]; Phone.turn(k, st[k]); settings(); };
+});
+function swatch(t) { var w = LOOK[t].swatch; return "linear-gradient(90deg," + w[0] + " 0 60%," + w[1] + " 60%)"; }
+function looks() {
+  $("looks").replaceChildren.apply($("looks"), Object.keys(THEMES).map(function (t) {
+    var b = document.createElement("button"), mine = owns("theme." + t);
+    b.dataset.t = t; b.textContent = THEMES[t].name; b.style.backgroundImage = swatch(t);
+    if (!mine) { var l = document.createElement("span"); l.className = "lock"; l.append(ico("lock", 14), document.createTextNode(" " + price("theme." + t))); b.append(l); }
+    b.onclick = function () { if (owns("theme." + t)) { setTheme(t); settings(); } else openShop(); };
+    return b;
+  }));
+}
+looks();
+$("mini").onclick = function () {
+  if (st.mini && !st.ok.overlay) return Phone.fix("overlay");
+  st.mini = !(st.mini && st.ok.overlay);
+  Phone.turn("mini", st.mini);
+  if (st.mini && !st.ok.overlay) Phone.fix("overlay");
+  settings();
+};
+$("style").onclick = function () {
+  mode = {auto: "sharp", sharp: "simple", simple: "auto"}[mode];
+  write("map", mode);
+  write("mapBad", "");
+  if (mode === "simple") useSimple(); else if (!map || map.kind !== "sharp") useSharp();
+  settings();
+};
+$("save").onclick = function () {
+  var s = (st.map || {}).stage;
+  if (s === "saved" && !sure) { sure = true; setTimeout(function () { sure = false; }, 4000); }
+  else if (/checking|testing/.test(s)) return;
+  else { sure = false; Phone.saveMap(!/saved|loading|waiting/.test(s)); }
+  settings();
+};
+var heard = 0;
+$("lang").onclick = function () { st.lang = st.lang === "fil" ? "en" : "fil"; Phone.text("lang", st.lang); heard = 0; settings(); };
+["name", "line"].forEach(function (k) {
+  $(k).oninput = function () { st[k] = this.value; Phone.text(k, this.value); heard = 0; };
+  $(k).onkeydown = function (e) { if (e.key === "Enter") this.blur(); };
+});
+$("hear").onclick = function () { Phone.hear(heard++); this.textContent = "Hear the next one"; };
+$("test").onclick = function () { Phone.test(); toast("Lock your phone now and wait"); };
+
+dressUp(); chips(); render();
+Phone.ready();
+
+// ---------- v0.9: full screen, a smaller trip card, buttons during a trip ----------
+var small = read("tripSmall", false), full = read("full", false), fullWas = null;
+function fullNow() {
+  var want = !!ar || (!!st.trip && full);
+  if (want !== fullWas) { fullWas = want; try { Phone.fullscreen(want); } catch (e) {} }
+  $("tbfull").replaceChildren(ico(full ? "unfull" : "full", 24));
+  $("tbfull").setAttribute("aria-label", full ? "Leave full screen" : "Full screen");
+}
+$("tmin").onclick = function (e) { e.stopPropagation(); small = !small; write("tripSmall", small); render(); };
+$("led").onclick = function () { if (small) { small = false; write("tripSmall", false); render(); } };
+$("tbset").onclick = function () { $("set").hidden = false; settings(); };
+$("tbshop").onclick = openShop;
+$("tbfull").onclick = function () { full = !full; write("full", full); fullNow(); };
+
+// ---------- friends ----------
+var FR = read("frLast", {}), frJobs = {}, frJob = 0, frBusy = false, qto = null, qplace = null, picking = false, palShown = {};
+function friends(action, args, then) {
+  var id = ++frJob;
+  frJobs[id] = then || function () {};
+  try { Phone.friends(id, action, args ? JSON.stringify(args) : ""); } catch (e) { delete frJobs[id]; }
+}
+App.friendsDone = function (id, r) {
+  var then = frJobs[id]; delete frJobs[id];
+  if (r && !r.error && r.ready !== undefined) { FR = r; write("frLast", r); drawPals(); frBadge(); if (!$("friends").hidden) frDraw(); popCheck(); }
+  if (r && r.error) toast({denied: "The friends server said no. Its rules may not be set up yet.", offline: "No internet. Try again in a moment."}[r.error] || r.error);
+  if (then) then(r || {});
+};
+App.openFriends = function (tab) { if (typeof tab === "string") qbTab = tab; questsLoad(); $("friends").hidden = false; frDraw(); friends("state"); };
+function frBadge() {
+  var n = (FR.requests || []).length + (FR.quests || []).filter(function (q) { return q.status === "open"; }).length
+    + (FR.given || []).filter(function (g) { return g.status === "claimed"; }).length
+    + ["daily", "weekly", "monthly"].reduce(function (n, k) { return n + ((window.QB && QB[k]) || []).filter(function (q) { return q.s === "new"; }).length; }, 0);
+  document.querySelectorAll("#palbtn .badge, #tbpal .badge").forEach(function (b) { b.hidden = !n; b.textContent = n; });
+}
+function ago(t) {
+  if (!t) return "";
+  var s = Math.max(0, (Date.now() - t) / 1000);
+  return s < 90 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " days ago";
+}
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function btn(text, fn, yes) { var b = el("button", yes ? "yes" : "", text); b.onclick = fn; return b; }
+function initial(n) { return (n || "?").trim().charAt(0).toUpperCase() || "?"; }
+function nameOf(uid) { var f = (FR.friends || []).filter(function (x) { return x.uid === uid; })[0]; return f ? f.name || "Friend" : "Friend"; }
+
+function drawPals() {
+  if (!map || !map.friends) return;
+  var list = (FR.friends || []).filter(function (f) { return f.loc && f.loc.lat != null; }).map(function (f) {
+    var old = Date.now() - (f.loc.at || 0) > 30 * 60000;
+    return {uid: f.uid, lat: f.loc.lat, lon: f.loc.lon, html: '<div class="pal' + (old ? " old" : "") + '"><i class="' + (f.loc.trip ? "trip" : "") + '">'
+      + initial(f.name).replace(/[<&>"]/g, "") + "</i><b>" + (f.name || "Friend").replace(/[<&>"]/g, "") + "</b></div>"};
+  });
+  var sp = window.G && G.st && G.st.spirit;
+  if (sp && sp.until > Date.now() && !(window.WD && WD.on)) list.push({uid: "spirit", lat: sp.lat, lon: sp.lon, html: '<div class="pal"><i style="background:#6f5bd6"><img src="art/spirit.png" alt="" style="width:22px;image-rendering:pixelated"></i><b>Your spirit</b></div>'});
+  var key = JSON.stringify(list);
+  if (palShown.map === map && palShown.key === key) return;
+  palShown = {map: map, key: key};
+  map.friends(list, function (uid) {
+    if (uid === "spirit") return toast("Your spirit. Tap the map to walk it, tap a place icon to hunt");
+    var f = (FR.friends || []).filter(function (x) { return x.uid === uid; })[0];
+    if (!f) return;
+    toast(f.name + (f.loc.trip ? " is travelling" + (f.loc.stop ? " to " + f.loc.stop : "") : "") + " · " + ago(f.loc.at)
+      + (st.here ? " · " + metres(metresApart(st.here, f.loc)) + " away" : ""));
+  });
+}
+
+function frDraw() {
+  var b = $("frbody");
+  b.replaceChildren();
+  boardTabs(b);
+  $("own").hidden = qbTab !== "friends";
+  if (qbTab !== "friends") { boardDraw(b); return; }
+  if (FR.ready === false || FR.server === "none") {
+    b.append(el("p", "sub", "Friends needs a server, and none is set up yet. Check your internet, or set a private server below."));
+    $("own").open = true;
+    return;
+  }
+  if (FR.ownDb && !$("owndb").value) $("owndb").value = FR.ownDb;
+  if (!FR.me) { b.append(el("h2", "", "Friends"), el("p", "empty", "Connecting…")); return; }
+  b.append(el("h2", "", "Your friend code"), el("div", "", ""));
+  var code = el("div", "", FR.me.code || "······"); code.id = "mycode"; b.lastChild.replaceWith(code);
+  b.append(el("p", "sub", "Give it to a friend. They type it below on their phone."));
+  var row = el("div", "addrow"), inp = el("input", "txt"); inp.maxLength = 6; inp.placeholder = "Friend's code"; inp.autocomplete = "off"; inp.id = "addcode";
+  row.append(inp, btn("Add", function () {
+    var c = inp.value.trim();
+    if (c.length !== 6) return toast("A code has 6 letters and numbers");
+    friends("add", {code: c}, function (r) {
+      if (r.added) toast({sent: "Request sent. They need to accept it.", self: "That is your own code", unknown: "No one has that code"}[r.added]);
+      if (r.added === "sent") inp.value = "";
+    });
+  }, true));
+  b.append(row);
+
+  b.append(el("h2", "", "Share where I am"));
+  var seg = el("div", "seg");
+  [["off", "Off"], ["trip", "During trips"], ["always", "All the time"]].forEach(function (m) {
+    var x = btn(m[1], function () { if (m[0] === "always" && !(st.ok && st.ok.location)) Phone.askLocation(); friends("mode", {mode: m[0]}); FR.mode = m[0]; frDraw(); });
+    x.setAttribute("aria-pressed", FR.mode === m[0]); seg.append(x);
+  });
+  b.append(seg, el("p", "sub", FR.mode === "always" ? "Friends see you on their map, updated every few minutes. A note stays in your notifications." :
+    FR.mode === "trip" ? "Friends see you only while a trip is on, with the name of your stop." : "Friends cannot see you. You still see friends who share."));
+
+  var req = FR.requests || [];
+  if (req.length) {
+    b.append(el("h2", "", "Wants to be friends"));
+    req.forEach(function (r) {
+      var d = el("div", "pal-row"), who = el("div", "who"), t = el("span"), a = el("div", "acts");
+      t.append(el("b", "", r.name || "Someone"), el("small", "", ago(r.at)));
+      who.append(el("div", "face", initial(r.name)), t);
+      a.append(btn("Accept", function () { friends("accept", {uid: r.uid}); }, true), btn("No thanks", function () { friends("decline", {uid: r.uid}); }));
+      d.append(who, a); b.append(d);
+    });
+  }
+
+  var qs = (FR.quests || []).filter(function (q) { return q.status !== "declined"; });
+  if (qs.length) {
+    b.append(el("h2", "", "Quests for you"));
+    qs.forEach(function (q) { b.append(questRow(q, false)); });
+  }
+
+  b.append(el("h2", "", "Friends"));
+  var fs = FR.friends || [];
+  if (!fs.length) b.append(el("p", "empty", "No friends yet. Share your code."));
+  fs.forEach(function (f) {
+    var d = el("div", "pal-row"), who = el("div", "who"), t = el("span"), a = el("div", "acts"), l = f.loc;
+    var where = f.waiting ? "Waiting for them to accept" : !l ? "Not sharing" :
+      (l.trip ? "On a trip" + (l.stop ? " to " + l.stop : "") : "Sharing") + " · " + ago(l.at) + (st.here ? " · " + metres(metresApart(st.here, l)) + " away" : "");
+    t.append(el("b", "", (f.name || "Friend") + (f.level ? "  ·  Lv " + f.level : "")), el("small", "", where));
+    who.append(el("div", "face" + (l && l.trip ? " trip" : ""), initial(f.name)), t);
+    if (l) a.append(btn("Show", function () { App.back(); if (map) map.go(l.lat, l.lon, 15); }));
+    if (!f.waiting) a.append(btn("Give a quest", function () { questForm(f); }, true));
+    var rm = btn("Remove", function () {
+      if (rm.dataset.sure) friends("remove", {uid: f.uid}); else { rm.dataset.sure = 1; rm.textContent = "Tap again to remove"; }
+    });
+    a.append(rm);
+    d.append(who, a); b.append(d);
+  });
+
+  var given = FR.given || [];
+  if (given.length) {
+    b.append(el("h2", "", "Quests you gave"));
+    given.forEach(function (g) { b.append(questRow(g, true)); });
+  }
+  b.append(el("p", "sub", "Level " + FR.level + ": up to " + FR.perQuest + " coins a quest, " + FR.dayLeft + " more coins today. Coins you give leave your wallet, and come back if the quest is declined or taken back."));
+}
+
+function questRow(q, mine) {
+  var d = el("div", "q"), a = el("div", "acts");
+  var title = el("b", "", q.title || "Quest");
+  var line = mine ? "For " + (q.toName || "a friend") : "From " + (q.name || "a friend");
+  var status = {open: mine ? "Not answered yet" : "New", accepted: q.items ? q.items.filter(function (x) { return x.done; }).length + " of " + q.items.length + " done" : "Accepted", claimed: mine ? "Says it is done" : "Waiting for " + q.name + " to confirm",
+    done: "Done ✓", declined: "Declined", gone: "Gone"}[q.status] || q.status;
+  var info = el("small", "", line + " · " + status + (q.place ? " · " + (q.place.name || "a place") : "") + (q.treat ? " · Prize: " + q.treat : ""));
+  d.append(title, info);
+  if (q.coins) { var c = el("span", "coins"); c.innerHTML = COIN; c.append(" " + q.coins); d.append(c); }
+  if (q.photo) d.append(el("small", "", q.proofAt ? "Photo sent" : "Needs a photo as proof"));
+  (q.items || []).forEach(function (it) {
+    var can = !mine && q.status === "accepted", t = el("button", "todo" + (it.done ? " on" : ""));
+    t.append(el("i", "", it.done ? "✓" : ""), el("span", "", it.t));
+    t.disabled = !can;
+    if (can) t.onclick = function () { it.done = !it.done; friends("tick", {id: q.id, i: it.i, done: it.done}); frDraw(); };
+    d.append(t);
+  });
+  var allDone = !q.items || q.items.every(function (x) { return x.done; });
+  if (!mine) {
+    if (q.status === "open") a.append(btn("Accept", function () { friends("answer", {id: q.id, status: "accepted"}); }, true), btn("Decline", function () { friends("answer", {id: q.id, status: "declined"}); }));
+    if (q.status === "accepted" && q.kind === "place" && q.place) a.append(btn("Wake me there", function () {
+      App.back(); if (!st.trip) choose({name: q.place.name || q.title, lat: q.place.lat, lon: q.place.lon}); else toast("Finish your trip first");
+    }, true));
+    if (q.status === "accepted" && q.kind !== "place") {
+      if (q.photo && !q.proofAt) a.append(btn("Send a photo", function () { snapOpen(q); }, true));
+      else a.append(btn("I did it", function () {
+        if (!allDone) return toast("Tick everything on the list first");
+        friends("answer", {id: q.id, status: "claimed"});
+      }, true));
+      if (!q.photo) a.append(btn(q.proofAt ? "New photo" : "Add a photo", function () { snapOpen(q); }));
+    }
+    if (q.proofAt) a.append(btn("See my photo", function () { seePhoto(FR.uid, q.id, "Your photo for " + q.title); }));
+    if (q.status === "done") a.append(btn("Clear", function () { friends("forget", {to: FR.uid, id: q.id}); }));
+  } else {
+    if (q.proofAt) a.append(btn("See the photo", function () { seePhoto(q.to, q.id, (q.toName || "Your friend") + ": " + q.title); }, !!q.photo && q.status === "claimed"));
+    if (q.status === "claimed") a.append(btn("Yes, it is done", function () { friends("confirm", {to: q.to, id: q.id}); }, true));
+    if (q.status === "open" || q.status === "accepted" || q.status === "claimed") a.append(btn("Take back", function () { friends("cancel", {to: q.to, id: q.id}); }));
+    if (q.status === "done") a.append(btn("Clear", function () { friends("forget", {to: q.to, id: q.id}); }));
+  }
+  if (a.childNodes.length) d.append(a);
+  return d;
+}
+
+// ---------- giving a quest ----------
+var qkind = "place", qradius = 300, qphoto = false;
+$("qphoto").onclick = function () { qphoto = !qphoto; qDraw(); };
+function questForm(f) {
+  qto = f; qplace = null; qkind = "place"; qradius = 300; qphoto = false; $("qitems").value = "";
+  $("qto").textContent = "Quest for " + (f.name || "a friend");
+  $("qtitle").value = ""; $("qtreat").value = "";
+  var max = Math.max(0, Math.min(FR.perQuest || 10, FR.dayLeft || 0, FR.coins || 0));
+  $("qcoins").max = max; $("qcoins").value = Math.min(max, 5);
+  $("qcap").textContent = max ? "Up to " + max + " now. They get them when it is done." : "No coins to give right now. A real prize still works.";
+  $("qform").hidden = false;
+  qDraw();
+}
+function qDraw() {
+  $("qkind").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.k === qkind); });
+  $("qrad").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.r === qradius); });
+  $("qplacebox").hidden = qkind !== "place"; $("qtaskhow").hidden = qkind === "place"; $("qlistbox").hidden = qkind !== "list";
+  $("qphoto").hidden = qkind === "place"; $("qphoto").setAttribute("aria-checked", qphoto);
+  $("qplace").textContent = qplace ? qplace.name + (st.here ? " · " + metres(metresApart(st.here, qplace)) + " from you" : "") : "No place yet";
+  var stop = st.trip || dest; $("qstop").hidden = !stop;
+  $("qcoinsv").textContent = $("qcoins").value;
+  $("qcoins").style.setProperty("--p", ($("qcoins").max > 0 ? $("qcoins").value / $("qcoins").max * 100 : 0) + "%");
+  $("qtitle").placeholder = qkind === "place" ? "Meet me at the terminal" : qkind === "list" ? "Groceries on the way home" : "Buy pandesal on the way";
+}
+$("qkind").querySelectorAll("button").forEach(function (b) { b.onclick = function () { qkind = b.dataset.k; qDraw(); }; });
+$("qrad").querySelectorAll("button").forEach(function (b) { b.onclick = function () { qradius = +b.dataset.r; qDraw(); }; });
+$("qcoins").oninput = qDraw;
+$("qhere").onclick = function () { if (!st.here) return toast("Finding where you are…"); qplace = {lat: st.here.lat, lon: st.here.lon, name: "Where I was"}; qDraw(); };
+$("qstop").onclick = function () { var s = st.trip || dest; if (s) { qplace = {lat: s.lat, lon: s.lon, name: s.name}; qDraw(); } };
+$("qmap").onclick = function () { picking = true; $("qform").hidden = true; $("friends").hidden = true; $("picking").hidden = false; };
+function pickDone(p) {
+  picking = false; $("picking").hidden = true; $("friends").hidden = false; $("qform").hidden = false;
+  if (p) { qplace = p; qDraw(); }
+}
+$("pickno").onclick = function () { pickDone(null); };
+$("qgive").onclick = function () {
+  var title = $("qtitle").value.trim();
+  if (!title) return toast("Write what the quest is");
+  if (qkind === "place" && !qplace) return toast("Choose where the quest is");
+  var items = $("qitems").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 10);
+  if (qkind === "list" && !items.length) return toast("Write at least one thing on the list");
+  var args = {to: qto.uid, title: title, coins: +$("qcoins").value, treat: $("qtreat").value.trim(), photo: qkind !== "place" && qphoto};
+  if (qkind === "list") args.items = items;
+  if (qkind === "place") args.place = {lat: qplace.lat, lon: qplace.lon, radius: qradius, name: qplace.name};
+  $("qgive").disabled = true;
+  friends("give", args, function (r) {
+    $("qgive").disabled = false;
+    if (r.error) return;
+    $("qform").hidden = true; toast("Quest sent to " + (qto.name || "your friend"));
+  });
+};
+$("qshut").onclick = App.back;
+$("frshut").onclick = App.back;
+$("palbtn").onclick = $("tbpal").onclick = App.openFriends;
+$("ownsave").onclick = function () {
+  friends("server", {key: $("ownkey").value, db: $("owndb").value}, function (r) { if (!r.error) toast("Now using your group's server"); });
+};
+$("ownoff").onclick = function () { $("ownkey").value = $("owndb").value = ""; friends("server", {key: "", db: ""}, function (r) { if (!r.error) toast("Back on the app's server"); }); };
+// friends move: look now and then, more often with friends on the map
+frBadge();
+setTimeout(function () { friends("state"); }, 2500);
+setInterval(function () { if (!document.hidden && (FR.friends || []).length || !$("friends").hidden) friends("state"); }, 60000);
+
+// ---------- photo proof ----------
+var snapQ = null, snapStream = null, snapData = null;
+function snapOpen(q) {
+  snapQ = q; snapData = null;
+  $("snap").hidden = false; $("snapimg").hidden = true; $("snapcam").hidden = false; $("snapsend").disabled = true;
+  $("snaptake").textContent = "Take photo";
+  camStart();
+}
+function camStart() {
+  if (snapStream || !navigator.mediaDevices) return;
+  navigator.mediaDevices.getUserMedia({video: {facingMode: "environment", width: {ideal: 1280}}, audio: false}).then(function (st) {
+    if ($("snap").hidden) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+    snapStream = st; $("snapcam").srcObject = st;
+  }).catch(function () { $("snaphow").textContent = "No camera here. Choose a photo from the gallery instead."; });
+}
+function camStop() { if (snapStream) snapStream.getTracks().forEach(function (t) { t.stop(); }); snapStream = null; $("snapcam").srcObject = null; }
+function snapClose() { camStop(); $("snap").hidden = true; }
+/** Makes any picture a small JPEG, so it fits the server's limit. */
+function shrink(src, w, h) {
+  var long = 900, q = .78, out = "";
+  for (var i = 0; i < 6; i++) {
+    var k = Math.min(1, long / Math.max(w, h)), c = document.createElement("canvas");
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+    out = c.toDataURL("image/jpeg", q);
+    if (out.length < 380000) return out;
+    long *= .8; q -= .08;
+  }
+  return out;
+}
+function showSnap(d) { snapData = d; $("snapimg").src = d; $("snapimg").hidden = false; $("snapcam").hidden = true; $("snapsend").disabled = false; $("snaptake").textContent = "Take again"; }
+$("snaptake").onclick = function () {
+  var v = $("snapcam");
+  if (!$("snapimg").hidden) { $("snapimg").hidden = true; v.hidden = false; $("snapsend").disabled = true; snapData = null; $("snaptake").textContent = "Take photo"; camStart(); return; }
+  if (!snapStream || !v.videoWidth) return toast("The camera is not ready");
+  showSnap(shrink(v, v.videoWidth, v.videoHeight)); camStop();
+};
+$("snappick").onclick = function () { $("snapfile").value = ""; $("snapfile").click(); };
+$("snapfile").onchange = function () {
+  var f = this.files && this.files[0]; if (!f) return;
+  var img = new Image(), u = URL.createObjectURL(f);
+  img.onload = function () { showSnap(shrink(img, img.naturalWidth, img.naturalHeight)); URL.revokeObjectURL(u); camStop(); };
+  img.onerror = function () { toast("That picture could not be opened"); };
+  img.src = u;
+};
+$("snapsend").onclick = function () {
+  if (!snapData || !snapQ) return;
+  var q = snapQ, allDone = !q.items || q.items.every(function (x) { return x.done; });
+  $("snapsend").disabled = true;
+  friends("proof", {id: q.id, jpeg: snapData}, function (r) {
+    $("snapsend").disabled = false;
+    if (r.error) return;
+    snapClose();
+    // a photo that was asked for also says the quest is done, once the list is ticked
+    if (q.photo && allDone) friends("answer", {id: q.id, status: "claimed"}, function () { toast("Photo sent. Waiting for " + (q.name || "your friend") + " to confirm"); });
+    else toast(q.photo ? "Photo sent. Tick everything, then tap I did it" : "Photo sent");
+  });
+};
+$("snapshut").onclick = App.back;
+function seePhoto(to, id, caption) {
+  toast("Loading the photo…");
+  friends("photo", {to: to, id: id}, function (r) {
+    if (!r.photo) return toast("The photo is not there any more");
+    $("seeimg").src = r.photo; $("seecap").textContent = caption; $("seepic").hidden = false;
+  });
+}
+$("seepic").onclick = function () { $("seepic").hidden = true; };
+
+// if anything pans the whole page anyway, put it back at once
+function unpan() { if (scrollX || scrollY) scrollTo(0, 0); if (document.body.scrollTop) document.body.scrollTop = 0; if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0; }
+addEventListener("scroll", unpan, {passive: true});
+if (window.visualViewport) visualViewport.addEventListener("resize", function () { setTimeout(unpan, 50); setTimeout(unpan, 400); });
+document.addEventListener("focusout", function () { setTimeout(unpan, 300); });
+// the page's own background follows the look too, so no other color can ever show
+new MutationObserver(function () { document.documentElement.style.background = getComputedStyle(document.body).getPropertyValue("--card"); })
+  .observe(document.body, {attributes: true, attributeFilter: ["data-theme", "class"]});
+document.documentElement.style.background = getComputedStyle(document.body).getPropertyValue("--card");
+
+// ---------- daily, weekly and monthly quests ----------
+var QB = {}, qbTab = read("qbTab", "daily"), popQ = [], popNow = null, popped = read("popped", []);
+function questsLoad() { try { QB = JSON.parse(Phone.quests() || "{}"); } catch (e) { QB = {}; } }
+App.questsNow = function () { questsLoad(); if (!$("friends").hidden) frDraw(); popCheck(); };
+function left(t) {
+  var h = Math.max(0, (t - Date.now()) / 3600000);
+  return h < 1 ? "less than an hour left" : h < 48 ? Math.floor(h) + " h left" : Math.floor(h / 24) + " days left";
+}
+function boardTabs(b) {
+  var tabs = el("div", "tabs");
+  tabs.id = "qtabs";
+  [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"], ["friends", "Friends"]].forEach(function (t) {
+    var x = btn(t[1], function () { qbTab = t[0]; write("qbTab", qbTab); $("friends").scrollTop = 0; frDraw(); });
+    var fresh = t[0] === "friends" ? (FR.requests || []).length + (FR.quests || []).filter(function (q) { return q.status === "open"; }).length
+      + (FR.given || []).filter(function (g) { return g.status === "claimed"; }).length
+      : (QB[t[0]] || []).filter(function (q) { return q.s === "new"; }).length;
+    if (fresh) { var d = el("span", "badge", fresh); d.style.position = "static"; d.style.marginLeft = "6px"; x.append(d); }
+    x.setAttribute("aria-pressed", qbTab === t[0]); tabs.append(x);
+  });
+  b.append(tabs);
+}
+function boardDraw(b) {
+  var list = QB[qbTab] || [];
+  if (!list.length) b.append(el("p", "empty", "Quests appear here."));
+  list.forEach(function (q) {
+    var d = el("div", "qb" + (q.s === "done" ? " done" : q.s === "no" ? " no" : "")), top = el("div", "top"), t = el("span"), a = el("div", "acts");
+    t.append(el("b", "", q.title), el("small", "", q.how + " · " + q.coins + " coins · " + left(q.ends)));
+    var qi = el("div", "ico"); qi.append(ico(q.icon, 30)); top.append(qi, t); d.append(top);
+    if (q.target > 1 && q.s !== "new") {
+      var bar = el("div", "bar"), fill = el("i"); fill.style.width = Math.round(q.n / q.target * 100) + "%"; bar.append(fill);
+      d.append(bar, el("small", "", q.kind === "steps" ? q.n.toLocaleString() + " of " + q.target.toLocaleString() + " steps" : q.n + " of " + q.target + (q.kind === "km" ? " km" : "")));
+    }
+    if (q.s === "new") a.append(btn("Accept", function () { questDo(q.id, "accept"); }, true), btn("Decline", function () { questDo(q.id, "decline"); }));
+    if (q.s === "on" && q.kind === "count") a.append(btn("+1", function () { questDo(q.id, "plus"); }, true));
+    if (q.s === "on" && q.kind === "check") a.append(btn("Done ✓", function () { questDo(q.id, "check"); }, true));
+    if (q.s === "on" && q.kind === "steps" && QB.steps === "ask") a.append(btn("Let the app count my steps", function () { Phone.askSteps(); }, true));
+    if (q.s === "done") a.append(el("small", "", "✓ Complete · +" + q.coins + " coins"));
+    if (a.childNodes.length) d.append(a);
+    b.append(d);
+  });
+  if (QB.steps === "on") b.append(el("p", "sub", "Steps today: " + (QB.today || 0).toLocaleString() + ". Counted by your phone, updated every half hour."));
+  if (QB.steps === "none") b.append(el("p", "sub", "This phone has no step counter, so there are no walking quests."));
+}
+function questDo(id, what) {
+  try { QB = JSON.parse(Phone.quest(id, what) || "{}"); } catch (e) {}
+  var q = ["daily", "weekly", "monthly"].map(function (k) { return QB[k] || []; }).reduce(function (x, y) { return x.concat(y); }, []).filter(function (x) { return x.id === id; })[0];
+  if (q && what === "accept" && q.kind === "steps" && QB.steps === "ask") Phone.askSteps();
+  if (!$("friends").hidden) frDraw();
+  frBadge(); wallet && wallet();
+}
+
+// ---------- the quest pop-up, like in a game ----------
+function popCheck() {
+  var all = [];
+  (FR.quests || []).forEach(function (q) { if (q.status === "open") all.push({friend: q}); });
+  all.forEach(function (x) {
+    var id = x.board ? x.board.id : "f" + x.friend.id;
+    if (popped.indexOf(id) < 0 && popSkip.indexOf(id) < 0 && !popQ.some(function (y) { return y.id === id; }) && !(popNow && popNow.id === id)) { x.id = id; popQ.push(x); }
+  });
+  popNext();
+}
+function popNext() {
+  if (popNow || !popQ.length || (typeof ar !== "undefined" && ar) || !$("snap").hidden) return;
+  popNow = popQ.shift();
+  var q = popNow.board || popNow.friend, board = !!popNow.board;
+  $("qpnew").textContent = board ? (q.span === "daily" ? "Daily quest" : q.span === "weekly" ? "Weekly quest" : "Monthly quest") : "Quest from a friend";
+  $("qpico").replaceChildren(ico(board ? q.icon : q.kind === "place" ? "pin" : q.kind === "list" ? "list" : "sword2", 40));
+  $("qph").textContent = q.title;
+  $("qphow").textContent = board ? q.how : q.kind === "place" ? "Go to " + (q.place && q.place.name || "a place") :
+    q.items ? q.items.map(function (x) { return x.t; }).join(" · ") : "Do it, then tell them";
+  $("qpfrom").textContent = board ? left(q.ends) : "From " + (q.name || "a friend") + (q.photo ? " · needs a photo as proof" : "");
+  $("qprw").innerHTML = COIN; $("qprw").append(" " + (q.coins || 0) + " coins" + (q.treat ? "  +  " + q.treat : ""));
+  $("qpop").hidden = false;
+  $("qpyes").focus();
+}
+function popAnswer(yes) {
+  var x = popNow; if (!x) return;
+  popNow = null; $("qpop").hidden = true;
+  popped.push(x.id); if (popped.length > 200) popped = popped.slice(-200); write("popped", popped);
+  if (x.board) { questDo(x.board.id, yes ? "accept" : "decline"); if (yes) toast("Quest accepted: " + x.board.title); }
+  else { friends("answer", {id: x.friend.id, status: yes ? "accepted" : "declined"}); if (yes) toast("Quest accepted: " + x.friend.title); }
+  setTimeout(popNext, 450);
+}
+/** Back: not now. It asks again the next time the app opens. */
+var popSkip = [];
+function popLater() { if (!popNow) return; popSkip.push(popNow.id); popNow = null; $("qpop").hidden = true; setTimeout(popNext, 450); }
+$("qpop").onclick = function (e) { if (e.target === this) popLater(); };
+$("qpyes").onclick = function () { popAnswer(true); };
+$("qpno").onclick = function () { popAnswer(false); };
+questsLoad();
+setTimeout(popCheck, 3500);
+setInterval(function () { if (!document.hidden) { questsLoad(); popCheck(); if (!$("friends").hidden) frDraw(); } }, 60000);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) { popSkip = []; questsLoad(); setTimeout(popCheck, 800); } });
+</script>
+<script src="monsters.js"></script>
+<script src="game.js"></script>
+<script src="world.js"></script>
+<script src="rpg.js"></script>
+<script src="growth.js"></script>
+<script src="fog.js"></script>
+<script>
+// the adventure button, with how many encounters are waiting
+function gameBadge() {
+  var n = 0;
+  // the badge shows how many monsters are near while the adventure is off
+  if (!(window.WD && WD.on) && window.WD && WD.data) n = (WD.data.spawns || []).length;
+  document.querySelectorAll("#gamebtn .badge, #tbgame .badge, #advfab .badge").forEach(function (b) { b.hidden = !n; b.textContent = n; });
+}
+$("gamebtn").onclick = $("tbgame").onclick = $("advfab").onclick = function () { worldToggle(); };
+$("gshut").onclick = function () { gameBack(); };
+gameBadge();
+setInterval(function () { if (!document.hidden) gameBadge(); }, 60000);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) gameBadge(); });
+
+// hints and tips: on by default, off for a calmer screen
+var tipsOn = !read("noTips", false);
+function tipsDraw() { document.body.classList.toggle("notips", !tipsOn); $("tipsbtn").setAttribute("aria-checked", tipsOn); }
+$("tipsbtn").onclick = function () { tipsOn = !tipsOn; write("noTips", !tipsOn); tipsDraw(); };
+tipsDraw();
+</script>
+</body>
+</html>

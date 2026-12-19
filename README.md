@@ -24,3 +24,6 @@ From version 0.6 the app downloads and installs new versions by itself. Android 
 This is an early version. GPS can fail, so try it on a trip while awake before you rely on it.
 
 Road routes from the OSRM demo server. Map data © OpenStreetMap contributors, under the [Open Database License](https://www.openstreetmap.org/copyright). Sharp map by OpenFreeMap and OpenMapTiles, drawn by MapLibre. Simple map drawn by Leaflet.
+
+## Source
+The app source is in [source/](source/). See [source/README.md](source/README.md) for how it is built and released.

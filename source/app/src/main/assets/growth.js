@@ -1,0 +1,157 @@
+"use strict";
+/* v0.14: the Skills screen (skill tree, ascension, spell mastery and evolution, adventurers' ascension), the Bag, and the daily reward.
+   Every change is asked of Hero.java, which checks it; this file only shows and asks. */
+var STAT_NAME = {hp: "HP", sp: "SP", atk: "attack", mag: "magic", def: "defense", mdef: "magic defense", spd: "speed"};
+var RAR_CLS = ["r0", "r1", "r2", "r3", "r4", "r5"];
+function rarName(r) { return (gcat().rarity || [])[r || 0] || "Normal"; }
+function bonusText(b) { return Object.keys(b || {}).map(function (k) { return "+" + Math.round(b[k] * 100) + "% " + STAT_NAME[k]; }).join(", "); }
+
+// ---------- the Skills screen ----------
+function skillsTab(b, st) {
+  var h = st.hero, s = st.stats, cat = gcat(), tree = cat.trees[h.job], mine = h.tree || [];
+  // ascension
+  var q = st.ascension || {}, ac = el("div", "gcard asc");
+  ac.append(el("b", "", s.clsName ? "Ascended: " + s.clsName : "Ascension"));
+  if (s.clsName) ac.append(el("small", "", "Your class has evolved. You got 3 more skill points and a class skill."));
+  else if (!q.open) ac.append(el("small", "", "At level " + (q.level || 10) + " your " + cat.jobs[h.job].name + " can take the ascension quest and evolve into a stronger class."));
+  else {
+    (q.steps || []).forEach(function (x) { var r = el("div", "qstep" + (x.n >= x.need ? " done" : "")); r.append(el("span", "", x.t), el("i", "", x.n + " / " + x.need)); ac.append(r); });
+    (cat.classes[h.job] || []).forEach(function (c) {
+      var x = btn("", function () { var r = gcall("ascend", {cls: c.id}); if (!r.error) { toast("You are now a " + c.name + "!"); gameDraw(); } });
+      x.append(el("b", "", c.name), el("small", "", c.about + " · " + bonusText(c.bonus) + " · " + (cat.skills[c.skill] || {}).name));
+      x.className = "classpick"; x.disabled = !q.done; ac.append(x);
+    });
+  }
+  b.append(ac);
+  // the tree: three paths
+  b.append(el("h2", "", "Skill tree"));
+  b.append(el("p", "sub", "Skill points: " + s.points + ". You get one each level. Each path learns from the top down."));
+  var grid = el("div", "tree");
+  tree.branches.forEach(function (name, bi) {
+    var col = el("div", "branch"); col.append(el("b", "bname", name));
+    tree.nodes.filter(function (n) { return n.b === bi; }).forEach(function (n) {
+      var have = mine.indexOf(n.id) >= 0, open = !have && (!n.need || mine.indexOf(n.need) >= 0);
+      var x = el("button", "node" + (have ? " have" : open ? " open" : " locked"));
+      x.append(n.skill ? ico(skillIco(skillOf(n.skill)), 22) : (rico("t_tree", 22) || ico("star", 22)), el("span", "", n.name));
+      x.onclick = function () { nodeCard(n, have, open, s.points); };
+      col.append(x);
+    });
+    grid.append(col);
+  });
+  b.append(grid);
+  if (mine.length) { var rs = btn("Reset the tree (100 coins)", function () { var r = gcall("reset"); if (!r.error) { toast("Skill points returned"); gameDraw(); } }); rs.className = "plain"; b.append(rs); }
+  // spells grow with use
+  b.append(el("h2", "", "Mastery"));
+  b.append(el("p", "sub", "Use a skill 20 times in battle to master it, then evolve it with Arcane Dust and a Mana Crystal."));
+  var ms = h.mastery || {}, ev = h.evolved || [], items = h.items || {};
+  s.skills.forEach(function (id) {
+    var x = skillOf(id), n = ms[id] || 0, done = ev.indexOf(id) >= 0, ready = !done && n >= 20;
+    var row = gearRow(skillIco(x), x.name + (done ? " (evolved)" : ""), done ? "Evolved: stronger and with a bigger effect" : "Mastery " + Math.min(n, 20) + " / 20" + (ready ? " · ready to evolve into " + (EVO_NAME[id] || x.name + " II") : ""),
+      done ? "" : "Evolve", function () { var r = gcall("evolve", {skill: id}); if (!r.error) { toast(x.name + " evolved into " + (EVO_NAME[id] || x.name + " II") + "!"); gameDraw(); } },
+      !ready || !items.m_dust || !items.m_crystal);
+    row.append(bBar("xpbar", Math.min(n, 20), 20));
+    b.append(row);
+  });
+  // adventurers ascend too
+  var party = h.party || [];
+  if (party.length) {
+    b.append(el("h2", "", "Adventurers' ascension"));
+    b.append(el("p", "sub", "Win 30 battles with an adventurer and bring a Monster Heart: they take a new title and a stronger ultimate."));
+    party.forEach(function (k) {
+      var r = (st.recruits || {})[k], wins = (h.bond || {})[k] || 0, done = (h.allyAsc || []).indexOf(k) >= 0; if (!r) return;
+      var row = gearRow(srwCanvas(RECRUIT[k] ? RECRUIT[k].srw : 1, "down", 32), done ? ASC_TITLE[k] || r.name : r.name, done ? "Ascended" : "Battles together " + Math.min(wins, 30) + " / 30",
+        done ? "" : "Ascend", function () { var x = gcall("allyAscend", {id: k}); if (!x.error) { toast(r.name + " is now " + (ASC_TITLE[k] || r.name) + "!"); gameDraw(); } },
+        wins < 30 || !items.m_heart);
+      b.append(row);
+    });
+  }
+}
+function nodeCard(n, have, open, points) {
+  var box = el("div", "dexcard"), inner = el("div", "gcard");
+  var what = n.skill ? skillText(skillOf(n.skill)) : bonusText(n.bonus);
+  inner.append(el("h3", "", n.name), el("p", "", (n.skill ? "New skill: " + gcat().skills[n.skill].name + ". " : "") + what),
+    el("p", "", have ? "Learned" : open ? "Costs 1 skill point. You have " + points : "Learn the one above it first"));
+  if (!have && open) { var l = btn("Learn", function () { var r = gcall("learn", {node: n.id}); box.remove(); if (!r.error) { toast(n.name + " learned!"); gameDraw(); } }); l.className = "gbig"; l.disabled = points <= 0; inner.append(l); }
+  var c = btn("Close", function () { box.remove(); }); c.className = "plain"; inner.append(c);
+  box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
+  document.body.append(box);
+}
+
+// ---------- the Bag ----------
+var BAG = {cat: "all", sort: "rar"};
+function bagTab(b, st) {
+  var h = st.hero, shop = gcat().shop, list = [];
+  Object.keys(h.items || {}).forEach(function (id) { if (h.items[id] > 0 && shop[id]) list.push({id: id, n: h.items[id], it: shop[id]}); });
+  (h.owned || []).forEach(function (id) { if (shop[id]) list.push({id: id, n: 1, it: shop[id], gear: true}); });
+  var seg = el("div", "seg");
+  [["all", "All"], ["heal", "Healing"], ["battle", "Battle"], ["spirit", "Spirit"], ["mat", "Materials"], ["gear", "Gear"]].forEach(function (c) {
+    var x = btn(c[1], function () { BAG.cat = c[0]; gameDraw(); }); x.setAttribute("aria-pressed", BAG.cat === c[0]); seg.append(x);
+  });
+  b.append(seg);
+  var so = el("div", "seg sort");
+  [["rar", "Rarest"], ["name", "Name"], ["n", "Most"]].forEach(function (c) {
+    var x = btn(c[1], function () { BAG.sort = c[0]; gameDraw(); }); x.setAttribute("aria-pressed", BAG.sort === c[0]); so.append(x);
+  });
+  b.append(so);
+  list = list.filter(function (x) { return BAG.cat === "all" || (x.it.cat || "gear") === BAG.cat; });
+  list.sort(function (a, c) { return BAG.sort === "name" ? a.it.name.localeCompare(c.it.name) : BAG.sort === "n" ? c.n - a.n : (c.it.rar || 0) - (a.it.rar || 0) || a.it.name.localeCompare(c.it.name); });
+  b.append(el("p", "sub", list.length ? list.length + " kinds of things" : "Nothing here yet. Monsters drop items, from Normal to Mythical."));
+  var g = el("div", "tiles bag");
+  list.forEach(function (x) {
+    var t = el("div", "tile " + RAR_CLS[x.it.rar || 0]), ti = el("div", "ti");
+    ti.append(gearIco(x.id, x.it.kind === "weapon" ? x.it.type : x.it.kind === "armor" ? "shield" : x.it.kind === "mat" ? "gem" : "potion", 34));
+    var eq = x.gear && (h.weapon === x.id || h.armor === x.id);
+    t.append(ti, el("b", "", x.it.name), el("span", "pr", x.gear ? (eq ? "Equipped" : rarName(x.it.rar)) : "× " + x.n));
+    t.onclick = function () { bagCard(x, eq); };
+    g.append(t);
+  });
+  b.append(g);
+}
+function itemText(it) {
+  if (it.kind === "weapon") return it.type + " · Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") + (it.elem ? " · " + it.elem : "");
+  if (it.kind === "armor") return "Defense " + it.def + " · Magic defense " + it.mdef;
+  if (it.kind === "mat") return "A material for evolving spells and for ascension";
+  if (it.spirit) return "Sends your spirit on a journey. You get 2 free every day";
+  if (it.all) return "Heals the whole party fully";
+  if (it.heal && it.sp) return "Heals HP and SP fully";
+  if (it.heal) return "Heals " + it.heal + " HP";
+  if (it.sp) return "Restores " + it.sp + " SP";
+  if (it.revive) return "Revives a fallen ally";
+  if (it.cure) return "Cures every status";
+  if (it.dmg) return "Deals " + it.dmg + " " + it.type + " damage to " + (it.to === "all" ? "every monster" : "one monster");
+  if (it.buff) return "Raises " + STAT_NAME[it.buff] + " in battle";
+  if (it.escape) return "Escapes any battle but a boss";
+  if (it.lure) return "Calls monsters to you";
+  if (it.seal) return "Seals a weakened monster into a card";
+  return "";
+}
+function bagCard(x, eq) {
+  var it = x.it, box = el("div", "dexcard"), inner = el("div", "gcard " + RAR_CLS[it.rar || 0]);
+  var ic = gearIco(x.id, "potion", 64); inner.append(ic, el("h3", "", it.name), el("p", "rar", rarName(it.rar)), el("p", "", itemText(it)));
+  if (!x.gear) inner.append(el("p", "", "You have " + x.n));
+  var use = function (label, fn) { var u = btn(label, fn); u.className = "gbig"; inner.append(u); };
+  if (it.kind === "item" && (it.heal || it.sp)) use("Use", function () { var r = gcall("use", {id: x.id}); box.remove(); if (!r.error) { toast(it.name + " used"); gameDraw(); } });
+  if (x.gear && !eq) use("Equip", function () { var r = gcall("equip", {id: x.id}); box.remove(); if (!r.error) gameDraw(); });
+  var c = btn("Close", function () { box.remove(); }); c.className = "plain"; inner.append(c);
+  box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
+  document.body.append(box);
+}
+
+// ---------- the daily reward ----------
+function dailyCheck() {
+  if (!G.st || !G.st.daily || !G.st.hero || !G.st.hero.job || dailyCheck.busy) return;
+  dailyCheck.busy = true;
+  var r = gcall("daily"); dailyCheck.busy = false;
+  if (r.error || !r.daily || r.daily.done) return;
+  var box = el("div", "dexcard"), inner = el("div", "gcard daily");
+  inner.append(el("h3", "", "Daily reward"), el("p", "", "Day " + r.daily.streak + " in a row" + (r.daily.streak < 7 ? ". Come back tomorrow for more coins" : "")));
+  var g = el("div", "drew"), add = function (icon, text) { var d = el("div"); d.append(icon, el("span", "", text)); g.append(d); };
+  add(ico("coin", 32), r.daily.coins + " coins");
+  add(gearIco("i_potion", "potion", 32), "Potion");
+  add(gearIco("i_ether", "potion", 32), "Ether");
+  add(gearIco("i_spirit", "spirit", 32), "2 Spirit Elixirs");
+  inner.append(g);
+  var ok = btn("Thanks!", function () { box.remove(); }); ok.className = "gbig"; inner.append(ok);
+  box.append(inner); document.body.append(box);
+  if (typeof hudDraw === "function") hudDraw();
+}

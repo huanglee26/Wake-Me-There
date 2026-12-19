@@ -1,0 +1,276 @@
+"use strict";
+/* Adventure on the map: monsters wander near you, shops sit at real places, the boss waits in its lair. */
+var WD = {on: false, data: null, at: null, shops: [], timer: 0, last: 0, tick: 0, selected: null};
+var SHOPKIND = [
+  [/^(shop|clothing_store|hardware|marketplace|mall|department_store|convenience|grocery|supermarket|car|bicycle|furniture|electronics|jewelry)$/, "arms", "sword2", "Armory"],
+  [/^(library|school|college|university|place_of_worship|museum|art_gallery|books?|bookshop|kindergarten)$/, "tomes", "tome", "Spell library"],
+  [/^(pharmacy|hospital|doctors|clinic|dentist|chemist|health|veterinary|bakery|cafe)$/, "items", "potion", "Apothecary"]];
+
+function worldOrigin() {
+  var sp = G.st && G.st.spirit;
+  if (sp && sp.until > Date.now()) return {lat: sp.lat, lon: sp.lon, spirit: true};
+  if (WD.roam && st.here && metresApart(WD.roam, st.here) <= ROAM_M) return {lat: WD.roam.lat, lon: WD.roam.lon, roam: true};
+  return st.here ? {lat: st.here.lat, lon: st.here.lon} : null;
+}
+function worldToggle() {
+  gcat(); gstate();
+  if (!G.st || G.st["new"] || !G.st.hero || !G.st.hero.job) { G.tab = "hero"; gameOpen(); return; }
+  if (WD.on) worldOff(); else worldOn();
+}
+function worldOn() {
+  WD.on = true; write("worldOn", true);
+  document.body.classList.add("adventure");
+  $("ghud").hidden = false;
+  if (G.st && G.st.roam) WD.roam = {lat: G.st.roam.lat, lon: G.st.roam.lon};
+  hudDraw(); joyMake();
+  worldLoad(true);
+  setTimeout(dailyCheck, 600);
+  if (!WD.timer) WD.timer = setInterval(worldTick, 250);
+  var o = worldOrigin();
+  if (o && map) map.go(o.lat, o.lon, 16.5);
+  if (!o) toast("Finding where you are…");
+}
+function worldOff() {
+  WD.on = false; write("worldOn", false);
+  document.body.classList.remove("adventure", "calm");
+  $("ghud").hidden = true; $("gpop").hidden = true; if ($("joy")) $("joy").hidden = true;
+  clearInterval(WD.timer); WD.timer = 0;
+  if (map && map.things) map.things([]);
+}
+function worldLoad(force) {
+  var o = worldOrigin();
+  if (!o) return;
+  if (!force && WD.at && metresApart(WD.at, o) < 150 && Date.now() - WD.last < 60000) return;
+  var r;
+  try { r = JSON.parse(Phone.game("world", JSON.stringify({lat: o.lat, lon: o.lon})) || "{}"); } catch (e) { return; }
+  if (r.error) return;
+  G.st = r; WD.data = r.world; WD.at = o; WD.last = Date.now();
+  WD.shops = findShops(o);
+  hudDraw();
+}
+/** Shops at real places nearby: up to 3 of each kind within about 1.2 km. */
+function findShops(o) {
+  if (!map || !map.places) return [];
+  var seen = {}, out = [];
+  map.places().forEach(function (p) {
+    var kind = null;
+    SHOPKIND.forEach(function (k) { if (!kind && (k[0].test(p.cls) || k[0].test(p.sub))) kind = k; });
+    if (!kind) return;
+    var d = metresApart(o, p), key = kind[1] + Math.round(p.lat * 3000) + ":" + Math.round(p.lon * 3000);
+    if (d > 1200 || seen[key]) return;
+    seen[key] = 1;
+    out.push({id: "shop:" + key, sells: kind[1], icon: kind[2], title: kind[3], name: p.name, lat: p.lat, lon: p.lon, d: d});
+  });
+  var pick = [];
+  ["arms", "tomes", "items"].forEach(function (k) { pick = pick.concat(out.filter(function (s) { return s.sells === k; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3)); });
+  return pick;
+}
+function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+/** Where a monster is now: it walks loops around its home, so it is never far from where the server put it. */
+function wander(s, t) {
+  var ph = hash(s.sid) % 628 / 100, sp = 6000 + hash(s.sid) % 5000, a = t / sp + ph, r = s.lured ? 10 : 22;
+  var dlat = Math.sin(a) * r + Math.sin(a * 2.3 + ph) * 5, dlon = Math.cos(a * .8) * r;
+  var k = 111320 * Math.cos(s.lat * Math.PI / 180);
+  return {lat: s.lat + dlat / 110540, lon: s.lon + dlon / k, flip: Math.sin(a * .8) > 0};
+}
+function thingEl(cls, child, label) {
+  var d = el("div", "thing " + cls), w = el("span", "body");
+  w.append(child); d.append(w);
+  if (label) d.append(el("b", "", label));
+  return d;
+}
+function worldTick() {
+  if (!WD.on || !map || !map.things) return;
+  WD.tick++;
+  if (WD.tick % 40 === 0) worldLoad(false);
+  // calm: no search bar or stop card while you explore (a trip still shows)
+  document.body.classList.toggle("calm", !(st && st.trip) && $("pick").hidden);
+  // things shrink as you zoom out, and monsters hide when far out
+  var z = map.zoom ? map.zoom() : 17, tz = Math.max(.35, Math.min(1, (z - 14) / 3));
+  document.body.style.setProperty("--tz", tz.toFixed(2)); document.body.classList.toggle("tzsmall", tz < .6);
+  var w = WD.data; if (!w) return;
+  var t = Date.now(), list = [], far = z < 13.5;
+  var o = worldOrigin();
+  if (o) list.push({id: "me", lat: o.lat, lon: o.lon, make: function () {
+    var cv = srwCanvas(srwOf(G.st.hero.look, G.st.hero.job), "down", 46, true); WD.meCv = cv;
+    var d = thingEl("hero" + (o.spirit ? " spirit" : ""), cv); return d; }});
+  heroWalk(o);
+  if (far) { map.things(list, worldTap); return; }
+  (w.spawns || []).forEach(function (s) {
+    var p = wander(s, t);
+    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), monsterCanvas(s.id, s.v)); }});
+  });
+  if (w.lair && w.lair.lat) list.push({id: "lair", lat: w.lair.lat, lon: w.lair.lon, make: function () { return thingEl("lair", monsterCanvas(w.lair.boss), "Boss lair"); }});
+  if (w.merchant && w.merchant.lat) list.push({id: "merchant", lat: w.merchant.lat, lon: w.merchant.lon, make: function () {
+    return thingEl("merchant", srwCanvas(28, "down", 40, false), "Merchant"); }});
+  WD.shops.forEach(function (s) { list.push({id: s.id, lat: s.lat, lon: s.lon, make: function () { return thingEl("shopm " + s.sells, shopCanvas(s.sells), s.title); }}); });
+  map.things(list, worldTap);
+}
+function worldTap(id) {
+  if (id === "me") { G.tab = "hero"; gameOpen("hero"); return; }
+  var w = WD.data || {}, o = worldOrigin(), card = $("gpop"), box = $("gpopin");
+  if (!o) return toast("Finding where you are…");
+  box.replaceChildren();
+  var row = function (art, title, sub) { var r = el("div", "gprow"), t = el("span"); t.append(el("b", "", title), el("small", "", sub)); r.append(art, t); box.append(r); };
+  var go = function (label, fn) { var b = btn(label, fn, true); b.className = "gbig"; box.append(b); };
+  var s = (w.spawns || []).filter(function (x) { return x.sid === id; })[0];
+  if (s) {
+    var p = wander(s, Date.now()), d = Math.round(metresApart(o, p)), m = gcat().monsters[s.id];
+    if (typeof fogClear0 === "function" && !fogClear0(p.lat, p.lon)) {
+      var sh0 = monsterCanvas(s.id, 0); sh0.style.filter = "brightness(0) opacity(.6)";
+      row(sh0, "Something in the fog", d + " m away. Walk or ride closer to clear the fog and see what it is");
+    } else monsterPreview(box, s, m, d);
+    go(d <= 110 ? "Fight" : "Walk closer (" + d + " m)", function () { if (d > 110) return toast("Walk within about 100 m"); card.hidden = true; encounter({how: "spawn", sid: s.sid}); });
+  } else if (id === "lair") {
+    var dl = Math.round(metresApart(o, w.lair)), bm = gcat().monsters[w.lair.boss];
+    row(monsterCanvas(w.lair.boss), bm.name + "'s lair", dl + " m away · this week's boss, the same for everyone");
+    go(dl <= 120 ? "Challenge" : "Walk to the lair (" + dl + " m)", function () { if (dl > 120) return toast("Walk within about 100 m"); card.hidden = true; encounter({how: "boss"}); });
+  } else if (id === "merchant") {
+    var dm = Math.round(metresApart(o, w.merchant));
+    row(srwCanvas(28, "down", 40), "Traveling merchant", dm + " m away · sells a little of everything");
+    go(dm <= 150 ? "Trade" : "Walk to the merchant (" + dm + " m)", function () { if (dm > 150) return toast("Walk within about 150 m"); card.hidden = true; openShop2({sells: "all", icon: "coin", title: "Traveling merchant", name: "", lat: w.merchant.lat, lon: w.merchant.lon}); });
+  } else {
+    var sh = WD.shops.filter(function (x) { return x.id === id; })[0]; if (!sh) return;
+    var ds = Math.round(metresApart(o, sh));
+    row(shopCanvas(sh.sells), sh.title + (sh.name ? " · " + sh.name : ""), ds + " m away · " + ({arms: "weapons and armor", tomes: "spell tomes", items: "potions and lures"})[sh.sells]);
+    go(ds <= 150 ? "Enter" : "Walk to the shop (" + ds + " m)", function () { if (ds > 150) return toast("Walk within about 150 m"); card.hidden = true; openShop2(sh); });
+  }
+  var x = btn("Close", function () { card.hidden = true; }); x.className = "plain"; box.append(x);
+  card.hidden = false;
+}
+function openShop2(sh) { G.shop = sh; G.tab = "shop"; gameOpen("shop"); }
+
+// ---------- a fuller look at a monster before you fight it ----------
+function monsterPreview(box, s, m, d) {
+  var lv = G.st.level || 1, dex = (G.st.hero.dex || {})[s.id] || {}, known = (dex.won || 0) >= 3;
+  var head = el("div", "mprev"), art = monsterLive(s.id, s.v, 64), t = el("span");
+  art.classList.add("big");
+  var rar = s.v === 2 ? "Ultra rare" : s.v === 1 ? "Rare" : "";
+  t.append(el("b", "", (rar ? rar + " " : "") + s.name), el("small", "", "Lv " + Math.max(1, lv - 1) + " to " + (lv + 1) + " · " + d + " m away" + (s.lured ? " · lured" : "")),
+    el("small", "", ({wild: "Wild lands", town: "Towns", spirit: "Spirit places", sea: "By the sea", boss: "Boss"})[m.area] + (m.region ? " · a legend of this land" : "")));
+  head.append(art, t); box.append(head);
+  var k = (1 + .22 * (lv - 1)) * (s.v === 2 ? 1.75 : s.v === 1 ? 1.35 : 1);
+  var stats = el("div", "mstats");
+  [["HP", m.hp], ["Attack", m.atk], ["Magic", m.mag], ["Defense", m.def], ["Speed", m.spd]].forEach(function (x) {
+    var c = el("div"); c.append(el("i", "", x[0]), el("b", "", String(Math.round(x[1] * (x[0] === "Speed" ? 1 : k))))); stats.append(c);
+  });
+  box.append(stats);
+  var tr = window.TRAITS && TRAITS[s.id] || {};
+  var line = function (label, text) { var p = el("p", "mline"); p.append(el("b", "", label + ": "), document.createTextNode(text)); box.append(p); };
+  line("Moves", (abilities(s.id) || []).map(function (a) { return a[0]; }).join(", ") || "Attack");
+  var tt = Object.keys(tr).filter(function (x) { return TRAIT_TEXT[x]; }).map(function (x) { return TRAIT_TEXT[x]; });
+  if (tt.length) line("Tricks", tt.join(" · "));
+  line("Shields", String(m.sh + (s.v || 0)));
+  line("Weak to", known ? m.weak.join(", ") : "hidden (beat it 3 times to learn them)");
+  var mats = (gcat().drops || {})[m.area] || [];
+  line("May drop", mats.map(function (id) { return gcat().shop[id].name; }).join(", ") + ", and rare finds up to Mythical" + (s.v ? " (better odds)" : ""));
+}
+
+// ---------- the adventure bar on the map: your character and a few round buttons ----------
+function hudDraw() {
+  var h = $("ghud"); if (h.hidden || !G.st || !G.st.hero || !G.st.hero.job) return;
+  var me = G.st.hero;
+  h.replaceChildren();
+  var who = el("button", "who");
+  who.append(srwCanvas(srwOf(me.look, me.job), "down", 40), el("span", "", "Lv " + G.st.level));
+  who.onclick = function () { G.tab = "hero"; gameOpen("hero"); };
+  h.append(who);
+  var b = function (icon, label, fn, n) { var x = btn("", fn); x.append(icon); x.setAttribute("aria-label", label); if (n != null) x.append(el("i", "n", String(n))); h.append(x); };
+  b(rico("bag", 26) || ico("bag", 24), "Bag", function () { G.tab = "bag"; gameOpen("bag"); });
+  b(ico("scroll", 24), "Guild", function () { G.tab = "guild"; gameOpen("guild"); });
+  b(rico("i_lure", 26) || ico("lure", 24), "Monster Lure", lureCard, (me.items || {}).i_lure || 0);
+  b(rico("i_spirit", 26) || ico("spirit", 24), "Spirit journey", function () {
+    var sp = G.st.spirit; if (sp && sp.until > Date.now()) spiritShow(true);
+    else if ((G.st.journeys || 0) > 0) spiritPick(); else toast("You need a Spirit Elixir. You get 2 free every day");
+  }, G.st.journeys || 0);
+}
+
+// ---------- your character on the map: it faces where it goes and walks ----------
+function heroWalk(o) {
+  var cv = WD.meCv; if (!cv || !o) return;
+  var p = WD.mePrev; WD.mePrev = {lat: o.lat, lon: o.lon};
+  if (!p) return;
+  var dy = (o.lat - p.lat) * 110540, dx = (o.lon - p.lon) * 111320 * Math.cos(o.lat * Math.PI / 180);
+  if (Math.abs(dx) + Math.abs(dy) < .4) return;
+  cv._d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 1) : (dy > 0 ? 3 : 0);
+  srwWalk(cv, 500); srwDraw(cv);
+}
+
+// ---------- walking with the on-screen controls, up to 1 km from where you really are ----------
+var ROAM_M = 1000, ROAM_SPEED = 25, SPIRIT_SPEED = 60; // metres a second at full tilt: a spirit floats faster
+function joyMake() {
+  var j = $("joy");
+  if (!j) {
+    j = el("div"); j.id = "joy";
+    var base = el("div", "jbase"), knob = el("div", "jknob"), home = btn("", roamHome); home.className = "jhome"; home.append(ico("house", 20)); home.setAttribute("aria-label", "Back to where I am");
+    base.append(knob); j.append(base, home); document.body.append(j);
+    var v = null, id = null, timer = 0, sent = 0, last = 0;
+    var at = function (e) {
+      var r = base.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
+      var x = e.clientX - cx, y = e.clientY - cy, d = Math.hypot(x, y);
+      if (d > R) { x = x / d * R; y = y / d * R; }
+      knob.style.transform = "translate(" + x + "px," + y + "px)"; v = {x: x / R, y: y / R};
+    };
+    var step = function () {
+      var sp = G.st && G.st.spirit && G.st.spirit.until > Date.now() ? G.st.spirit : null;
+      if (!v || (!st.here && !sp)) return;
+      var now = Date.now(), dt = Math.min(.2, (now - (last || now)) / 1000); last = now;
+      var o = sp || WD.roam || {lat: st.here.lat, lon: st.here.lon};
+      var m = (sp ? SPIRIT_SPEED : ROAM_SPEED) * dt, k = 111320 * Math.cos(o.lat * Math.PI / 180);
+      var n = {lat: o.lat - v.y * m / 110540, lon: o.lon + v.x * m / k};
+      if (sp) { // a spirit walks freely
+        sp.lat = n.lat; sp.lon = n.lon;
+        if (map && now - (WD.panAt || 0) > 300) { WD.panAt = now; map.go(n.lat, n.lon, map.zoom()); }
+        if (now - sent > 1500) { sent = now; spiritWalk(n.lat, n.lon); }
+        return;
+      }
+      var d = metresApart(st.here, n);
+      if (d > ROAM_M) { // stop at the edge of the 1 km circle
+        var f = ROAM_M / d; n = {lat: st.here.lat + (n.lat - st.here.lat) * f, lon: st.here.lon + (n.lon - st.here.lon) * f};
+        if (!WD.edgeToast || now - WD.edgeToast > 4000) { toast("You can walk up to 1 km from where you are"); WD.edgeToast = now; }
+      }
+      WD.roam = n;
+      if (map && now - (WD.panAt || 0) > 300) { WD.panAt = now; map.go(n.lat, n.lon, map.zoom()); }
+      if (now - sent > 1500) { sent = now; roamSend(); }
+    };
+    base.addEventListener("pointerdown", function (e) { id = e.pointerId; base.setPointerCapture(id); at(e); last = 0; if (!timer) timer = setInterval(step, 50); e.preventDefault(); });
+    base.addEventListener("pointermove", function (e) { if (e.pointerId === id) at(e); });
+    var up = function (e) {
+      if (e.pointerId !== id) return; id = null; v = null; knob.style.transform = ""; clearInterval(timer); timer = 0;
+      var sp = G.st && G.st.spirit && G.st.spirit.until > Date.now() ? G.st.spirit : null;
+      if (sp) spiritWalk(sp.lat, sp.lon); else roamSend();
+      worldLoad(true);
+    };
+    base.addEventListener("pointerup", up); base.addEventListener("pointercancel", up);
+  }
+  j.hidden = false;
+}
+function roamSend() {
+  if (!WD.roam) return;
+  var r; try { r = JSON.parse(Phone.game("roam", JSON.stringify({lat: WD.roam.lat, lon: WD.roam.lon})) || "{}"); } catch (e) { r = {}; }
+  if (r.error) { toast(r.error); WD.roam = null; }
+}
+function roamHome() {
+  if (G.st && G.st.spirit && G.st.spirit.until > Date.now()) { spiritBack(); return; }
+  WD.roam = null; try { Phone.game("roam", JSON.stringify({off: true})); } catch (e) {}
+  if (st.here && map) map.go(st.here.lat, st.here.lon, map.zoom());
+  worldLoad(true);
+}
+function lureCard() {
+  var box = $("gpopin"), have = (G.st.hero.items || {}).i_lure || 0;
+  box.replaceChildren(el("b", "", "Monster Lure"), el("small", "", "Calls 3 monsters right to you for 10 minutes. You have " + have + ". Apothecaries and the merchant sell them."));
+  [["wild", "Beasts"], ["town", "Goblins"], ["spirit", "Spirits"], ["sea", "Sea creatures"]].forEach(function (a) {
+    var x = btn(a[1], function () {
+      var o = worldOrigin(); if (!o) return toast("Finding where you are…");
+      var r;
+      try { r = JSON.parse(Phone.game("world", JSON.stringify({lat: o.lat, lon: o.lon, lure: true, area: a[0]})) || "{}"); } catch (e) { r = {error: "?"}; }
+      if (r.error) return toast(r.error);
+      G.st = r; WD.data = r.world; WD.last = Date.now(); $("gpop").hidden = true; toast("Monsters are coming!"); hudDraw();
+    }, true);
+    x.className = "gbig"; x.disabled = !have; box.append(x);
+  });
+  var c = btn("Close", function () { $("gpop").hidden = true; }); c.className = "plain"; box.append(c);
+  $("gpop").hidden = false;
+}
+$("gpop").onclick = function (e) { if (e.target === this) this.hidden = true; };
+if (read("worldOn", false)) setTimeout(function () { gcat(); gstate(); if (G.st && G.st.hero && G.st.hero.job) worldOn(); }, 3500);

@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+// The key is never kept in this public repo. The build workflow writes it from the
+// SIGNING_KEY secret. Without it the APK is signed with a throwaway test key and
+// will NOT install over the released app.
+def releaseKey = file('signing.jks')
+
+android {
+    namespace 'app.wakemethere'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.wakemethere'
+        minSdk 28
+        targetSdk 34
+        versionCode 21        // raise by 1 for every release
+        versionName '0.14.2'    // keep the same as VERSION in MainActivity.java
+    }
+    signingConfigs {
+        app { // the same key as the first APK, so updates install over it
+            storeFile releaseKey
+            storePassword 'wakemethere'
+            keyAlias 'app'
+            keyPassword 'wakemethere'
+        }
+    }
+    buildTypes {
+        release { signingConfig releaseKey.exists() ? signingConfigs.app : signingConfigs.debug }
+        debug { signingConfig releaseKey.exists() ? signingConfigs.app : signingConfigs.debug }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { checkReleaseBuilds false }
+}

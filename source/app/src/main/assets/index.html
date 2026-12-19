@@ -1341,6 +1341,19 @@ function camOff() {
 $("arbtn").onclick = arOn;
 // the screen saver: during a trip, after 40 seconds without a touch
 document.addEventListener("pointerdown", function () { idleAt = Date.now(); }, true);
+// pressing a button shows: it sinks and darkens while held (and at least a moment, so a quick tap is seen), and game buttons give a tiny buzz
+(function () {
+  var down = null, at = 0;
+  function up() { var e = down; down = null; if (!e) return; setTimeout(function () { e.classList.remove("pressed"); }, Math.max(0, 110 - (Date.now() - at))); }
+  document.addEventListener("pointerdown", function (ev) {
+    var e = ev.target.closest && ev.target.closest("button,.tile,.gprow,[role=button],.thing");
+    if (!e || e.disabled) return;
+    down = e; at = Date.now(); e.classList.add("pressed");
+    if (e.closest("#game,#battle,#ghud,#gpop,#joy,.dexcard") && navigator.vibrate) try { navigator.vibrate(8); } catch (x) {}
+  }, true);
+  ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, up, true); });
+  document.addEventListener("touchstart", function () {}, {passive: true}); // lets Android show :active too
+})();
 setInterval(function () {
   if (st.trip && st.arSaver && !ar && $("set").hidden && $("shop").hidden && Date.now() - idleAt > 40000) arOn();
 }, 2000);

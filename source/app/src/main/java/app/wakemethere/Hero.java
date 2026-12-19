@@ -510,7 +510,9 @@ final class Hero {
             if (gap > 0) return err("Walk closer: it is " + gap + " m away");
             JSONObject mons = catalog().getJSONObject("monsters");
             JSONArray foes = new JSONArray();
-            foes.put(variant(foe(mons, sp.getString("id"), Math.max(1, lvl - 1 + r.nextInt(3)), r), sp.optInt("v")));
+            JSONObject f0 = variant(foe(mons, sp.getString("id"), Math.max(1, lvl - 1 + r.nextInt(3)), r), sp.optInt("v"));
+            if (sp.optBoolean("s")) f0.put("shiny", true);
+            foes.put(f0);
             // it may have friends with it
             String ar = mons.getJSONObject(sp.getString("id")).getString("area");
             java.util.List<String> pool = pool(ar, region(sp.getDouble("lat"), sp.getDouble("lon")));
@@ -593,10 +595,12 @@ final class Hero {
             int c1 = f.optBoolean("boss") ? 80 : Math.min(4, 1 + f.getInt("lv") / 4) * (1 + v);
             int x1 = (f.optBoolean("boss") ? 300 + f.getInt("lv") * 20 : 8 + f.getInt("lv") * 6) * (v == 2 ? 3 : v == 1 ? 2 : 1)
                     * monsAll.getJSONObject(f.getString("id")).optInt("xpx", 1);
+            if (f.optBoolean("shiny")) { c1 *= 2; x1 *= 2; } // a shiny pays double
             coins += c1; xp += x1; fc.put(c1); fx.put(x1);
             JSONObject d = dex.optJSONObject(f.getString("id")); // the bestiary: met once is enough to list it
             if (d == null) dex.put(f.getString("id"), d = new JSONObject());
             d.put("seen", d.optInt("seen") + 1);
+            if (f.optBoolean("shiny")) d.put("shiny", d.optInt("shiny") + 1);
         }
         save(c, h);
         if (how.equals("place")) coins += 2;
@@ -640,6 +644,9 @@ final class Hero {
                 .put("boss", m.getString("area").equals("boss"));
     }
 
+    /** One monster in this many is shiny. */
+    static final int SHINY = 500;
+
     /** Rare (v 1) and ultra rare (v 2) monsters: stronger, and worth more. */
     static JSONObject variant(JSONObject f, int v) throws JSONException {
         if (v <= 0) return f;
@@ -656,7 +663,7 @@ final class Hero {
         JSONObject cat = catalog(), shop = cat.getJSONObject("shop");
         JSONArray mats = cat.getJSONObject("drops").optJSONArray(f.optBoolean("boss") ? "boss" : area);
         if (mats != null && r.nextDouble() < .45) add(drops, mats.getString(r.nextInt(mats.length())), 1);
-        double luck = (1 + 1.5 * f.optInt("v")) * (f.optBoolean("boss") ? 4 : 1);
+        double luck = (1 + 1.5 * f.optInt("v")) * (f.optBoolean("boss") ? 4 : 1) * (f.optBoolean("shiny") ? 2 : 1);
         int rar = 0;
         double x = r.nextDouble();
         for (int k = RARE_CHANCE.length - 1; k >= 0; k--) if (x < RARE_CHANCE[k] * luck) { rar = k + 1; break; }
@@ -722,7 +729,9 @@ final class Hero {
                 int k = sealed.optInt(i, -1);
                 if (k < 0 || k >= foes0.length() || foes0.getJSONObject(k).optBoolean("boss")) continue;
                 JSONObject f = foes0.getJSONObject(k);
-                cards.put(new JSONObject().put("id", f.getString("id")).put("lv", f.getInt("lv")).put("v", f.optInt("v")).put("at", System.currentTimeMillis()));
+                JSONObject card = new JSONObject().put("id", f.getString("id")).put("lv", f.getInt("lv")).put("v", f.optInt("v")).put("at", System.currentTimeMillis());
+                if (f.optBoolean("shiny")) card.put("s", true);
+                cards.put(card);
             }
             h.put("seals", h.optInt("seals") + sealed.length());
         }
@@ -890,8 +899,11 @@ final class Hero {
             String id = !legs.isEmpty() && r.nextInt(100) < 30 ? legs.get(r.nextInt(legs.size())) : pick(pool, r);
             double la = (cy + r.nextDouble()) * CELL, lo = (cx + r.nextDouble()) * CELL;
             int vr = r.nextInt(1000), v = vr < 3 ? 2 : vr < 23 ? 1 : 0; // ultra rare 0.3%, rare 2%: precious finds
-            out.put(new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + i).put("id", id).put("lat", la).put("lon", lo).put("v", v)
-                    .put("name", mons.getJSONObject(id).getString("name")).put("e", mons.getJSONObject(id).getString("e")));
+            boolean shiny = r.nextInt(SHINY) == 0; // shiny: other colours and sparkles, on top of any rarity
+            JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + i).put("id", id).put("lat", la).put("lon", lo).put("v", v)
+                    .put("name", mons.getJSONObject(id).getString("name")).put("e", mons.getJSONObject(id).getString("e"));
+            if (shiny) sp.put("s", true);
+            out.put(sp);
         }
         return out;
     }

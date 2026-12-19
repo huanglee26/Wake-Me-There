@@ -229,11 +229,11 @@ function heroTab(b, st) {
   b.append(el("h2", "", "Monster cards (" + cards.length + ")"));
   if (!cards.length) b.append(el("p", "sub", "Seal weakened monsters with Seal Cards from an apothecary. Call them into battle to fight for you."));
   var cg = el("div", "tiles"), seen = {};
-  cards.forEach(function (cd) { var key = cd.id + ":" + cd.v; seen[key] = (seen[key] || 0) + 1; });
+  cards.forEach(function (cd) { var key = cd.id + ":" + (cd.v || 0) + ":" + (cd.s ? 1 : 0); seen[key] = (seen[key] || 0) + 1; });
   Object.keys(seen).forEach(function (key) {
-    var p2 = key.split(":"), m = gcat().monsters[p2[0]] || {}, v = +p2[1], t2 = el("div", "tile card" + (v === 2 ? " ultra" : v === 1 ? " rare" : ""));
-    var cv2 = monsterCanvas(p2[0], v); cv2.style.cssText = "width:56px;height:56px;image-rendering:pixelated";
-    t2.append(cv2, el("b", "", (v === 2 ? "Ultra " : v === 1 ? "Rare " : "") + (m.name || p2[0])), el("span", "pr", "× " + seen[key]));
+    var p2 = key.split(":"), m = gcat().monsters[p2[0]] || {}, v = +p2[1], sh = p2[2] === "1", t2 = el("div", "tile card" + (v === 2 ? " ultra" : v === 1 ? " rare" : "") + (sh ? " shiny" : ""));
+    var cv2 = monsterCanvas(p2[0], v); cv2.style.cssText = "width:56px;height:56px;image-rendering:pixelated"; shinyIt(cv2, sh);
+    t2.append(cv2, el("b", "", rarName(v, sh) + (m.name || p2[0])), el("span", "pr", "× " + seen[key]));
     cg.append(t2);
   });
   b.append(cg);
@@ -379,7 +379,7 @@ function battleStart(fight) {
   gcat();
   if (!G.st || !G.st.stats) gstate();
   B = {fight: fight, party: [unitFromHero(G.st)], foes: fight.foes.map(function (f, i) {
-    return {side: "foe", i: i, id: f.id, v: f.v || 0, name: (f.v === 2 ? "Ultra " : f.v === 1 ? "Rare " : "") + f.name, e: f.e, lv: f.lv, mhp: f.hp, hp: f.hp, atk: f.atk, mag: f.mag, def: f.def, mdef: Math.round(f.def * .8), spd: f.spd,
+    return {side: "foe", i: i, id: f.id, v: f.v || 0, shiny: !!f.shiny, name: rarName(f.v, f.shiny) + f.name, e: f.e, lv: f.lv, mhp: f.hp, hp: f.hp, atk: f.atk, mag: f.mag, def: f.def, mdef: Math.round(f.def * .8), spd: f.spd,
       weak: f.weak, msh: f.sh, sh: f.sh, known: {}, broken: 0, boss: f.boss, buff: {}};
   }), used: {}, stolen: 0, sealed: [], round: 0, queue: [], boost: 0, pick: null, over: false, called: false};
   if (G.st.ally) { var al = unitFromCard(G.st.ally); al.recruit = true; B.party.push(al); }
@@ -644,8 +644,9 @@ function bdraw() {
   if (fz.children.length !== B.foes.length) {
     fz.replaceChildren.apply(fz, B.foes.map(function (f) {
       var d = el("div", "foe" + (f.boss ? " boss" : ""));
-      var em = el("div", "em"); em.append(typeof monsterCanvas === "function" && MONSTER_LOOK[f.id] ? monsterCanvas(f.id, f.v) : document.createTextNode(f.e));
+      var em = el("div", "em"); em.append(typeof monsterCanvas === "function" && MONSTER_LOOK[f.id] ? shinyIt(monsterCanvas(f.id, f.v), f.shiny) : document.createTextNode(f.e));
       if (f.v) d.classList.add(f.v === 2 ? "ultra" : "rare");
+      if (f.shiny) d.classList.add("shiny");
       d.append(el("div", "brk", "BREAK"), em, el("div", "nm", f.name + " Lv" + f.lv), el("div", "hpbar"), el("span", "sh"), el("div", "wk"));
       d.onclick = function () { if (B.menu === "target" && f.hp > 0) bAct(B.pick.to === "all" ? bAlive(B.foes) : [f]); };
       return d;
@@ -654,7 +655,7 @@ function bdraw() {
   B.foes.forEach(function (f, i) {
     var d = fz.children[i];
     var keep = ["lunge", "flash", "hit"].filter(function (k) { return d.classList.contains(k); }).map(function (k) { return " " + k; }).join("");
-    d.className = "foe" + (f.boss ? " boss" : "") + (f.v === 2 ? " ultra" : f.v === 1 ? " rare" : "") + (f.sealed ? " sealed" : f.hp <= 0 ? " dead" : "") + (f.broken > 0 ? " broken" : "") + (B.menu === "target" && f.hp > 0 ? " target" : "") + keep;
+    d.className = "foe" + (f.boss ? " boss" : "") + (f.v === 2 ? " ultra" : f.v === 1 ? " rare" : "") + (f.shiny ? " shiny" : "") + (f.sealed ? " sealed" : f.hp <= 0 ? " dead" : "") + (f.broken > 0 ? " broken" : "") + (B.menu === "target" && f.hp > 0 ? " target" : "") + keep;
     d.children[3].replaceWith(bBar("hpbar", f.hp, f.mhp));
     d.children[4].textContent = f.broken > 0 ? "0" : f.sh;
     var wk = d.children[5]; wk.replaceChildren();
@@ -663,7 +664,7 @@ function bdraw() {
   var pz = $("party"); pz.replaceChildren();
   B.party.forEach(function (u) {
     var c = el("div", "pc" + (B.now === u && u.side !== "foe" ? " turn" : "") + (u.hp <= 0 ? " ko" : "") + (B.menu === "ally" ? " target" : "")), t = el("span");
-    c.append(u.mon ? monsterCanvas(u.mon, u.v) : heroCanvas(u.look, u.job, u.wtype));
+    c.append(u.mon ? shinyIt(monsterCanvas(u.mon, u.v), u.shiny) : heroCanvas(u.look, u.job, u.wtype));
     t.append(el("b", "", u.name), bBar("hpbar", u.hp, u.mhp), bBar("spbar", u.sp, u.msp));
     var bp = el("div", "bp");
     for (var i = 0; i < 5; i++) bp.append(el("i", i < u.bp ? (B.now === u && i >= u.bp - B.boost ? "on use" : "on") : ""));
@@ -675,7 +676,7 @@ function bdraw() {
   var hz = $("heroes");
   if (hz.children.length !== B.party.length) {
     hz.replaceChildren();
-    B.party.slice().reverse().forEach(function (u) { var d = el("div", "hs" + (u.mon ? " mon" : "")); d.append(u.mon ? monsterCanvas(u.mon, u.v) : heroCanvas(u.look, u.job, u.wtype)); hz.append(d); });
+    B.party.slice().reverse().forEach(function (u) { var d = el("div", "hs" + (u.mon ? " mon" : "")); d.append(u.mon ? shinyIt(monsterCanvas(u.mon, u.v), u.shiny) : heroCanvas(u.look, u.job, u.wtype)); hz.append(d); });
   }
   B.party.forEach(function (u, i) {
     var d = hz.children[B.party.length - 1 - i];
@@ -727,9 +728,9 @@ function cmds() {
     });
     var seen = {};
     (G.st.hero.cards || []).forEach(function (cd, k) {
-      var key = cd.id + ":" + cd.v; if (seen[key]) return; seen[key] = 1;
+      var key = cd.id + ":" + (cd.v || 0) + ":" + (cd.s ? 1 : 0); if (seen[key]) return; seen[key] = 1;
       var m = gcat().monsters[cd.id] || {};
-      add((cd.v === 2 ? "Ultra " : cd.v === 1 ? "Rare " : "") + (m.name || cd.id) + " card", function () { callCard(cd); });
+      add(rarName(cd.v, cd.s) + (m.name || cd.id) + " card", function () { callCard(cd); });
     });
     add("Back (" + (G.st.summons || 0) + " summons left today)", function () { heroCmd("back"); }, "wide");
   } else if (B.menu === "seal") {
@@ -908,8 +909,8 @@ function sealTry(f) {
 /** A sealed monster comes out of its card to fight with you. */
 function callCard(cd) {
   B.called = true; B.menu = null;
-  var m = gcat().monsters[cd.id], lv = cd.lv || 1, k = (1 + .22 * (lv - 1)) * (cd.v === 2 ? 1.75 : cd.v === 1 ? 1.35 : 1);
-  var u = {side: "ally", ai: true, mon: cd.id, v: cd.v || 0, name: (cd.v === 2 ? "Ultra " : cd.v === 1 ? "Rare " : "") + m.name, mhp: Math.round(m.hp * k), hp: Math.round(m.hp * k),
+  var m = gcat().monsters[cd.id], lv = cd.lv || 1, k = (1 + .22 * (lv - 1)) * (cd.v === 2 ? 1.75 : cd.v === 1 ? 1.35 : 1) * (cd.s ? 1.1 : 1);
+  var u = {side: "ally", ai: true, mon: cd.id, v: cd.v || 0, shiny: !!cd.s, name: rarName(cd.v, cd.s) + m.name, mhp: Math.round(m.hp * k), hp: Math.round(m.hp * k),
     msp: 0, sp: 0, atk: Math.round(m.atk * k), mag: Math.round(m.mag * k), def: Math.round(m.def * k), mdef: Math.round(m.def * .8 * k), spd: m.spd, skills: [], bp: 1, buff: {}};
   B.party.push(u); B.queue.push(u);
   blog(u.name + " leaps out of its card!");

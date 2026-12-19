@@ -349,3 +349,12 @@ function abilities(id) { return ABIL_OWN[id] || ABIL[(MONSTER_LOOK[id] || MONSTE
 if (window.artMonster) monsterCanvas = artMonster;
 // battles and cards show the slimes moving
 function monsterLive(id, v, size) { return window.MON_SPR && MON_SPR[id] ? artMonster(id, v, size || 52) : monsterCanvas(id, v); }
+
+/** Shiny monsters: other colours and a sparkle. Works on any monster picture, rare or not. */
+function shinyIt(cv, on) {
+  if (!on || !cv || !cv.style) return cv;
+  cv.style.filter = (cv.style.filter ? cv.style.filter + " " : "") + "hue-rotate(200deg) saturate(1.6) brightness(1.08)";
+  cv.classList.add("shiny");
+  return cv;
+}
+function rarName(v, shiny) { return (shiny ? "Shiny " : "") + (v === 2 ? "Ultra " : v === 1 ? "Rare " : ""); }

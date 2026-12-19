@@ -106,7 +106,7 @@ function worldTick() {
   if (far) { map.things(list, worldTap); return; }
   (w.spawns || []).forEach(function (s) {
     var p = wander(s, t);
-    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), monsterCanvas(s.id, s.v)); }});
+    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.s ? " shiny" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), shinyIt(monsterCanvas(s.id, s.v), s.s)); }});
   });
   if (w.lair && w.lair.lat) list.push({id: "lair", lat: w.lair.lat, lon: w.lair.lon, make: function () { return thingEl("lair", monsterCanvas(w.lair.boss), "Boss lair"); }});
   if (w.merchant && w.merchant.lat) list.push({id: "merchant", lat: w.merchant.lat, lon: w.merchant.lon, make: function () {
@@ -148,10 +148,10 @@ function openShop2(sh) { G.shop = sh; G.tab = "shop"; gameOpen("shop"); }
 // ---------- a fuller look at a monster before you fight it ----------
 function monsterPreview(box, s, m, d) {
   var lv = G.st.level || 1, dex = (G.st.hero.dex || {})[s.id] || {}, known = (dex.won || 0) >= 3;
-  var head = el("div", "mprev"), art = monsterLive(s.id, s.v, 64), t = el("span");
+  var head = el("div", "mprev"), art = shinyIt(monsterLive(s.id, s.v, 64), s.s), t = el("span");
   art.classList.add("big");
-  var rar = s.v === 2 ? "Ultra rare" : s.v === 1 ? "Rare" : "";
-  t.append(el("b", "", (rar ? rar + " " : "") + s.name), el("small", "", "Lv " + Math.max(1, lv - 1) + " to " + (lv + 1) + " · " + d + " m away" + (s.lured ? " · lured" : "")),
+  var rar = (s.s ? "Shiny " : "") + (s.v === 2 ? "Ultra rare" : s.v === 1 ? "Rare" : "");
+  t.append(el("b", "", (rar ? rar.trim() + " " : "") + s.name), el("small", "", "Lv " + Math.max(1, lv - 1) + " to " + (lv + 1) + " · " + d + " m away" + (s.lured ? " · lured" : "")),
     el("small", "", ({wild: "Wild lands", town: "Towns", spirit: "Spirit places", sea: "By the sea", boss: "Boss"})[m.area] + (m.region ? " · a legend of this land" : "")));
   head.append(art, t); box.append(head);
   var k = (1 + .22 * (lv - 1)) * (s.v === 2 ? 1.75 : s.v === 1 ? 1.35 : 1);

@@ -255,6 +255,21 @@
           ".validate": false
         }
       }
+    },
+    "rooms": {
+      "$rid": {
+        ".read": "auth != null && data.child('members').child(auth.uid).exists()",
+        ".write": "auth != null && (data.exists() ? data.child('members').child(auth.uid).exists() : newData.child('host').val() === auth.uid && newData.child('members').child(auth.uid).val() === true)"
+      }
+    },
+    "invites": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$from": {
+          ".write": "auth != null && (auth.uid === $uid || (auth.uid === $from && root.child('friends').child($uid).child($from).exists()))",
+          ".validate": "!newData.exists() || newData.hasChildren(['rid', 'at'])"
+        }
+      }
     }
   }
 }

@@ -150,7 +150,7 @@ function worldTap(id) {
     var f = (FR.friends || []).filter(function (x) { return "fr:" + x.uid === id; })[0], o0 = worldOrigin();
     var fx = friendsExploring().filter(function (x) { return "fr:" + x.uid === id; })[0] || f;
     if (fx) f = fx;
-    if (f) toast((f.name || "Friend") + (f.adv.here ? " is here (not exploring right now)" : " is exploring" + (f.adv.spirit ? " as a spirit" : "")) + (o0 ? " · " + Math.round(metresApart(o0, f.adv)) + " m away" : "") + ". Call them in battle to fight together");
+    if (f) lvFriendCard(f, o0);
     return;
   }
   if (id === "me") { G.tab = "hero"; gameOpen("hero"); return; }
@@ -164,10 +164,23 @@ function worldTap(id) {
     var p = wander(s, Date.now()), d = Math.round(metresApart(o, p)), m = gcat().monsters[s.id];
     monsterPreview(box, s, m, d);
     go(d <= 110 ? "Fight" : "Walk closer (" + d + " m)", function () { if (d > 110) return toast("Walk within about 100 m"); card.hidden = true; encounter({how: "spawn", sid: s.sid}); });
+    var near = typeof lvNearby === "function" ? lvNearby() : [];
+    if (near.length) go("Fight together · " + near.map(function (x) { return x.name || "Friend"; }).join(", "), function () {
+      if (d > 110) return toast("Walk within about 100 m"); card.hidden = true;
+      var lv = Math.max(1, (G.st.level || 1)), foes = [{id: s.id, lv: lv, v: s.v || 0, s: !!s.s}];
+      var pool = Object.keys(gcat().monsters).filter(function (k) { var x = gcat().monsters[k]; return x.area === m.area && !x.region && !x.rare && k !== s.id; });
+      near.forEach(function (x, i) { if (pool.length) foes.push({id: pool[(hash(s.sid) + i * 7) % pool.length], lv: lv}); });
+      lvInvite("coop", near, {what: m.name + (foes.length > 1 ? " and friends" : ""), foes: foes, sid: s.sid, area: m.area});
+    });
   } else if (id === "lair") {
     var dl = Math.round(metresApart(o, w.lair)), bm = gcat().monsters[w.lair.boss];
     row(monsterCanvas(w.lair.boss), bm.name + "'s lair", dl + " m away · this week's boss, the same for everyone");
     go(dl <= 120 ? "Challenge" : "Walk to the lair (" + dl + " m)", function () { if (dl > 120) return toast("Walk within about 100 m"); card.hidden = true; encounter({how: "boss"}); });
+    var nearB = typeof lvNearby === "function" ? lvNearby() : [];
+    if (nearB.length) go("Raid together · " + nearB.map(function (x) { return x.name || "Friend"; }).join(", "), function () {
+      if (dl > 120) return toast("Walk within about 100 m"); card.hidden = true;
+      lvInvite("coop", nearB, {what: bm.name + " (raid)", foes: [{id: w.lair.boss, lv: Math.max(5, (G.st.level || 1) + 2), boss: true}], area: "boss"});
+    });
   } else if (id === "merchant") {
     var dm = Math.round(metresApart(o, w.merchant));
     row(srwCanvas(28, "down", 40), "Traveling merchant", dm + " m away · sells a little of everything");

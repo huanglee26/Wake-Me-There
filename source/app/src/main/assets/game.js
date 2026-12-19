@@ -322,25 +322,38 @@ function shopTab(b, st) {
   Object.keys(shop).filter(function (id) { return kinds.indexOf(shop[id].kind) >= 0 && shop[id].price > 0; }).forEach(function (id) {
     var it = shop[id], have = it.kind === "tome" ? h.spells.indexOf(it.spell) >= 0 : it.kind !== "item" && h.owned.indexOf(id) >= 0;
     var count = it.kind === "item" ? (h.items || {})[id] || 0 : 0;
-    var t = el("button", "tile" + (have ? " own" : "") + (G.tileSel === id ? " sel" : ""));
-    var ti = el("div", "ti"); ti.append(gearIco(it.kind === "tome" ? "tome" : id, itemIcon(id), 34));
-    if (it.kind === "tome" && ICO[gcat().skills[it.spell].type]) { var sm = ico(gcat().skills[it.spell].type, 18); sm.className = "ico badge2"; ti.append(sm); }
-    t.append(ti, el("b", "", it.name.replace("Tome of ", "")), el("span", "pr", have ? "Owned" : it.price + " coins" + (count ? " · ×" + count : "")));
-    t.onclick = function () { G.tileSel = G.tileSel === id ? null : id; gameDraw(); };
+    var t = el("button", "tile shopt" + (have ? " own" : "") + (st.coins < it.price && !have ? " dear" : ""));
+    var ti = el("div", "ti"); ti.append(gearIco(it.kind === "tome" ? "tome" : id, itemIcon(id), 30));
+    if (it.kind === "tome" && ICO[gcat().skills[it.spell].type]) { var sm = ico(gcat().skills[it.spell].type, 16); sm.className = "ico badge2"; ti.append(sm); }
+    t.append(ti, el("b", "", it.name.replace("Tome of ", "")), el("span", "pr", have ? "Owned" : it.price + " coins"));
+    if (count) t.append(el("i", "have", "×" + count));
+    t.onclick = function () { shopPop(id); };
     grid.append(t);
-    if (G.tileSel === id) { // the details open right under the row
-      var d = el("div", "tdetail");
-      d.append(el("b", "", it.name), el("small", "", itemInfo(id)));
-      if (it.kind === "weapon" && gcat().jobs[h.job].arms.indexOf(it.type) < 0) d.append(el("small", "warn", "A " + gcat().jobs[h.job].name + " cannot use this"));
-      var buy = btn(have ? "Owned" : "Buy for " + it.price + " coins", function () {
-        var r = gcall("buy", {id: id, shop: {sells: sh.sells, lat: sh.lat, lon: sh.lon}});
-        if (!r.error) { toast("Bought " + it.name); gameDraw(); if (typeof hudDraw === "function") hudDraw(); }
-      }, true);
-      buy.className = "gbig"; buy.disabled = have || st.coins < it.price; d.append(buy);
-      grid.append(d);
-    }
   });
   b.append(grid);
+}
+/** An item from the shop, in a pop-up: what it does, what you have, and Buy. */
+function shopPop(id) {
+  var old = document.querySelector(".dexcard"); if (old) old.remove();
+  var st = G.st, sh = G.shop, it = gcat().shop[id], h = st.hero;
+  var have = it.kind === "tome" ? h.spells.indexOf(it.spell) >= 0 : it.kind !== "item" && h.owned.indexOf(id) >= 0;
+  var count = it.kind === "item" ? (h.items || {})[id] || 0 : 0;
+  var box = el("div", "dexcard"), inner = el("div", "gcard shoppop " + (window.RAR_CLS ? RAR_CLS[it.rar || 0] : ""));
+  inner.append(gearIco(it.kind === "tome" ? "tome" : id, itemIcon(id), 64), el("h3", "", it.name));
+  if (typeof rarName === "function" && it.kind !== "tome") inner.append(el("p", "rar", rarName(it.rar)));
+  inner.append(el("p", "", itemInfo(id)));
+  if (it.kind === "weapon" && gcat().jobs[h.job].arms.indexOf(it.type) < 0) inner.append(el("p", "warn", "A " + gcat().jobs[h.job].name + " cannot use this"));
+  inner.append(el("p", "sub", have ? "You already have this" : (count ? "In your bag: " + count + " · " : "") + "Your coins: " + st.coins));
+  var buy = btn(have ? "Owned" : st.coins < it.price ? "Need " + (it.price - st.coins) + " more coins" : "Buy for " + it.price + " coins", function () {
+    var r = gcall("buy", {id: id, shop: {sells: sh.sells, lat: sh.lat, lon: sh.lon}});
+    if (r.error) return toast(r.error);
+    toast("Bought " + it.name); gameDraw(); if (typeof hudDraw === "function") hudDraw();
+    shopPop(id); // stays open with the new count, to buy more
+  }, true);
+  buy.className = "gbig"; buy.disabled = have || st.coins < it.price; inner.append(buy);
+  var back = btn("Back", function () { box.remove(); }); back.className = "plain"; inner.append(back);
+  box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
+  document.body.append(box);
 }
 function guildTab(b, st) {
   var h = st.hero, kills = h.kills && h.kills.week === st.week ? h.kills : {}, claimed = h.claimed && h.claimed.week === st.week ? h.claimed : {};
@@ -781,6 +794,9 @@ function cmds() {
   }
 }
 function gameBack() {
+  var pop = document.querySelector(".dexcard"); if (pop) { pop.remove(); return true; } // a pop-up closes first
+  if (!$("gpop").hidden) { $("gpop").hidden = true; return true; }
+  if (window.LV && LV.rid) return true; // a live battle has its own Leave button
   if (B) return true; // a battle has its own buttons
   if (!$("game").hidden) { if (G.creating && G.st && G.st.hero && G.st.hero.job) { G.creating = false; gameDraw(); } else $("game").hidden = true; return true; }
   return false;

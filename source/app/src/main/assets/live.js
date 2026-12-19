@@ -1,0 +1,423 @@
+"use strict";
+/* Live co-op and duels with friends nearby on the adventure map.
+   The player who starts it hosts: their phone runs the battle and writes each turn to the friend server (rooms/<id>/state).
+   The others read it about once a second, and send their moves to rooms/<id>/acts/<uid>. Rewards are paid by each player's own game (Hero.java "live"). */
+var LV = {me: "", rid: "", room: null, st: null, host: false, kind: "", timer: 0, inv: 0, seen: {}, sent: 0, done: false, myAct: null, lastV: 0, wait: 0};
+var LIVE_NEAR = 150, LIVE_TURN = 30000, LIVE_PLAYERS = 4;
+
+/** One read or write on the friend server. cb(data, ok). */
+function lvNet(op, path, data, cb) {
+  friends("live", {op: op, path: path, data: data === undefined ? null : data}, function (r) {
+    if (r && r.me) LV.me = r.me;
+    if (cb) cb(r && r.ok ? r.data : null, !!(r && r.ok));
+  });
+}
+function lvMe(cb) { if (LV.me) return cb(LV.me); lvNet("me", "", null, function () { cb(LV.me); }); }
+
+/** Friends exploring within reach of your explorer, nearest first. */
+function lvNearby() {
+  var o = worldOrigin(); if (!o || typeof friendsExploring !== "function") return [];
+  return friendsExploring().filter(function (f) { return !f.adv.here && metresApart(o, f.adv) <= LIVE_NEAR; })
+    .sort(function (a, b) { return metresApart(o, a.adv) - metresApart(o, b.adv); }).slice(0, LIVE_PLAYERS - 1);
+}
+
+/** You, as a fighter: your hero and your pet, with your current HP. */
+function lvMine() {
+  gstate();
+  var h = unitFromHero(G.st), out = [];
+  out.push({name: h.name, look: h.look, job: h.job, wtype: h.wtype, welem: h.welem, mhp: h.mhp, hp: h.hp, msp: h.msp, sp: h.sp, atk: h.atk, mag: h.mag, def: h.def, mdef: h.mdef, spd: h.spd, skills: h.skills, lv: G.st.level});
+  if (G.st.pet && gcat().monsters[G.st.pet.id]) {
+    var p = petUnit(G.st.pet);
+    out.push({name: p.name, mon: p.mon, v: p.v, shiny: p.shiny, mhp: p.mhp, hp: p.hp, msp: 0, sp: 0, atk: p.atk, mag: p.mag, def: p.def, mdef: p.mdef, spd: p.spd, skills: [], pet: true});
+  }
+  return out;
+}
+
+// ---------- starting: an invitation to friends nearby ----------
+/** kind: "coop" (foes: [{id, lv, v, s, boss}], sid) or "pvp" (bet). friends: the ones you invite. */
+function lvInvite(kind, list, opt) {
+  if (!list.length) return toast("No friends exploring nearby");
+  lvMe(function (me) {
+    if (!me) return toast("Connect to your friend server first");
+    var rid = me.slice(0, 12) + "_" + Date.now().toString(36), members = {}, lobby = {};
+    members[me] = true; list.forEach(function (f) { members[f.uid] = true; });
+    lobby[me] = {name: G.st.hero.name || "Hero", units: lvMine(), at: Date.now()};
+    var room = {host: me, at: Date.now(), kind: kind, members: members, lobby: lobby, what: opt.what || "", foes: opt.foes || [], sid: opt.sid || "", bet: opt.bet || 0, area: opt.area || "wild"};
+    lvNet("put", "rooms/" + rid, room, function (d, ok) {
+      if (!ok) return toast("Your friend server needs the newest rules for live battles");
+      list.forEach(function (f) {
+        lvNet("put", "invites/" + f.uid + "/" + me, {rid: rid, at: Date.now(), kind: kind, what: opt.what || "", name: G.st.hero.name || "A friend", bet: opt.bet || 0});
+      });
+      LV.rid = rid; LV.room = room; LV.host = true; LV.kind = kind; LV.st = null; LV.done = false;
+      lvOpen(); lvPoll();
+    });
+  });
+}
+
+/** While you explore: are you invited? Checked every few seconds. */
+function lvInvites() {
+  if (!(window.WD && WD.on) || LV.rid || !window.FR || !FR.ready) return;
+  lvMe(function (me) {
+    if (!me) return;
+    lvNet("get", "invites/" + me, null, function (d) {
+      if (!d || LV.rid) return;
+      Object.keys(d).forEach(function (from) {
+        var iv = d[from];
+        if (!iv || LV.seen[iv.rid]) return;
+        LV.seen[iv.rid] = true;
+        if (Date.now() - (iv.at || 0) > 120000) { lvNet("delete", "invites/" + me + "/" + from); return; }
+        lvAsk(from, iv);
+      });
+    });
+  });
+}
+function lvAsk(from, iv) {
+  var card = $("gpop"), box = $("gpopin");
+  box.replaceChildren();
+  box.append(el("h3", "", iv.kind === "pvp" ? "A duel!" : "Fight together?"));
+  box.append(el("p", "", iv.kind === "pvp" ? iv.name + " challenges you to a duel" + (iv.bet ? ". Bet: " + iv.bet + " coins each, the winner takes them" : ", just for fun") + "."
+    : iv.name + " asks you to fight " + (iv.what || "a monster") + " together."));
+  var go = btn(iv.kind === "pvp" ? "Accept the duel" : "Join", function () {
+    if (iv.bet && (G.st.coins || 0) < iv.bet) return toast("You need " + iv.bet + " coins for this bet");
+    card.hidden = true; lvJoin(from, iv);
+  }, true); go.className = "gbig"; box.append(go);
+  var no = btn("No thanks", function () { card.hidden = true; lvNet("delete", "invites/" + LV.me + "/" + from); }); no.className = "plain"; box.append(no);
+  card.hidden = false;
+}
+function lvJoin(from, iv) {
+  gstate();
+  var mine = {name: G.st.hero.name || "Hero", units: lvMine(), at: Date.now()};
+  lvNet("put", "rooms/" + iv.rid + "/lobby/" + LV.me, mine, function (d, ok) {
+    lvNet("delete", "invites/" + LV.me + "/" + from);
+    if (!ok) return toast("That battle is over");
+    LV.rid = iv.rid; LV.host = false; LV.kind = iv.kind; LV.st = null; LV.done = false; LV.room = null; LV.myAct = null;
+    lvOpen(); lvPoll();
+  });
+}
+
+// ---------- the screen ----------
+function lvOpen() {
+  $("game").hidden = true; $("gpop").hidden = true;
+  var bt = $("battle"); bt.className = (LV.room && LV.room.area) || "wild"; bt.classList.add("live"); bt.hidden = false; $("bresult").hidden = true;
+  $("foes").replaceChildren(); $("heroes").replaceChildren(); $("party").replaceChildren(); $("cmds").replaceChildren();
+  try { stage("wild"); } catch (e) {}
+  try { Phone.fullscreen(true); } catch (e) {}
+  lvDraw();
+}
+function lvClose() {
+  clearTimeout(LV.timer); LV.timer = 0;
+  if (LV.host && LV.rid) { var rid = LV.rid; setTimeout(function () { lvNet("delete", "rooms/" + rid); }, 60000); }
+  LV.rid = ""; LV.room = null; LV.st = null; LV.myAct = null;
+  $("battle").hidden = true; $("battle").classList.remove("live");
+  ["bquit", "bspeed", "bturn"].forEach(function (id) { if ($(id)) $(id).style.display = ""; });
+  try { Phone.fullscreen(false); } catch (e) {}
+  if (window.WD && WD.on) { worldLoad(true); hudDraw(); }
+}
+
+/** Everyone reads the room about once a second; the host also reads the moves it waits for. */
+function lvPoll() {
+  clearTimeout(LV.timer);
+  if (!LV.rid) return;
+  lvNet("get", "rooms/" + LV.rid, null, function (room, ok) {
+    if (!LV.rid) return;
+    if (ok && !room) { toast("The battle was closed"); return lvClose(); }
+    if (room) {
+      LV.room = room;
+      if (LV.host) lvHostTick();
+      else if (room.state && room.state.v !== LV.lastV) { LV.st = room.state; LV.lastV = room.state.v; LV.menu = "main"; lvDraw(); lvRewards(); }
+      else if (!room.state) lvDraw(); // the lobby: who has joined
+      if (!LV.host && room.state && Date.now() - (room.state.at || 0) > 90000 && !room.state.over) { toast("The host left the battle"); return lvClose(); }
+    }
+    LV.timer = setTimeout(lvPoll, 1000);
+  });
+}
+
+// ---------- the host runs the battle ----------
+function lvHostTick() {
+  var room = LV.room;
+  if (!LV.st) { lvDraw(); if (Date.now() - room.at > 120000 && Object.keys(room.lobby || {}).length < 2) { toast("Nobody joined"); lvNet("delete", "rooms/" + LV.rid); lvClose(); } return; }
+  var st = LV.st, w = st.wait;
+  if (st.over || !w || w.uid === LV.me) return;
+  var a = room.acts && room.acts[w.uid];
+  if (a && a.v === st.v) { lvApply(w.key, a.act); return; }
+  if (Date.now() > w.until) { lvLog(lvU(w.key).name + " took too long"); lvApply(w.key, {k: "attack", t: lvAuto(lvU(w.key))}); }
+}
+/** The host starts once friends have joined. */
+function lvStart() {
+  var room = LV.room, lobby = room.lobby || {}, uids = Object.keys(lobby);
+  if (uids.length < 2) return toast("Waiting for friends to join");
+  if (room.kind === "pvp") uids = [room.host].concat(uids.filter(function (u) { return u !== room.host; }).slice(0, 1));
+  var units = [];
+  uids.forEach(function (uid, n) {
+    (lobby[uid].units || []).forEach(function (u, k) {
+      units.push(Object.assign({}, u, {key: uid + ":" + k, owner: uid, ai: !!u.pet, side: room.kind === "pvp" && n > 0 ? "b" : "a", hp: Math.max(1, u.hp), buff: {}, st: {}}));
+    });
+  });
+  if (room.kind === "coop") {
+    var players = uids.length, mons = gcat().monsters;
+    (room.foes || []).forEach(function (f, i) {
+      var m = mons[f.id]; if (!m) return;
+      var k = (1 + .22 * ((f.lv || 1) - 1)) * (f.v === 2 ? 1.75 : f.v === 1 ? 1.35 : 1) * (f.boss ? 3.2 : 1);
+      var hp = Math.round(m.hp * k * (1 + .9 * (players - 1)));
+      units.push({key: "foe:" + i, side: "b", ai: true, foe: true, id: f.id, v: f.v || 0, shiny: !!f.s, boss: !!f.boss, name: monPrefix(f.v, f.s) + m.name, lv: f.lv,
+        mhp: hp, hp: hp, atk: Math.round(m.atk * k), mag: Math.round(m.mag * k), def: Math.round(m.def * k), mdef: Math.round(m.def * .8 * k), spd: m.spd, weak: m.weak || [], buff: {}, st: {}});
+    });
+  }
+  LV.st = {v: 1, round: 0, units: units, order: [], idx: -1, log: room.kind === "pvp" ? "The duel begins!" : "The battle begins!", used: {}, over: null, at: Date.now(), players: uids};
+  lvNext();
+}
+function lvU(key) { return LV.st.units.filter(function (u) { return u.key === key; })[0]; }
+function lvAlive(side) { return LV.st.units.filter(function (u) { return u.side === side && u.hp > 0; }); }
+/** Still standing: in a duel only the heroes count (the pets help, but the duel ends when a hero falls). */
+function lvStanding(side) { return lvAlive(side).filter(function (u) { return LV.room.kind !== "pvp" || !u.pet; }); }
+function lvLog(s) { LV.st.log = s; }
+/** The next fighter's turn: a monster or pet acts by itself; a player chooses (on their own phone). */
+function lvNext() {
+  var st = LV.st;
+  if (!lvStanding("a").length || !lvStanding("b").length) return lvOver();
+  st.idx++;
+  if (st.idx >= st.order.length) {
+    st.round++; st.idx = 0;
+    st.order = st.units.filter(function (u) { return u.hp > 0; }).sort(function (a, b) { return (b.spd + Math.random() * 3) - (a.spd + Math.random() * 3); }).map(function (u) { return u.key; });
+  }
+  var u = lvU(st.order[st.idx]);
+  if (!u || u.hp <= 0) return lvNext();
+  u.guard = false;
+  if (u.st.poison > 0) { var pd = Math.max(1, Math.round(u.mhp * .06)); u.hp = Math.max(0, u.hp - pd); u.st.poison--; lvLog(u.name + " is hurt by poison (" + pd + ")"); if (u.hp <= 0) return lvPush(lvNext, 700); }
+  Object.keys(u.buff).forEach(function (k) { if (--u.buff[k][1] <= 0) delete u.buff[k]; });
+  st.wait = null;
+  if (u.ai) { st.turn = u.key; lvPush(function () { lvApply(u.key, lvAi(u)); }, 900); return; }
+  st.turn = u.key; st.wait = {uid: u.owner, key: u.key, until: Date.now() + LIVE_TURN};
+  lvPush();
+}
+/** Saves the state for everyone, redraws, then carries on. */
+function lvPush(then, ms) {
+  var st = LV.st; st.v++; st.at = Date.now();
+  lvNet("put", "rooms/" + LV.rid + "/state", st);
+  lvDraw(); lvRewards();
+  if (then) setTimeout(function () { if (LV.st === st && LV.rid) then(); }, ms || 800);
+}
+function lvOver() {
+  var st = LV.st;
+  if (LV.room.kind === "pvp") { var a = lvStanding("a").length > 0; st.over = a ? LV.room.host : (st.players[1] || "b"); lvLog((a ? lvOwnerName(LV.room.host) : lvOwnerName(st.players[1])) + " wins the duel!"); }
+  else { st.over = lvStanding("b").length ? "lose" : "win"; lvLog(st.over === "win" ? "Victory! Well fought, everyone!" : "The party has fallen…"); }
+  st.wait = null; lvPush();
+}
+function lvOwnerName(uid) { var l = LV.room && LV.room.lobby && LV.room.lobby[uid]; return l ? l.name : "Someone"; }
+
+/** A sensible move for a monster or a pet. */
+function lvAi(u) {
+  var foes = lvAlive(u.side === "a" ? "b" : "a");
+  var ab = (u.id || u.mon) ? abilities(u.id || u.mon) : [];
+  if (ab.length && Math.random() < .45) { var p = ab[Math.floor(Math.random() * ab.length)]; return {k: "abil", a: p, t: p[4] === "all" ? foes.map(function (f) { return f.key; }) : [lvPick(foes).key]}; }
+  return {k: "attack", t: [lvPick(foes).key]};
+}
+function lvPick(list) { var low = list.filter(function (x) { return x.hp < x.mhp * .35; }); return (low.length && Math.random() < .5 ? low : list)[Math.floor(Math.random() * (low.length && Math.random() < .5 ? low : list).length)] || list[0]; }
+function lvAuto(u) { return [lvPick(lvAlive(u.side === "a" ? "b" : "a")).key]; }
+function lvStat(u, k) { return u[k] * (u.buff[k] ? u.buff[k][0] : 1); }
+
+/** Carries out a move. act: {k: attack|skill|item|defend|abil, id, t: [keys], a: ability}. */
+function lvApply(key, act) {
+  var st = LV.st, u = lvU(key); if (!u || st.over) return;
+  st.wait = null;
+  var ts = (act.t || []).map(lvU).filter(Boolean), sk = gcat().skills, shop = gcat().shop, said = u.name;
+  var hit = function (t, pow, magic, types, drain) {
+    if (t.hp <= 0) return 0;
+    var a = magic ? lvStat(u, "mag") * (u.job === "mage" ? 1.3 : 1) : lvStat(u, "atk");
+    var d = a * (pow || 1) * 100 / (100 + (magic ? lvStat(t, "mdef") : lvStat(t, "def")) * 4) * (.9 + Math.random() * .2);
+    var weak = t.weak && (types || []).some(function (ty) { return ty && t.weak.indexOf(ty) >= 0; });
+    if (weak) d *= 1.5;
+    if (t.guard) d /= 2;
+    d = Math.max(1, Math.round(d)); t.hp = Math.max(0, t.hp - d);
+    if (drain) u.hp = Math.min(u.mhp, u.hp + Math.round(d / 2));
+    t.fx = (weak ? "w" : "d") + d + ":" + st.v;
+    return d;
+  };
+  if (act.k === "defend") { u.guard = true; said += " defends"; }
+  else if (act.k === "attack") { var t0 = ts[0] && ts[0].hp > 0 ? ts[0] : lvU(lvAuto(u)[0]); if (t0) { var d0 = hit(t0, 1, false, [u.wtype, u.welem]); said += " attacks " + t0.name + " (" + d0 + ")"; } }
+  else if (act.k === "skill" && sk[act.id] && (u.skills || []).indexOf(act.id) >= 0) {
+    var x = sk[act.id]; u.sp = Math.max(0, u.sp - (x.sp || 0)); said += " uses " + x.name;
+    var allies = lvAlive(u.side), enemies = lvAlive(u.side === "a" ? "b" : "a");
+    var targ = x.to === "all" ? (x.kind === "heal" ? allies : enemies) : x.to === "self" ? [u] : x.to === "party" ? allies : ts.length ? ts : [x.kind === "heal" ? u : enemies[0]];
+    if (x.kind === "heal") targ.forEach(function (t) { if (t.hp > 0) { var n = Math.round(lvStat(u, "mag") * x.pow * 2.2 + 10); t.hp = Math.min(t.mhp, t.hp + n); t.fx = "h" + n + ":" + st.v; } });
+    else if (x.kind === "revive") targ.forEach(function (t) { if (t.hp <= 0) { t.hp = Math.round(t.mhp * (x.pow || .5)); t.fx = "h" + t.hp + ":" + st.v; } });
+    else if (x.kind === "buff") targ.forEach(function (t) { t.buff[x.stat] = [x.pow, 3]; if (x.stat === "def" && x.to === "self") t.guard = true; });
+    else targ.forEach(function (t) { for (var h2 = 0; h2 < (x.hits || 1); h2++) hit(t, x.pow, x.kind === "magic", [x.type, u.wtype], x.drain); if (x.poison && t.hp > 0) t.st.poison = 3; });
+  } else if (act.k === "item" && shop[act.id]) {
+    var it = shop[act.id], t1 = ts[0] || u, used = st.used[u.owner] = st.used[u.owner] || {};
+    used[act.id] = (used[act.id] || 0) + 1; said += " uses " + it.name;
+    if (it.revive && t1.hp <= 0) t1.hp = Math.round(t1.mhp * it.revive);
+    else if (it.dmg) (it.to === "all" ? lvAlive(u.side === "a" ? "b" : "a") : [ts[0] || lvAlive(u.side === "a" ? "b" : "a")[0]]).forEach(function (t) { if (!t) return; var dd = it.dmg; if (t.weak && t.weak.indexOf(it.type) >= 0) dd = Math.round(dd * 1.5); t.hp = Math.max(0, t.hp - dd); t.fx = "d" + dd + ":" + st.v; });
+    else if (it.buff) t1.buff[it.buff] = [it.pow || 1.5, 3];
+    else if (it.cure) t1.st = {};
+    else if (t1.hp > 0) { if (it.heal) { t1.hp = Math.min(t1.mhp, t1.hp + it.heal); t1.fx = "h" + it.heal + ":" + st.v; } if (it.sp) t1.sp = Math.min(t1.msp, t1.sp + it.sp); }
+  } else if (act.k === "abil" && act.a) {
+    var p = act.a, kind = p[1]; said += " uses " + p[0];
+    if (kind === "buff") u.buff[p[2] || "atk"] = [p[3] || 1.4, 3];
+    else if (kind === "heal") { var hn = Math.round(u.mhp * (p[3] || .25)); u.hp = Math.min(u.mhp, u.hp + hn); u.fx = "h" + hn + ":" + st.v; }
+    else ts.forEach(function (t) { hit(t, (p[3] || 1) * (p[4] === "all" ? .7 : 1), kind === "magic", [p[2]], kind === "drain"); if (kind === "poison" && t.hp > 0) t.st.poison = 3; });
+  } else { var t2 = lvU(lvAuto(u)[0]); if (t2) hit(t2, 1, false, [u.wtype]); said += " attacks"; }
+  lvLog(said);
+  lvPush(lvNext, 1100);
+}
+
+// ---------- drawing (the same on every phone) ----------
+function lvDraw() {
+  var fz = $("foes"), hz = $("heroes"), pz = $("party"), cz = $("cmds"), st = LV.st, room = LV.room;
+  ["bquit", "bspeed", "bturn"].forEach(function (id) { if ($(id)) $(id).style.display = "none"; });
+  if (!st) { // the lobby: who has joined
+    fz.replaceChildren(); hz.replaceChildren(); pz.replaceChildren(); cz.replaceChildren();
+    var lobby = (room && room.lobby) || {}, names = Object.keys(lobby).map(function (k) { return lobby[k].name; });
+    $("blog").textContent = room ? (room.kind === "pvp" ? "Duel" + (room.bet ? " for " + room.bet + " coins" : "") : "Fight " + (room.what || "together")) + " · " + names.join(", ") : "Joining…";
+    var p = el("p", "", LV.host ? (names.length > 1 ? "Ready when you are." : "Waiting for friends to join…") : "Waiting for the host to start…");
+    p.style.cssText = "grid-column:1/-1;text-align:center;margin:6px 0"; cz.append(p);
+    if (LV.host) { var go = btn("Start", lvStart); go.className = "go"; if (names.length < 2) go.disabled = true; cz.append(go); }
+    cz.append(btn("Leave", lvLeave));
+    return;
+  }
+  var mine = function (u) { return u.owner === LV.me; };
+  var sideMe = (st.units.filter(mine)[0] || {}).side || "a", them = sideMe === "a" ? "b" : "a";
+  var top = st.units.filter(function (u) { return u.side === them; }), bottom = st.units.filter(function (u) { return u.side === sideMe; });
+  // opponents up top
+  fz.replaceChildren();
+  top.forEach(function (u) {
+    var d = el("div", "foe" + (u.hp <= 0 ? " dead" : "") + (u.boss ? " boss" : "") + (u.shiny ? " shiny" : "") + (st.turn === u.key ? " now" : ""));
+    var em = el("div", "em"); em.append(lvArt(u, "down", 64)); d.append(em, el("b", "", u.name + (u.lv ? " Lv" + u.lv : "")), bBar("hpbar", u.hp, u.mhp));
+    lvFloat(d, u); fz.append(d);
+  });
+  hz.replaceChildren();
+  bottom.slice().reverse().forEach(function (u) { var h = el("div", "hs" + (u.hp <= 0 ? " ko" : "") + (st.turn === u.key ? " turn" : "")); h.append(lvArt(u, "up", 64)); lvFloat(h, u); hz.append(h); });
+  pz.replaceChildren();
+  bottom.forEach(function (u) {
+    var c = el("div", "pc" + (st.turn === u.key ? " turn" : "") + (u.hp <= 0 ? " ko" : "")), t = el("span");
+    c.append(lvArt(u, "down", 30)); t.append(el("b", "", u.name + (mine(u) ? "" : " · " + lvOwnerName(u.owner))), el("small", "", u.hp + "/" + u.mhp), bBar("hpbar", u.hp, u.mhp));
+    if (u.msp) t.append(bBar("spbar", u.sp, u.msp));
+    c.append(t); pz.append(c);
+  });
+  var w = st.wait, cur = lvU(st.turn);
+  $("blog").textContent = st.log + (w && !st.over ? " · " + (w.uid === LV.me ? "Your turn: " + cur.name : lvOwnerName(w.uid) + " is choosing…") : "");
+  lvCmds();
+}
+function lvArt(u, dir, size) {
+  if (u.mon || u.id) { var c = shinyIt(monsterCanvas(u.mon || u.id, u.v), u.shiny); c.style.width = c.style.height = size + "px"; c.style.imageRendering = "pixelated"; return c; }
+  return srwCanvas(srwOf(u.look || {}, u.job), dir, size, size > 40);
+}
+/** A damage or heal number floats up once for each change. */
+function lvFloat(host, u) {
+  if (!u.fx) return;
+  var m = /^([dwh])(\d+):/.exec(u.fx); if (!m) return;
+  var n = el("i", "num" + (m[1] === "h" ? " heal" : m[1] === "w" ? " weak" : ""), m[2]);
+  n.style.cssText = "position:absolute;left:50%;top:0;transform:translateX(-50%);font-style:normal;font-weight:800;font-size:20px;color:" + (m[1] === "h" ? "#7dffa0" : m[1] === "w" ? "#ffd23f" : "#fff") + ";text-shadow:0 2px 0 #000;animation:lvup 1s ease-out forwards;pointer-events:none";
+  LV.fxShown = LV.fxShown || {}; if (LV.fxShown[u.key] === u.fx) return; LV.fxShown[u.key] = u.fx;
+  host.style.position = "relative"; host.append(n);
+}
+
+// ---------- your moves ----------
+function lvCmds() {
+  var cz = $("cmds"), st = LV.st; cz.replaceChildren();
+  if (st.over) return lvEndBox();
+  var w = st.wait; if (!w || w.uid !== LV.me) { cz.append(btn("Leave", lvLeave)); return; }
+  var u = lvU(w.key), sk = gcat().skills, shop = gcat().shop, enemies = lvAlive(u.side === "a" ? "b" : "a"), allies = st.units.filter(function (x) { return x.side === u.side; });
+  var send = function (act) { cz.replaceChildren(); var p = el("p", "", "Sent!"); p.style.cssText = "grid-column:1/-1;text-align:center"; cz.append(p); lvSend(act); };
+  var pick = function (list, then) {
+    cz.replaceChildren();
+    list.forEach(function (t) { cz.append(btn(t.name + " · " + t.hp + " HP", function () { then([t.key]); })); });
+    var b = btn("Back", lvCmds); b.className = "wide"; cz.append(b);
+  };
+  var menu = LV.menu || "main";
+  if (menu === "main") {
+    var a = btn("", function () { pick(enemies, function (t) { send({k: "attack", t: t}); }); }); a.append(icoText("sword2", "Attack")); a.className = "go"; cz.append(a);
+    var s = btn("", function () { LV.menu = "skills"; lvCmds(); }); s.append(icoText("star", "Skills")); s.disabled = !(u.skills || []).length; cz.append(s);
+    var it = btn("", function () { LV.menu = "items"; lvCmds(); }); it.append(icoText("potion", "Items")); cz.append(it);
+    var d = btn("", function () { send({k: "defend"}); }); d.append(icoText("shield", "Defend")); cz.append(d);
+    cz.append(btn("Leave", lvLeave));
+  } else if (menu === "skills") {
+    (u.skills || []).forEach(function (id) {
+      var x = sk[id]; if (!x) return;
+      var b = btn(x.name + " · " + (x.sp || 0), function () {
+        LV.menu = "main";
+        if (x.to === "one") pick(x.kind === "heal" || x.kind === "revive" ? allies : enemies, function (t) { send({k: "skill", id: id, t: t}); });
+        else send({k: "skill", id: id, t: []});
+      });
+      if ((x.sp || 0) > u.sp || x.kind === "steal") b.disabled = true;
+      cz.append(b);
+    });
+    var bk = btn("Back", function () { LV.menu = "main"; lvCmds(); }); bk.className = "wide"; cz.append(bk);
+  } else if (menu === "items") {
+    var have = (G.st.hero.items || {}), used = (st.used[LV.me] || {});
+    Object.keys(have).forEach(function (id) {
+      var x = shop[id], n = have[id] - (used[id] || 0); if (!x || n <= 0 || x.kind !== "item" || x.seal || x.lure || x.spirit || x.escape) return;
+      cz.append(btn(x.name + " × " + n, function () {
+        LV.menu = "main";
+        if (x.dmg) { if (x.to === "all") send({k: "item", id: id, t: []}); else pick(enemies, function (t) { send({k: "item", id: id, t: t}); }); }
+        else pick(allies, function (t) { send({k: "item", id: id, t: t}); });
+      }));
+    });
+    var bk2 = btn("Back", function () { LV.menu = "main"; lvCmds(); }); bk2.className = "wide"; cz.append(bk2);
+  }
+}
+function lvSend(act) {
+  var st = LV.st;
+  if (LV.host) { lvApply(st.wait.key, act); return; }
+  lvNet("put", "rooms/" + LV.rid + "/acts/" + LV.me, {v: st.v, act: act});
+}
+function lvLeave(ev) {
+  var b = ev && ev.currentTarget;
+  if (LV.st && !LV.st.over && b && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to leave (no rewards)"; return; }
+  if (LV.rid && !LV.host && LV.room && !LV.st) lvNet("delete", "rooms/" + LV.rid + "/lobby/" + LV.me);
+  if (LV.host && LV.rid && (!LV.st || !LV.st.over)) lvNet("delete", "rooms/" + LV.rid);
+  lvClose();
+}
+
+// ---------- the end: each phone pays its own player ----------
+function lvRewards() {
+  var st = LV.st; if (!st || !st.over || LV.done) return;
+  LV.done = true;
+  var room = LV.room, me = st.units.filter(function (u) { return u.owner === LV.me && !u.pet; })[0], r;
+  if (room.kind === "pvp") r = gcall("live", {kind: "pvp", won: st.over === LV.me, bet: room.bet || 0});
+  else r = gcall("live", {kind: "coop", won: st.over === "win", foes: room.foes, sid: room.sid, hp: me ? me.hp : undefined, sp: me ? me.sp : undefined, used: st.used[LV.me] || {}});
+  LV.result = r.result || {};
+  lvDraw();
+}
+function lvEndBox() {
+  var cz = $("cmds"), st = LV.st, res = LV.result || {}, room = LV.room;
+  var won = room.kind === "pvp" ? st.over === LV.me : st.over === "win";
+  var p = el("div", ""); p.style.cssText = "grid-column:1/-1;text-align:center";
+  p.append(el("h3", "", won ? (room.kind === "pvp" ? "You win the duel!" : "Victory!") : (room.kind === "pvp" ? "You lost the duel" : "The party fell")));
+  if (room.kind === "pvp") p.append(el("p", "", (res.bet ? (won ? "+" : "−") + res.bet + " coins · " : "") + "Record: " + ((res.pvp || {}).w || 0) + " wins, " + ((res.pvp || {}).l || 0) + " losses"));
+  else if (won) {
+    var d = Object.keys(res.drops || {}).map(function (k) { var it = gcat().shop[k]; return it ? it.name + (res.drops[k] > 1 ? " × " + res.drops[k] : "") : k; });
+    p.append(el("p", "", "+" + (res.coins || 0) + " coins · +" + (res.xp || 0) + " XP" + (res.levelUp ? " · LEVEL UP!" : "")));
+    if (d.length) p.append(el("p", "", "Found: " + d.join(", ")));
+  }
+  cz.append(p);
+  var ok = btn("Continue", lvClose); ok.className = "go wide"; cz.append(ok);
+}
+
+// ---------- on the map ----------
+setInterval(function () { try { lvInvites(); } catch (e) {} }, 4000);
+
+/** Tapping a friend on the adventure map: how far, and a duel when they are close and exploring. */
+function lvFriendCard(f, o) {
+  var card = $("gpop"), box = $("gpopin"), d = o ? Math.round(metresApart(o, f.adv)) : null;
+  box.replaceChildren();
+  var row = el("div", "gprow"), t = el("span");
+  t.append(el("b", "", (f.name || "Friend") + (f.hero && f.hero.lv ? " · Lv " + f.hero.lv : "")),
+    el("small", "", (f.adv.here ? "Here, not exploring right now" : "Exploring" + (f.adv.spirit ? " as a spirit" : "")) + (d != null ? " · " + d + " m away" : "")));
+  row.append(srwCanvas(f.hero && f.hero.look ? srwOf(f.hero.look, f.hero.job) : 0, "down", 44), t); box.append(row);
+  if (!f.adv.here && d != null && d <= LIVE_NEAR) {
+    var bet = 0, seg = el("div", "seg");
+    [0, 10, 25, 50, 100].forEach(function (n) {
+      var b = btn(n ? n + " coins" : "No bet", function () { bet = n; [].forEach.call(seg.children, function (x) { x.setAttribute("aria-pressed", x === b); }); });
+      b.setAttribute("aria-pressed", n === 0); seg.append(b);
+    });
+    box.append(el("p", "sub", "A duel: your hero and pet against theirs. A bet only happens if they accept it too."), seg);
+    var go = btn("Challenge to a duel", function () {
+      if (bet && (G.st.coins || 0) < bet) return toast("You need " + bet + " coins for that bet");
+      card.hidden = true; lvInvite("pvp", [f], {what: "a duel", bet: bet});
+    }, true); go.className = "gbig"; box.append(go);
+    box.append(el("p", "sub", "To fight monsters together, tap a monster while " + (f.name || "they") + " is near you."));
+  } else box.append(el("p", "sub", f.adv.here ? "They need to open Adventure to duel or team up." : "Walk within " + LIVE_NEAR + " m to duel or team up."));
+  var x = btn("Close", function () { card.hidden = true; }); x.className = "plain"; box.append(x);
+  card.hidden = false;
+}

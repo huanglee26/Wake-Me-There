@@ -602,3 +602,22 @@ body #party .pc.turn span .bp{display:flex;grid-column:1/3}
 /* friends exploring on the adventure map, like an online game */
 .thing.pal b{background:#2e6fd6;color:#fff;border-color:#163a75}
 .thing.pal.spirit .body{filter:drop-shadow(0 0 8px #b9a8ff);opacity:.85}
+/* live battles with friends */
+@keyframes lvup{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-36px)}}
+#battle.live .foe.now .em canvas,#battle.live #heroes .hs.turn canvas{filter:drop-shadow(0 0 8px #ffd23f)}
+#battle.live .foe .em canvas{width:64px;height:64px}
+/* the shop: calmer, smaller tiles; details open in a pop-up */
+body #game .tiles:has(.shopt){grid-template-columns:repeat(3,1fr);gap:6px}
+body #game .tile.shopt{min-height:88px;border-width:8px;border-image-width:12px;position:relative;padding:4px 2px}
+body #game .tile.shopt b{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:28px}
+body #game .tile.shopt .pr{font-size:12px;font-weight:700}
+body #game .tile.shopt.own .pr{color:#2e7d32}
+body #game .tile.shopt.dear{opacity:.6}
+body #game .tile.shopt i.have{position:absolute;top:-4px;right:-4px;font-style:normal;font-family:KMini,monospace;font-size:11px;background:#7a302b;color:#fff;border-radius:8px;padding:0 5px}
+@media(min-aspect-ratio:1/1){body #game .tiles:has(.shopt){grid-template-columns:repeat(6,1fr)}}
+.dexcard .gcard.shoppop>canvas{display:block;margin:0 auto 4px;width:64px;height:64px}
+.dexcard .gcard.shoppop .rar{font-family:KMini,monospace;color:var(--rc,#7a5634);margin:0}
+.dexcard .gcard.shoppop .warn{color:#b3261e}
+.dexcard .gcard .plain{margin-top:6px}
+body .dexcard .gcard button.plain{display:block;width:100%;margin-top:8px;min-height:44px;text-align:center;border-style:solid;border-color:transparent;border-width:10px;border-image:url(art/ui/wood.png) 8 fill/16px stretch;background:none;border-radius:0;color:#fff1d2;font-family:KMini,monospace;font-weight:400;image-rendering:pixelated}
+.dexcard .gcard.shoppop h3{font-size:16px}

@@ -145,6 +145,10 @@ final class Social {
         if (f == null) return base().put("ready", false);
         String name = name();
         if (action.equals("state")) return look(true);
+        if (action.equals("live")) { // live co-op and duels: small, quick reads and writes, no full friend refresh
+            Object v = f.live(a.optString("op"), a.optString("path"), a.opt("data"));
+            return new JSONObject().put("ok", true).put("me", f.uid()).put("data", v == null ? JSONObject.NULL : v);
+        }
         if (action.equals("adv")) { // exploring: show friends where you are on the adventure map
             try {
                 if (a.optBoolean("off") || mode().equals("off")) f.unpublishAdv();

@@ -167,8 +167,22 @@ function badge(map, id, theme) {
   if (theme === "neon") { x.shadowColor = col; x.shadowBlur = 8; }
   x.stroke();
   x.shadowBlur = 0;
-  x.font = "30px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText(emoji, 32, 34);
+  // the place's pixel icon (1-Bit Pack tile number), light on the coloured badge, dark on the parchment one
+  const lum = (h => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) / 255; })(col);
+  const ink = theme === "fantasy" ? "#3b2a17" : theme === "pixel" && lum > .5 ? "#202020" : "#ffffff";
+  const glyph = () => {
+    const sh = window.ART && ART.sheets && ART.sheets.onebit; if (!sh || typeof emoji !== "number") return false;
+    const t = document.createElement("canvas"); t.width = t.height = 16; const tx = t.getContext("2d");
+    tx.drawImage(sh.canvas, (emoji % 49) * 16, Math.floor(emoji / 49) * 16, 16, 16, 0, 0, 16, 16);
+    tx.globalCompositeOperation = "source-in"; tx.fillStyle = ink; tx.fillRect(0, 0, 16, 16);
+    x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, 16, 16, 16, 16, 32, 32);
+    return true;
+  };
+  if (!glyph()) { // the art is still loading: a letter for now, the icon once it is ready
+    x.font = "bold 26px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = ink;
+    x.fillText((POI[g].name || "?").charAt(0), 32, 34);
+    if (window.whenArt && !badge.later) whenArt(() => { try { badge.later = true; if (map.hasImage(id)) map.removeImage(id); badge(map, id, theme); } catch (e) {} finally { badge.later = false; } });
+  }
   map.addImage(id, x.getImageData(0, 0, s, s), {pixelRatio: 2});
 }
 

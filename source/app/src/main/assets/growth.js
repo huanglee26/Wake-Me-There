@@ -72,7 +72,7 @@ function nodeCard(n, have, open, points) {
   inner.append(el("h3", "", n.name), el("p", "", (n.skill ? "New skill: " + gcat().skills[n.skill].name + ". " : "") + what),
     el("p", "", have ? "Learned" : open ? "Costs 1 skill point. You have " + points : "Learn the one above it first"));
   if (!have && open) { var l = btn("Learn", function () { var r = gcall("learn", {node: n.id}); box.remove(); if (!r.error) { toast(n.name + " learned!"); gameDraw(); } }); l.className = "gbig"; l.disabled = points <= 0; inner.append(l); }
-  var c = btn("Close", function () { box.remove(); }); c.className = "plain"; inner.append(c);
+  var c = btn("Back", function () { box.remove(); }); c.className = "plain"; inner.append(c);
   box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
   document.body.append(box);
 }

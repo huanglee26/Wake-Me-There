@@ -503,9 +503,47 @@ final class Hero {
             if (h.getJSONObject("items").optInt("m_heart") < 1) return err("You need a Monster Heart. Strong monsters drop them");
             take(h, "m_heart", 1);
             asc.put(id); save(c, h);
-        } else if (action.equals("daily")) return daily(c, h);
+        } else if (action.equals("live")) return live(c, h, a);
+        else if (action.equals("daily")) return daily(c, h);
         else if (action.equals("roam")) return roam(c, a);
         return state(c);
+    }
+
+    /** A live battle with friends ended. Co-op: the same monsters as the host, paid by the usual rules. A duel: the win record, and a bet both agreed to. */
+    private static JSONObject live(Context c, JSONObject h, JSONObject a) throws JSONException {
+        if (a.optString("kind").equals("pvp")) {
+            JSONObject pvp = h.optJSONObject("pvp");
+            if (pvp == null) h.put("pvp", pvp = new JSONObject());
+            boolean won = a.optBoolean("won");
+            pvp.put(won ? "w" : "l", pvp.optInt(won ? "w" : "l") + 1);
+            save(c, h);
+            int bet = Math.max(0, Math.min(1000, a.optInt("bet")));
+            if (bet > 0) { if (won) Wallet.add(c, bet, "Duel won"); else if (!Wallet.spend(c, bet, "Duel lost")) bet = 0; }
+            return state(c).put("result", new JSONObject().put("won", won).put("bet", bet).put("pvp", pvp));
+        }
+        JSONArray in = a.optJSONArray("foes");
+        if (in == null || in.length() == 0 || in.length() > 6) return err("?");
+        JSONObject mons = catalog().getJSONObject("monsters");
+        Random r = new SecureRandom();
+        JSONArray foes = new JSONArray();
+        boolean isBoss = false;
+        for (int i = 0; i < in.length(); i++) {
+            JSONObject x = in.getJSONObject(i);
+            String id = x.optString("id");
+            if (!mons.has(id)) return err("?");
+            JSONObject f = variant(foe(mons, id, Math.max(1, Math.min(60, x.optInt("lv", 1))), r), Math.max(0, Math.min(2, x.optInt("v"))));
+            if (x.optBoolean("s")) f.put("shiny", true);
+            if (x.optBoolean("boss") && id.equals(boss())) { f.put("boss", true); isBoss = true; }
+            foes.put(f);
+        }
+        String area = isBoss ? "boss" : mons.getJSONObject(foes.getJSONObject(0).getString("id")).getString("area");
+        String sid = a.optString("sid");
+        JSONObject st = start(c, h, foes, area, isBoss ? "boss" : "live", sid.isEmpty() ? null : sid, r);
+        JSONObject e = new JSONObject().put("token", st.getJSONObject("fight").getString("token")).put("won", a.optBoolean("won"));
+        if (a.has("hp")) e.put("hp", a.optInt("hp"));
+        if (a.has("sp")) e.put("sp", a.optInt("sp"));
+        if (a.optJSONObject("used") != null) e.put("used", a.getJSONObject("used"));
+        return end(c, me(c), e);
     }
 
     /** At most this many adventurers fight beside you; the rest wait on the bench and can swap in. */

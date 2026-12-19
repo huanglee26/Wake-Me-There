@@ -88,6 +88,19 @@ final class Friends {
 
     void unpublishAdv() throws IOException { f.delete("adv/" + f.uid()); }
 
+    String uid() throws IOException { return f.uid(); }
+
+    /** Live battles: the page reads and writes only rooms/ and invites/, and the server's rules decide who may. */
+    Object live(String op, String path, Object data) throws IOException, JSONException {
+        if (op.equals("me")) return f.uid();
+        if (!path.matches("(rooms|invites)(/[A-Za-z0-9_:-]+){1,4}")) throw new IOException("bad path");
+        if (op.equals("get")) return f.get(path);
+        if (op.equals("put")) { f.put(path, data); return true; }
+        if (op.equals("update") && data instanceof JSONObject) { f.update(path, (JSONObject) data); return true; }
+        if (op.equals("delete")) { f.delete(path); return true; }
+        throw new IOException("bad op");
+    }
+
     /** Your hero for friends to see and summon, and your guild progress this week. Sent only when it changed. */
     void hero(JSONObject card) throws IOException, JSONException {
         if (card == null || card.toString().equals(s.get("fr.hero"))) return;

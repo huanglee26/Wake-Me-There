@@ -1,0 +1,226 @@
+"use strict";
+/* Gear with a life of its own: generated weapons and armor with random special effects, potentials opened by real quests,
+   refining, the Blacksmith's seals, soul champions, tavern rumors and the seven god weapons. */
+RAR_CLS.push("r6");
+
+// generated gear is part of the hero: add it to the catalog whenever the state changes
+var _gcatGear = gcat;
+gcat = function () {
+  var c = _gcatGear(), g = G.st && G.st.hero && G.st.hero.gen;
+  if (g && g !== G.genSeen) { Object.keys(g).forEach(function (k) { c.shop[k] = g[k]; }); G.genSeen = g; }
+  return c;
+};
+var _gearIcoGear = gearIco;
+gearIco = function (id, fallback, size) { var it = gcat().shop[id]; return _gearIcoGear(it && it.look ? it.look : id, fallback, size); };
+var _itemIconGear = itemIcon;
+itemIcon = function (id) { var it = gcat().shop[id]; return it && it.gen ? (it.kind === "weapon" ? it.type : "shield") : _itemIconGear(id); };
+
+var EL_LABEL = {fire: "Fire", ice: "Ice", thunder: "Thunder", wind: "Wind", light: "Light", dark: "Dark"};
+var ST_LABEL = {burn: "burn", poison: "poison", stun: "stun", freeze: "freeze"};
+/** One special effect, in plain words. */
+function fxText(e) {
+  var p = Math.round(e.v * 100) + "%";
+  switch (e.k) {
+    case "elem": return "+" + p + " " + EL_LABEL[e.el] + " damage";
+    case "drain": return "Heals you for " + p + " of the damage you deal";
+    case "stat": return "+" + p + " " + (STAT_NAME[e.s] || e.s);
+    case "bp": return "Start each battle with +" + e.v + " BP";
+    case "gold": return "+" + p + " coins from battles";
+    case "xp": return "+" + p + " experience";
+    case "st": return p + " chance to " + ST_LABEL[e.s] + " what you hit";
+    case "regen": return "Heals " + p + " HP at the start of each turn";
+    case "crit": return p + " chance to hit for double";
+    case "guard": return "Takes " + p + " less damage";
+  }
+  return "";
+}
+var _itemTextGear = itemText;
+itemText = function (it) {
+  if (!it.gen) return _itemTextGear(it);
+  var base = it.kind === "weapon" ? it.type + " · Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") : "Defense " + it.def + " · Magic defense " + it.mdef;
+  return base + " · by " + it.maker;
+};
+
+// ---------- the Bag card: effects, potentials, refining, scrapping ----------
+var _bagCardGear = bagCard;
+bagCard = function (x, eq) {
+  _bagCardGear(x, eq);
+  if (!x.gear) return;
+  var cards = document.querySelectorAll(".dexcard"), box = cards[cards.length - 1], inner = box && box.querySelector(".gcard");
+  if (!inner) return;
+  var it = x.it, P = (G.st.pots || {})[x.id] || {}, where = inner.querySelector(".gbig, .plain");
+  var sec = el("div", "gearsec");
+  if (it.rar >= 6) sec.append(el("p", "godline", "God weapon · stage " + (P.stage || 0) + " of 10 · grows with every win and every 1,000 steps"),
+    bBar("xpbar", P.stage >= 10 ? 1 : (P.gxp || 0), P.stage >= 10 ? 1 : (P.next || 1)));
+  if ((it.fx || []).length) { sec.append(el("b", "fxhead", "Special effects")); it.fx.forEach(function (e) { sec.append(el("p", "fxline", "✦ " + fxText(e))); }); }
+  var list = P.list || [];
+  if (list.length) {
+    sec.append(el("b", "fxhead", "Potential"));
+    list.forEach(function (q, i) {
+      var row = el("div", "potrow" + (q.open ? " open" : ""));
+      row.append(el("span", "pe", q.open ? "✦ " + fxText(q.e) : q.e ? "🔒 " + fxText(q.e) : "🔒 ???"));
+      if (!q.open) {
+        row.append(el("small", "", q.t + " · " + q.n.toLocaleString() + " / " + q.need.toLocaleString()), bBar("xpbar", q.n, q.need));
+        var acts = el("div", "potacts"), items = G.st.hero.items || {}, me = G.st.hero.job, ok = function (r, msg) { if (!r.error) { toast(msg); box.remove(); gameDraw(); bagCard({id: x.id, it: gcat().shop[x.id], gear: true}, eq); } };
+        if (it.rar < 6) {
+          if (me === "smith" && !P.smith) acts.append(btn("Open (Blacksmith)", function () { ok(gcall("potsmith", {id: x.id, i: i}), "Potential opened"); }));
+          if (items.i_smithseal) acts.append(btn("Smith's Seal (" + items.i_smithseal + ")", function () { ok(gcall("potseal", {id: x.id, i: i}), "Potential opened"); }));
+          if (items.i_qstone) acts.append(btn("Change quest (" + items.i_qstone + ")", function () { ok(gcall("potreroll", {id: x.id, i: i}), "A new quest"); }));
+        }
+        [].forEach.call(acts.children, function (b2) { b2.className = "plain"; });
+        if (acts.children.length) row.append(acts);
+      }
+      sec.append(row);
+    });
+    if (it.rar === 5 && !P.seen && list.some(function (q) { return !q.open; })) {
+      var cls = G.st.stats && G.st.stats.cls, n = (G.st.hero.items || {}).i_appseal || 0;
+      if (cls === "legendsmith" || n) sec.append(Object.assign(btn(cls === "legendsmith" ? "Appraise (Legendary Blacksmith)" : "Appraisal Seal (" + n + ")", function () { var r = gcall("appraise", {id: x.id}); if (!r.error) { toast("Its potential is revealed"); box.remove(); bagCard({id: x.id, it: gcat().shop[x.id], gear: true}, eq); } }), {className: "plain"}));
+      else sec.append(el("p", "sub", "Mythical potential is a surprise, unless a Legendary Blacksmith appraises it."));
+    }
+  }
+  if (it.rar >= 4 && it.kind === "weapon") {
+    var soul = (G.st.recruits || {})["soul_" + x.id];
+    if (soul) sec.append(el("p", "soulline", soul.joined ? "★ " + soul.name + " fights beside you" : "★ Soul champion: " + soul.name + ". Open every potential and recruit them in the Party tab"));
+  }
+  // refining: +1 to +10
+  var ref = P.ref || 0, rar = Math.min(5, it.rar || 0);
+  if (ref < 10) {
+    var cost = 40 * (ref + 1) * (rar + 1), ore = 1 + Math.floor(ref / 2), chance = Math.min(98, Math.round((Math.max(.15, .95 - ref * .08) + (G.st.hero.job === "smith" ? .2 : 0) + (G.st.stats.cls === "legendsmith" ? .1 : 0)) * 100));
+    var rb = btn("Refine to +" + (ref + 1) + " · " + cost + " coins, " + ore + " Iron Ore · " + chance + "%", function () {
+      var r = gcall("refine", {id: x.id});
+      if (r.error) return;
+      toast(r.refined ? "Success! Now +" + r.level : "It did not take. Only the materials were lost");
+      box.remove(); gameDraw(); bagCard({id: x.id, it: gcat().shop[x.id], gear: true}, eq);
+    }); rb.className = "plain"; sec.append(rb);
+  } else sec.append(el("p", "fxline", "Refined to +10, the most it can take"));
+  if (ref) inner.querySelector("h3").textContent = it.name + " +" + ref;
+  if (!eq && it.rar < 6) {
+    var sc = btn("Scrap for Iron Ore and coins", function () {
+      if (!sc.dataset.sure) { sc.dataset.sure = 1; sc.textContent = "Tap again to scrap it for good"; return; }
+      var r = gcall("scrap", {id: x.id}); if (!r.error) { toast("Scrapped: " + r.scrapped.ore + " Iron Ore, " + r.scrapped.coins + " coins"); box.remove(); gameDraw(); }
+    }); sc.className = "plain"; sec.append(sc);
+  }
+  inner.insertBefore(sec, where);
+};
+
+// ---------- the Blacksmith forges seals; the tavern tells of god weapons ----------
+var _skillsTabGear = skillsTab;
+skillsTab = function (b, st) {
+  if (st.hero.job === "smith") {
+    var card = el("div", "gcard"), legend = st.stats.cls === "legendsmith";
+    card.append(el("b", "", "The forge"), el("small", "", "Once a day, forge a Smith's Seal from 2 Iron Ore" + (legend ? " (and an Appraisal Seal)" : "") + ". A seal opens one potential of any gear, yours or a friend's: trade it to them. Refining succeeds more often for you."));
+    var f = btn("Forge seals", function () { var r = gcall("forgeseal"); if (!r.error) { toast("Forged: " + r.forged); gameDraw(); } }); f.className = "gbig";
+    card.append(f); b.append(card);
+  }
+  _skillsTabGear(b, st);
+};
+var _guildTabGear = guildTab;
+guildTab = function (b, st) {
+  _guildTabGear(b, st);
+  var rs = st.rumors || [];
+  b.append(el("h2", "", "Tavern rumors"));
+  b.append(el("p", "sub", rs.length ? "Travelers talk of seven god weapons, one in every corner of the world. New talk every Monday." : "No one has anything new to tell. You may have found them all."));
+  rs.forEach(function (t) { var c = el("div", "gcard rumor"); c.append(el("small", "", "“" + t + "”")); b.append(c); });
+};
+
+// ---------- battle: special effects and open potentials ----------
+var _battleStartGear = battleStart;
+battleStart = function (fight) {
+  _battleStartGear(fight);
+  var hero = B.party[0], pots = (G.st.stats && G.st.stats.pots) || [];
+  hero.pots = pots;
+  pots.forEach(function (e) {
+    if (e.k === "bp") hero.bp = Math.min(5, hero.bp + e.v);
+    if (e.k === "regen") hero.regen = (hero.regen || 0) + e.v;
+  });
+  // soul champions carry their weapon's element
+  B.party.forEach(function (u) { if (u.soul && u.welem) u.welem = u.welem; });
+  bdraw();
+};
+function potsOf(u, k) { return (u && u.pots || []).filter(function (e) { return e.k === k; }); }
+var _hurtGear = hurt;
+hurt = function (src, t, d, o) {
+  o = o || {};
+  var types = o.types || [];
+  if (src && src.pots) {
+    potsOf(src, "elem").forEach(function (e) { if (types.indexOf(e.el) >= 0) d *= 1 + e.v; });
+    var cr = potsOf(src, "crit").reduce(function (n, e) { return n + e.v; }, 0);
+    if (cr && Math.random() < cr) { d *= 2; floatTxt(t, "Critical!", "#ffd23f"); }
+  }
+  if (t && t.pots) potsOf(t, "guard").forEach(function (e) { d *= 1 - e.v; });
+  var dealt = _hurtGear(src, t, d, o);
+  if (src && src.pots && dealt > 0) {
+    var dr = potsOf(src, "drain").reduce(function (n, e) { return n + e.v; }, 0);
+    if (dr && src.hp > 0) src.hp = Math.min(src.mhp, src.hp + Math.max(1, Math.round(dealt * dr)));
+    if (t.hp > 0) potsOf(src, "st").forEach(function (e) { if (Math.random() < e.v) addSt(t, e.s, 1); });
+  }
+  return dealt;
+};
+
+// ---------- the god weapon's hidden room, on the second floor of a worthy dungeon ----------
+var _dgFloorGear = dgFloor;
+dgFloor = function (n) {
+  _dgFloorGear(n);
+  if (n !== 2 || !DG.run || !DG.run.god) return;
+  // a cracked wall beside a room, behind which the guardian waits
+  for (var t = 0; t < 400; t++) {
+    var q = DG.rooms[1 + (t % Math.max(1, DG.rooms.length - 2))] || DG.rooms[0];
+    var x = q.x - 1, y = q.y + (t % q.h);
+    if (x > 0 && DG.grid[y][x] === 1 && DG.grid[y][x - 1] === 1 && !dgEnt(x, y)) {
+      DG.grid[y][x] = 0;
+      DG.ents.push({t: "secret", x: x, y: y});
+      DG.ents.push({t: "guardian", x: x - 1, y: y, id: dgPickMon(Math.random, true)});
+      DG.grid[y][x - 1] = 0;
+      break;
+    }
+  }
+  whenArt(function () { dgPaint(); dgDraw(); });
+  setTimeout(function () { dgMsg("Something calls to you from behind a cracked wall…"); }, 3800);
+};
+var _dgDrawGear = dgDraw;
+dgDraw = function () {
+  _dgDrawGear();
+  var w = $("dgworld"), z = DG_PX * DG_S;
+  if (!w) return;
+  DG.ents.forEach(function (e) {
+    if (e.gone || (e.t !== "secret" && e.t !== "guardian" && e.t !== "godaltar")) return;
+    var d = el("div", "dge " + e.t); d.style.left = e.x * z + "px"; d.style.top = e.y * z + "px"; d.style.width = d.style.height = z + "px";
+    if (e.t === "guardian") { var mc = monsterCanvas(e.id, 2); mc.style.cssText = "width:100%;height:100%;image-rendering:pixelated"; d.append(mc); }
+    else d.append(dgTileCv(e.t === "secret" ? DG_TILE.wall[DG.run.theme] : DG_TILE.portal, 0)), d.firstChild.style.width = d.firstChild.style.height = "100%";
+    w.append(d);
+  });
+};
+var _dgStepGear = dgStep;
+dgStep = function (dx, dy) {
+  if (DG.on && !DG.busy && !(window.B && !$("battle").hidden)) {
+    var e = dgEnt(DG.x + dx, DG.y + dy);
+    if (e && e.t === "guardian") {
+      clearInterval(DG.hold);
+      var r = gcall("encounter", {how: "dungeon", trial: true});
+      if (r.error) return;
+      DG.fighting = e; e.trialFight = true;
+      toast("The guardian of the " + gcat().shop[DG.run.god].name + " tests your worth!");
+      return battleStart(r.fight);
+    }
+    if (e && e.t === "godaltar") {
+      DG.x += dx; DG.y += dy;
+      var c = gcall("dungeon", {op: "claim"});
+      if (!c.error) {
+        e.gone = true;
+        var it = gcat().shop[c.god], box = el("div", "dexcard"), inner = el("div", "gcard r6");
+        inner.append(gearIco(c.god, "sword2", 64), el("h3", "", it.name), el("p", "rar", "God weapon"),
+          el("p", "", "It chose you. It starts weak, but it grows with every battle you win and every step you walk, until it becomes " + it.gname + "."));
+        var ok = btn("Take it", function () { box.remove(); }); ok.className = "gbig"; inner.append(ok);
+        box.append(inner); document.body.append(box);
+      }
+      return dgDraw();
+    }
+  }
+  return _dgStepGear(dx, dy);
+};
+var _battleEndGear = battleEnd;
+battleEnd = function (won, ran) {
+  var e = DG.on && DG.fighting;
+  _battleEndGear(won, ran);
+  if (e && e.trialFight && won) { DG.ents.push({t: "godaltar", x: e.x, y: e.y}); setTimeout(function () { dgMsg("You are worthy. Step onto the altar"); dgDraw(); }, 100); }
+};

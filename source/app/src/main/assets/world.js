@@ -16,6 +16,7 @@ function worldToggle() {
   gcat(); gstate();
   if (!G.st || G.st["new"] || !G.st.hero || !G.st.hero.job) { G.tab = "hero"; gameOpen(); return; }
   if (WD.on) worldOff(); else worldOn();
+  if (typeof gameBadge === "function") gameBadge();
 }
 function worldOn() {
   WD.on = true; write("worldOn", true);

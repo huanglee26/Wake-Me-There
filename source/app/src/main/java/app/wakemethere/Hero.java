@@ -259,7 +259,7 @@ final class Hero {
             + "rom the shadows\"},{\"id\":\"sniper\",\"name\":\"Sniper\",\"bonus\":{\"atk\":0.2},\"skill\":\"c_headshot\",\"about\":\"One perfect shot\"}],\"cleric\":[{\"id\":\"saint\",\"name\":"
             + "\"Saint\",\"bonus\":{\"mag\":0.15,\"mdef\":0.2},\"skill\":\"c_saintlight\",\"about\":\"Heals the whole party greatly\"},{\"id\":\"monk\",\"name\":\"Monk\",\"bonus\":{\"atk\":0.25"
             + ",\"hp\":0.1},\"skill\":\"c_chakra\",\"about\":\"Fights with bare fists\"}]},\"drops\":{\"wild\":[\"m_fang\",\"m_feather\",\"m_gel\"],\"town\":[\"m_ore\",\"m_gel\",\"m_fang\"],\"sp"
-            + "irit\":[\"m_bone\",\"m_ecto\"],\"sea\":[\"m_scale\",\"m_gel\"],\"boss\":[\"m_heart\",\"m_crystal\"]},\"rarity\":[\"Normal\",\"Uncommon\",\"Rare\",\"Epic\",\"Legendary\",\"Mythical\""
+            + "irit\":[\"m_bone\",\"m_ecto\"],\"sea\":[\"m_scale\",\"m_gel\"],\"boss\":[\"m_heart\",\"m_crystal\"]},\"rarity\":[\"Normal\",\"Uncommon\",\"Rare\",\"Unique\",\"Legendary\",\"Mythical\",\"God\""
             + "]}";
 
     static final String[] AREAS = {"wild", "town", "spirit", "sea"}, BOSSES = {"dragon", "kraken", "lich", "titan", "chimera"};
@@ -319,132 +319,160 @@ final class Hero {
             + "\":95,\"sp\":55,\"atk\":7,\"def\":8,\"mag\":13,\"mdef\":11,\"spd\":11,\"arms\":[\"staff\",\"dagger\"],\"skills\":[[1,\"brew\"],[3,\"toxicflask\"],[6,\"mist\"],[9,\"panacea\"]]},\"g"
             + "unner\":{\"name\":\"Gunner\",\"hp\":95,\"sp\":40,\"atk\":15,\"def\":8,\"mag\":4,\"mdef\":7,\"spd\":12,\"arms\":[\"gun\"],\"skills\":[[1,\"snipe\"],[3,\"scatter\"],[6,\"flashround\"]"
             + ",[9,\"overdrive\"]]},\"business\":{\"name\":\"Businessman\",\"hp\":100,\"sp\":45,\"atk\":10,\"def\":9,\"mag\":10,\"mdef\":10,\"spd\":12,\"arms\":[\"fist\",\"dagger\"],\"skills\":[["
-            + "1,\"invest\"],[3,\"takeover\"],[6,\"bribe\"],[9,\"dividend\"]]}},\"skills\":{\"aim\":{\"name\":\"Aimed Shot\",\"kind\":\"hit\",\"sp\":5,\"to\":\"one\",\"type\":\"bow\",\"pow\":1.9},\""
-            + "volley\":{\"name\":\"Volley\",\"kind\":\"hit\",\"sp\":10,\"to\":\"all\",\"type\":\"bow\",\"pow\":0.85},\"pinshot\":{\"name\":\"Pinning Shot\",\"kind\":\"hit\",\"sp\":10,\"to\":\"one\",\"ty"
-            + "pe\":\"bow\",\"pow\":1.4,\"st\":\"slow\",\"ch\":0.8},\"huntmark\":{\"name\":\"Hunter's Mark\",\"kind\":\"hit\",\"sp\":14,\"to\":\"one\",\"type\":\"bow\",\"pow\":2.2,\"reveal\":true},\"a_"
-            + "eagle\":{\"name\":\"Eagle Dive\",\"kind\":\"hit\",\"sp\":14,\"to\":\"one\",\"type\":\"bow\",\"pow\":2.8},\"a_rain\":{\"name\":\"Thousand Arrows\",\"kind\":\"hit\",\"sp\":18,\"to\":\"rnd\""
-            + ",\"type\":\"bow\",\"pow\":0.6,\"hits\":7},\"a_trap\":{\"name\":\"Snare Trap\",\"kind\":\"status\",\"sp\":10,\"to\":\"all\",\"st\":\"stun\",\"ch\":0.45},\"a_wind\":{\"name\":\"Wind Arrow"
-            + "\",\"kind\":\"hit\",\"sp\":12,\"to\":\"all\",\"type\":\"wind\",\"pow\":1.0},\"bite\":{\"name\":\"Blood Bite\",\"kind\":\"hit\",\"sp\":5,\"to\":\"one\",\"type\":\"dagger\",\"pow\":1.5,\"drain"
-            + "\":true},\"batswarm\":{\"name\":\"Bat Swarm\",\"kind\":\"magic\",\"sp\":10,\"to\":\"all\",\"type\":\"dark\",\"pow\":0.9},\"nightveil\":{\"name\":\"Night Veil\",\"kind\":\"buff\",\"sp\":"
-            + "8,\"to\":\"self\",\"stat\":\"spd\",\"pow\":1.6},\"feast\":{\"name\":\"Crimson Feast\",\"kind\":\"magic\",\"sp\":18,\"to\":\"all\",\"type\":\"dark\",\"pow\":1.1,\"drain\":true},\"v_mist\""
-            + ":{\"name\":\"Mist Form\",\"kind\":\"buff\",\"sp\":10,\"to\":\"self\",\"stat\":\"def\",\"pow\":1.8},\"v_charm\":{\"name\":\"Vampiric Gaze\",\"kind\":\"status\",\"sp\":10,\"to\":\"one\",\"s"
-            + "t\":\"charm\",\"ch\":0.6},\"v_blood\":{\"name\":\"Blood Moon\",\"kind\":\"magic\",\"sp\":16,\"to\":\"all\",\"type\":\"dark\",\"pow\":1.3},\"v_drainall\":{\"name\":\"Life Siphon\",\"kin"
-            + "d\":\"magic\",\"sp\":14,\"to\":\"one\",\"type\":\"dark\",\"pow\":2.0,\"drain\":true},\"lash\":{\"name\":\"Whip Lash\",\"kind\":\"hit\",\"sp\":4,\"to\":\"one\",\"type\":\"whip\",\"pow\":1.6}"
-            + ",\"bond\":{\"name\":\"Beast Bond\",\"kind\":\"heal\",\"sp\":8,\"to\":\"party\",\"pow\":0.9},\"packhowl\":{\"name\":\"Pack Howl\",\"kind\":\"buff\",\"sp\":10,\"to\":\"party\",\"stat\":\"at"
-            + "k\",\"pow\":1.35},\"stampede\":{\"name\":\"Stampede\",\"kind\":\"hit\",\"sp\":18,\"to\":\"all\",\"type\":\"whip\",\"pow\":1.3,\"st\":\"stun\",\"ch\":0.3},\"m_tame\":{\"name\":\"Tame\",\"ki"
-            + "nd\":\"status\",\"sp\":10,\"to\":\"one\",\"st\":\"charm\",\"ch\":0.7},\"m_crack\":{\"name\":\"Thunder Crack\",\"kind\":\"hit\",\"sp\":12,\"to\":\"all\",\"type\":\"thunder\",\"pow\":1.0},\""
-            + "m_wild\":{\"name\":\"Call of the Wild\",\"kind\":\"buff\",\"sp\":12,\"to\":\"party\",\"stat\":\"spd\",\"pow\":1.4},\"m_lord\":{\"name\":\"Beast Lord\",\"kind\":\"hit\",\"sp\":20,\"to\":"
-            + "\"rnd\",\"type\":\"whip\",\"pow\":0.8,\"hits\":6},\"cointoss\":{\"name\":\"Coin Toss\",\"kind\":\"hit\",\"sp\":5,\"to\":\"one\",\"type\":\"coin\",\"pow\":1.7},\"appraise\":{\"name\":\"App"
-            + "raise\",\"kind\":\"hit\",\"sp\":8,\"to\":\"one\",\"type\":\"axe\",\"pow\":1.2,\"reveal\":true},\"goldrush\":{\"name\":\"Gold Rush\",\"kind\":\"steal\",\"sp\":10,\"to\":\"all\",\"type\":\"c"
-            + "oin\",\"pow\":0.9},\"jackpot\":{\"name\":\"Jackpot\",\"kind\":\"hit\",\"sp\":18,\"to\":\"rnd\",\"type\":\"coin\",\"pow\":0.9,\"hits\":5},\"r_barter\":{\"name\":\"Hard Bargain\",\"kind\""
-            + ":\"status\",\"sp\":8,\"to\":\"one\",\"st\":\"slow\",\"ch\":0.9},\"r_vault\":{\"name\":\"Iron Vault\",\"kind\":\"buff\",\"sp\":10,\"to\":\"party\",\"stat\":\"def\",\"pow\":1.35},\"r_rich\":"
-            + "{\"name\":\"Money Shower\",\"kind\":\"hit\",\"sp\":14,\"to\":\"all\",\"type\":\"coin\",\"pow\":1.2},\"r_tycoon\":{\"name\":\"Golden Hammer\",\"kind\":\"hit\",\"sp\":20,\"to\":\"one\",\"ty"
-            + "pe\":\"axe\",\"pow\":3.0,\"st\":\"stun\",\"ch\":0.5},\"brew\":{\"name\":\"Brew Tonic\",\"kind\":\"heal\",\"sp\":5,\"to\":\"ally\",\"pow\":1.9},\"toxicflask\":{\"name\":\"Toxic Flask\",\""
-            + "kind\":\"magic\",\"sp\":9,\"to\":\"all\",\"type\":\"dark\",\"pow\":0.7,\"poison\":true},\"mist\":{\"name\":\"Healing Mist\",\"kind\":\"heal\",\"sp\":12,\"to\":\"party\",\"pow\":1.1},\"pa"
-            + "nacea\":{\"name\":\"Panacea\",\"kind\":\"cure\",\"sp\":14,\"to\":\"party\"},\"p_acid\":{\"name\":\"Acid Splash\",\"kind\":\"magic\",\"sp\":10,\"to\":\"one\",\"type\":\"fire\",\"pow\":1.8,"
-            + "\"st\":\"burn\",\"ch\":0.6},\"p_smoke\":{\"name\":\"Sleeping Gas\",\"kind\":\"status\",\"sp\":12,\"to\":\"all\",\"st\":\"sleep\",\"ch\":0.5},\"p_elixir\":{\"name\":\"Grand Elixir\",\"ki"
-            + "nd\":\"heal\",\"sp\":18,\"to\":\"party\",\"pow\":1.7},\"p_bomb\":{\"name\":\"Alchemy Bomb\",\"kind\":\"magic\",\"sp\":18,\"to\":\"all\",\"type\":\"fire,ice,thunder\",\"pow\":0.8},\"sni"
-            + "pe\":{\"name\":\"Snipe\",\"kind\":\"hit\",\"sp\":6,\"to\":\"one\",\"type\":\"gun\",\"pow\":2.1},\"scatter\":{\"name\":\"Scatter Shot\",\"kind\":\"hit\",\"sp\":10,\"to\":\"all\",\"type\":\"gu"
-            + "n\",\"pow\":0.9},\"flashround\":{\"name\":\"Flash Round\",\"kind\":\"status\",\"sp\":9,\"to\":\"all\",\"st\":\"blind\",\"ch\":0.7},\"overdrive\":{\"name\":\"Overdrive\",\"kind\":\"hit\""
-            + ",\"sp\":18,\"to\":\"rnd\",\"type\":\"gun\",\"pow\":0.75,\"hits\":6},\"g_pierce\":{\"name\":\"Armor Piercer\",\"kind\":\"hit\",\"sp\":12,\"to\":\"one\",\"type\":\"gun\",\"pow\":2.6},\"g_fr"
-            + "ost\":{\"name\":\"Cryo Round\",\"kind\":\"hit\",\"sp\":12,\"to\":\"one\",\"type\":\"ice\",\"pow\":1.9,\"st\":\"freeze\",\"ch\":0.4},\"g_blast\":{\"name\":\"Grenade\",\"kind\":\"hit\",\"sp\""
-            + ":14,\"to\":\"all\",\"type\":\"fire\",\"pow\":1.2,\"st\":\"burn\",\"ch\":0.4},\"g_rail\":{\"name\":\"Rail Shot\",\"kind\":\"hit\",\"sp\":22,\"to\":\"all\",\"type\":\"gun,thunder\",\"pow\":1"
-            + ".6},\"invest\":{\"name\":\"Invest\",\"kind\":\"buff\",\"sp\":8,\"to\":\"party\",\"stat\":\"atk\",\"pow\":1.3},\"takeover\":{\"name\":\"Hostile Takeover\",\"kind\":\"steal\",\"sp\":10,\""
-            + "to\":\"one\",\"type\":\"fist\",\"pow\":1.6},\"bribe\":{\"name\":\"Bribe\",\"kind\":\"status\",\"sp\":10,\"to\":\"one\",\"st\":\"charm\",\"ch\":0.75},\"dividend\":{\"name\":\"Dividend\",\"k"
-            + "ind\":\"heal\",\"sp\":14,\"to\":\"party\",\"pow\":1.2},\"b_merger\":{\"name\":\"Merger\",\"kind\":\"hit\",\"sp\":12,\"to\":\"all\",\"type\":\"fist\",\"pow\":1.1},\"b_audit\":{\"name\":\"Au"
-            + "dit\",\"kind\":\"hit\",\"sp\":10,\"to\":\"one\",\"type\":\"fist\",\"pow\":1.3,\"reveal\":true},\"b_bonus\":{\"name\":\"Year-end Bonus\",\"kind\":\"buff\",\"sp\":12,\"to\":\"party\",\"sta"
-            + "t\":\"spd\",\"pow\":1.4},\"b_ipo\":{\"name\":\"Market Crash\",\"kind\":\"magic\",\"sp\":20,\"to\":\"all\",\"type\":\"dark,thunder\",\"pow\":1.3,\"st\":\"stun\",\"ch\":0.35},\"c_rangerl"
-            + "ord\":{\"name\":\"Storm of Arrows\",\"kind\":\"hit\",\"sp\":20,\"to\":\"rnd\",\"type\":\"bow,wind\",\"pow\":0.8,\"hits\":8},\"c_windwalker\":{\"name\":\"Gale Barrage\",\"kind\":\"hit"
-            + "\",\"sp\":16,\"to\":\"all\",\"type\":\"wind\",\"pow\":1.4},\"c_nosferatu\":{\"name\":\"Night Eternal\",\"kind\":\"magic\",\"sp\":22,\"to\":\"all\",\"type\":\"dark\",\"pow\":1.5,\"drain\":"
-            + "true},\"c_bloodlord\":{\"name\":\"Blood Sovereign\",\"kind\":\"hit\",\"sp\":18,\"to\":\"one\",\"type\":\"dagger\",\"pow\":3.2,\"drain\":true},\"c_beastlord\":{\"name\":\"King of B"
-            + "easts\",\"kind\":\"hit\",\"sp\":20,\"to\":\"all\",\"type\":\"whip\",\"pow\":1.6,\"st\":\"stun\",\"ch\":0.4},\"c_dragontamer\":{\"name\":\"Dragon Call\",\"kind\":\"magic\",\"sp\":22,\"to\""
-            + ":\"all\",\"type\":\"fire\",\"pow\":1.6},\"c_tycoon\":{\"name\":\"Treasure Storm\",\"kind\":\"hit\",\"sp\":20,\"to\":\"rnd\",\"type\":\"coin\",\"pow\":1.0,\"hits\":6},\"c_guildmaster\":"
-            + "{\"name\":\"Guild Army\",\"kind\":\"hit\",\"sp\":18,\"to\":\"all\",\"type\":\"axe\",\"pow\":1.5},\"c_alchemist\":{\"name\":\"Philosopher's Stone\",\"kind\":\"heal\",\"sp\":22,\"to\":\"p"
-            + "arty\",\"pow\":2.2},\"c_plague\":{\"name\":\"Plague Cloud\",\"kind\":\"magic\",\"sp\":18,\"to\":\"all\",\"type\":\"dark\",\"pow\":1.0,\"poison\":true,\"st\":\"slow\",\"ch\":0.6},\"c_de"
-            + "adeye\":{\"name\":\"Dead Eye\",\"kind\":\"hit\",\"sp\":18,\"to\":\"one\",\"type\":\"gun\",\"pow\":4.0},\"c_artillery\":{\"name\":\"Artillery\",\"kind\":\"hit\",\"sp\":22,\"to\":\"all\",\"t"
-            + "ype\":\"gun,fire\",\"pow\":1.7},\"c_ceo\":{\"name\":\"Hostile Empire\",\"kind\":\"hit\",\"sp\":22,\"to\":\"all\",\"type\":\"fist\",\"pow\":1.5,\"st\":\"charm\",\"ch\":0.3},\"c_mogul\":{"
-            + "\"name\":\"Golden Parachute\",\"kind\":\"heal\",\"sp\":20,\"to\":\"party\",\"pow\":1.8}},\"trees\":{\"archer\":{\"branches\":[\"Sharpshooter\",\"Hunter\",\"Windrunner\"],\"nodes\":"
-            + "[{\"id\":\"ar_00\",\"name\":\"Keen Eye\",\"b\":0,\"bonus\":{\"atk\":0.08}},{\"id\":\"ar_01\",\"name\":\"Eagle Dive\",\"b\":0,\"skill\":\"a_eagle\",\"need\":\"ar_00\"},{\"id\":\"ar_02\",\""
-            + "name\":\"Steady Hand\",\"b\":0,\"bonus\":{\"atk\":0.1},\"need\":\"ar_01\"},{\"id\":\"ar_03\",\"name\":\"Thousand Arrows\",\"b\":0,\"skill\":\"a_rain\",\"need\":\"ar_02\"},{\"id\":\"ar_"
-            + "10\",\"name\":\"Tracker\",\"b\":1,\"bonus\":{\"spd\":0.08}},{\"id\":\"ar_11\",\"name\":\"Snare Trap\",\"b\":1,\"skill\":\"a_trap\",\"need\":\"ar_10\"},{\"id\":\"ar_12\",\"name\":\"Surviv"
-            + "al\",\"b\":1,\"bonus\":{\"hp\":0.1},\"need\":\"ar_11\"},{\"id\":\"ar_13\",\"name\":\"Hunter's Instinct\",\"b\":1,\"bonus\":{\"atk\":0.08,\"spd\":0.05},\"need\":\"ar_12\"},{\"id\":\"ar_"
-            + "20\",\"name\":\"Light Feet\",\"b\":2,\"bonus\":{\"spd\":0.1}},{\"id\":\"ar_21\",\"name\":\"Wind Arrow\",\"b\":2,\"skill\":\"a_wind\",\"need\":\"ar_20\"},{\"id\":\"ar_22\",\"name\":\"Gale"
-            + " Step\",\"b\":2,\"bonus\":{\"spd\":0.1},\"need\":\"ar_21\"},{\"id\":\"ar_23\",\"name\":\"Tailwind\",\"b\":2,\"bonus\":{\"atk\":0.05,\"spd\":0.1},\"need\":\"ar_22\"}]},\"vampire\":{\"br"
-            + "anches\":[\"Noble\",\"Beast\",\"Shadow\"],\"nodes\":[{\"id\":\"va_00\",\"name\":\"Old Blood\",\"b\":0,\"bonus\":{\"hp\":0.1}},{\"id\":\"va_01\",\"name\":\"Vampiric Gaze\",\"b\":0,\"ski"
-            + "ll\":\"v_charm\",\"need\":\"va_00\"},{\"id\":\"va_02\",\"name\":\"Aristocrat\",\"b\":0,\"bonus\":{\"mag\":0.1},\"need\":\"va_01\"},{\"id\":\"va_03\",\"name\":\"Life Siphon\",\"b\":0,\"sk"
-            + "ill\":\"v_drainall\",\"need\":\"va_02\"},{\"id\":\"va_10\",\"name\":\"Fangs\",\"b\":1,\"bonus\":{\"atk\":0.1}},{\"id\":\"va_11\",\"name\":\"Mist Form\",\"b\":1,\"skill\":\"v_mist\",\"nee"
-            + "d\":\"va_10\"},{\"id\":\"va_12\",\"name\":\"Thirst\",\"b\":1,\"bonus\":{\"atk\":0.08},\"need\":\"va_11\"},{\"id\":\"va_13\",\"name\":\"Predator\",\"b\":1,\"bonus\":{\"spd\":0.1},\"need\":"
-            + "\"va_12\"},{\"id\":\"va_20\",\"name\":\"Dusk\",\"b\":2,\"bonus\":{\"mag\":0.08}},{\"id\":\"va_21\",\"name\":\"Blood Moon\",\"b\":2,\"skill\":\"v_blood\",\"need\":\"va_20\"},{\"id\":\"va_2"
-            + "2\",\"name\":\"Eclipse\",\"b\":2,\"bonus\":{\"mag\":0.1},\"need\":\"va_21\"},{\"id\":\"va_23\",\"name\":\"Night Lord\",\"b\":2,\"bonus\":{\"mag\":0.08,\"mdef\":0.08},\"need\":\"va_22\"}"
-            + "]},\"tamer\":{\"branches\":[\"Beastmaster\",\"Ranger\",\"Whisperer\"],\"nodes\":[{\"id\":\"ta_00\",\"name\":\"Firm Hand\",\"b\":0,\"bonus\":{\"atk\":0.08}},{\"id\":\"ta_01\",\"name\""
-            + ":\"Tame\",\"b\":0,\"skill\":\"m_tame\",\"need\":\"ta_00\"},{\"id\":\"ta_02\",\"name\":\"Pack Leader\",\"b\":0,\"bonus\":{\"hp\":0.1},\"need\":\"ta_01\"},{\"id\":\"ta_03\",\"name\":\"Beast"
-            + " Lord\",\"b\":0,\"skill\":\"m_lord\",\"need\":\"ta_02\"},{\"id\":\"ta_10\",\"name\":\"Trail Sense\",\"b\":1,\"bonus\":{\"spd\":0.08}},{\"id\":\"ta_11\",\"name\":\"Thunder Crack\",\"b\":"
-            + "1,\"skill\":\"m_crack\",\"need\":\"ta_10\"},{\"id\":\"ta_12\",\"name\":\"Hardy\",\"b\":1,\"bonus\":{\"def\":0.1},\"need\":\"ta_11\"},{\"id\":\"ta_13\",\"name\":\"Wild Heart\",\"b\":1,\"bo"
-            + "nus\":{\"atk\":0.08},\"need\":\"ta_12\"},{\"id\":\"ta_20\",\"name\":\"Calm Voice\",\"b\":2,\"bonus\":{\"mag\":0.08}},{\"id\":\"ta_21\",\"name\":\"Call of the Wild\",\"b\":2,\"skill\":"
-            + "\"m_wild\",\"need\":\"ta_20\"},{\"id\":\"ta_22\",\"name\":\"Kinship\",\"b\":2,\"bonus\":{\"hp\":0.08,\"mdef\":0.08},\"need\":\"ta_21\"},{\"id\":\"ta_23\",\"name\":\"Spirit Bond\",\"b\":2"
-            + ",\"bonus\":{\"sp\":0.15},\"need\":\"ta_22\"}]},\"merchant\":{\"branches\":[\"Trader\",\"Banker\",\"Tycoon\"],\"nodes\":[{\"id\":\"me_00\",\"name\":\"Haggler\",\"b\":0,\"bonus\":{\"spd"
-            + "\":0.06}},{\"id\":\"me_01\",\"name\":\"Hard Bargain\",\"b\":0,\"skill\":\"r_barter\",\"need\":\"me_00\"},{\"id\":\"me_02\",\"name\":\"Deal Maker\",\"b\":0,\"bonus\":{\"atk\":0.08},\"ne"
-            + "ed\":\"me_01\"},{\"id\":\"me_03\",\"name\":\"Golden Hammer\",\"b\":0,\"skill\":\"r_tycoon\",\"need\":\"me_02\"},{\"id\":\"me_10\",\"name\":\"Savings\",\"b\":1,\"bonus\":{\"def\":0.1}},{"
-            + "\"id\":\"me_11\",\"name\":\"Iron Vault\",\"b\":1,\"skill\":\"r_vault\",\"need\":\"me_10\"},{\"id\":\"me_12\",\"name\":\"Interest\",\"b\":1,\"bonus\":{\"hp\":0.1},\"need\":\"me_11\"},{\"id"
-            + "\":\"me_13\",\"name\":\"Reserves\",\"b\":1,\"bonus\":{\"def\":0.08,\"mdef\":0.08},\"need\":\"me_12\"},{\"id\":\"me_20\",\"name\":\"Big Spender\",\"b\":2,\"bonus\":{\"atk\":0.1}},{\"id\""
-            + ":\"me_21\",\"name\":\"Money Shower\",\"b\":2,\"skill\":\"r_rich\",\"need\":\"me_20\"},{\"id\":\"me_22\",\"name\":\"Lucky Coin\",\"b\":2,\"bonus\":{\"spd\":0.08},\"need\":\"me_21\"},{\"i"
-            + "d\":\"me_23\",\"name\":\"Fortune\",\"b\":2,\"bonus\":{\"atk\":0.1},\"need\":\"me_22\"}]},\"apothecary\":{\"branches\":[\"Healer\",\"Poisoner\",\"Alchemist\"],\"nodes\":[{\"id\":\"po_"
-            + "00\",\"name\":\"Herb Lore\",\"b\":0,\"bonus\":{\"mag\":0.08}},{\"id\":\"po_01\",\"name\":\"Grand Elixir\",\"b\":0,\"skill\":\"p_elixir\",\"need\":\"po_00\"},{\"id\":\"po_02\",\"name\":\""
-            + "Gentle Hands\",\"b\":0,\"bonus\":{\"sp\":0.15},\"need\":\"po_01\"},{\"id\":\"po_03\",\"name\":\"Remedy Master\",\"b\":0,\"bonus\":{\"mag\":0.1},\"need\":\"po_02\"},{\"id\":\"po_10\",\""
-            + "name\":\"Toxins\",\"b\":1,\"bonus\":{\"mag\":0.08}},{\"id\":\"po_11\",\"name\":\"Acid Splash\",\"b\":1,\"skill\":\"p_acid\",\"need\":\"po_10\"},{\"id\":\"po_12\",\"name\":\"Fumes\",\"b\":"
-            + "1,\"bonus\":{\"spd\":0.08},\"need\":\"po_11\"},{\"id\":\"po_13\",\"name\":\"Sleeping Gas\",\"b\":1,\"skill\":\"p_smoke\",\"need\":\"po_12\"},{\"id\":\"po_20\",\"name\":\"Reagents\",\"b\""
-            + ":2,\"bonus\":{\"mag\":0.1}},{\"id\":\"po_21\",\"name\":\"Alchemy Bomb\",\"b\":2,\"skill\":\"p_bomb\",\"need\":\"po_20\"},{\"id\":\"po_22\",\"name\":\"Transmute\",\"b\":2,\"bonus\":{\"md"
-            + "ef\":0.1},\"need\":\"po_21\"},{\"id\":\"po_23\",\"name\":\"Catalyst\",\"b\":2,\"bonus\":{\"mag\":0.12},\"need\":\"po_22\"}]},\"gunner\":{\"branches\":[\"Marksman\",\"Demolition\",\"G"
-            + "unslinger\"],\"nodes\":[{\"id\":\"gu_00\",\"name\":\"Scope\",\"b\":0,\"bonus\":{\"atk\":0.08}},{\"id\":\"gu_01\",\"name\":\"Armor Piercer\",\"b\":0,\"skill\":\"g_pierce\",\"need\":\"gu"
-            + "_00\"},{\"id\":\"gu_02\",\"name\":\"Breath Control\",\"b\":0,\"bonus\":{\"atk\":0.1},\"need\":\"gu_01\"},{\"id\":\"gu_03\",\"name\":\"Rail Shot\",\"b\":0,\"skill\":\"g_rail\",\"need\":\""
-            + "gu_02\"},{\"id\":\"gu_10\",\"name\":\"Powder\",\"b\":1,\"bonus\":{\"atk\":0.08}},{\"id\":\"gu_11\",\"name\":\"Grenade\",\"b\":1,\"skill\":\"g_blast\",\"need\":\"gu_10\"},{\"id\":\"gu_12\""
-            + ",\"name\":\"Blast Proof\",\"b\":1,\"bonus\":{\"def\":0.1},\"need\":\"gu_11\"},{\"id\":\"gu_13\",\"name\":\"Big Bang\",\"b\":1,\"bonus\":{\"atk\":0.1},\"need\":\"gu_12\"},{\"id\":\"gu_20"
-            + "\",\"name\":\"Quick Draw\",\"b\":2,\"bonus\":{\"spd\":0.1}},{\"id\":\"gu_21\",\"name\":\"Cryo Round\",\"b\":2,\"skill\":\"g_frost\",\"need\":\"gu_20\"},{\"id\":\"gu_22\",\"name\":\"Fan t"
-            + "he Hammer\",\"b\":2,\"bonus\":{\"spd\":0.1},\"need\":\"gu_21\"},{\"id\":\"gu_23\",\"name\":\"Trick Shot\",\"b\":2,\"bonus\":{\"atk\":0.06,\"spd\":0.06},\"need\":\"gu_22\"}]},\"busine"
-            + "ss\":{\"branches\":[\"Executive\",\"Investor\",\"Negotiator\"],\"nodes\":[{\"id\":\"bu_00\",\"name\":\"Leadership\",\"b\":0,\"bonus\":{\"atk\":0.06,\"mag\":0.06}},{\"id\":\"bu_01\","
-            + "\"name\":\"Merger\",\"b\":0,\"skill\":\"b_merger\",\"need\":\"bu_00\"},{\"id\":\"bu_02\",\"name\":\"Board Room\",\"b\":0,\"bonus\":{\"hp\":0.1},\"need\":\"bu_01\"},{\"id\":\"bu_03\",\"nam"
-            + "e\":\"Market Crash\",\"b\":0,\"skill\":\"b_ipo\",\"need\":\"bu_02\"},{\"id\":\"bu_10\",\"name\":\"Portfolio\",\"b\":1,\"bonus\":{\"mag\":0.08}},{\"id\":\"bu_11\",\"name\":\"Year-end Bo"
-            + "nus\",\"b\":1,\"skill\":\"b_bonus\",\"need\":\"bu_10\"},{\"id\":\"bu_12\",\"name\":\"Compound\",\"b\":1,\"bonus\":{\"sp\":0.15},\"need\":\"bu_11\"},{\"id\":\"bu_13\",\"name\":\"Blue Chip"
-            + "\",\"b\":1,\"bonus\":{\"def\":0.08,\"mdef\":0.08},\"need\":\"bu_12\"},{\"id\":\"bu_20\",\"name\":\"Charisma\",\"b\":2,\"bonus\":{\"spd\":0.08}},{\"id\":\"bu_21\",\"name\":\"Audit\",\"b\":"
-            + "2,\"skill\":\"b_audit\",\"need\":\"bu_20\"},{\"id\":\"bu_22\",\"name\":\"Closer\",\"b\":2,\"bonus\":{\"atk\":0.1},\"need\":\"bu_21\"},{\"id\":\"bu_23\",\"name\":\"Silver Tongue\",\"b\":2"
-            + ",\"bonus\":{\"spd\":0.1},\"need\":\"bu_22\"}]}},\"classes\":{\"archer\":[{\"id\":\"rangerlord\",\"name\":\"Ranger Lord\",\"bonus\":{\"atk\":0.2},\"skill\":\"c_rangerlord\",\"about"
-            + "\":\"Eight arrows of storm and wind\"},{\"id\":\"windwalker\",\"name\":\"Windwalker\",\"bonus\":{\"spd\":0.2,\"atk\":0.1},\"skill\":\"c_windwalker\",\"about\":\"Strikes every"
-            + "one with a gale\"}],\"vampire\":[{\"id\":\"nosferatu\",\"name\":\"Nosferatu\",\"bonus\":{\"mag\":0.2},\"skill\":\"c_nosferatu\",\"about\":\"Endless night that feeds on all\""
-            + "},{\"id\":\"bloodlord\",\"name\":\"Blood Lord\",\"bonus\":{\"atk\":0.2,\"hp\":0.1},\"skill\":\"c_bloodlord\",\"about\":\"One deep, draining strike\"}],\"tamer\":[{\"id\":\"beast"
-            + "lord\",\"name\":\"Beast King\",\"bonus\":{\"atk\":0.15,\"hp\":0.1},\"skill\":\"c_beastlord\",\"about\":\"Stuns every monster with a roar\"},{\"id\":\"dragontamer\",\"name\":\"D"
-            + "ragon Tamer\",\"bonus\":{\"mag\":0.2},\"skill\":\"c_dragontamer\",\"about\":\"Calls dragon fire on all\"}],\"merchant\":[{\"id\":\"tycoon\",\"name\":\"Tycoon\",\"bonus\":{\"atk"
-            + "\":0.2},\"skill\":\"c_tycoon\",\"about\":\"A storm of treasure\"},{\"id\":\"guildmaster\",\"name\":\"Guild Master\",\"bonus\":{\"def\":0.15,\"atk\":0.1},\"skill\":\"c_guildmast"
-            + "er\",\"about\":\"The whole guild charges\"}],\"apothecary\":[{\"id\":\"alchemist\",\"name\":\"Alchemist\",\"bonus\":{\"mag\":0.2,\"sp\":0.1},\"skill\":\"c_alchemist\",\"about\":"
-            + "\"Fully heals the party\"},{\"id\":\"plaguedoctor\",\"name\":\"Plague Doctor\",\"bonus\":{\"mag\":0.2},\"skill\":\"c_plague\",\"about\":\"Poisons and slows everyone\"}],\"gu"
-            + "nner\":[{\"id\":\"deadeye\",\"name\":\"Deadeye\",\"bonus\":{\"atk\":0.25},\"skill\":\"c_deadeye\",\"about\":\"One perfect shot\"},{\"id\":\"artillery\",\"name\":\"Artillerist\",\"b"
-            + "onus\":{\"atk\":0.15,\"def\":0.1},\"skill\":\"c_artillery\",\"about\":\"Shells every monster\"}],\"business\":[{\"id\":\"ceo\",\"name\":\"CEO\",\"bonus\":{\"atk\":0.1,\"mag\":0.1}"
-            + ",\"skill\":\"c_ceo\",\"about\":\"Hits all and wins some over\"},{\"id\":\"mogul\",\"name\":\"Mogul\",\"bonus\":{\"hp\":0.15,\"mag\":0.1},\"skill\":\"c_mogul\",\"about\":\"Heals th"
-            + "e party in style\"}]},\"shop\":{\"w_flintlock\":{\"kind\":\"weapon\",\"type\":\"gun\",\"name\":\"Flintlock\",\"atk\":8,\"price\":0,\"rar\":0,\"cat\":\"gear\"},\"w_musket\":{\"kind\""
-            + ":\"weapon\",\"type\":\"gun\",\"name\":\"Musket\",\"atk\":15,\"price\":220,\"rar\":0,\"cat\":\"gear\"},\"w_rifle\":{\"kind\":\"weapon\",\"type\":\"gun\",\"name\":\"Hunting Rifle\",\"atk\""
-            + ":21,\"price\":480,\"rar\":1,\"cat\":\"gear\"},\"w_blaster\":{\"kind\":\"weapon\",\"type\":\"gun\",\"name\":\"Thunder Blaster\",\"atk\":26,\"price\":700,\"rar\":2,\"cat\":\"gear\",\"el"
-            + "em\":\"thunder\"},\"w_railgun\":{\"kind\":\"weapon\",\"type\":\"gun\",\"name\":\"Rail Gun\",\"atk\":42,\"price\":0,\"rar\":4,\"cat\":\"gear\",\"elem\":\"thunder\"},\"w_lwhip\":{\"kind\""
-            + ":\"weapon\",\"type\":\"whip\",\"name\":\"Leather Whip\",\"atk\":7,\"price\":0,\"rar\":0,\"cat\":\"gear\"},\"w_thornwhip\":{\"kind\":\"weapon\",\"type\":\"whip\",\"name\":\"Thorn Whip\""
-            + ",\"atk\":14,\"price\":200,\"rar\":0,\"cat\":\"gear\"},\"w_chainwhip\":{\"kind\":\"weapon\",\"type\":\"whip\",\"name\":\"Chain Whip\",\"atk\":20,\"price\":450,\"rar\":1,\"cat\":\"gear\""
-            + "},\"w_firewhip\":{\"kind\":\"weapon\",\"type\":\"whip\",\"name\":\"Flame Lash\",\"atk\":25,\"price\":680,\"rar\":2,\"cat\":\"gear\",\"elem\":\"fire\"},\"w_dragonlash\":{\"kind\":\"wea"
-            + "pon\",\"type\":\"whip\",\"name\":\"Dragon Lash\",\"atk\":40,\"price\":0,\"rar\":4,\"cat\":\"gear\",\"elem\":\"fire\"},\"w_knuckle\":{\"kind\":\"weapon\",\"type\":\"fist\",\"name\":\"Bras"
-            + "s Knuckles\",\"atk\":9,\"price\":120,\"rar\":0,\"cat\":\"gear\"},\"w_goldfist\":{\"kind\":\"weapon\",\"type\":\"fist\",\"name\":\"Golden Gauntlets\",\"atk\":22,\"price\":520,\"rar\""
-            + ":1,\"cat\":\"gear\",\"elem\":\"light\"},\"w_fang\":{\"kind\":\"weapon\",\"type\":\"dagger\",\"name\":\"Blood Fang\",\"atk\":20,\"price\":460,\"rar\":1,\"cat\":\"gear\",\"elem\":\"dark\"}"
-            + ",\"w_crossbow\":{\"kind\":\"weapon\",\"type\":\"bow\",\"name\":\"Crossbow\",\"atk\":20,\"price\":420,\"rar\":1,\"cat\":\"gear\"},\"i_dkey\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\""
-            + ":\"Dungeon Key\",\"price\":80,\"rar\":1,\"dkey\":true,\"d\":\"Opens a dungeon right where you are: rooms of monsters, chests, traps and a boss\"}},\"monsters\":{\"ni"
-            + "ghtmare\":{\"name\":\"Nightmare\",\"e\":\"\",\"area\":\"spirit\",\"hp\":120,\"atk\":15,\"mag\":15,\"def\":10,\"spd\":15,\"weak\":[\"light\",\"spear\"],\"sh\":3,\"night\":true},\"wraith"
-            + "lord\":{\"name\":\"Wraith Lord\",\"e\":\"\",\"area\":\"spirit\",\"hp\":160,\"atk\":12,\"mag\":19,\"def\":10,\"spd\":12,\"weak\":[\"light\",\"fire\"],\"sh\":4,\"night\":true},\"sunbird\""
-            + ":{\"name\":\"Sun Bird\",\"e\":\"\",\"area\":\"wild\",\"hp\":90,\"atk\":14,\"mag\":14,\"def\":8,\"spd\":17,\"weak\":[\"ice\",\"bow\"],\"sh\":3,\"day\":true},\"golemite\":{\"name\":\"Rock G"
-            + "olem\",\"e\":\"\",\"area\":\"town\",\"hp\":170,\"atk\":18,\"mag\":0,\"def\":24,\"spd\":5,\"weak\":[\"axe\",\"ice\"],\"sh\":4},\"sandworm\":{\"name\":\"Sand Worm\",\"e\":\"\",\"area\":\"wild\""
-            + ",\"hp\":140,\"atk\":17,\"mag\":4,\"def\":14,\"spd\":8,\"weak\":[\"ice\",\"spear\"],\"sh\":3},\"seahorse\":{\"name\":\"Storm Seahorse\",\"e\":\"\",\"area\":\"sea\",\"hp\":90,\"atk\":12,\"m"
-            + "ag\":14,\"def\":9,\"spd\":16,\"weak\":[\"fire\",\"bow\"],\"sh\":2},\"mushroom\":{\"name\":\"Spore Cap\",\"e\":\"\",\"area\":\"wild\",\"hp\":70,\"atk\":10,\"mag\":10,\"def\":8,\"spd\":9,\"w"
-            + "eak\":[\"fire\",\"axe\"],\"sh\":2},\"vampbat\":{\"name\":\"Vampire Bat\",\"e\":\"\",\"area\":\"spirit\",\"hp\":60,\"atk\":12,\"mag\":6,\"def\":6,\"spd\":18,\"weak\":[\"light\",\"bow\"],\"s"
-            + "h\":2,\"night\":true},\"bandking\":{\"name\":\"Bandit King\",\"e\":\"\",\"area\":\"town\",\"hp\":150,\"atk\":18,\"mag\":6,\"def\":13,\"spd\":13,\"weak\":[\"sword\",\"gun\"],\"sh\":4},\"i"
-            + "cewolf\":{\"name\":\"Frost Wolf\",\"e\":\"\",\"area\":\"wild\",\"hp\":100,\"atk\":15,\"mag\":8,\"def\":10,\"spd\":15,\"weak\":[\"fire\",\"gun\"],\"sh\":3},\"cait\":{\"name\":\"Cait\",\"e\":"
-            + "\"\",\"area\":\"town\",\"hp\":60,\"atk\":8,\"mag\":8,\"def\":30,\"spd\":24,\"weak\":[\"light\",\"bow\"],\"sh\":1,\"special\":\"gold\",\"about\":\"A lucky golden cat. Flees fast, but"
-            + " drops a fortune in coins\"},\"goldmimic\":{\"name\":\"Gilded Mimic\",\"e\":\"\",\"area\":\"spirit\",\"hp\":110,\"atk\":16,\"mag\":6,\"def\":22,\"spd\":10,\"weak\":[\"thunder\",\"a"
-            + "xe\"],\"sh\":3,\"special\":\"loot\",\"about\":\"A treasure chest with teeth. Packed with rare items\"},\"sagewisp\":{\"name\":\"Sage Wisp\",\"e\":\"\",\"area\":\"wild\",\"hp\":5"
-            + "0,\"atk\":6,\"mag\":14,\"def\":12,\"spd\":26,\"weak\":[\"dark\",\"gun\"],\"sh\":1,\"special\":\"xp\",\"about\":\"A wisp of old wisdom. Beat it before it fades for a burst of"
-            + " experience\"}}}";
+            + "1,\"invest\"],[3,\"takeover\"],[6,\"bribe\"],[9,\"dividend\"]]},\"smith\":{\"name\":\"Blacksmith\",\"hp\":115,\"sp\":35,\"atk\":14,\"def\":12,\"mag\":4,\"mdef\":8,\"spd\":9,\"arms"
+            + "\":[\"axe\",\"sword\",\"fist\"],\"skills\":[[1,\"forge\"],[3,\"temper\"],[6,\"sunder\"],[9,\"masterwork\"]]}},\"skills\":{\"aim\":{\"name\":\"Aimed Shot\",\"kind\":\"hit\",\"sp\":5,"
+            + "\"to\":\"one\",\"type\":\"bow\",\"pow\":1.9},\"volley\":{\"name\":\"Volley\",\"kind\":\"hit\",\"sp\":10,\"to\":\"all\",\"type\":\"bow\",\"pow\":0.85},\"pinshot\":{\"name\":\"Pinning Shot\""
+            + ",\"kind\":\"hit\",\"sp\":10,\"to\":\"one\",\"type\":\"bow\",\"pow\":1.4,\"st\":\"slow\",\"ch\":0.8},\"huntmark\":{\"name\":\"Hunter's Mark\",\"kind\":\"hit\",\"sp\":14,\"to\":\"one\",\"type"
+            + "\":\"bow\",\"pow\":2.2,\"reveal\":true},\"a_eagle\":{\"name\":\"Eagle Dive\",\"kind\":\"hit\",\"sp\":14,\"to\":\"one\",\"type\":\"bow\",\"pow\":2.8},\"a_rain\":{\"name\":\"Thousand Arr"
+            + "ows\",\"kind\":\"hit\",\"sp\":18,\"to\":\"rnd\",\"type\":\"bow\",\"pow\":0.6,\"hits\":7},\"a_trap\":{\"name\":\"Snare Trap\",\"kind\":\"status\",\"sp\":10,\"to\":\"all\",\"st\":\"stun\",\"ch"
+            + "\":0.45},\"a_wind\":{\"name\":\"Wind Arrow\",\"kind\":\"hit\",\"sp\":12,\"to\":\"all\",\"type\":\"wind\",\"pow\":1.0},\"bite\":{\"name\":\"Blood Bite\",\"kind\":\"hit\",\"sp\":5,\"to\":\"o"
+            + "ne\",\"type\":\"dagger\",\"pow\":1.5,\"drain\":true},\"batswarm\":{\"name\":\"Bat Swarm\",\"kind\":\"magic\",\"sp\":10,\"to\":\"all\",\"type\":\"dark\",\"pow\":0.9},\"nightveil\":{\"na"
+            + "me\":\"Night Veil\",\"kind\":\"buff\",\"sp\":8,\"to\":\"self\",\"stat\":\"spd\",\"pow\":1.6},\"feast\":{\"name\":\"Crimson Feast\",\"kind\":\"magic\",\"sp\":18,\"to\":\"all\",\"type\":\"da"
+            + "rk\",\"pow\":1.1,\"drain\":true},\"v_mist\":{\"name\":\"Mist Form\",\"kind\":\"buff\",\"sp\":10,\"to\":\"self\",\"stat\":\"def\",\"pow\":1.8},\"v_charm\":{\"name\":\"Vampiric Gaze\",\""
+            + "kind\":\"status\",\"sp\":10,\"to\":\"one\",\"st\":\"charm\",\"ch\":0.6},\"v_blood\":{\"name\":\"Blood Moon\",\"kind\":\"magic\",\"sp\":16,\"to\":\"all\",\"type\":\"dark\",\"pow\":1.3},\"v_"
+            + "drainall\":{\"name\":\"Life Siphon\",\"kind\":\"magic\",\"sp\":14,\"to\":\"one\",\"type\":\"dark\",\"pow\":2.0,\"drain\":true},\"lash\":{\"name\":\"Whip Lash\",\"kind\":\"hit\",\"sp\":4"
+            + ",\"to\":\"one\",\"type\":\"whip\",\"pow\":1.6},\"bond\":{\"name\":\"Beast Bond\",\"kind\":\"heal\",\"sp\":8,\"to\":\"party\",\"pow\":0.9},\"packhowl\":{\"name\":\"Pack Howl\",\"kind\":\"b"
+            + "uff\",\"sp\":10,\"to\":\"party\",\"stat\":\"atk\",\"pow\":1.35},\"stampede\":{\"name\":\"Stampede\",\"kind\":\"hit\",\"sp\":18,\"to\":\"all\",\"type\":\"whip\",\"pow\":1.3,\"st\":\"stun\",\""
+            + "ch\":0.3},\"m_tame\":{\"name\":\"Tame\",\"kind\":\"status\",\"sp\":10,\"to\":\"one\",\"st\":\"charm\",\"ch\":0.7},\"m_crack\":{\"name\":\"Thunder Crack\",\"kind\":\"hit\",\"sp\":12,\"to\""
+            + ":\"all\",\"type\":\"thunder\",\"pow\":1.0},\"m_wild\":{\"name\":\"Call of the Wild\",\"kind\":\"buff\",\"sp\":12,\"to\":\"party\",\"stat\":\"spd\",\"pow\":1.4},\"m_lord\":{\"name\":\"Be"
+            + "ast Lord\",\"kind\":\"hit\",\"sp\":20,\"to\":\"rnd\",\"type\":\"whip\",\"pow\":0.8,\"hits\":6},\"cointoss\":{\"name\":\"Coin Toss\",\"kind\":\"hit\",\"sp\":5,\"to\":\"one\",\"type\":\"coin"
+            + "\",\"pow\":1.7},\"appraise\":{\"name\":\"Appraise\",\"kind\":\"hit\",\"sp\":8,\"to\":\"one\",\"type\":\"axe\",\"pow\":1.2,\"reveal\":true},\"goldrush\":{\"name\":\"Gold Rush\",\"kind\":"
+            + "\"steal\",\"sp\":10,\"to\":\"all\",\"type\":\"coin\",\"pow\":0.9},\"jackpot\":{\"name\":\"Jackpot\",\"kind\":\"hit\",\"sp\":18,\"to\":\"rnd\",\"type\":\"coin\",\"pow\":0.9,\"hits\":5},\"r_b"
+            + "arter\":{\"name\":\"Hard Bargain\",\"kind\":\"status\",\"sp\":8,\"to\":\"one\",\"st\":\"slow\",\"ch\":0.9},\"r_vault\":{\"name\":\"Iron Vault\",\"kind\":\"buff\",\"sp\":10,\"to\":\"party"
+            + "\",\"stat\":\"def\",\"pow\":1.35},\"r_rich\":{\"name\":\"Money Shower\",\"kind\":\"hit\",\"sp\":14,\"to\":\"all\",\"type\":\"coin\",\"pow\":1.2},\"r_tycoon\":{\"name\":\"Golden Hammer\""
+            + ",\"kind\":\"hit\",\"sp\":20,\"to\":\"one\",\"type\":\"axe\",\"pow\":3.0,\"st\":\"stun\",\"ch\":0.5},\"brew\":{\"name\":\"Brew Tonic\",\"kind\":\"heal\",\"sp\":5,\"to\":\"ally\",\"pow\":1.9},"
+            + "\"toxicflask\":{\"name\":\"Toxic Flask\",\"kind\":\"magic\",\"sp\":9,\"to\":\"all\",\"type\":\"dark\",\"pow\":0.7,\"poison\":true},\"mist\":{\"name\":\"Healing Mist\",\"kind\":\"heal\""
+            + ",\"sp\":12,\"to\":\"party\",\"pow\":1.1},\"panacea\":{\"name\":\"Panacea\",\"kind\":\"cure\",\"sp\":14,\"to\":\"party\"},\"p_acid\":{\"name\":\"Acid Splash\",\"kind\":\"magic\",\"sp\":10"
+            + ",\"to\":\"one\",\"type\":\"fire\",\"pow\":1.8,\"st\":\"burn\",\"ch\":0.6},\"p_smoke\":{\"name\":\"Sleeping Gas\",\"kind\":\"status\",\"sp\":12,\"to\":\"all\",\"st\":\"sleep\",\"ch\":0.5},\""
+            + "p_elixir\":{\"name\":\"Grand Elixir\",\"kind\":\"heal\",\"sp\":18,\"to\":\"party\",\"pow\":1.7},\"p_bomb\":{\"name\":\"Alchemy Bomb\",\"kind\":\"magic\",\"sp\":18,\"to\":\"all\",\"type"
+            + "\":\"fire,ice,thunder\",\"pow\":0.8},\"snipe\":{\"name\":\"Snipe\",\"kind\":\"hit\",\"sp\":6,\"to\":\"one\",\"type\":\"gun\",\"pow\":2.1},\"scatter\":{\"name\":\"Scatter Shot\",\"kind\""
+            + ":\"hit\",\"sp\":10,\"to\":\"all\",\"type\":\"gun\",\"pow\":0.9},\"flashround\":{\"name\":\"Flash Round\",\"kind\":\"status\",\"sp\":9,\"to\":\"all\",\"st\":\"blind\",\"ch\":0.7},\"overdri"
+            + "ve\":{\"name\":\"Overdrive\",\"kind\":\"hit\",\"sp\":18,\"to\":\"rnd\",\"type\":\"gun\",\"pow\":0.75,\"hits\":6},\"g_pierce\":{\"name\":\"Armor Piercer\",\"kind\":\"hit\",\"sp\":12,\"to\""
+            + ":\"one\",\"type\":\"gun\",\"pow\":2.6},\"g_frost\":{\"name\":\"Cryo Round\",\"kind\":\"hit\",\"sp\":12,\"to\":\"one\",\"type\":\"ice\",\"pow\":1.9,\"st\":\"freeze\",\"ch\":0.4},\"g_blast\""
+            + ":{\"name\":\"Grenade\",\"kind\":\"hit\",\"sp\":14,\"to\":\"all\",\"type\":\"fire\",\"pow\":1.2,\"st\":\"burn\",\"ch\":0.4},\"g_rail\":{\"name\":\"Rail Shot\",\"kind\":\"hit\",\"sp\":22,\"to"
+            + "\":\"all\",\"type\":\"gun,thunder\",\"pow\":1.6},\"invest\":{\"name\":\"Invest\",\"kind\":\"buff\",\"sp\":8,\"to\":\"party\",\"stat\":\"atk\",\"pow\":1.3},\"takeover\":{\"name\":\"Hostil"
+            + "e Takeover\",\"kind\":\"steal\",\"sp\":10,\"to\":\"one\",\"type\":\"fist\",\"pow\":1.6},\"bribe\":{\"name\":\"Bribe\",\"kind\":\"status\",\"sp\":10,\"to\":\"one\",\"st\":\"charm\",\"ch\":0."
+            + "75},\"dividend\":{\"name\":\"Dividend\",\"kind\":\"heal\",\"sp\":14,\"to\":\"party\",\"pow\":1.2},\"b_merger\":{\"name\":\"Merger\",\"kind\":\"hit\",\"sp\":12,\"to\":\"all\",\"type\":\"fi"
+            + "st\",\"pow\":1.1},\"b_audit\":{\"name\":\"Audit\",\"kind\":\"hit\",\"sp\":10,\"to\":\"one\",\"type\":\"fist\",\"pow\":1.3,\"reveal\":true},\"b_bonus\":{\"name\":\"Year-end Bonus\",\"ki"
+            + "nd\":\"buff\",\"sp\":12,\"to\":\"party\",\"stat\":\"spd\",\"pow\":1.4},\"b_ipo\":{\"name\":\"Market Crash\",\"kind\":\"magic\",\"sp\":20,\"to\":\"all\",\"type\":\"dark,thunder\",\"pow\":1"
+            + ".3,\"st\":\"stun\",\"ch\":0.35},\"c_rangerlord\":{\"name\":\"Storm of Arrows\",\"kind\":\"hit\",\"sp\":20,\"to\":\"rnd\",\"type\":\"bow,wind\",\"pow\":0.8,\"hits\":8},\"c_windwalker"
+            + "\":{\"name\":\"Gale Barrage\",\"kind\":\"hit\",\"sp\":16,\"to\":\"all\",\"type\":\"wind\",\"pow\":1.4},\"c_nosferatu\":{\"name\":\"Night Eternal\",\"kind\":\"magic\",\"sp\":22,\"to\":\"a"
+            + "ll\",\"type\":\"dark\",\"pow\":1.5,\"drain\":true},\"c_bloodlord\":{\"name\":\"Blood Sovereign\",\"kind\":\"hit\",\"sp\":18,\"to\":\"one\",\"type\":\"dagger\",\"pow\":3.2,\"drain\":tr"
+            + "ue},\"c_beastlord\":{\"name\":\"King of Beasts\",\"kind\":\"hit\",\"sp\":20,\"to\":\"all\",\"type\":\"whip\",\"pow\":1.6,\"st\":\"stun\",\"ch\":0.4},\"c_dragontamer\":{\"name\":\"Drag"
+            + "on Call\",\"kind\":\"magic\",\"sp\":22,\"to\":\"all\",\"type\":\"fire\",\"pow\":1.6},\"c_tycoon\":{\"name\":\"Treasure Storm\",\"kind\":\"hit\",\"sp\":20,\"to\":\"rnd\",\"type\":\"coin\","
+            + "\"pow\":1.0,\"hits\":6},\"c_guildmaster\":{\"name\":\"Guild Army\",\"kind\":\"hit\",\"sp\":18,\"to\":\"all\",\"type\":\"axe\",\"pow\":1.5},\"c_alchemist\":{\"name\":\"Philosopher's "
+            + "Stone\",\"kind\":\"heal\",\"sp\":22,\"to\":\"party\",\"pow\":2.2},\"c_plague\":{\"name\":\"Plague Cloud\",\"kind\":\"magic\",\"sp\":18,\"to\":\"all\",\"type\":\"dark\",\"pow\":1.0,\"pois"
+            + "on\":true,\"st\":\"slow\",\"ch\":0.6},\"c_deadeye\":{\"name\":\"Dead Eye\",\"kind\":\"hit\",\"sp\":18,\"to\":\"one\",\"type\":\"gun\",\"pow\":4.0},\"c_artillery\":{\"name\":\"Artillery"
+            + "\",\"kind\":\"hit\",\"sp\":22,\"to\":\"all\",\"type\":\"gun,fire\",\"pow\":1.7},\"c_ceo\":{\"name\":\"Hostile Empire\",\"kind\":\"hit\",\"sp\":22,\"to\":\"all\",\"type\":\"fist\",\"pow\":1."
+            + "5,\"st\":\"charm\",\"ch\":0.3},\"c_mogul\":{\"name\":\"Golden Parachute\",\"kind\":\"heal\",\"sp\":20,\"to\":\"party\",\"pow\":1.8},\"forge\":{\"name\":\"Forge Strike\",\"kind\":\"hit"
+            + "\",\"sp\":5,\"to\":\"one\",\"type\":\"axe\",\"pow\":1.8},\"temper\":{\"name\":\"Temper\",\"kind\":\"buff\",\"sp\":8,\"to\":\"party\",\"stat\":\"def\",\"pow\":1.3},\"sunder\":{\"name\":\"Sund"
+            + "er\",\"kind\":\"hit\",\"sp\":10,\"to\":\"one\",\"type\":\"axe\",\"pow\":1.5,\"brk\":2},\"masterwork\":{\"name\":\"Masterwork\",\"kind\":\"hit\",\"sp\":18,\"to\":\"one\",\"type\":\"axe\",\"po"
+            + "w\":2.8,\"st\":\"stun\",\"ch\":0.4},\"s_anvil\":{\"name\":\"Anvil Drop\",\"kind\":\"hit\",\"sp\":12,\"to\":\"all\",\"type\":\"axe\",\"pow\":1.1},\"s_quench\":{\"name\":\"Quench\",\"kind\""
+            + ":\"heal\",\"sp\":10,\"to\":\"party\",\"pow\":1.0},\"s_spark\":{\"name\":\"Spark Shower\",\"kind\":\"hit\",\"sp\":12,\"to\":\"all\",\"type\":\"fire\",\"pow\":1.0,\"st\":\"burn\",\"ch\":0.3}"
+            + ",\"s_titan\":{\"name\":\"Titan's Blow\",\"kind\":\"hit\",\"sp\":20,\"to\":\"one\",\"type\":\"axe\",\"pow\":3.2,\"brk\":3},\"c_legend\":{\"name\":\"Legend's Hammer\",\"kind\":\"hit\",\"s"
+            + "p\":22,\"to\":\"one\",\"type\":\"axe,light\",\"pow\":3.6,\"brk\":3},\"c_rune\":{\"name\":\"Rune Burst\",\"kind\":\"magic\",\"sp\":20,\"to\":\"all\",\"type\":\"fire,thunder\",\"pow\":1.5"
+            + "}},\"trees\":{\"archer\":{\"branches\":[\"Sharpshooter\",\"Hunter\",\"Windrunner\"],\"nodes\":[{\"id\":\"ar_00\",\"name\":\"Keen Eye\",\"b\":0,\"bonus\":{\"atk\":0.08}},{\"id\":\"ar"
+            + "_01\",\"name\":\"Eagle Dive\",\"b\":0,\"skill\":\"a_eagle\",\"need\":\"ar_00\"},{\"id\":\"ar_02\",\"name\":\"Steady Hand\",\"b\":0,\"bonus\":{\"atk\":0.1},\"need\":\"ar_01\"},{\"id\":\"a"
+            + "r_03\",\"name\":\"Thousand Arrows\",\"b\":0,\"skill\":\"a_rain\",\"need\":\"ar_02\"},{\"id\":\"ar_10\",\"name\":\"Tracker\",\"b\":1,\"bonus\":{\"spd\":0.08}},{\"id\":\"ar_11\",\"name\":"
+            + "\"Snare Trap\",\"b\":1,\"skill\":\"a_trap\",\"need\":\"ar_10\"},{\"id\":\"ar_12\",\"name\":\"Survival\",\"b\":1,\"bonus\":{\"hp\":0.1},\"need\":\"ar_11\"},{\"id\":\"ar_13\",\"name\":\"Hun"
+            + "ter's Instinct\",\"b\":1,\"bonus\":{\"atk\":0.08,\"spd\":0.05},\"need\":\"ar_12\"},{\"id\":\"ar_20\",\"name\":\"Light Feet\",\"b\":2,\"bonus\":{\"spd\":0.1}},{\"id\":\"ar_21\",\"name"
+            + "\":\"Wind Arrow\",\"b\":2,\"skill\":\"a_wind\",\"need\":\"ar_20\"},{\"id\":\"ar_22\",\"name\":\"Gale Step\",\"b\":2,\"bonus\":{\"spd\":0.1},\"need\":\"ar_21\"},{\"id\":\"ar_23\",\"name\":"
+            + "\"Tailwind\",\"b\":2,\"bonus\":{\"atk\":0.05,\"spd\":0.1},\"need\":\"ar_22\"}]},\"vampire\":{\"branches\":[\"Noble\",\"Beast\",\"Shadow\"],\"nodes\":[{\"id\":\"va_00\",\"name\":\"Old "
+            + "Blood\",\"b\":0,\"bonus\":{\"hp\":0.1}},{\"id\":\"va_01\",\"name\":\"Vampiric Gaze\",\"b\":0,\"skill\":\"v_charm\",\"need\":\"va_00\"},{\"id\":\"va_02\",\"name\":\"Aristocrat\",\"b\":0,"
+            + "\"bonus\":{\"mag\":0.1},\"need\":\"va_01\"},{\"id\":\"va_03\",\"name\":\"Life Siphon\",\"b\":0,\"skill\":\"v_drainall\",\"need\":\"va_02\"},{\"id\":\"va_10\",\"name\":\"Fangs\",\"b\":1,\""
+            + "bonus\":{\"atk\":0.1}},{\"id\":\"va_11\",\"name\":\"Mist Form\",\"b\":1,\"skill\":\"v_mist\",\"need\":\"va_10\"},{\"id\":\"va_12\",\"name\":\"Thirst\",\"b\":1,\"bonus\":{\"atk\":0.08},\""
+            + "need\":\"va_11\"},{\"id\":\"va_13\",\"name\":\"Predator\",\"b\":1,\"bonus\":{\"spd\":0.1},\"need\":\"va_12\"},{\"id\":\"va_20\",\"name\":\"Dusk\",\"b\":2,\"bonus\":{\"mag\":0.08}},{\"id\""
+            + ":\"va_21\",\"name\":\"Blood Moon\",\"b\":2,\"skill\":\"v_blood\",\"need\":\"va_20\"},{\"id\":\"va_22\",\"name\":\"Eclipse\",\"b\":2,\"bonus\":{\"mag\":0.1},\"need\":\"va_21\"},{\"id\":\"v"
+            + "a_23\",\"name\":\"Night Lord\",\"b\":2,\"bonus\":{\"mag\":0.08,\"mdef\":0.08},\"need\":\"va_22\"}]},\"tamer\":{\"branches\":[\"Beastmaster\",\"Ranger\",\"Whisperer\"],\"nodes\":[{"
+            + "\"id\":\"ta_00\",\"name\":\"Firm Hand\",\"b\":0,\"bonus\":{\"atk\":0.08}},{\"id\":\"ta_01\",\"name\":\"Tame\",\"b\":0,\"skill\":\"m_tame\",\"need\":\"ta_00\"},{\"id\":\"ta_02\",\"name\":\"P"
+            + "ack Leader\",\"b\":0,\"bonus\":{\"hp\":0.1},\"need\":\"ta_01\"},{\"id\":\"ta_03\",\"name\":\"Beast Lord\",\"b\":0,\"skill\":\"m_lord\",\"need\":\"ta_02\"},{\"id\":\"ta_10\",\"name\":\"Tr"
+            + "ail Sense\",\"b\":1,\"bonus\":{\"spd\":0.08}},{\"id\":\"ta_11\",\"name\":\"Thunder Crack\",\"b\":1,\"skill\":\"m_crack\",\"need\":\"ta_10\"},{\"id\":\"ta_12\",\"name\":\"Hardy\",\"b\":1"
+            + ",\"bonus\":{\"def\":0.1},\"need\":\"ta_11\"},{\"id\":\"ta_13\",\"name\":\"Wild Heart\",\"b\":1,\"bonus\":{\"atk\":0.08},\"need\":\"ta_12\"},{\"id\":\"ta_20\",\"name\":\"Calm Voice\",\"b"
+            + "\":2,\"bonus\":{\"mag\":0.08}},{\"id\":\"ta_21\",\"name\":\"Call of the Wild\",\"b\":2,\"skill\":\"m_wild\",\"need\":\"ta_20\"},{\"id\":\"ta_22\",\"name\":\"Kinship\",\"b\":2,\"bonus\":"
+            + "{\"hp\":0.08,\"mdef\":0.08},\"need\":\"ta_21\"},{\"id\":\"ta_23\",\"name\":\"Spirit Bond\",\"b\":2,\"bonus\":{\"sp\":0.15},\"need\":\"ta_22\"}]},\"merchant\":{\"branches\":[\"Trader"
+            + "\",\"Banker\",\"Tycoon\"],\"nodes\":[{\"id\":\"me_00\",\"name\":\"Haggler\",\"b\":0,\"bonus\":{\"spd\":0.06}},{\"id\":\"me_01\",\"name\":\"Hard Bargain\",\"b\":0,\"skill\":\"r_barter\","
+            + "\"need\":\"me_00\"},{\"id\":\"me_02\",\"name\":\"Deal Maker\",\"b\":0,\"bonus\":{\"atk\":0.08},\"need\":\"me_01\"},{\"id\":\"me_03\",\"name\":\"Golden Hammer\",\"b\":0,\"skill\":\"r_tyc"
+            + "oon\",\"need\":\"me_02\"},{\"id\":\"me_10\",\"name\":\"Savings\",\"b\":1,\"bonus\":{\"def\":0.1}},{\"id\":\"me_11\",\"name\":\"Iron Vault\",\"b\":1,\"skill\":\"r_vault\",\"need\":\"me_10"
+            + "\"},{\"id\":\"me_12\",\"name\":\"Interest\",\"b\":1,\"bonus\":{\"hp\":0.1},\"need\":\"me_11\"},{\"id\":\"me_13\",\"name\":\"Reserves\",\"b\":1,\"bonus\":{\"def\":0.08,\"mdef\":0.08},\"ne"
+            + "ed\":\"me_12\"},{\"id\":\"me_20\",\"name\":\"Big Spender\",\"b\":2,\"bonus\":{\"atk\":0.1}},{\"id\":\"me_21\",\"name\":\"Money Shower\",\"b\":2,\"skill\":\"r_rich\",\"need\":\"me_20\"},"
+            + "{\"id\":\"me_22\",\"name\":\"Lucky Coin\",\"b\":2,\"bonus\":{\"spd\":0.08},\"need\":\"me_21\"},{\"id\":\"me_23\",\"name\":\"Fortune\",\"b\":2,\"bonus\":{\"atk\":0.1},\"need\":\"me_22\"}]"
+            + "},\"apothecary\":{\"branches\":[\"Healer\",\"Poisoner\",\"Alchemist\"],\"nodes\":[{\"id\":\"po_00\",\"name\":\"Herb Lore\",\"b\":0,\"bonus\":{\"mag\":0.08}},{\"id\":\"po_01\",\"name"
+            + "\":\"Grand Elixir\",\"b\":0,\"skill\":\"p_elixir\",\"need\":\"po_00\"},{\"id\":\"po_02\",\"name\":\"Gentle Hands\",\"b\":0,\"bonus\":{\"sp\":0.15},\"need\":\"po_01\"},{\"id\":\"po_03\","
+            + "\"name\":\"Remedy Master\",\"b\":0,\"bonus\":{\"mag\":0.1},\"need\":\"po_02\"},{\"id\":\"po_10\",\"name\":\"Toxins\",\"b\":1,\"bonus\":{\"mag\":0.08}},{\"id\":\"po_11\",\"name\":\"Acid "
+            + "Splash\",\"b\":1,\"skill\":\"p_acid\",\"need\":\"po_10\"},{\"id\":\"po_12\",\"name\":\"Fumes\",\"b\":1,\"bonus\":{\"spd\":0.08},\"need\":\"po_11\"},{\"id\":\"po_13\",\"name\":\"Sleeping "
+            + "Gas\",\"b\":1,\"skill\":\"p_smoke\",\"need\":\"po_12\"},{\"id\":\"po_20\",\"name\":\"Reagents\",\"b\":2,\"bonus\":{\"mag\":0.1}},{\"id\":\"po_21\",\"name\":\"Alchemy Bomb\",\"b\":2,\"ski"
+            + "ll\":\"p_bomb\",\"need\":\"po_20\"},{\"id\":\"po_22\",\"name\":\"Transmute\",\"b\":2,\"bonus\":{\"mdef\":0.1},\"need\":\"po_21\"},{\"id\":\"po_23\",\"name\":\"Catalyst\",\"b\":2,\"bonus\""
+            + ":{\"mag\":0.12},\"need\":\"po_22\"}]},\"gunner\":{\"branches\":[\"Marksman\",\"Demolition\",\"Gunslinger\"],\"nodes\":[{\"id\":\"gu_00\",\"name\":\"Scope\",\"b\":0,\"bonus\":{\"atk\""
+            + ":0.08}},{\"id\":\"gu_01\",\"name\":\"Armor Piercer\",\"b\":0,\"skill\":\"g_pierce\",\"need\":\"gu_00\"},{\"id\":\"gu_02\",\"name\":\"Breath Control\",\"b\":0,\"bonus\":{\"atk\":0.1},"
+            + "\"need\":\"gu_01\"},{\"id\":\"gu_03\",\"name\":\"Rail Shot\",\"b\":0,\"skill\":\"g_rail\",\"need\":\"gu_02\"},{\"id\":\"gu_10\",\"name\":\"Powder\",\"b\":1,\"bonus\":{\"atk\":0.08}},{\"id"
+            + "\":\"gu_11\",\"name\":\"Grenade\",\"b\":1,\"skill\":\"g_blast\",\"need\":\"gu_10\"},{\"id\":\"gu_12\",\"name\":\"Blast Proof\",\"b\":1,\"bonus\":{\"def\":0.1},\"need\":\"gu_11\"},{\"id\":"
+            + "\"gu_13\",\"name\":\"Big Bang\",\"b\":1,\"bonus\":{\"atk\":0.1},\"need\":\"gu_12\"},{\"id\":\"gu_20\",\"name\":\"Quick Draw\",\"b\":2,\"bonus\":{\"spd\":0.1}},{\"id\":\"gu_21\",\"name\":"
+            + "\"Cryo Round\",\"b\":2,\"skill\":\"g_frost\",\"need\":\"gu_20\"},{\"id\":\"gu_22\",\"name\":\"Fan the Hammer\",\"b\":2,\"bonus\":{\"spd\":0.1},\"need\":\"gu_21\"},{\"id\":\"gu_23\",\"na"
+            + "me\":\"Trick Shot\",\"b\":2,\"bonus\":{\"atk\":0.06,\"spd\":0.06},\"need\":\"gu_22\"}]},\"business\":{\"branches\":[\"Executive\",\"Investor\",\"Negotiator\"],\"nodes\":[{\"id\":\""
+            + "bu_00\",\"name\":\"Leadership\",\"b\":0,\"bonus\":{\"atk\":0.06,\"mag\":0.06}},{\"id\":\"bu_01\",\"name\":\"Merger\",\"b\":0,\"skill\":\"b_merger\",\"need\":\"bu_00\"},{\"id\":\"bu_02\""
+            + ",\"name\":\"Board Room\",\"b\":0,\"bonus\":{\"hp\":0.1},\"need\":\"bu_01\"},{\"id\":\"bu_03\",\"name\":\"Market Crash\",\"b\":0,\"skill\":\"b_ipo\",\"need\":\"bu_02\"},{\"id\":\"bu_10\","
+            + "\"name\":\"Portfolio\",\"b\":1,\"bonus\":{\"mag\":0.08}},{\"id\":\"bu_11\",\"name\":\"Year-end Bonus\",\"b\":1,\"skill\":\"b_bonus\",\"need\":\"bu_10\"},{\"id\":\"bu_12\",\"name\":\"Com"
+            + "pound\",\"b\":1,\"bonus\":{\"sp\":0.15},\"need\":\"bu_11\"},{\"id\":\"bu_13\",\"name\":\"Blue Chip\",\"b\":1,\"bonus\":{\"def\":0.08,\"mdef\":0.08},\"need\":\"bu_12\"},{\"id\":\"bu_20\""
+            + ",\"name\":\"Charisma\",\"b\":2,\"bonus\":{\"spd\":0.08}},{\"id\":\"bu_21\",\"name\":\"Audit\",\"b\":2,\"skill\":\"b_audit\",\"need\":\"bu_20\"},{\"id\":\"bu_22\",\"name\":\"Closer\",\"b\":"
+            + "2,\"bonus\":{\"atk\":0.1},\"need\":\"bu_21\"},{\"id\":\"bu_23\",\"name\":\"Silver Tongue\",\"b\":2,\"bonus\":{\"spd\":0.1},\"need\":\"bu_22\"}]},\"smith\":{\"branches\":[\"Weaponsmi"
+            + "th\",\"Armorer\",\"Runesmith\"],\"nodes\":[{\"id\":\"sm_00\",\"name\":\"Strong Arm\",\"b\":0,\"bonus\":{\"atk\":0.08}},{\"id\":\"sm_01\",\"name\":\"Anvil Drop\",\"b\":0,\"skill\":\"s_a"
+            + "nvil\",\"need\":\"sm_00\"},{\"id\":\"sm_02\",\"name\":\"Heavy Hitter\",\"b\":0,\"bonus\":{\"atk\":0.1},\"need\":\"sm_01\"},{\"id\":\"sm_03\",\"name\":\"Titan's Blow\",\"b\":0,\"skill\":"
+            + "\"s_titan\",\"need\":\"sm_02\"},{\"id\":\"sm_10\",\"name\":\"Thick Skin\",\"b\":1,\"bonus\":{\"def\":0.1}},{\"id\":\"sm_11\",\"name\":\"Quench\",\"b\":1,\"skill\":\"s_quench\",\"need\":\""
+            + "sm_10\"},{\"id\":\"sm_12\",\"name\":\"Plating\",\"b\":1,\"bonus\":{\"def\":0.08,\"mdef\":0.08},\"need\":\"sm_11\"},{\"id\":\"sm_13\",\"name\":\"Bulwark\",\"b\":1,\"bonus\":{\"hp\":0.12}"
+            + ",\"need\":\"sm_12\"},{\"id\":\"sm_20\",\"name\":\"Embers\",\"b\":2,\"bonus\":{\"mag\":0.1}},{\"id\":\"sm_21\",\"name\":\"Spark Shower\",\"b\":2,\"skill\":\"s_spark\",\"need\":\"sm_20\"},"
+            + "{\"id\":\"sm_22\",\"name\":\"Rune Lore\",\"b\":2,\"bonus\":{\"mag\":0.1,\"sp\":0.1},\"need\":\"sm_21\"},{\"id\":\"sm_23\",\"name\":\"Steady Forge\",\"b\":2,\"bonus\":{\"spd\":0.08},\"ne"
+            + "ed\":\"sm_22\"}]}},\"classes\":{\"archer\":[{\"id\":\"rangerlord\",\"name\":\"Ranger Lord\",\"bonus\":{\"atk\":0.2},\"skill\":\"c_rangerlord\",\"about\":\"Eight arrows of storm"
+            + " and wind\"},{\"id\":\"windwalker\",\"name\":\"Windwalker\",\"bonus\":{\"spd\":0.2,\"atk\":0.1},\"skill\":\"c_windwalker\",\"about\":\"Strikes everyone with a gale\"}],\"vamp"
+            + "ire\":[{\"id\":\"nosferatu\",\"name\":\"Nosferatu\",\"bonus\":{\"mag\":0.2},\"skill\":\"c_nosferatu\",\"about\":\"Endless night that feeds on all\"},{\"id\":\"bloodlord\",\"nam"
+            + "e\":\"Blood Lord\",\"bonus\":{\"atk\":0.2,\"hp\":0.1},\"skill\":\"c_bloodlord\",\"about\":\"One deep, draining strike\"}],\"tamer\":[{\"id\":\"beastlord\",\"name\":\"Beast King"
+            + "\",\"bonus\":{\"atk\":0.15,\"hp\":0.1},\"skill\":\"c_beastlord\",\"about\":\"Stuns every monster with a roar\"},{\"id\":\"dragontamer\",\"name\":\"Dragon Tamer\",\"bonus\":{\"m"
+            + "ag\":0.2},\"skill\":\"c_dragontamer\",\"about\":\"Calls dragon fire on all\"}],\"merchant\":[{\"id\":\"tycoon\",\"name\":\"Tycoon\",\"bonus\":{\"atk\":0.2},\"skill\":\"c_tycoon"
+            + "\",\"about\":\"A storm of treasure\"},{\"id\":\"guildmaster\",\"name\":\"Guild Master\",\"bonus\":{\"def\":0.15,\"atk\":0.1},\"skill\":\"c_guildmaster\",\"about\":\"The whole g"
+            + "uild charges\"}],\"apothecary\":[{\"id\":\"alchemist\",\"name\":\"Alchemist\",\"bonus\":{\"mag\":0.2,\"sp\":0.1},\"skill\":\"c_alchemist\",\"about\":\"Fully heals the party\"}"
+            + ",{\"id\":\"plaguedoctor\",\"name\":\"Plague Doctor\",\"bonus\":{\"mag\":0.2},\"skill\":\"c_plague\",\"about\":\"Poisons and slows everyone\"}],\"gunner\":[{\"id\":\"deadeye\",\""
+            + "name\":\"Deadeye\",\"bonus\":{\"atk\":0.25},\"skill\":\"c_deadeye\",\"about\":\"One perfect shot\"},{\"id\":\"artillery\",\"name\":\"Artillerist\",\"bonus\":{\"atk\":0.15,\"def\":"
+            + "0.1},\"skill\":\"c_artillery\",\"about\":\"Shells every monster\"}],\"business\":[{\"id\":\"ceo\",\"name\":\"CEO\",\"bonus\":{\"atk\":0.1,\"mag\":0.1},\"skill\":\"c_ceo\",\"about\""
+            + ":\"Hits all and wins some over\"},{\"id\":\"mogul\",\"name\":\"Mogul\",\"bonus\":{\"hp\":0.15,\"mag\":0.1},\"skill\":\"c_mogul\",\"about\":\"Heals the party in style\"}],\"smi"
+            + "th\":[{\"id\":\"legendsmith\",\"name\":\"Legendary Blacksmith\",\"bonus\":{\"atk\":0.15,\"def\":0.1},\"skill\":\"c_legend\",\"about\":\"Appraises Mythical gear and forges A"
+            + "ppraisal Seals\"},{\"id\":\"runesmith\",\"name\":\"Runesmith\",\"bonus\":{\"mag\":0.2,\"def\":0.05},\"skill\":\"c_rune\",\"about\":\"Fire and thunder runes on every foe\"}]}"
+            + ",\"shop\":{\"w_flintlock\":{\"kind\":\"weapon\",\"type\":\"gun\",\"name\":\"Flintlock\",\"atk\":8,\"price\":0,\"rar\":0,\"cat\":\"gear\"},\"w_musket\":{\"kind\":\"weapon\",\"type\":\"gu"
+            + "n\",\"name\":\"Musket\",\"atk\":15,\"price\":220,\"rar\":0,\"cat\":\"gear\"},\"w_rifle\":{\"kind\":\"weapon\",\"type\":\"gun\",\"name\":\"Hunting Rifle\",\"atk\":21,\"price\":480,\"rar"
+            + "\":1,\"cat\":\"gear\"},\"w_blaster\":{\"kind\":\"weapon\",\"type\":\"gun\",\"name\":\"Thunder Blaster\",\"atk\":26,\"price\":700,\"rar\":2,\"cat\":\"gear\",\"elem\":\"thunder\"},\"w_ra"
+            + "ilgun\":{\"kind\":\"weapon\",\"type\":\"gun\",\"name\":\"Rail Gun\",\"atk\":42,\"price\":0,\"rar\":4,\"cat\":\"gear\",\"elem\":\"thunder\"},\"w_lwhip\":{\"kind\":\"weapon\",\"type\":\"wh"
+            + "ip\",\"name\":\"Leather Whip\",\"atk\":7,\"price\":0,\"rar\":0,\"cat\":\"gear\"},\"w_thornwhip\":{\"kind\":\"weapon\",\"type\":\"whip\",\"name\":\"Thorn Whip\",\"atk\":14,\"price\":20"
+            + "0,\"rar\":0,\"cat\":\"gear\"},\"w_chainwhip\":{\"kind\":\"weapon\",\"type\":\"whip\",\"name\":\"Chain Whip\",\"atk\":20,\"price\":450,\"rar\":1,\"cat\":\"gear\"},\"w_firewhip\":{\"kin"
+            + "d\":\"weapon\",\"type\":\"whip\",\"name\":\"Flame Lash\",\"atk\":25,\"price\":680,\"rar\":2,\"cat\":\"gear\",\"elem\":\"fire\"},\"w_dragonlash\":{\"kind\":\"weapon\",\"type\":\"whip\",\""
+            + "name\":\"Dragon Lash\",\"atk\":40,\"price\":0,\"rar\":4,\"cat\":\"gear\",\"elem\":\"fire\"},\"w_knuckle\":{\"kind\":\"weapon\",\"type\":\"fist\",\"name\":\"Brass Knuckles\",\"atk\":9,"
+            + "\"price\":120,\"rar\":0,\"cat\":\"gear\"},\"w_goldfist\":{\"kind\":\"weapon\",\"type\":\"fist\",\"name\":\"Golden Gauntlets\",\"atk\":22,\"price\":520,\"rar\":1,\"cat\":\"gear\",\"ele"
+            + "m\":\"light\"},\"w_fang\":{\"kind\":\"weapon\",\"type\":\"dagger\",\"name\":\"Blood Fang\",\"atk\":20,\"price\":460,\"rar\":1,\"cat\":\"gear\",\"elem\":\"dark\"},\"w_crossbow\":{\"kind"
+            + "\":\"weapon\",\"type\":\"bow\",\"name\":\"Crossbow\",\"atk\":20,\"price\":420,\"rar\":1,\"cat\":\"gear\"},\"i_dkey\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Dungeon Key\",\"pric"
+            + "e\":80,\"rar\":1,\"dkey\":true,\"d\":\"Opens a dungeon right where you are: rooms of monsters, chests, traps and a boss\"},\"w_hammer\":{\"kind\":\"weapon\",\"type\":\""
+            + "axe\",\"name\":\"Smith's Hammer\",\"atk\":9,\"price\":0,\"rar\":0,\"cat\":\"gear\"},\"g_kusanagi\":{\"kind\":\"weapon\",\"type\":\"sword\",\"name\":\"Kusanagi\",\"atk\":8,\"price\":0,"
+            + "\"rar\":6,\"cat\":\"gear\",\"god\":\"asia\",\"gname\":\"Kusanagi, Blade of the Heavens\",\"elem\":\"wind\"},\"g_mjolnir\":{\"kind\":\"weapon\",\"type\":\"axe\",\"name\":\"Mjolnir\",\""
+            + "atk\":8,\"price\":0,\"rar\":6,\"cat\":\"gear\",\"god\":\"europe\",\"gname\":\"Mjolnir, Hammer of Storms\",\"elem\":\"thunder\"},\"g_rastaff\":{\"kind\":\"weapon\",\"type\":\"staff\""
+            + ",\"name\":\"Staff of the Sun\",\"atk\":4,\"price\":0,\"rar\":6,\"cat\":\"gear\",\"mag\":6,\"god\":\"africa\",\"gname\":\"Staff of the Undying Sun\",\"elem\":\"fire\"},\"g_thunderb"
+            + "ird\":{\"kind\":\"weapon\",\"type\":\"bow\",\"name\":\"Thunderbird Bow\",\"atk\":8,\"price\":0,\"rar\":6,\"cat\":\"gear\",\"god\":\"namerica\",\"gname\":\"Thunderbird, Bow of the S"
+            + "ky\",\"elem\":\"thunder\"},\"g_tumi\":{\"kind\":\"weapon\",\"type\":\"dagger\",\"name\":\"Sun Tumi\",\"atk\":7,\"price\":0,\"rar\":6,\"cat\":\"gear\",\"god\":\"samerica\",\"gname\":\"Tum"
+            + "i of the Golden Sun\",\"elem\":\"light\"},\"g_trident\":{\"kind\":\"weapon\",\"type\":\"spear\",\"name\":\"Tide Trident\",\"atk\":8,\"price\":0,\"rar\":6,\"cat\":\"gear\",\"god\":\"o"
+            + "ceania\",\"gname\":\"Trident of the Endless Deep\",\"elem\":\"ice\"},\"g_aurora\":{\"kind\":\"weapon\",\"type\":\"fist\",\"name\":\"Aurora Gauntlets\",\"atk\":8,\"price\":0,\"rar"
+            + "\":6,\"cat\":\"gear\",\"god\":\"antarctica\",\"gname\":\"Aurora, Fists of the Frozen Sky\",\"elem\":\"ice\"},\"i_qstone\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Quest Cha"
+            + "nge Stone\",\"price\":150,\"rar\":2,\"qstone\":true,\"d\":\"Changes one potential quest of a Unique, Legendary or Mythical item into a different one\"},\"i_smiths"
+            + "eal\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Smith's Seal\",\"price\":0,\"rar\":3,\"smithseal\":true,\"d\":\"Forged by a Blacksmith. Unlocks one potential of any "
+            + "weapon or armor at once. Can be traded\"},\"i_appseal\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Appraisal Seal\",\"price\":0,\"rar\":4,\"appseal\":true,\"d\":\"Forge"
+            + "d by a Legendary Blacksmith. Reveals the hidden potentials of a Mythical item. Can be traded\"}},\"monsters\":{\"nightmare\":{\"name\":\"Nightmare\",\"e\":\"\",\"ar"
+            + "ea\":\"spirit\",\"hp\":120,\"atk\":15,\"mag\":15,\"def\":10,\"spd\":15,\"weak\":[\"light\",\"spear\"],\"sh\":3,\"night\":true},\"wraithlord\":{\"name\":\"Wraith Lord\",\"e\":\"\",\"are"
+            + "a\":\"spirit\",\"hp\":160,\"atk\":12,\"mag\":19,\"def\":10,\"spd\":12,\"weak\":[\"light\",\"fire\"],\"sh\":4,\"night\":true},\"sunbird\":{\"name\":\"Sun Bird\",\"e\":\"\",\"area\":\"wild"
+            + "\",\"hp\":90,\"atk\":14,\"mag\":14,\"def\":8,\"spd\":17,\"weak\":[\"ice\",\"bow\"],\"sh\":3,\"day\":true},\"golemite\":{\"name\":\"Rock Golem\",\"e\":\"\",\"area\":\"town\",\"hp\":170,\"at"
+            + "k\":18,\"mag\":0,\"def\":24,\"spd\":5,\"weak\":[\"axe\",\"ice\"],\"sh\":4},\"sandworm\":{\"name\":\"Sand Worm\",\"e\":\"\",\"area\":\"wild\",\"hp\":140,\"atk\":17,\"mag\":4,\"def\":14,\"sp"
+            + "d\":8,\"weak\":[\"ice\",\"spear\"],\"sh\":3},\"seahorse\":{\"name\":\"Storm Seahorse\",\"e\":\"\",\"area\":\"sea\",\"hp\":90,\"atk\":12,\"mag\":14,\"def\":9,\"spd\":16,\"weak\":[\"fire\","
+            + "\"bow\"],\"sh\":2},\"mushroom\":{\"name\":\"Spore Cap\",\"e\":\"\",\"area\":\"wild\",\"hp\":70,\"atk\":10,\"mag\":10,\"def\":8,\"spd\":9,\"weak\":[\"fire\",\"axe\"],\"sh\":2},\"vampbat\":{"
+            + "\"name\":\"Vampire Bat\",\"e\":\"\",\"area\":\"spirit\",\"hp\":60,\"atk\":12,\"mag\":6,\"def\":6,\"spd\":18,\"weak\":[\"light\",\"bow\"],\"sh\":2,\"night\":true},\"bandking\":{\"name\":\""
+            + "Bandit King\",\"e\":\"\",\"area\":\"town\",\"hp\":150,\"atk\":18,\"mag\":6,\"def\":13,\"spd\":13,\"weak\":[\"sword\",\"gun\"],\"sh\":4},\"icewolf\":{\"name\":\"Frost Wolf\",\"e\":\"\",\"ar"
+            + "ea\":\"wild\",\"hp\":100,\"atk\":15,\"mag\":8,\"def\":10,\"spd\":15,\"weak\":[\"fire\",\"gun\"],\"sh\":3},\"cait\":{\"name\":\"Cait\",\"e\":\"\",\"area\":\"town\",\"hp\":60,\"atk\":8,\"mag\":"
+            + "8,\"def\":30,\"spd\":24,\"weak\":[\"light\",\"bow\"],\"sh\":1,\"special\":\"gold\",\"about\":\"A lucky golden cat. Flees fast, but drops a fortune in coins\"},\"goldmimic\""
+            + ":{\"name\":\"Gilded Mimic\",\"e\":\"\",\"area\":\"spirit\",\"hp\":110,\"atk\":16,\"mag\":6,\"def\":22,\"spd\":10,\"weak\":[\"thunder\",\"axe\"],\"sh\":3,\"special\":\"loot\",\"about\":\"A"
+            + " treasure chest with teeth. Packed with rare items\"},\"sagewisp\":{\"name\":\"Sage Wisp\",\"e\":\"\",\"area\":\"wild\",\"hp\":50,\"atk\":6,\"mag\":14,\"def\":12,\"spd\":26,\"w"
+            + "eak\":[\"dark\",\"gun\"],\"sh\":1,\"special\":\"xp\",\"about\":\"A wisp of old wisdom. Beat it before it fades for a burst of experience\"}}}";
 
     private static JSONObject cat;
 
@@ -486,7 +514,9 @@ final class Hero {
     private static SharedPreferences p(Context c) { return c.getSharedPreferences("hero", Context.MODE_PRIVATE); }
 
     private static JSONObject me(Context c) throws JSONException {
-        return new JSONObject(p(c).getString("me", "{}"));
+        JSONObject h = new JSONObject(p(c).getString("me", "{}"));
+        genLoad(h);
+        return h;
     }
 
     private static void save(Context c, JSONObject h) { p(c).edit().putString("me", h.toString()).commit(); }
@@ -552,6 +582,8 @@ final class Hero {
             else if (kind.equals("tome")) h.getJSONArray("spells").put(it.getString("spell"));
             else h.getJSONArray("owned").put(id);
             save(c, h);
+        } else if (action.matches("forgeseal|refine|appraise|potsmith|potseal|potreroll")) { return potAction(c, h, action, a);
+        } else if (action.equals("scrap")) { return scrap(c, h, a.optString("id"));
         } else if (action.equals("deals")) { // what a shop charges you this week: its deals and your prices
             JSONObject shopAt = a.optJSONObject("shop");
             if (shopAt == null) return err("?");
@@ -688,6 +720,8 @@ final class Hero {
             run = new JSONObject().put("id", Long.toHexString(new SecureRandom().nextLong())).put("theme", theme).put("area", area).put("lv", lv)
                     .put("seed", new SecureRandom().nextInt(1 << 30)).put("place", a.optString("place")).put("key", key).put("chests", new JSONArray())
                     .put("region", region(a.optDouble("lat", 0), a.optDouble("lon", 0))).put("at", System.currentTimeMillis());
+            String god = godFor(c, h, theme, a.optDouble("lat", 0), a.optDouble("lon", 0), spiritNow(c) != null);
+            if (!god.isEmpty()) run.put("god", god); // a hidden room on floor 2: the god weapon's trial
             s.edit().putString("dun", run.toString()).commit();
             return state(c).put("dungeon", run);
         }
@@ -710,6 +744,15 @@ final class Hero {
             save(c, h); s.edit().putString("dun", run.toString()).commit();
             Wallet.add(c, coins, "Dungeon chest");
             return state(c).put("loot", new JSONObject().put("drops", drops).put("coins", coins));
+        }
+        if (op.equals("claim")) { // the trial won: the god weapon is yours, weak at first
+            String god = run.optString("god");
+            if (god.isEmpty() || !run.optBoolean("trial")) return err("Win the trial first");
+            if (has(h.getJSONArray("owned"), god)) return err("It is already yours");
+            h.getJSONArray("owned").put(god);
+            potOf(c, h, god, catalog().getJSONObject("shop").getJSONObject(god));
+            save(c, h);
+            return state(c).put("god", god);
         }
         if (op.equals("trap")) { // spikes: lose a tenth of your HP, never the last point
             JSONObject cur = cur(h), stt = stats(h);
@@ -790,12 +833,17 @@ final class Hero {
         JSONArray gg = give.optJSONArray("gear");
         if (gi != null) for (Iterator<String> i = gi.keys(); i.hasNext(); ) { String id = i.next(); if (gi.optInt(id) < 0 || items.optInt(id) < gi.optInt(id)) return err("You no longer have that"); }
         if (gg != null) for (int i = 0; i < gg.length(); i++) { String id = gg.optString(i); if (!has(owned, id) || id.equals(h.optString("weapon")) || id.equals(h.optString("armor"))) return err("Unequip it before trading it"); }
+        if (gg != null) for (int i = 0; i < gg.length(); i++) { JSONObject gw0 = catalog().getJSONObject("shop").optJSONObject(gg.optString(i)); if (gw0 != null && gw0.optInt("rar") >= 6) return err("A god weapon chose you. It cannot be traded"); }
         if (gc != null) for (Iterator<String> i = gc.keys(); i.hasNext(); ) { String k = i.next(); if (countCards(cards, k) < gc.optInt(k)) return err("You no longer have that card"); }
         int coinsOut = Math.max(0, give.optInt("coins")), coinsIn = Math.max(0, Math.min(100000, get.optInt("coins")));
         if (coinsOut > 0 && !Wallet.spend(c, coinsOut, "Trade")) return err("Not enough coins");
         // give
         if (gi != null) for (Iterator<String> i = gi.keys(); i.hasNext(); ) { String id = i.next(); items.put(id, items.optInt(id) - gi.optInt(id)); }
-        if (gg != null) for (int i = 0; i < gg.length(); i++) removeOne(owned, gg.optString(i));
+        if (gg != null) for (int i = 0; i < gg.length(); i++) { // the potential and refining stay with the item's new owner's own progress
+            removeOne(owned, gg.optString(i));
+            if (h.optJSONObject("pot") != null) h.getJSONObject("pot").remove(gg.optString(i));
+            if (h.optJSONObject("ref") != null) h.getJSONObject("ref").remove(gg.optString(i));
+        }
         if (gc != null) for (Iterator<String> i = gc.keys(); i.hasNext(); ) { String k = i.next(); for (int n = 0; n < gc.optInt(k); n++) removeCard(cards, k); }
         // get
         JSONObject ri = get.optJSONObject("items"), rc = get.optJSONObject("cards");
@@ -895,6 +943,7 @@ final class Hero {
             case "merchant": return "w_haxe";
             case "gunner": return "w_flintlock";
             case "business": return "w_knuckle";
+            case "smith": return "w_hammer";
             default: return "w_ostaff";
         }
     }
@@ -979,6 +1028,17 @@ final class Hero {
             java.util.List<String> pool = pool(ar, run.optString("region"));
             int dl = run.getInt("lv");
             JSONArray foes = new JSONArray();
+            if (a.optBoolean("trial")) { // the guardian of a god weapon: only the worthy win
+                if (run.optString("god").isEmpty()) return err("There is nothing here");
+                if (run.optBoolean("trial")) return err("The guardian is already beaten");
+                String best = pool.get(0); for (String id : pool) if (mons.getJSONObject(id).getInt("hp") > mons.getJSONObject(best).getInt("hp")) best = id;
+                JSONObject g = foe(mons, best, lvl + 5, r);
+                String gname = catalog().getJSONObject("shop").getJSONObject(run.getString("god")).getString("name");
+                g.put("hp", g.getInt("hp") * 6).put("atk", (int) (g.getInt("atk") * 1.6)).put("mag", (int) (g.getInt("mag") * 1.6)).put("def", (int) (g.getInt("def") * 1.4))
+                        .put("sh", g.getInt("sh") + 4).put("trial", true).put("boss", true).put("name", "Guardian of " + gname);
+                foes.put(g);
+                return start(c, h, foes, ar, "dungeon", null, r);
+            }
             if (a.optBoolean("boss")) {
                 if (run.optBoolean("boss")) return err("The boss is already beaten");
                 String best = pool.get(0); for (String id : pool) if (mons.getJSONObject(id).getInt("hp") > mons.getJSONObject(best).getInt("hp")) best = id;
@@ -1103,6 +1163,7 @@ final class Hero {
             JSONObject kills = h.optJSONObject("kills");
             if (kills != null && week().equals(kills.optString("week")) && kills.optInt(boss()) > 0) { coins = 5; xp /= 3; drops = new JSONObject(); }
         }
+        save(c, h); // new generated gear in the drops is kept with the hero until the battle ends
         JSONObject fight = new JSONObject().put("token", token).put("area", area).put("how", how).put("foes", foes).put("sid", sid == null ? "" : sid)
                 .put("coins", Math.min(cap(how, special), coins)).put("xp", xp).put("drops", drops).put("at", System.currentTimeMillis())
                 .put("fx", fx).put("fc", fc).put("cap", cap(how, special));
@@ -1168,6 +1229,7 @@ final class Hero {
             pool.add(id);
         }
         java.util.Collections.sort(pool);
+        if (r.nextInt(100) < 60) { add(drops, genGear(h, rar, r, "").getString("id"), 1); return; } // most finds are new, one-of-a-kind gear
         if (!pool.isEmpty()) add(drops, pool.get(r.nextInt(pool.size())), 1);
     }
 
@@ -1244,6 +1306,10 @@ final class Hero {
                 if (gone.length > 0) { boolean all = true; for (boolean g : gone) all &= g; if (all) fight.put("drops", new JSONObject()); }
             }
         }
+        if (!a.optBoolean("won") && h.optJSONObject("gen") != null) { // a lost battle: its generated gear was never found
+            JSONObject dr = fight.optJSONObject("drops");
+            if (dr != null) for (Iterator<String> k = dr.keys(); k.hasNext(); ) { String id = k.next(); if (id.startsWith("x") && !has(h.getJSONArray("owned"), id)) h.getJSONObject("gen").remove(id); }
+        }
         if (a.optBoolean("won")) {
             JSONObject dex = h.optJSONObject("dex");
             if (dex == null) h.put("dex", dex = new JSONObject());
@@ -1259,6 +1325,19 @@ final class Hero {
                 JSONObject bond = h.optJSONObject("bond");
                 if (bond == null) h.put("bond", bond = new JSONObject());
                 for (int i = 0; i < tmB.length(); i++) bond.put(tmB.getString(i), bond.optInt(tmB.getString(i)) + 1);
+            }
+            double pg = potSum(h, "gold"), px = potSum(h, "xp"); // potentials: more coins and experience
+            if (pg > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + pg)));
+            if (px > 0) fight.put("xp", (int) Math.round(fight.getInt("xp") * (1 + px)));
+            JSONObject potw = h.optJSONObject("potw");
+            if (potw == null) h.put("potw", potw = new JSONObject());
+            for (String slot : new String[]{"weapon", "armor"}) { String gid = h.optString(slot); if (!gid.isEmpty()) potw.put(gid, potw.optInt(gid) + 1); }
+            JSONObject gw = catalog().getJSONObject("shop").optJSONObject(h.optString("weapon"));
+            if (gw != null && gw.optInt("rar") >= 6 && h.optJSONObject("pot") != null && h.getJSONObject("pot").has(h.optString("weapon"))) { // a god weapon grows with every win
+                JSONObject gp = h.getJSONObject("pot").getJSONObject(h.optString("weapon"));
+                boolean big = fight.optString("how").equals("boss"); JSONArray ff0 = fight.getJSONArray("foes");
+                for (int i = 0; i < ff0.length(); i++) big |= ff0.getJSONObject(i).optBoolean("dboss") || ff0.getJSONObject(i).optBoolean("trial");
+                gp.put("gxp", gp.optDouble("gxp") + (big ? 5 : 1) * (h.optString("job").equals("smith") ? 1.5 : 1));
             }
             int before = level(h.optInt("xp"));
             h.put("xp", h.optInt("xp") + fight.getInt("xp"));
@@ -1287,6 +1366,7 @@ final class Hero {
             if (fight.optString("how").equals("dungeon")) {
                 JSONArray ff = fight.getJSONArray("foes");
                 for (int i = 0; i < ff.length(); i++) if (ff.getJSONObject(i).optBoolean("dboss")) { JSONObject run = dungeonRun(c); if (run != null) { run.put("boss", true); p(c).edit().putString("dun", run.toString()).commit(); } }
+                for (int i = 0; i < ff.length(); i++) if (ff.getJSONObject(i).optBoolean("trial")) { JSONObject run = dungeonRun(c); if (run != null) { run.put("trial", true); p(c).edit().putString("dun", run.toString()).commit(); } }
             }
             if (level(h.optInt("xp")) > lvBefore) { // a new level: full health
                 JSONObject ns = stats(h);
@@ -1563,6 +1643,7 @@ final class Hero {
         JSONObject h = me(c), out = new JSONObject().put("coins", Wallet.coins(c)).put("hero", h);
         if (!h.has("job")) return out.put("new", true);
         int xp = h.optInt("xp"), lv = level(xp);
+        out.put("pots", potState(c, h)).put("rumors", rumors(h));
         out.put("level", lv).put("xpNext", need(lv)).put("xpFrom", lv == 1 ? 0 : need(lv - 1)).put("stats", stats(h))
                 .put("ready", ready(c)).put("board", board()).put("week", week())
                 .put("explores", EXPLORES - (day().equals(p(c).getString("exDay", "")) ? p(c).getInt("ex", 0) : 0))
@@ -1582,6 +1663,10 @@ final class Hero {
             String id = partyS.getString(i);
             if (!rs.has(id)) continue;
             JSONObject al = recruitStats(rs.getJSONObject(id), lv, bondS == null ? 0 : bondS.optInt(id));
+            if (rs.getJSONObject(id).has("soul")) { // a soul champion: the power of its weapon
+                for (String k : new String[]{"hp", "sp", "atk", "mag", "def", "mdef"}) al.put(k, (int) Math.round(al.getInt(k) * 1.25));
+                al.put("soul", true).put("welem", rs.getJSONObject(id).optString("welem"));
+            }
             if (h.optJSONArray("allyAsc") != null && has(h.getJSONArray("allyAsc"), id)) {
                 for (String k : new String[]{"hp", "sp", "atk", "mag", "def", "mdef"}) al.put(k, (int) Math.round(al.getInt(k) * 1.2));
                 al.put("asc", true);
@@ -1607,8 +1692,8 @@ final class Hero {
         JSONObject w = shop.optJSONObject(h.optString("weapon")), ar = shop.optJSONObject(h.optString("armor"));
         JSONObject s = new JSONObject().put("lv", lv)
                 .put("hp", (int) (job.getInt("hp") * (1 + .15 * (lv - 1)))).put("sp", (int) (job.getInt("sp") * (1 + .08 * (lv - 1))))
-                .put("atk", (int) (job.getInt("atk") * k) + (w == null ? 0 : w.optInt("atk"))).put("mag", (int) (job.getInt("mag") * k) + (w == null ? 0 : w.optInt("mag")))
-                .put("def", (int) (job.getInt("def") * k) + (ar == null ? 0 : ar.optInt("def"))).put("mdef", (int) (job.getInt("mdef") * k) + (ar == null ? 0 : ar.optInt("mdef")))
+                .put("atk", (int) (job.getInt("atk") * k) + gearStat(h, "weapon", w, "atk")).put("mag", (int) (job.getInt("mag") * k) + gearStat(h, "weapon", w, "mag"))
+                .put("def", (int) (job.getInt("def") * k) + gearStat(h, "armor", ar, "def")).put("mdef", (int) (job.getInt("mdef") * k) + gearStat(h, "armor", ar, "mdef"))
                 .put("spd", job.getInt("spd") + lv / 3).put("wtype", w == null ? "fist" : w.getString("type")).put("welem", w == null ? "" : w.optString("elem"))
                 .put("job", h.getString("job"));
         JSONArray skills = new JSONArray(), js = job.getJSONArray("skills");
@@ -1632,9 +1717,443 @@ final class Hero {
             for (Iterator<String> it = b.keys(); it.hasNext(); ) { String q = it.next(); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + b.getDouble(q)); }
             s.put("cls", cl.getString("id")).put("clsName", cl.getString("name"));
         }
+        JSONArray pa = potActive(h); // open potentials of equipped gear
+        for (int i = 0; i < pa.length(); i++) { JSONObject e = pa.getJSONObject(i); if (e.getString("k").equals("stat")) { String q = e.getString("s"); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + e.getDouble("v")); } }
+        s.put("pots", pa);
         for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef", "spd"}) if (plus.containsKey(q)) s.put(q, (int) Math.round(s.getInt(q) * (1 + plus.get(q))));
         s.put("points", Math.max(0, lv - 1 + (cl != null ? 3 : 0) - (tree == null ? 0 : tree.length())));
         return s.put("skills", skills);
+    }
+
+    // ---------- v0.17: weapon potential, refining, the Blacksmith and the seven god weapons ----------
+    /* Unique (rar 3), Legendary (4) and Mythical (5) gear has special effects ("potentials") locked behind quests: walking, travelling,
+       dungeons, bosses... Legendary and Mythical have more, and harder ones. Unique and Legendary show their effects; Mythical hides them
+       until they open or a Legendary Blacksmith appraises them. God weapons (rar 6) start weak and grow with battles and with your steps. */
+    static final String[][] POT_QUESTS = {{"steps", "Walk %s steps", "15000"}, {"km", "Travel %s km on trips", "20"}, {"trips", "Arrive at %s stops with the alarm", "4"},
+            {"wwins", "Win %s battles with it equipped", "25"}, {"dungeons", "Clear %s dungeons", "3"}, {"seals", "Seal %s monsters", "4"}, {"bosses", "Beat %s bosses", "2"}};
+    static final String[] POT_KINDS = {"elem", "drain", "stat", "bp", "gold", "xp", "st", "regen", "crit"};
+    static final String[] POT_KINDS_ARMOR = {"stat", "regen", "gold", "xp", "bp", "guard"};
+    static final int[] GOD_STEPS = {0, 10, 25, 50, 90, 140, 200, 280, 380, 500, 650};
+
+    static long potMeasure(Context c, JSONObject h, String k, String id) {
+        switch (k) {
+            case "steps": return Steps.total(c);
+            case "km": return Wallet.kmTotal(c);
+            case "trips": return Wallet.trips(c);
+            case "wwins": { JSONObject w = h.optJSONObject("potw"); return w == null ? 0 : w.optInt(id); }
+            case "dungeons": return h.optInt("dungeons");
+            case "seals": return h.optInt("seals");
+            default: return h.optInt("bossWins");
+        }
+    }
+    static int potCount(int rar) { return rar >= 6 ? 3 : rar == 5 ? 3 : rar == 4 ? 2 : rar == 3 ? 1 : 0; }
+    static double potScale(int rar) { return rar >= 5 ? 3.5 : rar == 4 ? 2 : 1; }
+
+    /** Potential i of an item: the same for everyone who has it. */
+    static JSONObject potEffect(String id, int i, JSONObject it) throws JSONException {
+        int rar = it.optInt("rar");
+        boolean armor = it.getString("kind").equals("armor");
+        String[] kinds = armor ? POT_KINDS_ARMOR : POT_KINDS;
+        java.util.List<String> order = new java.util.ArrayList<String>(java.util.Arrays.asList(kinds));
+        java.util.Collections.shuffle(order, new Random(id.hashCode()));
+        Random r = new Random(id.hashCode() * 31L + i);
+        String k = order.get(i % order.size());
+        double g = rar >= 6 ? 1.8 : rar == 5 ? 1.5 : rar == 4 ? 1.25 : 1;
+        JSONObject e = new JSONObject().put("k", k);
+        String[] els = {"fire", "ice", "thunder", "wind", "light", "dark"};
+        switch (k) {
+            case "elem": e.put("el", !it.optString("elem").isEmpty() ? it.optString("elem") : els[r.nextInt(els.length)]).put("v", .3 * g); break;
+            case "drain": e.put("v", .08 * g); break;
+            case "stat": { String[] ss = armor ? new String[]{"def", "mdef", "hp"} : new String[]{"atk", "mag", "spd"}; e.put("s", ss[r.nextInt(ss.length)]).put("v", .12 * g); break; }
+            case "bp": e.put("v", 1); break;
+            case "gold": e.put("v", .25 * g); break;
+            case "xp": e.put("v", .2 * g); break;
+            case "st": { String[] ss = {"burn", "poison", "stun", "freeze"}; e.put("s", ss[r.nextInt(ss.length)]).put("v", .12 * g); break; }
+            case "regen": e.put("v", .04 * g); break;
+            case "crit": e.put("v", .12 * g); break;
+            default: e.put("v", .1 * g); // guard: less damage taken
+        }
+        e.put("v", Math.round(e.getDouble("v") * 100) / 100.0);
+        return e;
+    }
+
+    /** Your progress on an item's potentials. Made the first time it is seen, so quests count from then on. */
+    static JSONObject potOf(Context c, JSONObject h, String id, JSONObject it) throws JSONException {
+        JSONObject all = h.optJSONObject("pot");
+        if (all == null) h.put("pot", all = new JSONObject());
+        JSONObject p = all.optJSONObject(id);
+        if (p != null) return p;
+        p = new JSONObject().put("open", new JSONArray()).put("q", new JSONArray());
+        int rar = it.optInt("rar"), n = potCount(rar);
+        if (rar >= 6) p.put("gxp", 0).put("sbase", Steps.total(c));
+        else {
+            java.util.List<Integer> ks = new java.util.ArrayList<Integer>();
+            for (int i = 0; i < POT_QUESTS.length; i++) ks.add(i);
+            java.util.Collections.shuffle(ks, new SecureRandom());
+            for (int i = 0; i < n; i++) p.getJSONArray("q").put(potQuest(c, h, id, ks.get(i), rar, i));
+        }
+        for (int i = 0; i < n; i++) p.getJSONArray("open").put(false);
+        all.put(id, p);
+        return p;
+    }
+    static JSONObject potQuest(Context c, JSONObject h, String id, int kind, int rar, int i) throws JSONException {
+        String[] q = POT_QUESTS[kind];
+        long need = Math.round(Long.parseLong(q[2]) * potScale(rar) * (1 + i * .5)); // later potentials ask for more
+        return new JSONObject().put("k", q[0]).put("need", need).put("base", potMeasure(c, h, q[0], id));
+    }
+
+    /** A god weapon's growth stage, 0 to 10: battles won with it, bosses, dungeons, and every 1,000 steps you walk. */
+    static int godStage(Context c, JSONObject p) {
+        double g = p.optDouble("gxp"); // steps are folded into gxp by potState
+        int st = 0;
+        for (int i = 0; i < GOD_STEPS.length; i++) if (g >= GOD_STEPS[i]) st = i;
+        return st;
+    }
+
+    /** Every Unique, Legendary, Mythical and god item you own: its quests and effects. Finished quests open their potential here. */
+    static JSONObject potState(Context c, JSONObject h) throws JSONException {
+        JSONObject shop = catalog().getJSONObject("shop"), out = new JSONObject();
+        JSONArray owned = h.getJSONArray("owned");
+        boolean changed = false;
+        for (int j = 0; j < owned.length(); j++) {
+            String id = owned.getString(j);
+            JSONObject it = shop.optJSONObject(id);
+            if (it == null || it.optInt("rar") < 3) continue;
+            if (!h.has("pot") || !h.getJSONObject("pot").has(id)) changed = true;
+            JSONObject p = potOf(c, h, id, it);
+            int rar = it.optInt("rar"), n = potCount(rar);
+            JSONArray open = p.getJSONArray("open"), q = p.optJSONArray("q"), list = new JSONArray();
+            if (rar >= 6) { long st = Steps.total(c), k = (st - p.optLong("sbase")) / 1000; if (k > 0) { p.put("gxp", p.optDouble("gxp") + k).put("sbase", p.optLong("sbase") + k * 1000); changed = true; } }
+            int stage = rar >= 6 ? godStage(c, p) : 0;
+            for (int i = 0; i < n; i++) {
+                JSONObject row = new JSONObject();
+                if (rar >= 6) { // god weapons: potentials open at stages 3, 6 and 9
+                    int at = 3 * (i + 1);
+                    if (stage >= at && !open.optBoolean(i)) { open.put(i, true); changed = true; }
+                    row.put("t", "Grows to stage " + at).put("n", Math.min(stage, at)).put("need", at);
+                } else {
+                    JSONObject qq = q.getJSONObject(i);
+                    long done = Math.max(0, potMeasure(c, h, qq.getString("k"), id) - qq.optLong("base"));
+                    if (done >= qq.getLong("need") && !open.optBoolean(i)) { open.put(i, true); changed = true; }
+                    String t = "?";
+                    for (String[] pq : POT_QUESTS) if (pq[0].equals(qq.getString("k"))) t = String.format(java.util.Locale.US, pq[1], String.format(java.util.Locale.US, "%,d", qq.getLong("need")));
+                    row.put("t", t).put("n", Math.min(done, qq.getLong("need"))).put("need", qq.getLong("need"));
+                }
+                boolean op = open.optBoolean(i), hidden = rar >= 5 && !op && !p.optBoolean("seen");
+                row.put("open", op);
+                if (!hidden) row.put("e", potEffect(id, i, it));
+                list.put(row);
+            }
+            JSONObject o = new JSONObject().put("rar", rar).put("list", list).put("ref", refineOf(h, id)).put("smith", p.optBoolean("smith")).put("seen", p.optBoolean("seen"));
+            if (rar >= 6) o.put("stage", stage).put("gxp", (long) p.optDouble("gxp"))
+                    .put("next", stage >= 10 ? 0 : GOD_STEPS[stage + 1]).put("atk", godAtk(it, stage));
+            out.put(id, o);
+        }
+        // refined gear below Unique shows its level too
+        JSONObject ref = h.optJSONObject("ref");
+        if (ref != null) for (Iterator<String> k = ref.keys(); k.hasNext(); ) { String id = k.next(); if (!out.has(id)) out.put(id, new JSONObject().put("rar", shop.has(id) ? shop.getJSONObject(id).optInt("rar") : 0).put("ref", ref.optInt(id)).put("list", new JSONArray())); }
+        if (changed) save(c, h);
+        return out;
+    }
+    static int godAtk(JSONObject it, int stage) { return it.optInt("atk") + stage * 5 + (stage >= 10 ? 10 : 0); }
+    static int refineOf(JSONObject h, String id) { JSONObject r = h.optJSONObject("ref"); return r == null ? 0 : r.optInt(id); }
+
+    /** The open potentials of what you have equipped, for battle. */
+    static JSONArray potActive(JSONObject h) throws JSONException {
+        JSONArray out = new JSONArray();
+        JSONObject all = h.optJSONObject("pot"), shop = catalog().getJSONObject("shop");
+        if (all == null) all = new JSONObject();
+        for (String slot : new String[]{"weapon", "armor"}) {
+            String id = h.optString(slot);
+            JSONObject p = all.optJSONObject(id), it = shop.optJSONObject(id);
+            JSONArray gfx = it == null ? null : it.optJSONArray("fx");
+            if (gfx != null) for (int i = 0; i < gfx.length(); i++) out.put(new JSONObject(gfx.getJSONObject(i).toString()).put("from", it.getString("name")));
+            if (p == null || it == null) continue;
+            JSONArray open = p.getJSONArray("open");
+            for (int i = 0; i < open.length(); i++) if (open.optBoolean(i)) out.put(potEffect(id, i, it).put("from", it.getString("name")));
+        }
+        return out;
+    }
+    static double potSum(JSONObject h, String kind) throws JSONException {
+        JSONArray a = potActive(h); double v = 0;
+        for (int i = 0; i < a.length(); i++) if (a.getJSONObject(i).getString("k").equals(kind)) v += a.getJSONObject(i).getDouble("v");
+        return v;
+    }
+
+    /** Potential, refining and Blacksmith actions. */
+    static JSONObject potAction(Context c, JSONObject h, String action, JSONObject a) throws JSONException {
+        String id = a.optString("id");
+        JSONObject shop = catalog().getJSONObject("shop"), it = shop.optJSONObject(id), items = h.getJSONObject("items");
+        boolean smith = h.optString("job").equals("smith"), legend = "legendsmith".equals(h.optString("cls"));
+        if (action.equals("forgeseal")) { // a Blacksmith forges one Smith's Seal a day; a Legendary Blacksmith adds an Appraisal Seal
+            if (!smith) return err("Only a Blacksmith can forge seals");
+            if (level(h.optInt("xp")) < 5) return err("Reach level 5 to forge seals");
+            if (day().equals(h.optString("sealDay"))) return err("You forged today. Come back tomorrow");
+            if (items.optInt("m_ore") < 2) return err("You need 2 Iron Ore");
+            items.put("m_ore", items.optInt("m_ore") - 2).put("i_smithseal", items.optInt("i_smithseal") + 1);
+            if (legend) items.put("i_appseal", items.optInt("i_appseal") + 1);
+            h.put("sealDay", day());
+            save(c, h);
+            return state(c).put("forged", legend ? "Smith's Seal and Appraisal Seal" : "Smith's Seal");
+        }
+        if (it == null || !has(h.getJSONArray("owned"), id) || !it.getString("kind").matches("weapon|armor")) return err("You do not have that");
+        if (action.equals("refine")) { // +1 to +10: stronger each time, harder each time; Blacksmiths succeed more often
+            JSONObject ref = h.optJSONObject("ref");
+            if (ref == null) h.put("ref", ref = new JSONObject());
+            int lv = ref.optInt(id), rar = Math.min(5, it.optInt("rar"));
+            if (lv >= 10) return err("It is already +10");
+            int cost = 40 * (lv + 1) * (rar + 1), ore = 1 + lv / 2;
+            if (items.optInt("m_ore") < ore) return err("You need " + ore + " Iron Ore");
+            if (!Wallet.spend(c, cost, "Refining")) return err("You need " + cost + " coins");
+            items.put("m_ore", items.optInt("m_ore") - ore);
+            double chance = Math.max(.15, .95 - lv * .08) + (smith ? .2 : 0) + (legend ? .1 : 0);
+            boolean ok = new SecureRandom().nextDouble() < Math.min(.98, chance);
+            if (ok) ref.put(id, lv + 1);
+            save(c, h);
+            return state(c).put("refined", ok).put("level", ok ? lv + 1 : lv);
+        }
+        if (it.optInt("rar") < 3) return err("Only Unique, Legendary and Mythical gear has potential");
+        JSONObject p = potOf(c, h, id, it);
+        int i = a.optInt("i"), n = potCount(it.optInt("rar"));
+        JSONArray open = p.getJSONArray("open");
+        if (action.equals("appraise")) { // Mythical potentials are a surprise unless a Legendary Blacksmith (or an Appraisal Seal) reveals them
+            if (it.optInt("rar") < 5) return err("Only Mythical gear hides its potential");
+            if (p.optBoolean("seen")) return err("Already appraised");
+            if (!legend) { if (items.optInt("i_appseal") <= 0) return err("Only a Legendary Blacksmith or an Appraisal Seal can appraise"); items.put("i_appseal", items.optInt("i_appseal") - 1); }
+            p.put("seen", true); save(c, h);
+            return state(c).put("appraised", true);
+        }
+        if (i < 0 || i >= n) return err("?");
+        if (open.optBoolean(i)) return err("That potential is already open");
+        if (action.equals("potsmith")) { // a Blacksmith opens one potential of each of their own items at once
+            if (!smith) return err("Only a Blacksmith can do that");
+            if (p.optBoolean("smith")) return err("You already opened one potential of this item");
+            if (it.optInt("rar") >= 6) return err("A god weapon only grows by itself");
+            open.put(i, true); p.put("smith", true); save(c, h);
+            return state(c).put("opened", true);
+        }
+        if (action.equals("potseal")) { // a Smith's Seal from any Blacksmith opens one potential
+            if (it.optInt("rar") >= 6) return err("A god weapon only grows by itself");
+            if (items.optInt("i_smithseal") <= 0) return err("You need a Smith's Seal. Blacksmiths forge them");
+            items.put("i_smithseal", items.optInt("i_smithseal") - 1);
+            open.put(i, true); save(c, h);
+            return state(c).put("opened", true);
+        }
+        if (action.equals("potreroll")) { // the Quest Change Stone: a different quest, counted from now
+            if (it.optInt("rar") >= 6) return err("A god weapon has no quests");
+            if (items.optInt("i_qstone") <= 0) return err("You need a Quest Change Stone");
+            JSONArray q = p.getJSONArray("q");
+            String now = q.getJSONObject(i).getString("k");
+            java.util.List<Integer> ks = new java.util.ArrayList<Integer>();
+            for (int k = 0; k < POT_QUESTS.length; k++) {
+                boolean used = false;
+                for (int m = 0; m < q.length(); m++) if (q.getJSONObject(m).getString("k").equals(POT_QUESTS[k][0])) used = true;
+                if (!used && !POT_QUESTS[k][0].equals(now)) ks.add(k);
+            }
+            if (ks.isEmpty()) return err("No other quest to change to");
+            items.put("i_qstone", items.optInt("i_qstone") - 1);
+            q.put(i, potQuest(c, h, id, ks.get(new SecureRandom().nextInt(ks.size())), it.optInt("rar"), i));
+            save(c, h);
+            return state(c).put("rerolled", true);
+        }
+        return err("?");
+    }
+
+    // ---------- the seven god weapons: one per continent, in hidden rooms of dungeons ----------
+    static String continent(double lat, double lon) {
+        if (lat < -60) return "antarctica";
+        if (lat > 7 && lat < 84 && lon > -170 && lon < -50) return lat < 15 && lon > -90 ? "samerica" : "namerica";
+        if (lat <= 15 && lat > -57 && lon > -92 && lon < -32) return "samerica";
+        if (lat > 35 && lat < 72 && lon > -25 && lon < 45) return "europe";
+        if (lat > -36 && lat <= 37 && lon > -20 && lon < 52) return lat > 30 && lon > 34 ? "asia" : "africa";
+        if (lat < -10 && lat > -50 && lon > 110 && lon < 180) return "oceania";
+        if (lat < 0 && lat > -12 && lon > 130 && lon < 180) return "oceania"; // the islands north of Australia
+        if (lon >= 25 || lon <= -168) return lat < 0 && lon > 140 ? "oceania" : "asia";
+        return "europe";
+    }
+    /** Each god weapon's trial: where, which dungeon, and when it lets the worthy in. */
+    static final String[][] GODS = {
+            {"g_kusanagi", "asia", "ruins", "night"}, {"g_mjolnir", "europe", "crypt", "fullmoon"}, {"g_rastaff", "africa", "cave", "noon"},
+            {"g_thunderbird", "namerica", "cave", "weekend"}, {"g_tumi", "samerica", "ruins", "dawn"}, {"g_trident", "oceania", "sea", "steps"},
+            {"g_aurora", "antarctica", "cave", "spirit"}};
+    static final int GOD_LEVEL = 18;
+    static boolean godWhen(Context c, String cond, boolean spirit) {
+        Calendar k = Calendar.getInstance();
+        int hr = k.get(Calendar.HOUR_OF_DAY), dow = k.get(Calendar.DAY_OF_WEEK);
+        switch (cond) {
+            case "night": return hr >= 19 || hr < 5;
+            case "noon": return hr >= 11 && hr < 14;
+            case "dawn": return hr >= 5 && hr < 8;
+            case "weekend": return dow == Calendar.SATURDAY || dow == Calendar.SUNDAY;
+            case "steps": return Steps.today(c) >= 8000;
+            case "spirit": return spirit;
+            default: { // within about two days of a full moon
+                double days = (System.currentTimeMillis() / 86400000.0 - 10962.6) % 29.530588; // days since a known new moon (2000-01-06)
+                if (days < 0) days += 29.530588;
+                return Math.abs(days - 14.77) < 2.2;
+            }
+        }
+    }
+    /** The god weapon whose hidden room this dungeon has, if you are worthy right now; else "". */
+    static String godFor(Context c, JSONObject h, String theme, double lat, double lon, boolean spirit) throws JSONException {
+        if (level(h.optInt("xp")) < GOD_LEVEL) return "";
+        String ct = continent(lat, lon);
+        for (String[] g : GODS) {
+            if (!g[1].equals(ct) || !g[2].equals(theme) || has(h.getJSONArray("owned"), g[0])) continue;
+            if (godWhen(c, g[3], spirit)) return g[0];
+        }
+        return "";
+    }
+    /** Tavern talk: rough clues about the god weapons you do not have yet, a few new ones each week. */
+    static final String[][] RUMORS = {
+            {"A monk swore a blade that cuts the wind sleeps in the east, where the sun rises over old temples.", "They say the heavenly blade shows its room only after the sun goes down.", "Old stones, they say. Ruins, not caves. And only for the seasoned: level 18 or more."},
+            {"A sailor from the north talks of a hammer that calls the storm, deep under a crypt of the old kingdoms.", "The storm hammer wakes only when the moon is round and full.", "Bones and candles guard it. A crypt, in the old lands west of the Urals."},
+            {"Traders from the south speak of a staff that holds the sun itself, in a cave beneath the great desert lands.", "When the sun stands highest, around noon, the sun staff's door opens.", "A cave in the old continent of the south. Bring your strongest friends' spirits."},
+            {"Hunters of the far west whisper about a bow made from a thunderbird's feather, in a cave of the northern new world.", "The thunderbird rests on weekends, they say. That is when its room can be found.", "Not ruins, not the sea: a cave, somewhere between the two great oceans, in the north."},
+            {"Mountain folk of the south tell of a golden blade of the sun, kept in ruins high above the clouds.", "The golden blade greets only those who come at dawn.", "Ruins of a sun empire, in the southern half of the new world."},
+            {"Island elders sing of a trident that holds the endless deep, in a grotto by the southern seas.", "The deep only opens to those who walked far that day: eight thousand steps, they say.", "A sea dungeon in the lands of the southern islands."},
+            {"An old explorer raves about fists of frozen light at the bottom of the world, where no living traveler can go.", "Only a spirit can walk the ice at the end of the world.", "A cave of ice in the far south. Send your spirit, and bring a Dungeon Key."}};
+    static JSONArray rumors(JSONObject h) throws JSONException {
+        JSONArray out = new JSONArray();
+        int wk = Math.abs(week().hashCode());
+        for (int i = 0; i < GODS.length; i++) {
+            if (has(h.getJSONArray("owned"), GODS[i][0])) continue;
+            if ((wk + i) % 3 == 2) continue; // not every legend is told every week
+            out.put(RUMORS[i][(wk / 3 + i) % 3]);
+        }
+        return out;
+    }
+
+    /** A weapon's or armor's stat for you: a god weapon's grows with it, and each refine level adds 6%. */
+    static int gearStat(JSONObject h, String slot, JSONObject it, String stat) throws JSONException {
+        if (it == null) return 0;
+        String id = h.optString(slot);
+        int v = it.optInt(stat);
+        if (it.optInt("rar") >= 6 && stat.equals("atk")) { JSONObject p = h.optJSONObject("pot") == null ? null : h.getJSONObject("pot").optJSONObject(id); v = godAtk(it, p == null ? 0 : godStage(null, p) ); }
+        return (int) Math.round(v * (1 + .06 * refineOf(h, id)));
+    }
+
+    // ---------- v0.17: generated gear. Every drop can be a new weapon or armor: a maker, a base, rolled stats and random special effects ----------
+    /* Like the guns of Borderlands: thousands of combinations. A generated item lives in the hero (h.gen) under its own id and is added to the
+       catalog's shop when the hero loads, so everything that knows catalog items knows it too. */
+    static final String[][] MAKERS = { // name, what it is known for (the effect it likes), the stat it favors
+            {"Ironclad", "guard", "def"}, {"Emberforge", "st:burn", "atk"}, {"Gale & Sons", "stat:spd", "spd"}, {"Nightshade", "drain", "atk"},
+            {"Royal Arms", "gold", "atk"}, {"Starfall Works", "elem:light", "mag"}, {"Frostfang", "st:freeze", "atk"}, {"Stormcall", "elem:thunder", "mag"},
+            {"Lucky Seven", "crit", "atk"}, {"Old Sage", "xp", "mag"}, {"Venomkiss", "st:poison", "atk"}, {"Brightheart", "regen", "def"}};
+    static final String[][] BASES = {
+            {"sword", "Blade", "Saber", "Longsword", "Katana", "Falchion", "Broadsword"}, {"axe", "Cleaver", "Hatchet", "Greataxe", "War Axe", "Splitter"},
+            {"spear", "Pike", "Halberd", "Lance", "Glaive", "Partisan"}, {"dagger", "Dirk", "Stiletto", "Kris", "Kunai", "Shiv"},
+            {"bow", "Longbow", "Recurve", "Shortbow", "Warbow", "Hornbow"}, {"staff", "Rod", "Staff", "Scepter", "Wand", "Crook"},
+            {"gun", "Pistol", "Rifle", "Blunderbuss", "Revolver", "Carbine", "Hand Cannon"}, {"whip", "Lash", "Scourge", "Bullwhip", "Chain"},
+            {"fist", "Knuckles", "Gauntlets", "Claws", "Cestus"}};
+    static final String[] ARMORS = {"Mail", "Plate", "Robe", "Coat", "Vest", "Brigandine", "Cuirass", "Mantle"};
+    static final String[] LOOKS = {"sword:w_isword", "axe:w_baxe", "spear:w_ispear", "dagger:w_sdagger", "bow:w_lbow", "staff:w_cstaff", "gun:w_musket", "whip:w_chainwhip", "fist:w_knuckle"};
+    static final java.util.Map<String, String> FX_PREFIX = new java.util.HashMap<String, String>(), FX_SUFFIX = new java.util.HashMap<String, String>();
+    static {
+        String[][] p = {{"elem:fire", "Blazing", "of Embers"}, {"elem:ice", "Frozen", "of Winter"}, {"elem:thunder", "Crackling", "of Storms"}, {"elem:wind", "Howling", "of the Gale"},
+                {"elem:light", "Radiant", "of Dawn"}, {"elem:dark", "Shadow", "of the Void"}, {"drain", "Vampiric", "of Hunger"}, {"stat:atk", "Brutal", "of Might"},
+                {"stat:mag", "Arcane", "of the Sage"}, {"stat:spd", "Swift", "of the Fox"}, {"stat:def", "Sturdy", "of the Turtle"}, {"stat:mdef", "Warded", "of the Owl"},
+                {"stat:hp", "Hale", "of the Bear"}, {"bp", "Eager", "of Momentum"}, {"gold", "Gilded", "of Fortune"}, {"xp", "Wise", "of Lessons"},
+                {"st:burn", "Searing", "of Cinders"}, {"st:poison", "Toxic", "of Venom"}, {"st:stun", "Thundering", "of the Hammer"}, {"st:freeze", "Glacial", "of Frost"},
+                {"regen", "Living", "of Renewal"}, {"crit", "Keen", "of the Hawk"}, {"guard", "Bulwark", "of Shelter"}};
+        for (String[] x : p) { FX_PREFIX.put(x[0], x[1]); FX_SUFFIX.put(x[0], x[2]); }
+    }
+    static final double[] GEN_RAR_MULT = {1, 1.1, 1.22, 1.35, 1.5, 1.7};
+
+    /** A new random weapon or armor of a rarity, at about your level. */
+    static JSONObject genGear(JSONObject h, int rar, Random r, String prefer) throws JSONException {
+        int lv = level(h.optInt("xp"));
+        boolean armor = prefer.equals("armor") || (prefer.isEmpty() && r.nextInt(100) < 30);
+        String[] mk = MAKERS[r.nextInt(MAKERS.length)];
+        JSONObject it = new JSONObject().put("price", 0).put("rar", rar).put("cat", "gear").put("gen", true).put("maker", mk[0]).put("lv", lv);
+        double k = GEN_RAR_MULT[Math.min(5, rar)] * (0.85 + r.nextDouble() * 0.3);
+        String baseName;
+        if (armor) {
+            baseName = ARMORS[r.nextInt(ARMORS.length)];
+            boolean robe = baseName.matches("Robe|Mantle|Coat");
+            int d = (int) Math.round((2 + lv * .9) * k), m = (int) Math.round((1.5 + lv * .7) * k);
+            it.put("kind", "armor").put("def", robe ? m : d).put("mdef", robe ? (int) (d * 1.3) : m).put("look", robe ? "a_robe" : "a_chain");
+        } else {
+            String[] b = BASES[r.nextInt(BASES.length)];
+            JSONArray arms = catalog().getJSONObject("jobs").getJSONObject(h.optString("job", "warrior")).optJSONArray("arms");
+            if (arms != null && r.nextInt(100) < 60) { String want = arms.optString(r.nextInt(arms.length())); for (String[] bb : BASES) if (bb[0].equals(want)) b = bb; } // usually something you can use
+            baseName = b[1 + r.nextInt(b.length - 1)];
+            String type = b[0];
+            it.put("kind", "weapon").put("type", type).put("atk", (int) Math.round((4 + lv * 1.4) * k * (type.equals("staff") ? .45 : 1)));
+            if (type.equals("staff")) it.put("mag", (int) Math.round((3 + lv * 1.2) * k));
+            for (String l : LOOKS) if (l.startsWith(type + ":")) it.put("look", l.substring(type.length() + 1));
+        }
+        // special effects: none on Normal, then more with each rarity; the maker's favorite comes up more often
+        int n = new int[]{0, 1, 2, 2, 3, 4}[Math.min(5, rar)];
+        JSONArray fx = new JSONArray();
+        java.util.Set<String> used = new java.util.HashSet<String>();
+        String[] pool = armor ? new String[]{"stat:def", "stat:mdef", "stat:hp", "stat:spd", "regen", "gold", "xp", "bp", "guard"}
+                : new String[]{"elem:fire", "elem:ice", "elem:thunder", "elem:wind", "elem:light", "elem:dark", "drain", "stat:atk", "stat:mag", "stat:spd", "bp", "gold", "xp",
+                "st:burn", "st:poison", "st:stun", "st:freeze", "regen", "crit"};
+        for (int i = 0; i < n; i++) {
+            String key = i == 0 && r.nextInt(100) < 45 && java.util.Arrays.asList(pool).contains(mk[1]) ? mk[1] : pool[r.nextInt(pool.length)];
+            if (key.startsWith("elem:")) { boolean hasEl = false; for (String u : used) hasEl |= u.startsWith("elem:"); if (hasEl) { i--; continue; } }
+            if (!used.add(key)) { i--; continue; }
+            fx.put(genFx(key, rar, r));
+        }
+        it.put("fx", fx);
+        for (int i = 0; i < fx.length(); i++) if (fx.getJSONObject(i).getString("k").equals("elem")) it.put("elem", fx.getJSONObject(i).getString("el"));
+        // the name: [prefix from the first effect] [base] [suffix from the second], made by the maker
+        String pre = fx.length() > 0 ? FX_PREFIX.get(fxKey(fx.getJSONObject(0))) : null, suf = fx.length() > 1 ? FX_SUFFIX.get(fxKey(fx.getJSONObject(1))) : null;
+        it.put("name", (pre != null ? pre + " " : mk[0].split(" ")[0] + " ") + baseName + (suf != null ? " " + suf : ""));
+        String id = "x" + Long.toString(Math.abs(r.nextLong()), 36).substring(0, 8);
+        JSONObject gen = h.optJSONObject("gen");
+        if (gen == null) h.put("gen", gen = new JSONObject());
+        gen.put(id, it);
+        catalog().getJSONObject("shop").put(id, it);
+        return it.put("id", id);
+    }
+    static String fxKey(JSONObject e) throws JSONException {
+        String k = e.getString("k");
+        return k.equals("elem") ? "elem:" + e.getString("el") : k.matches("stat|st") ? k + ":" + e.getString("s") : k;
+    }
+    static JSONObject genFx(String key, int rar, Random r) throws JSONException {
+        double g = (1 + rar * .12) * (0.8 + r.nextDouble() * 0.4);
+        String[] p = key.split(":");
+        JSONObject e = new JSONObject().put("k", p[0]);
+        switch (p[0]) {
+            case "elem": e.put("el", p[1]).put("v", .2 * g); break;
+            case "drain": e.put("v", .06 * g); break;
+            case "stat": e.put("s", p[1]).put("v", .08 * g); break;
+            case "bp": e.put("v", 1); break;
+            case "gold": e.put("v", .15 * g); break;
+            case "xp": e.put("v", .12 * g); break;
+            case "st": e.put("s", p[1]).put("v", .08 * g); break;
+            case "regen": e.put("v", .03 * g); break;
+            case "crit": e.put("v", .08 * g); break;
+            default: e.put("v", .07 * g);
+        }
+        e.put("v", Math.round(e.getDouble("v") * 100) / 100.0);
+        return e;
+    }
+    /** Puts the hero's generated gear in the catalog, so it is known like any other item. */
+    static void genLoad(JSONObject h) throws JSONException {
+        JSONObject gen = h.optJSONObject("gen");
+        if (gen == null) return;
+        JSONObject shop = catalog().getJSONObject("shop");
+        for (Iterator<String> k = gen.keys(); k.hasNext(); ) { String id = k.next(); if (!shop.has(id)) shop.put(id, gen.getJSONObject(id)); }
+    }
+    /** Breaks gear you do not need into Iron Ore and coins. Generated gear is gone for good. */
+    static JSONObject scrap(Context c, JSONObject h, String id) throws JSONException {
+        JSONObject it = catalog().getJSONObject("shop").optJSONObject(id);
+        if (it == null || !has(h.getJSONArray("owned"), id) || !it.getString("kind").matches("weapon|armor")) return err("You do not have that");
+        if (id.equals(h.optString("weapon")) || id.equals(h.optString("armor"))) return err("Unequip it first");
+        if (it.optInt("rar") >= 6) return err("A god weapon cannot be broken");
+        if (it.optInt("price") == 0 && !it.optBoolean("gen") && it.optInt("rar") == 0) return err("Keep your starting gear");
+        int rar = it.optInt("rar"), ore = 1 + rar, coins = 10 + rar * rar * 15 + refineOf(h, id) * 10;
+        removeOne(h.getJSONArray("owned"), id);
+        if (h.optJSONObject("pot") != null) h.getJSONObject("pot").remove(id);
+        if (h.optJSONObject("ref") != null) h.getJSONObject("ref").remove(id);
+        if (it.optBoolean("gen") && h.optJSONObject("gen") != null) h.getJSONObject("gen").remove(id);
+        h.getJSONObject("items").put("m_ore", h.getJSONObject("items").optInt("m_ore") + ore);
+        save(c, h);
+        Wallet.add(c, coins, "Scrapped " + it.getString("name"));
+        return state(c).put("scrapped", new JSONObject().put("ore", ore).put("coins", coins));
     }
 
     /** A node of a job's skill tree. */
@@ -1782,7 +2301,35 @@ final class Hero {
                     .put("look", new JSONObject().put("skin", Integer.parseInt(lk[0])).put("hair", Integer.parseInt(lk[1])).put("hc", Integer.parseInt(lk[2])).put("oc", Integer.parseInt(lk[3])))
                     .put("mission", r[5]).put("n", Math.min(n, Long.parseLong(r[7]))).put("need", Integer.parseInt(r[7])).put("joined", party != null && has(party, r[0])));
         }
+        // soul champions: every Legendary, Mythical and god weapon holds one. Open all its potentials and it joins you
+        JSONObject shop = catalog().getJSONObject("shop"), pots = h.optJSONObject("pot");
+        JSONArray owned = h.getJSONArray("owned");
+        for (int j = 0; j < owned.length(); j++) {
+            String wid = owned.getString(j);
+            JSONObject it = shop.optJSONObject(wid);
+            if (it == null || !it.getString("kind").equals("weapon") || it.optInt("rar") < 4) continue;
+            JSONObject pp = pots == null ? null : pots.optJSONObject(wid);
+            int need = potCount(it.optInt("rar")), opened = 0;
+            if (pp != null) for (int i = 0; i < pp.getJSONArray("open").length(); i++) if (pp.getJSONArray("open").optBoolean(i)) opened++;
+            String type = it.getString("type"), sid = "soul_" + wid;
+            String job = type.equals("dagger") ? "thief" : type.equals("bow") ? "archer" : type.equals("staff") ? "mage" : type.equals("gun") ? "gunner" : type.equals("whip") ? "tamer" : type.equals("fist") ? "smith" : "warrior";
+            int hs = Math.abs(wid.hashCode());
+            out.put(sid, new JSONObject().put("id", sid).put("name", soulName(wid, it)).put("job", job).put("wtype", type).put("soul", wid).put("welem", it.optString("elem"))
+                    .put("look", new JSONObject().put("skin", hs % 4).put("hair", hs / 4 % 6).put("hc", hs / 24 % 9).put("oc", hs / 216 % 9))
+                    .put("mission", "Open every potential of the " + it.getString("name")).put("n", opened).put("need", need).put("joined", party != null && has(party, sid)));
+        }
         return out;
+    }
+    static String soulName(String wid, JSONObject it) throws JSONException {
+        switch (wid) {
+            case "g_kusanagi": return "Susa, Soul of the Heavens"; case "g_mjolnir": return "Thora, Soul of Storms"; case "g_rastaff": return "Amun, Soul of the Sun";
+            case "g_thunderbird": return "Wakinyan, Soul of the Sky"; case "g_tumi": return "Inti, Soul of Gold"; case "g_trident": return "Moana, Soul of the Deep";
+            case "g_aurora": return "Aurora, Soul of the Ice";
+            case "w_gungnir": return "Odric, Soul of Gungnir"; case "w_masamune": return "Masa, Soul of the Blade"; case "w_moonbow": return "Selene, Soul of the Moon";
+            case "w_archstaff": return "Merrin, Soul of the Archmage"; case "w_railgun": return "Volta, Soul of the Rail"; case "w_dragonlash": return "Drakka, Soul of the Dragon";
+            case "w_excal": return "Arthur, Soul of Excalibur"; case "w_yggdrasil": return "Yggra, Soul of the World Tree"; case "w_ragnarok": return "Surt, Soul of Ragnarok";
+            default: return "Soul of the " + it.getString("name");
+        }
     }
 
     /** An adventurer's battle stats: their job at your level, with a fitting weapon. */

@@ -425,13 +425,14 @@ body{flex-direction:row-reverse}
 <div id="map"><div id="fx"></div><div id="edge" hidden><svg width="56" height="56" viewBox="0 0 56 56"><path id="edgearrow" d="M28 4l10 14H18z"/></svg><b></b></div></div>
 
 <button id="advfab" aria-label="Adventure: explore on the map" data-ico="sword2"><span class="badge" hidden></span></button>
-<div id="advside"><button id="advpal" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span><span class="chatdot" hidden></span></button><button id="advset" aria-label="Settings" data-ico="gear"></button></div>
+<div id="advside"><button id="advq" aria-label="Quests" data-ico="scroll"><span class="badge" hidden></span></button><button id="advpal" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span><span class="chatdot" hidden></span></button><button id="advset" aria-label="Settings" data-ico="gear"></button></div>
 <div id="top">
   <form id="bar">
     <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Where do you get off?" aria-label="Search for your stop">
     <button type="button" class="ic" id="clear" aria-label="Clear" hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <button type="submit" class="ic" aria-label="Search"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button type="button" class="ic" id="gamebtn" aria-label="Adventure" data-ico="sword2"><span class="badge" hidden></span></button>
+    <button type="button" class="ic" id="qbtn" aria-label="Quests" data-ico="scroll"><span class="badge" hidden></span></button>
     <button type="button" class="ic" id="palbtn" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span><span class="chatdot" hidden></span></button>
     <button type="button" class="ic" id="gear" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
   </form>
@@ -535,6 +536,7 @@ body{flex-direction:row-reverse}
 <div id="tripbar" hidden>
   <button id="tbset" aria-label="Settings" data-ico="gear"></button>
   <button id="tbgame" aria-label="Adventure" data-ico="sword2"><span class="badge" hidden></span></button>
+  <button id="tbquest" aria-label="Quests" data-ico="scroll"><span class="badge" hidden></span></button>
   <button id="tbpal" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span><span class="chatdot" hidden></span></button>
   <button id="tbshop" aria-label="Coins and shop" data-ico="coin"></button>
   <button id="tbfull" aria-label="Full screen" data-ico="full"></button>
@@ -544,7 +546,7 @@ body{flex-direction:row-reverse}
 <div id="spiritbar" hidden><span id="spirittext"></span><button id="spiritback">Return</button></div>
 <div id="picking" hidden><span>Tap the map where the quest is</span><button id="pickno">Cancel</button></div>
 <div id="friends" hidden>
-  <header><button class="ic" id="frshut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Quests &amp; friends</h1></header>
+  <header><button class="ic" id="frshut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="frtitle">Friends</h1></header>
   <div id="frbody"></div>
   <details class="own" id="own">
     <summary>Private server</summary>
@@ -1562,12 +1564,24 @@ App.friendsDone = function (id, r) {
   if (r && r.error && !quiet) toast({denied: "The friends server said no. Its rules may not be set up yet.", offline: "No internet. Try again in a moment."}[r.error] || r.error);
   if (then) then(r || {});
 };
-App.openFriends = function (tab) { if (typeof tab === "string") qbTab = tab; questsLoad(); $("friends").hidden = false; frDraw(); friends("state"); };
+App.openFriends = function (tab) {
+  if (typeof tab === "string" && tab !== "friends") return App.openQuests(tab);
+  frMode = "friends"; qbTab = "friends"; $("frtitle").textContent = "Friends";
+  $("friends").hidden = false; frDraw(); friends("state");
+};
+/** Daily, weekly and monthly quests: their own screen, apart from friends. */
+App.openQuests = function (tab) {
+  frMode = "quests"; qbTab = typeof tab === "string" && tab !== "friends" ? tab : (read("qbTab", "daily") === "friends" ? "daily" : read("qbTab", "daily"));
+  $("frtitle").textContent = "Quests";
+  questsLoad(); $("friends").hidden = false; frDraw();
+};
+var frMode = "friends";
 function frBadge() {
   var n = (FR.requests || []).length + (FR.quests || []).filter(function (q) { return q.status === "open"; }).length
-    + (FR.given || []).filter(function (g) { return g.status === "claimed"; }).length
-    + ["daily", "weekly", "monthly"].reduce(function (n, k) { return n + ((window.QB && QB[k]) || []).filter(function (q) { return q.s === "new"; }).length; }, 0);
+    + (FR.given || []).filter(function (g) { return g.status === "claimed"; }).length;
+  var nq = ["daily", "weekly", "monthly"].reduce(function (n, k) { return n + ((window.QB && QB[k]) || []).filter(function (q) { return q.s === "new"; }).length; }, 0);
   document.querySelectorAll("#palbtn .badge, #tbpal .badge, #advpal .badge").forEach(function (b) { b.hidden = !n; b.textContent = n; });
+  document.querySelectorAll("#qbtn .badge, #tbquest .badge, #advq .badge").forEach(function (b) { b.hidden = !nq; b.textContent = nq > 9 ? "9+" : nq; });
 }
 function ago(t) {
   if (!t) return "";
@@ -1777,7 +1791,8 @@ $("qgive").onclick = function () {
 };
 $("qshut").onclick = App.back;
 $("frshut").onclick = App.back;
-$("palbtn").onclick = $("tbpal").onclick = $("advpal").onclick = App.openFriends;
+$("palbtn").onclick = $("tbpal").onclick = $("advpal").onclick = function () { App.openFriends(); };
+$("qbtn").onclick = $("tbquest").onclick = $("advq").onclick = function () { App.openQuests(); };
 $("ownsave").onclick = function () {
   friends("server", {key: $("ownkey").value, db: $("owndb").value}, function (r) { if (!r.error) toast("Now using your group's server"); });
 };
@@ -1874,9 +1889,10 @@ function left(t) {
   return h < 1 ? "less than an hour left" : h < 48 ? Math.floor(h) + " h left" : Math.floor(h / 24) + " days left";
 }
 function boardTabs(b) {
+  if (frMode === "friends") return; // friends have their own screen; the tabs are for quests
   var tabs = el("div", "tabs");
   tabs.id = "qtabs";
-  [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"], ["friends", "Friends"]].forEach(function (t) {
+  [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]].forEach(function (t) {
     var x = btn(t[1], function () { qbTab = t[0]; write("qbTab", qbTab); $("friends").scrollTop = 0; frDraw(); });
     var fresh = t[0] === "friends" ? (FR.requests || []).length + (FR.quests || []).filter(function (q) { return q.status === "open"; }).length
       + (FR.given || []).filter(function (g) { return g.status === "claimed"; }).length
@@ -1969,13 +1985,15 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
 <script src="dungeon.js"></script>
 <script src="tips.js"></script>
 <script src="chat.js"></script>
+<script src="gear.js"></script>
 <script>
 // the adventure button, with how many encounters are waiting
 function gameBadge() {
   var n = 0;
   // the badge shows how many monsters are near while the adventure is off
-  if (!(window.WD && WD.on) && window.WD && WD.data) n = (WD.data.spawns || []).length;
-  document.querySelectorAll("#gamebtn .badge, #tbgame .badge, #advfab .badge").forEach(function (b) { b.hidden = !n; b.textContent = n; });
+  var o = window.WD && typeof worldOrigin === "function" ? worldOrigin() : null;
+  if (!(window.WD && WD.on) && window.WD && WD.data && o) n = (WD.data.spawns || []).filter(function (x) { return metresApart(o, x) < 300; }).length;
+  document.querySelectorAll("#gamebtn .badge, #tbgame .badge, #advfab .badge").forEach(function (b) { b.hidden = !n || (window.WD && WD.on); b.textContent = n > 9 ? "9+" : n; });
 }
 $("gamebtn").onclick = $("tbgame").onclick = $("advfab").onclick = function () { if (st && st.simple) return; worldToggle(); };
 /** Simple mode: the app goes back to being only a travel alarm. The game is hidden, not deleted. */

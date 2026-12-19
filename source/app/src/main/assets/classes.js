@@ -1,6 +1,6 @@
 "use strict";
 /* v0.15: what makes each of the newer classes fight differently. Loaded after rpg.js, so it wraps the battle there. */
-var SRW_MORE = {archer: 5, vampire: 23, tamer: 12, merchant: 7, apothecary: 14, gunner: 26, business: 9};
+var SRW_MORE = {archer: 5, vampire: 23, tamer: 12, merchant: 7, apothecary: 14, gunner: 26, business: 9, smith: 18};
 Object.assign(SRW_JOB, SRW_MORE);
 Object.assign(ICO, {gun: [478, "#d6dde4"], whip: [45, "#c08a4a"]});
 if (typeof ARM_T !== "undefined") Object.assign(ARM_T, {gun: 478, whip: 45});
@@ -11,7 +11,8 @@ Object.assign(JOB_LIMIT, {
   merchant: {name: "Golden Avalanche", kind: "hit", type: "coin", pow: .8, hits: 6, to: "rnd", steal: 6, fx: "sun"},
   apothecary: {name: "Elixir of Life", kind: "revive", full: true, to: "party", fx: "heal"},
   gunner: {name: "Bullet Hell", kind: "hit", type: "gun", pow: .55, hits: 10, to: "rnd", fx: "xboom"},
-  business: {name: "Hostile Acquisition", kind: "hit", type: "fist", pow: 1.3, to: "all", st: "charm", ch: .4, fx: "magic"}});
+  business: {name: "Hostile Acquisition", kind: "hit", type: "fist", pow: 1.3, to: "all", st: "charm", ch: .4, fx: "magic"},
+  smith: {name: "Forge of Ages", kind: "hit", type: "axe", pow: 2.4, to: "one", brk: 4, fx: "bighit"}});
 function isNight() { var h = new Date().getHours(); return h >= 19 || h < 5; }
 // damage: vampires drain and grow stronger at night but fear light; gunners pierce armor
 var _hurtCls = hurt;

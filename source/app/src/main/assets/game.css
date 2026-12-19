@@ -398,7 +398,7 @@ body #creator>canvas.srw{display:block;margin:6px auto;width:96px;height:120px;b
 #battle.ff .foe .em,#battle.ff #heroes .hs canvas{animation-duration:.8s}
 /* ---------- v0.14: exploring ---------- */
 #gamebtn{display:none}
-#advfab{position:absolute;z-index:1200;right:14px;top:140px;width:60px;height:60px;padding:0;display:grid;place-items:center;
+#advfab{position:absolute;z-index:1200;right:14px;top:158px;width:60px;height:60px;padding:0;display:grid;place-items:center;
   border-style:solid;border-color:transparent;border-width:12px;border-image:url(art/ui/redbtn.png) 8 fill/16px;background:none;image-rendering:pixelated;filter:drop-shadow(0 3px 4px #0007)}
 #advfab canvas.ico{width:26px;height:26px;filter:brightness(2.5)}
 #advfab .badge{position:absolute;top:-14px;right:-14px}
@@ -749,3 +749,21 @@ body #cmds .boost small{flex-basis:100%;text-align:center;font-size:11px;color:v
   body #cmds .boost b{font-size:12px}
   body #cmds{overflow-y:auto;max-height:calc(100vh - 110px)}
 }
+/* ---------- v0.17: gear effects, potential, god weapons ---------- */
+.r6{--rc:#ff4fd8}
+.dexcard .gcard.r6{filter:drop-shadow(0 0 14px #ff4fd8aa)}
+.gearsec{text-align:left;margin:6px 0}
+.gearsec .fxhead{display:block;font-family:KMini,monospace;font-weight:400;color:#7a2620;margin:8px 0 2px}
+.gearsec .fxline{margin:2px 0;font-size:13px;color:#2e5b1f}
+.potrow{border-top:1px dashed #c79a5a;padding:6px 0}
+.potrow .pe{display:block;font-size:13px;color:var(--pa-ink)}
+.potrow.open .pe{color:#2e5b1f;font-weight:700}
+.potrow small{display:block;font-size:12px;color:var(--pa-soft)}
+.potacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+body .dexcard .potacts button{min-height:36px;font-size:12px;padding:0 6px;width:auto;flex:1;margin-top:0}
+.godline,.soulline{font-family:KMini,monospace;font-size:13px;color:#8a1f8a;margin:4px 0}
+.gcard.rumor small{font-style:italic;font-size:14px;color:var(--pa-ink)}
+.dge.secret{filter:brightness(.8) contrast(1.3);animation:dgglow 2s ease-in-out infinite}
+.dge.guardian canvas{transform:scale(1.6);filter:drop-shadow(0 0 10px #ff4fd8)}
+.dge.godaltar{animation:dgglow .8s ease-in-out infinite;filter:hue-rotate(260deg)}
+body #game .tile.r6{box-shadow:0 0 0 2px #ff4fd8}

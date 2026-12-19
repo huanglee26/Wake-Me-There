@@ -155,7 +155,7 @@ function creator(b) {
   var h = G.st && G.st.hero && G.st.hero.job ? G.st.hero : null;
   if (h && !G.creating) { G.look = Object.assign({}, h.look); G.job = h.job; G.name = h.name; }
   c.append(el("h2", "", h ? "Change your hero" : "Make your hero"));
-  var cv = heroCanvas(G.look, G.job, ({warrior: "sword", mage: "staff", thief: "dagger", cleric: "staff", archer: "bow", vampire: "dagger", tamer: "whip", merchant: "axe", apothecary: "staff", gunner: "gun", business: "fist"})[G.job]);
+  var cv = heroCanvas(G.look, G.job, ({warrior: "sword", mage: "staff", thief: "dagger", cleric: "staff", archer: "bow", vampire: "dagger", tamer: "whip", merchant: "axe", apothecary: "staff", gunner: "gun", business: "fist", smith: "axe"})[G.job]);
   c.append(cv);
   var nm = el("input", "txt"); nm.maxLength = 16; nm.placeholder = "Hero name"; nm.value = G.name || ""; nm.oninput = function () { G.name = nm.value; };
   c.append(nm);
@@ -183,7 +183,7 @@ function creator(b) {
   var about = {warrior: "Swords, axes, spears. Tough", mage: "Fire, ice, thunder. Strong magic", thief: "Daggers, bows. Fast, steals", cleric: "Heals and holy light",
     archer: "Bows. Acts first, never misses", vampire: "Drains life. Strong at night, weak to light", tamer: "Whips. Two pets, and they hit harder",
     merchant: "Coin attacks. 15% off in shops, better loot", apothecary: "Brews potions. Items heal 50% more", gunner: "Guns. Huge damage that pierces armor",
-    business: "Earns 25% more coins. Invests, bribes"};
+    business: "Earns 25% more coins. Invests, bribes", smith: "Hammers. Refines gear better, opens potentials, forges seals"};
   Object.keys(gcat().jobs).forEach(function (j) {
     var x = el("button"); x.append(el("b", "", gcat().jobs[j].name), el("small", "", about[j]));
     x.setAttribute("aria-pressed", G.job === j); x.onclick = function () { G.job = j; gameDraw(); };

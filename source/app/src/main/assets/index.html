@@ -706,6 +706,7 @@ var on = {
   tap: function (lat, lon) {
     if (picking) return pickDone({lat: lat, lon: lon, name: "A spot on the map"});
     if (typeof spiritPicking !== "undefined" && spiritPicking) return spiritGo(lat, lon);
+    if (window.WD && WD.on) return; // exploring: a tap on the map is for monsters and places, not for picking a stop
     if (st.trip) return;
     $("q").blur();
     if (!$("list").hidden) { $("list").hidden = true; return; }
@@ -1315,6 +1316,7 @@ on.poi = function (p) {
   c.querySelector("b").textContent = p.name;
   c.querySelector("small").textContent = (g ? POI[g].name : "Place") + (st.here ? ", " + metres(metresApart(st.here, p)) + " away" : "");
   c.querySelector(".go2").hidden = !!st.trip;
+  c.querySelector(".go2:not(.hunt)").hidden = !!st.trip || !!(window.WD && WD.on); // no stop picking while exploring
   c.querySelector(".go2:not(.hunt)").onclick = function () { c.hidden = true; choose({name: p.name, lat: p.lat, lon: p.lon}); };
   c.querySelector(".hunt").onclick = function () {
     c.hidden = true;

@@ -643,7 +643,7 @@ body.adventure #ghud .who canvas{width:24px;height:30px}
 @media(max-width:380px){body.adventure #ghud>button:not(.who){width:34px;height:34px}body.adventure #ghud .who span{display:none}}
 /* places filter: compact, near the top, above the joystick */
 body.calm #sheet{z-index:1250}
-body.adventure #filters{position:fixed;top:92px;bottom:auto;left:12px;right:12px;max-height:calc(100vh - 250px);overflow:auto;padding:10px 12px}
+body.adventure #filters{z-index:1300;position:fixed;top:92px;bottom:auto;left:12px;right:12px;max-height:calc(100vh - 250px);overflow:auto;padding:10px 12px}
 #filters>b{font-size:14px}
 #filters .seg{margin:6px 0 2px}
 #filters .seg button{min-height:34px;font-size:13px}

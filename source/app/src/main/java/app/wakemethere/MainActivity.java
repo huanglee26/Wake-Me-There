@@ -345,7 +345,7 @@ public class MainActivity extends Activity implements LocationListener {
         }
 
         @JavascriptInterface public void turn(String what, boolean on) {
-            if (!what.matches("voice|game|light|vibrate|mini|autoUpdate|arSaver")) return;
+            if (!what.matches("voice|game|light|vibrate|mini|autoUpdate|arSaver|simple")) return;
             Store.prefs(MainActivity.this).edit().putBoolean(what, on).apply();
         }
 
@@ -755,7 +755,7 @@ public class MainActivity extends Activity implements LocationListener {
             o.put("arSaver", Store.prefs(this).getBoolean("arSaver", false)).put("iconV", Store.prefs(this).getInt("iconV", 0));
             TripService rs = TripService.live;
             if (rs != null && rs.route.has()) o.put("route", new JSONObject().put("v", rs.route.version));
-            o.put("mini", Store.prefs(this).getBoolean("mini", false)).put("autoUpdate", Updater.auto(this));
+            o.put("mini", Store.prefs(this).getBoolean("mini", false)).put("autoUpdate", Updater.auto(this)).put("simple", Store.prefs(this).getBoolean("simple", false));
             TripService s = TripService.live;
             JSONObject t = s != null && s.trip != null ? s.trip : Store.trip(this);
             if (t != null) {

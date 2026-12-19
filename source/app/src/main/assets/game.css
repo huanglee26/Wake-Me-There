@@ -728,3 +728,5 @@ body #game .tile.hasdeal{position:relative}
 .thing.dunm .body{filter:drop-shadow(0 0 6px #b98aff)}
 body #cmds button.nosp{border-image-source:url(art/ui/steeldark.png);color:#dfe6ec;text-shadow:0 1px 0 #1c242c}
 body #cmds .hold-hint{margin:0;font-size:11px;color:var(--pa-soft)}
+/* simple mode: only the travel alarm */
+body.simple #advfab,body.simple #gamebtn,body.simple #tbgame,body.simple #advside,body.simple #ghud,body.simple #joy,body.simple #game,body.simple #battle,body.simple #dungeon,body.simple #spiritbar{display:none!important}

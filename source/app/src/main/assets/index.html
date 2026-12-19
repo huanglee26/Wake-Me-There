@@ -383,6 +383,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 input.txt{display:block;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:14px;background:var(--fill);color:inherit;font:inherit;padding:0 16px;-webkit-user-select:text;user-select:text}
 input.txt::placeholder{color:var(--soft)}
 .field{display:block;padding:12px 0 0}
+#updcard{padding:6px 0 12px}
+#updcard #ver{margin:0;font-weight:700;font-size:17px}
+#updcard #updnote{margin:4px 0 10px}
+#updcard #check{margin-top:4px}
+#updcard #check:disabled{opacity:.6}
+#updbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0}
+#updbar i{display:block;height:100%;background:var(--amber);transition:width .3s}
+#updsum.fix{color:var(--deep)}
 #up{display:flex;align-items:center;gap:16px;width:100%;margin-bottom:16px;padding:12px 18px;border-radius:16px;background:#0b0d10;color:var(--amber)}
 #up span{flex:1;min-width:0;font-weight:600}
 #up small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#c9ced6;font-size:14px;font-weight:400}
@@ -453,6 +461,18 @@ body{flex-direction:row-reverse}
 
 <div id="set" hidden>
   <header><button class="ic" id="shut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Settings</h1></header>
+  <details class="sec" id="updsec"><summary id="updsum">Updates</summary>
+  <div id="updcard">
+    <p id="ver"></p>
+    <p class="sub" id="updnote"></p>
+    <div id="updbar" hidden><i></i></div>
+    <button class="big" id="check"></button>
+  </div>
+  <button class="opt" data-turn="autoUpdate" role="switch"><span>Install updates by itself<small>Downloads new versions and installs them when you are not using the app. Never during a trip</small></span><span class="tog"></span></button>
+  </details>
+  <details class="sec" open><summary>Mode</summary>
+  <button class="opt" data-turn="simple" role="switch"><span>Simple mode<small>Just the travel alarm: no adventure, monsters or battles. Your hero waits until you turn this off</small></span><span class="tog"></span></button>
+  </details>
   <details class="sec" open><summary>You</summary>
     <label class="field">Your name<small>The alarm calls you this, and friends see it</small><input class="txt" id="name" maxlength="30" placeholder="The owner of this phone" autocomplete="off"></label>
   </details>
@@ -488,8 +508,6 @@ body{flex-direction:row-reverse}
   <details class="sec"><summary>About</summary>
   <p class="sub">The alarm needs GPS, not internet. Keep the phone near a window or on top of your bag.</p>
   <p class="sub" style="margin-top:8px">If GPS is lost for too long, it rings early so you can check where you are.</p>
-  <button class="opt" id="check"><span id="ver"></span><em></em></button>
-  <button class="opt" data-turn="autoUpdate" role="switch"><span>Update by itself<small>Never during a trip or while you use the app</small></span><span class="tog"></span></button>
   <details class="credits"><summary>Art credits</summary><p>Game art by Kenney (kenney.nl, CC0): 1-Bit Pack, Tiny Town, Tiny Dungeon, Roguelike Characters.
   Icons: Raven Fantasy Icons by Clockwork Raven Studios; Cute RPG Icons by PixyMoon.
   Characters: Super Retro World Character Pack by Gif (@gif_not_jif), Noiracide (@Noiracide) and Romi (@DessRomaric); the slime from Free Characters Animations.
@@ -872,6 +890,26 @@ function update() {
   b.lastChild.textContent = u.stage === "loading" ? u.percent + "%" : u.stage === "asking" ? "" : u.stage === "later" ? "Now" : t ? "Retry" : "Update";
 }
 
+/** The Updates card in settings: where you are, what is new, and one button that says exactly what it will do. */
+function updCard() {
+  var u = st.update || {}, g = u.stage || "", has = !!u.name && g !== "current", b = $("check");
+  var head = has ? "Version " + u.name + " is available" : "Version " + st.version + (g === "current" ? " · up to date" : "");
+  var note = {checking: "Looking for a new version…", current: "You have the newest version.", offline: "No internet. Connect and try again.",
+    loading: "Downloading version " + u.name + "… you can keep using the app.", asking: "Android is installing it. Open the app again when it is done.",
+    later: "Downloaded. Tap Install now, or it installs by itself when you leave the app" + (st.autoUpdate ? "." : " (turn on the switch below)."),
+    failed: "The update did not work. Check your internet and try again.", blocked: "Your phone blocked it. On Samsung, turn off Auto Blocker, then try again."}[g];
+  $("ver").textContent = "You have version " + st.version + (has ? " · " + head : g === "current" ? " · up to date" : "");
+  $("updnote").textContent = note || (has ? (u.notes ? "New: " + u.notes : "A new version is ready to download.") : "Tap to see if there is a new version.");
+  $("updbar").hidden = g !== "loading"; if (g === "loading") $("updbar").firstChild.style.width = (u.percent || 0) + "%";
+  b.textContent = g === "checking" ? "Checking…" : g === "loading" ? "Downloading " + (u.percent || 0) + "%" : g === "asking" ? "Installing…" :
+    g === "later" ? "Install now" : g === "failed" || g === "blocked" ? "Try again" : has ? "Download and install " + u.name : g === "offline" ? "Try again" : "Check for updates";
+  b.disabled = /checking|loading|asking/.test(g);
+  b.classList.toggle("ready", has && !b.disabled);
+  $("updsum").textContent = has ? "Updates · " + u.name + " is new" : "Updates";
+  $("updsum").classList.toggle("fix", has);
+  if (has && !$("updsec").dataset.opened) { $("updsec").open = true; $("updsec").dataset.opened = 1; } // opens once by itself when there is something new
+}
+
 function chips() {
   $("chips").replaceChildren.apply($("chips"), places.map(function (p) {
     var b = document.createElement("button");
@@ -887,14 +925,12 @@ function settings() {
   if (document.activeElement !== $("vol")) $("vol").value = st.volume;
   $("vol").style.setProperty("--p", ($("vol").value - 10) / 90 * 100 + "%");
   document.querySelectorAll("[data-turn]").forEach(function (b) { b.setAttribute("aria-checked", !!st[b.dataset.turn]); });
+  simpleMode(!!st.simple);
   $("talk").hidden = !st.voice;
   $("lang").lastChild.textContent = st.lang === "fil" ? "Filipino" : "English";
   ["name", "line"].forEach(function (k) { if (document.activeElement !== $(k)) $(k).value = st[k] || ""; });
   $("test").hidden = !!st.trip;
-  $("ver").textContent = "Version " + st.version;
-  var u = st.update || {}, w = {checking: "Checking", current: "Up to date", offline: "No internet", loading: "Downloading", asking: "Installing", later: "Ready to install"}[u.stage];
-  $("check").lastChild.textContent = w || (u.name ? "Update to " + u.name : "Check for updates");
-  $("check").lastChild.className = u.name && !w ? "fix" : "";
+  updCard();
   if ($("looks").dataset.k !== (st.wallet ? st.wallet.owned.join() : "")) { $("looks").dataset.k = st.wallet ? st.wallet.owned.join() : ""; looks(); }
   $("looks").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.t === theme); });
   var mini = st.mini && st.ok.overlay;
@@ -927,6 +963,7 @@ function settings() {
 var App = {
   state: function (s) {
     st = s;
+    if (document.body.classList.contains("simple") !== !!s.simple && typeof simpleMode === "function") simpleMode(!!s.simple);
     takeRoute(s);
     if (s.iconV !== iconV) {
       iconV = s.iconV; customMarker(iconV);
@@ -1420,10 +1457,11 @@ $("end").onclick = function () { Phone.stop(); };
 $("gear").onclick = $("warn").onclick = function () { $("set").hidden = false; settings(); };
 $("up").onclick = function () { if (!/loading|asking|checking/.test(st.update.stage)) Phone.update(); };
 $("check").onclick = function () {
-  var u = st.update || {};
-  if (st.trip && u.name) toast("Finish your trip first");
-  else if (u.name) { App.back(); $("up").onclick(); }
-  else Phone.checkUpdate();
+  var u = st.update || {}, has = !!u.name && u.stage !== "current";
+  if (/checking|loading|asking/.test(u.stage)) return;
+  if (has && st.trip) return toast("Finish your trip first, then update");
+  if (has) Phone.update(); else Phone.checkUpdate();
+  st.update = Object.assign({}, u, {stage: has ? (u.stage === "later" ? "asking" : "loading") : "checking", percent: 0}); updCard(); // shows at once; the phone's next state confirms it
 };
 $("shut").onclick = App.back;
 $("shopshut").onclick = App.back;
@@ -1918,7 +1956,16 @@ function gameBadge() {
   if (!(window.WD && WD.on) && window.WD && WD.data) n = (WD.data.spawns || []).length;
   document.querySelectorAll("#gamebtn .badge, #tbgame .badge, #advfab .badge").forEach(function (b) { b.hidden = !n; b.textContent = n; });
 }
-$("gamebtn").onclick = $("tbgame").onclick = $("advfab").onclick = function () { worldToggle(); };
+$("gamebtn").onclick = $("tbgame").onclick = $("advfab").onclick = function () { if (st && st.simple) return; worldToggle(); };
+/** Simple mode: the app goes back to being only a travel alarm. The game is hidden, not deleted. */
+function simpleMode(on) {
+  document.body.classList.toggle("simple", on);
+  if (on) {
+    if (window.WD && WD.on && typeof worldToggle === "function") worldToggle();
+    ["game", "battle", "gpop", "ghud"].forEach(function (id) { if ($(id)) $(id).hidden = true; });
+    if (window.DG && DG.on && typeof dgLeave === "function") dgLeave();
+  }
+}
 $("gshut").onclick = function () { gameBack(); };
 gameBadge();
 setInterval(function () { if (!document.hidden) gameBadge(); }, 60000);

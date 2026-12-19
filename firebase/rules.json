@@ -5,11 +5,21 @@
         ".read": "auth != null && (auth.uid === $uid || root.child('friends').child($uid).child(auth.uid).exists())",
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['name', 'level'])",
-        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30" },
-        "level": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200" },
-        "icon": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "code": { ".validate": "newData.isString() && newData.val().length === 6" },
-        "$other": { ".validate": false }
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+        },
+        "level": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200"
+        },
+        "icon": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "code": {
+          ".validate": "newData.isString() && newData.val().length === 6"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "codes": {
@@ -25,9 +35,15 @@
         "$from": {
           ".write": "auth != null && ((auth.uid === $from && $from !== $to) || (auth.uid === $to && !newData.exists()))",
           ".validate": "newData.hasChildren(['name', 'at'])",
-          "name": { ".validate": "newData.isString() && newData.val().length <= 30" },
-          "at": { ".validate": "newData.isNumber() && newData.val() <= now" },
-          "$other": { ".validate": false }
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },
@@ -45,13 +61,27 @@
         ".read": "auth != null && (auth.uid === $uid || root.child('friends').child($uid).child(auth.uid).exists())",
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['lat', 'lon', 'at'])",
-        "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
-        "lon": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
-        "acc": { ".validate": "newData.isNumber()" },
-        "at": { ".validate": "newData.isNumber() && newData.val() <= now" },
-        "trip": { ".validate": "newData.isBoolean()" },
-        "stop": { ".validate": "newData.isString() && newData.val().length <= 80" },
-        "$other": { ".validate": false }
+        "lat": {
+          ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+        },
+        "lon": {
+          ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+        },
+        "acc": {
+          ".validate": "newData.isNumber()"
+        },
+        "at": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "trip": {
+          ".validate": "newData.isBoolean()"
+        },
+        "stop": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "quests": {
@@ -61,26 +91,83 @@
           ".read": "auth != null && data.child('from').val() === auth.uid",
           ".write": "auth != null && ((!data.exists() && newData.child('from').val() === auth.uid && root.child('friends').child($to).child(auth.uid).exists()) || (data.exists() && !newData.exists() && (auth.uid === $to || data.child('from').val() === auth.uid)))",
           ".validate": "newData.hasChildren(['from', 'name', 'kind', 'title', 'coins', 'status', 'at'])",
-          "from": { ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())" },
-          "name": { ".validate": "newData.isString() && newData.val().length <= 30" },
-          "kind": { ".validate": "newData.val() === 'place' || newData.val() === 'task'" },
-          "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
-          "treat": { ".validate": "newData.isString() && newData.val().length <= 60" },
-          "coins": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && (data.exists() ? newData.val() === data.val() : newData.val() <= root.child('users').child(auth.uid).child('level').val() * 10)" },
+          "from": {
+            ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "kind": {
+            ".validate": "newData.val() === 'place' || newData.val() === 'task' || newData.val() === 'list'"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+          },
+          "treat": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "coins": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && (data.exists() ? newData.val() === data.val() : newData.val() <= root.child('users').child(auth.uid).child('level').val() * 10)"
+          },
           "place": {
             ".validate": "newData.hasChildren(['lat', 'lon', 'radius'])",
-            "lat": { ".validate": "newData.isNumber()" },
-            "lon": { ".validate": "newData.isNumber()" },
-            "radius": { ".validate": "newData.isNumber() && newData.val() >= 50 && newData.val() <= 20000" },
-            "name": { ".validate": "newData.isString() && newData.val().length <= 80" },
-            "$other": { ".validate": false }
+            "lat": {
+              ".validate": "newData.isNumber()"
+            },
+            "lon": {
+              ".validate": "newData.isNumber()"
+            },
+            "radius": {
+              ".validate": "newData.isNumber() && newData.val() >= 50 && newData.val() <= 20000"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "$other": {
+              ".validate": false
+            }
           },
           "status": {
-            ".write": "auth != null && data.exists() && ((auth.uid === $to && newData.val() !== 'open' && (newData.val() !== 'done' || root.child('quests').child($to).child($id).child('kind').val() === 'place')) || (root.child('quests').child($to).child($id).child('from').val() === auth.uid && data.val() === 'claimed' && newData.val() === 'done'))",
+            ".write": "auth != null && data.exists() && ((auth.uid === $to && newData.val() !== 'open' && (newData.val() !== 'claimed' || root.child('quests').child($to).child($id).child('photo').val() !== true || root.child('quests').child($to).child($id).child('proofAt').exists()) && (newData.val() !== 'done' || root.child('quests').child($to).child($id).child('kind').val() === 'place')) || (root.child('quests').child($to).child($id).child('from').val() === auth.uid && data.val() === 'claimed' && newData.val() === 'done'))",
             ".validate": "newData.isString() && newData.val().matches(/^(open|accepted|declined|claimed|done)$/)"
           },
-          "at": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() <= now)" },
-          "$other": { ".validate": false }
+          "at": {
+            ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() <= now)"
+          },
+          "$other": {
+            ".validate": false
+          },
+          "photo": {
+            ".validate": "newData.isBoolean()"
+          },
+          "items": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-9]$/) && newData.hasChildren(['t', 'done'])",
+              "t": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60 && (!data.exists() || newData.val() === data.val())"
+              },
+              "done": {
+                ".write": "auth != null && auth.uid === $to && data.exists()",
+                ".validate": "newData.isBoolean()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "proofAt": {
+            ".write": "auth != null && auth.uid === $to && root.child('quests').child($to).child($id).exists()",
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          }
+        }
+      }
+    },
+    "proofs": {
+      "$to": {
+        "$id": {
+          ".read": "auth != null && (auth.uid === $to || root.child('quests').child($to).child($id).child('from').val() === auth.uid)",
+          ".write": "auth != null && ((auth.uid === $to && (newData.exists() ? root.child('quests').child($to).child($id).exists() : true)) || (!newData.exists() && root.child('quests').child($to).child($id).child('from').val() === auth.uid))",
+          ".validate": "newData.isString() && newData.val().length < 400000 && newData.val().beginsWith('data:image/jpeg;base64,')"
         }
       }
     }

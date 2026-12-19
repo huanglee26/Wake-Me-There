@@ -1,7 +1,7 @@
 {
-  "version": "0.9",
-  "code": 10,
-  "apk": "builds/WakeMeThere-v0.9.apk",
-  "sha256": "c4cfe79df43deebba2ae682e6af62b1ab992908e183119a32f43ba73de4f2cfd",
-  "notes": "Friends, quests, full screen and a smaller trip card"
+  "version": "0.9.1",
+  "code": 11,
+  "apk": "builds/WakeMeThere-v0.9.1.apk",
+  "sha256": "6624df3c7aa534e0d02aa024686033f81cb47f36921c252ca5d033f7e13bbca8",
+  "notes": "To-do list quests, photo proof and place names"
 }

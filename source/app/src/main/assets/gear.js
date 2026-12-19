@@ -305,3 +305,22 @@ bagCard = function (x, eq) {
   var cards = document.querySelectorAll(".dexcard"), inner = cards.length && cards[cards.length - 1].querySelector(".gcard");
   if (inner) inner.insertBefore(el("p", "warn", offText(h.job)), inner.querySelector(".gearsec") || inner.querySelector(".gbig"));
 };
+
+// ---------- icons for every weapon and item: hammers, whips, fists and guns have their own now ----------
+Object.assign(RAVEN_ALIAS, {
+  w_hammer: ["hammer", ""], w_lhammer: ["hammer", ""], w_fhammer: ["hammer_g", ""], w_runehammer: ["hammer_g", "hue-rotate(-20deg) saturate(1.4)"], w_starhammer: ["hammer_b", "hue-rotate(40deg)"],
+  w_lwhip: ["whip", ""], w_thornwhip: ["whip", "hue-rotate(60deg)"], w_chainwhip: ["whip_b", ""], w_firewhip: ["whip_r", ""], w_dragonlash: ["whip_r", "saturate(1.6) brightness(1.1)"],
+  w_knuckle: ["fist", ""], w_goldfist: ["fist_g", ""],
+  w_flintlock: ["gun", ""], w_musket: ["gun", "brightness(.9)"], w_rifle: ["gun_g", "hue-rotate(-25deg)"], w_blaster: ["gun_b", ""], w_railgun: ["gun_b", "hue-rotate(60deg) saturate(1.5)"],
+  w_fang: ["w_adagger", "hue-rotate(-40deg) saturate(1.6)"], w_crossbow: ["w_lbow", "hue-rotate(20deg) brightness(.9)"],
+  g_kusanagi: ["w_excal", "hue-rotate(120deg)"], g_mjolnir: ["hammer_b", "saturate(1.6)"], g_rastaff: ["w_yggdrasil", "hue-rotate(-60deg) saturate(1.5)"],
+  g_thunderbird: ["w_moonbow", "hue-rotate(180deg)"], g_tumi: ["w_kunai", "sepia(1) saturate(4) hue-rotate(-10deg)"], g_trident: ["w_gungnir", "hue-rotate(160deg)"], g_aurora: ["fist_b", "hue-rotate(120deg) brightness(1.2)"],
+  i_dkey: ["chest", "hue-rotate(200deg)"], i_qstone: ["gem", "hue-rotate(90deg)"], i_smithseal: ["i_seal", "sepia(1) saturate(2) hue-rotate(-30deg)"], i_appseal: ["i_seal", "hue-rotate(300deg) saturate(1.8)"],
+  i_wbox: ["chest", ""], i_abox: ["chest", "hue-rotate(160deg)"]});
+// generated gear borrows its base's icon (set as look); give the item card a sensible fallback instead of a potion
+var _gearIcoFallback = gearIco;
+gearIco = function (id, fallback, size) {
+  var it = gcat().shop[id];
+  if (it && fallback === "potion") fallback = it.kind === "weapon" ? (it.type || "sword2") : it.kind === "armor" ? "shield" : fallback;
+  return _gearIcoFallback(id, fallback, size);
+};

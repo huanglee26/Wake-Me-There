@@ -5,7 +5,7 @@
 var ART = {sheets: {}, waiting: [], ready: false};
 (function load() {
   var names = {onebit: "art/onebit.png", chars: "art/chars.png", town: "art/town.png", dungeon: "art/dungeon.png", raven: "art/raven.png",
-    slime: "art/spr/slime.png", srw: "art/srw.png"}, left = Object.keys(names).length + 1;
+    slime: "art/spr/slime.png", srw: "art/srw.png", gear: "art/gear.png", guns: "art/guns.png"}, left = Object.keys(names).length + 1;
   var done = function () { if (--left === 0) { ART.ready = true; var w = ART.waiting; ART.waiting = []; w.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", done); else done(); // the colour helpers in game.js are loaded by then
   Object.keys(names).forEach(function (k) {

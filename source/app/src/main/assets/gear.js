@@ -324,3 +324,27 @@ gearIco = function (id, fallback, size) {
   if (it && fallback === "potion") fallback = it.kind === "weapon" ? (it.type || "sword2") : it.kind === "armor" ? "shield" : fallback;
   return _gearIcoFallback(id, fallback, size);
 };
+
+// ---------- one-of-a-kind looks: generated gear picks its icon from a big pool for its type ----------
+/* gear.png: 32 px icons from 32rogues, the Pixel Weapons pack, Fantasy Epic Weapons, the axe and dagger sheets and Raven;
+   guns.png: 64 px sci-fi guns from Eradication Wars by Reactorcore (CC BY 4.0). */
+var GEAR_POOL = {"sword":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,74,75,76,77,78,79,80,81,82,83,84,85,86,137,146,155,164,173,230,231,232,233,234,235,236,237,238],"dagger":[20,21,22,132,141,150,159,168,177,226,227,228,229],"axe":[23,24,25,26,27,28,133,134,138,139,147,148,156,157,165,166,174,175,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224],"spear":[29,43,44,45,46,47,87,88,89,90,91,92,93,94,95,96,97,98,99,100,143,152,161,170,179],"hammer":[30,31,32,33,34,35,36,37,38,39,40,41,42,130,131,140,149,158,167,176,225],"whip":[48,49,50,129,239,240,241],"bow":[51,52,53,54,55,115,116,117,118,119,120,121,122,123,124,125,126,127,128,142,151,160,169,178],"staff":[56,57,58,59,60,61,62,63,64,65,101,102,103,104,105,106,107,108,109,110,111,112,113,114,144,153,162,171,180],"armor":[66,67,68,69,70,71,135,136],"fist":[72,73,145,154,163,172,181,242,243,244]}, GUN_POOL = [0, 1, 2, 3, 4, 5, 6, 7, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52];
+function gearCell(sheet, i, cell, size) {
+  var cv = document.createElement("canvas"); cv.width = cv.height = cell; cv.className = "ico rv";
+  if (size) cv.style.width = cv.style.height = size + "px";
+  whenArt(function () { var g = ART.sheets[sheet]; if (!g) return; var cols = g.canvas.width / cell; cv.getContext("2d").drawImage(g.canvas, (i % cols) * cell, Math.floor(i / cols) * cell, cell, cell, 0, 0, cell, cell); });
+  return cv;
+}
+function gearLook(id, it, size) {
+  var h = 0; for (var k = 0; k < id.length; k++) h = (h * 31 + id.charCodeAt(k)) | 0; h = Math.abs(h);
+  if (it.kind === "weapon" && it.type === "gun") return gearCell("guns", GUN_POOL[h % GUN_POOL.length], 64, size);
+  var pool = GEAR_POOL[it.kind === "armor" ? "armor" : it.type];
+  if (!pool || !pool.length) return null;
+  return gearCell("gear", pool[h % pool.length], 32, size);
+}
+var _gearIcoLook = gearIco;
+gearIco = function (id, fallback, size) {
+  var it = gcat().shop[id];
+  if (it && (it.gen || id === "w_blaster" || id === "w_railgun")) { var c = gearLook(id, it, size); if (c) return c; }
+  return _gearIcoLook(id, fallback, size);
+};

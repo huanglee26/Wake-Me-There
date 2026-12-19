@@ -1,0 +1,39 @@
+name: Publish a build
+# Takes the signed APK from a finished "build" run, puts it in builds/, updates latest.json for the in-app updater,
+# and makes the GitHub release. Start it by hand with the run id and version.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: {description: "Build run id", required: true}
+      version: {description: "Version, like 0.20", required: true}
+      code: {description: "versionCode", required: true}
+      summary: {description: "One-line summary for the updater", required: true}
+permissions:
+  contents: write
+  actions: read
+concurrency: releases
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      V: v${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch the signed APK
+        run: |
+          gh run download "${{ inputs.run_id }}" -n WakeMeThere -D /tmp/apk
+          f=$(ls /tmp/apk/*.apk | head -1); mkdir -p builds
+          cp "$f" "builds/WakeMeThere-$V.apk"
+          test -f "notes/$V.md" || { echo "::error::notes/$V.md is missing"; exit 1; }
+      - name: Update latest.json
+        run: |
+          sha=$(sha256sum "builds/WakeMeThere-$V.apk" | cut -d' ' -f1)
+          jq -n --arg v "${{ inputs.version }}" --argjson c "${{ inputs.code }}" --arg a "builds/WakeMeThere-$V.apk" --arg s "$sha" --arg n "${{ inputs.summary }}" \
+            '{version: $v, code: $c, apk: $a, sha256: $s, notes: $n}' > latest.json
+          cat latest.json
+      - name: Commit and release
+        run: |
+          git config user.name "huanglee26"; git config user.email "huanglee26@users.noreply.github.com"
+          git add builds latest.json; git commit -m "Publish $V"; git push
+          gh release view "$V" >/dev/null 2>&1 || gh release create "$V" "builds/WakeMeThere-$V.apk" --target "$(git rev-parse HEAD)" --title "Wake Me There $V" --notes-file "notes/$V.md" --latest

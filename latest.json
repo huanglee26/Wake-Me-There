@@ -1,7 +1,7 @@
 {
-  "version": "0.9.3",
-  "code": 13,
-  "apk": "builds/WakeMeThere-v0.9.3.apk",
-  "sha256": "756ac2eed9f3520f784b4d39d053de0a0a4ac411b6bdfffb7b430eed17f42f7d",
-  "notes": "Quest board, quest pop-ups and fixes"
+  "version": "0.9.4",
+  "code": 14,
+  "apk": "builds/WakeMeThere-v0.9.4.apk",
+  "sha256": "b946e39327173068fe958e720db39e1759534423d737b1a0c7f6cdffef962a21",
+  "notes": "Road routes without internet, and quest tabs"
 }

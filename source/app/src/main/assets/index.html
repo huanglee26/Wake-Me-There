@@ -1506,7 +1506,7 @@ function nameOf(uid) { var f = (FR.friends || []).filter(function (x) { return x
 
 function drawPals() {
   if (!map || !map.friends) return;
-  var list = (FR.friends || []).filter(function (f) { return f.loc && f.loc.lat != null; }).map(function (f) {
+  var list = (window.WD && WD.on ? [] : FR.friends || []).filter(function (f) { return f.loc && f.loc.lat != null; }).map(function (f) {
     var old = Date.now() - (f.loc.at || 0) > 30 * 60000;
     return {uid: f.uid, lat: f.loc.lat, lon: f.loc.lon, html: '<div class="pal' + (old ? " old" : "") + '"><i class="' + (f.loc.trip ? "trip" : "") + '">'
       + initial(f.name).replace(/[<&>"]/g, "") + "</i><b>" + (f.name || "Friend").replace(/[<&>"]/g, "") + "</b></div>"};

@@ -26,6 +26,7 @@ function worldOn() {
   try { hudDraw(); joyMake(); } catch (e) { console.error(e); }
   try { if (map && map.poiFade) map.poiFade(false); } catch (e) {}
   try { worldLoad(true); } catch (e) { console.error(e); }
+  if (typeof drawPals === "function") { palShown = {}; drawPals(); } // friends become heroes on the adventure map
   setTimeout(dailyCheck, 600);
   if (!WD.timer) WD.timer = setInterval(worldTick, 250);
   var o = worldOrigin();
@@ -40,6 +41,7 @@ function worldOff() {
   clearInterval(WD.timer); WD.timer = 0;
   if (map && map.things) map.things([]);
   if (map && map.poiFade) map.poiFade(true);
+  if (typeof drawPals === "function") { palShown = {}; drawPals(); } // round friend pins come back on the normal map
 }
 function worldLoad(force) {
   var o = worldOrigin();
@@ -128,9 +130,13 @@ function worldTick2() {
   WD.shops.forEach(function (s) { list.push({id: s.id, lat: s.lat, lon: s.lon, make: function () { return thingEl("shopm " + s.sells, shopCanvas(s.sells), s.title); }}); });
   map.things(list, worldTap);
 }
-/** Friends exploring right now (seen in the last 3 minutes). */
+/** Friends on the adventure map: where they explore (seen in the last 3 minutes), else where they share their location from (the last 30 minutes). */
 function friendsExploring() {
-  return (window.FR && FR.friends || []).filter(function (f) { return f.adv && f.adv.lat != null && Date.now() - (f.adv.at || 0) < 3 * 60000; });
+  return (window.FR && FR.friends || []).map(function (f) {
+    if (f.adv && f.adv.lat != null && Date.now() - (f.adv.at || 0) < 3 * 60000) return f;
+    if (f.loc && f.loc.lat != null && Date.now() - (f.loc.at || 0) < 30 * 60000) return Object.assign({}, f, {adv: {lat: f.loc.lat, lon: f.loc.lon, at: f.loc.at, here: true}});
+    return null;
+  }).filter(Boolean);
 }
 /** Tells friends where your explorer is. Only when location sharing is on. */
 function advShare(off) {
@@ -142,7 +148,9 @@ function advShare(off) {
 function worldTap(id) {
   if (String(id).indexOf("fr:") === 0) {
     var f = (FR.friends || []).filter(function (x) { return "fr:" + x.uid === id; })[0], o0 = worldOrigin();
-    if (f) toast((f.name || "Friend") + " is exploring" + (f.adv.spirit ? " as a spirit" : "") + (o0 ? " · " + Math.round(metresApart(o0, f.adv)) + " m away" : "") + ". Call them in battle to fight together");
+    var fx = friendsExploring().filter(function (x) { return "fr:" + x.uid === id; })[0] || f;
+    if (fx) f = fx;
+    if (f) toast((f.name || "Friend") + (f.adv.here ? " is here (not exploring right now)" : " is exploring" + (f.adv.spirit ? " as a spirit" : "")) + (o0 ? " · " + Math.round(metresApart(o0, f.adv)) + " m away" : "") + ". Call them in battle to fight together");
     return;
   }
   if (id === "me") { G.tab = "hero"; gameOpen("hero"); return; }

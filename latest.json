@@ -1,7 +1,7 @@
 {
-  "version": "0.13",
-  "code": 18,
-  "apk": "builds/WakeMeThere-v0.13.apk",
-  "sha256": "e084bf9f786643d156551d2710c43b726caaf7dfe17b280a6b994c21efd2402f",
-  "notes": "Top-down battles, real pixel art, 20 new monsters, limits, duo techs and a bestiary"
+  "version": "0.14.2",
+  "code": 21,
+  "apk": "builds/WakeMeThere-v0.14.2.apk",
+  "sha256": "d72a274e32d2bbe71bfbf51bdbcc203882f97a0cbfd543464983d01295017aa4",
+  "notes": "Free exploring with fog of war, the Bag, rare drops, skill trees, ascension, evolving spells, fast forward"
 }

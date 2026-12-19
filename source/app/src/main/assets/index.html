@@ -363,6 +363,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 #set{position:absolute;z-index:2000;inset:0;background:var(--card);overflow:auto;padding:0 20px 32px}
 #set header{display:flex;align-items:center;gap:8px;margin:8px 0 8px -12px}
 #set h2{font-size:17px;margin:28px 0 4px}
+#set details.sec{border-bottom:1px solid var(--line)}
+#set details.checks:has(#checks:empty){display:none}
+#set details.sec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:54px;font-weight:800;font-size:17px;cursor:pointer}
+#set details.sec>summary::-webkit-details-marker{display:none}
+#set details.sec>summary::after{content:"\203A";font-size:24px;color:var(--soft);transition:transform .15s}
+#set details.sec[open]>summary::after{transform:rotate(90deg)}
+#set details.sec>*:last-child{margin-bottom:12px}
+#set .field small{display:block;font-size:13px;color:var(--soft);font-weight:400}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line)}
 .opt em{font-style:normal;color:var(--soft);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opt small{display:block;color:var(--soft);font-size:14px}
@@ -393,6 +401,7 @@ body{flex-direction:row-reverse}
 <div id="map"><div id="fx"></div><div id="edge" hidden><svg width="56" height="56" viewBox="0 0 56 56"><path id="edgearrow" d="M28 4l10 14H18z"/></svg><b></b></div></div>
 
 <button id="advfab" aria-label="Adventure: explore on the map" data-ico="sword2"><span class="badge" hidden></span></button>
+<div id="advside"><button id="advpal" aria-label="Friends" data-ico="friends"><span class="badge" hidden></span></button><button id="advset" aria-label="Settings" data-ico="gear"></button></div>
 <div id="top">
   <form id="bar">
     <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Where do you get off?" aria-label="Search for your stop">
@@ -444,35 +453,41 @@ body{flex-direction:row-reverse}
 
 <div id="set" hidden>
   <header><button class="ic" id="shut" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Settings</h1></header>
+  <details class="sec" open><summary>You</summary>
+    <label class="field">Your name<small>The alarm calls you this, and friends see it</small><input class="txt" id="name" maxlength="30" placeholder="The owner of this phone" autocomplete="off"></label>
+  </details>
+  <details class="sec" open><summary>Alarm</summary>
   <button class="opt" id="sound"><span>Alarm sound</span><em id="sname"></em></button>
   <div class="opt" style="display:block;padding-top:14px"><label for="vol">Loudness</label><input type="range" id="vol" min="10" max="100" step="10"></div>
   <button class="opt" data-turn="vibrate" role="switch"><span>Vibrate</span><span class="tog"></span></button>
   <button class="plain" id="test">Test in 10 seconds</button>
-  <h2>Sleep proof</h2>
+  </details>
+  <details class="sec"><summary>Sleep proof</summary>
   <button class="opt" data-turn="arSaver" role="switch"><span>AR screen saver<small>On a trip, after 40 seconds untouched: black screen with the minimap. Black is see-through on AR glasses</small></span><span class="tog"></span></button>
   <button class="opt" data-turn="game" role="switch"><span>Tap the bus to stop<small>A moving bus, 5 taps, no sleepy thumbs</small></span><span class="tog"></span></button>
   <button class="opt" data-turn="light" role="switch"><span>Blink the light<small>After 20 seconds</small></span><span class="tog"></span></button>
   <button class="opt" data-turn="voice" role="switch"><span>Ask people to wake me<small>Out loud, after 10 seconds</small></span><span class="tog"></span></button>
   <div id="talk">
     <button class="opt" id="lang"><span>Voice</span><em></em></button>
-    <label class="field">What should it call you?<input class="txt" id="name" maxlength="30" placeholder="The owner of this phone" autocomplete="off"></label>
     <label class="field">Your own line<input class="txt" id="line" maxlength="200" placeholder="Wake me up and I will share my snacks" autocomplete="off"></label>
     <button class="plain" id="hear">Hear it</button>
     <p class="sub" style="margin-top:10px">It never says the name of your stop.</p>
   </div>
-  <h2>Map</h2>
+  </details>
+  <details class="sec checks" open><summary>So the alarm always rings</summary>
+  <div id="checks"></div>
+  </details>
+  <details class="sec"><summary>Map and look</summary>
   <div class="opt" style="border:0;min-height:40px">Look</div>
   <div class="looks" id="looks"></div>
-  <button class="opt" id="tipsbtn" role="switch"><span>Hints and tips<small>Short explanations on each screen</small></span><span class="tog"></span></button>
-  <button class="opt" id="mini" role="switch"><span>Floating minimap<small>Shows over other apps during a trip</small></span><span class="tog"></span></button>
   <button class="opt" id="style"><span>Map type<small></small></span><em></em></button>
   <button class="opt" id="save"><span>Offline map<small></small></span><em></em></button>
-  <h2>So the alarm always rings</h2>
-  <div id="checks"></div>
-  <h2 class="tip">Good to know</h2>
+  <button class="opt" id="mini" role="switch"><span>Floating minimap<small>Shows over other apps during a trip</small></span><span class="tog"></span></button>
+  <button class="opt" id="tipsbtn" role="switch"><span>Hints and tips<small>Short explanations on each screen</small></span><span class="tog"></span></button>
+  </details>
+  <details class="sec"><summary>About</summary>
   <p class="sub">The alarm needs GPS, not internet. Keep the phone near a window or on top of your bag.</p>
   <p class="sub" style="margin-top:8px">If GPS is lost for too long, it rings early so you can check where you are.</p>
-  <h2>About</h2>
   <button class="opt" id="check"><span id="ver"></span><em></em></button>
   <button class="opt" data-turn="autoUpdate" role="switch"><span>Update by itself<small>Never during a trip or while you use the app</small></span><span class="tog"></span></button>
   <details class="credits"><summary>Art credits</summary><p>Game art by Kenney (kenney.nl, CC0): 1-Bit Pack, Tiny Town, Tiny Dungeon, Roguelike Characters.
@@ -481,6 +496,7 @@ body{flex-direction:row-reverse}
   Menus: Kenney's UI Pack Pixel Adventure and Kenney Fonts (CC0).
   Effects: Free Pixel Effects Pack by Davit Masia and CodeManu; Pixel Holy Spell Effect; Will's Pixel Explosions by Will Tice (unTied Games); VFX Free Pack.
   Slashes, smoke and magic: CraftPix.net free packs.</p></details>
+  </details>
 </div>
 <div id="tripbar" hidden>
   <button id="tbset" aria-label="Settings" data-ico="gear"></button>
@@ -894,6 +910,8 @@ function settings() {
   var key = JSON.stringify(st.ok);
   if ($("checks").dataset.k === key) return;
   $("checks").dataset.k = key;
+  var bad = CHECKS.some(function (c) { return st.ok && st.ok[c[0]] === false; }), sec = document.querySelector("#set details.checks");
+  if (sec) { sec.open = bad; sec.querySelector("summary").textContent = bad ? "So the alarm always rings · fix these" : "So the alarm always rings · all ready"; }
   $("checks").replaceChildren.apply($("checks"), CHECKS.map(function (c) {
     var good = st.ok[c[0]], b = document.createElement("button"), s = document.createElement("span"),
       m = document.createElement("small"), e = document.createElement("em");
@@ -1470,7 +1488,7 @@ function fullNow() {
 }
 $("tmin").onclick = function (e) { e.stopPropagation(); small = !small; write("tripSmall", small); render(); };
 $("led").onclick = function () { if (small) { small = false; write("tripSmall", false); render(); } };
-$("tbset").onclick = function () { $("set").hidden = false; settings(); };
+$("tbset").onclick = $("advset").onclick = function () { $("set").hidden = false; settings(); };
 $("tbshop").onclick = openShop;
 $("tbfull").onclick = function () { full = !full; write("full", full); fullNow(); };
 
@@ -1492,7 +1510,7 @@ function frBadge() {
   var n = (FR.requests || []).length + (FR.quests || []).filter(function (q) { return q.status === "open"; }).length
     + (FR.given || []).filter(function (g) { return g.status === "claimed"; }).length
     + ["daily", "weekly", "monthly"].reduce(function (n, k) { return n + ((window.QB && QB[k]) || []).filter(function (q) { return q.s === "new"; }).length; }, 0);
-  document.querySelectorAll("#palbtn .badge, #tbpal .badge").forEach(function (b) { b.hidden = !n; b.textContent = n; });
+  document.querySelectorAll("#palbtn .badge, #tbpal .badge, #advpal .badge").forEach(function (b) { b.hidden = !n; b.textContent = n; });
 }
 function ago(t) {
   if (!t) return "";
@@ -1701,7 +1719,7 @@ $("qgive").onclick = function () {
 };
 $("qshut").onclick = App.back;
 $("frshut").onclick = App.back;
-$("palbtn").onclick = $("tbpal").onclick = App.openFriends;
+$("palbtn").onclick = $("tbpal").onclick = $("advpal").onclick = App.openFriends;
 $("ownsave").onclick = function () {
   friends("server", {key: $("ownkey").value, db: $("owndb").value}, function (r) { if (!r.error) toast("Now using your group's server"); });
 };

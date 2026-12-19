@@ -635,3 +635,30 @@ body .dexcard .gcard button.plain{display:block;width:100%;margin-top:8px;min-he
 #trade .tile.shopt{min-height:84px;border-style:solid;border-color:transparent;border-width:8px;border-image:url(art/ui/tile.png) 8 fill/12px;background:none;border-radius:0;font:inherit;color:inherit;text-align:center}
 #trade .tile.shopt b{font-size:11px;display:block}
 #trade .tile.shopt .pr{font-size:11px;color:#a0412f}
+/* the adventure bar fits on one line without scrolling */
+body.adventure #ghud{gap:4px;padding:4px 6px}
+body.adventure #ghud>button:not(.who){width:38px;height:38px;border-width:7px;border-image-width:10px;flex:none}
+body.adventure #ghud .who{padding:0 4px 0 0;font-size:11px;flex:none}
+body.adventure #ghud .who canvas{width:24px;height:30px}
+@media(max-width:380px){body.adventure #ghud>button:not(.who){width:34px;height:34px}body.adventure #ghud .who span{display:none}}
+/* places filter: compact, near the top, above the joystick */
+body.calm #sheet{z-index:1250}
+body.adventure #filters{position:fixed;top:92px;bottom:auto;left:12px;right:12px;max-height:calc(100vh - 250px);overflow:auto;padding:10px 12px}
+#filters>b{font-size:14px}
+#filters .seg{margin:6px 0 2px}
+#filters .seg button{min-height:34px;font-size:13px}
+#filters .chips{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+#filters .chips button{min-height:34px!important;padding:0 6px!important;font-size:12px!important;display:flex;align-items:center;gap:4px;justify-content:center;white-space:nowrap;overflow:hidden;min-width:0;border-width:2px!important}
+#filters .chips button canvas{width:16px!important;height:16px!important;flex:none}
+#filters .chips button:last-child:nth-child(3n+1){grid-column:span 1}
+/* exploring: friends and settings stay one tap away, under the sword */
+#advside{display:none}
+body.calm #advside{position:absolute;z-index:1200;right:14px;top:84px;display:flex;flex-direction:column;gap:8px}
+body.calm:has(#tripbar:not([hidden])) #advside{display:none}
+#advside button{position:relative;width:48px;height:48px;padding:0;display:grid;place-items:center;border-style:solid;border-color:transparent;border-width:10px;border-image:url(art/ui/wood.png) 8 fill/14px;background:none;image-rendering:pixelated;filter:drop-shadow(0 2px 3px #0007)}
+#advside button canvas.ico{width:22px;height:22px;filter:brightness(2.2)}
+#advside .badge{position:absolute;top:-12px;right:-12px}
+#battle.live .atbbar{height:5px;background:#0004;margin-top:2px}
+#battle.live .atbbar i{display:block;height:100%;background:#9ad1ff;transition:width .25s linear}
+#battle.live .atbbar.full i{background:#ffd23f}
+body #party .pc span .atbbar{display:block!important;grid-column:1/3}

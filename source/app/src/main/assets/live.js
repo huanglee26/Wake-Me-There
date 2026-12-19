@@ -3,7 +3,7 @@
    The player who starts it hosts: their phone runs the battle and writes each turn to the friend server (rooms/<id>/state).
    The others read it about once a second, and send their moves to rooms/<id>/acts/<uid>. Rewards are paid by each player's own game (Hero.java "live"). */
 var LV = {me: "", rid: "", room: null, st: null, host: false, kind: "", timer: 0, inv: 0, seen: {}, sent: 0, done: false, myAct: null, lastV: 0, wait: 0};
-var LIVE_NEAR = 150, LIVE_TURN = 30000, LIVE_PLAYERS = 4;
+var LIVE_NEAR = 150, LIVE_PLAYERS = 4;
 
 /** One read or write on the friend server. cb(data, ok). */
 function lvNet(op, path, data, cb) {
@@ -126,7 +126,7 @@ function lvPoll() {
     if (room) {
       LV.room = room;
       if (LV.host) lvHostTick();
-      else if (room.state && room.state.v !== LV.lastV) { LV.st = room.state; LV.lastV = room.state.v; LV.menu = "main"; lvDraw(); lvRewards(); }
+      else if (room.state && room.state.v !== LV.lastV) { LV.st = room.state; LV.lastV = room.state.v; lvDraw(); lvRewards(); }
       else if (!room.state) lvDraw(); // the lobby: who has joined
       if (!LV.host && room.state && Date.now() - (room.state.at || 0) > 90000 && !room.state.over) { toast("The host left the battle"); return lvClose(); }
     }
@@ -138,11 +138,8 @@ function lvPoll() {
 function lvHostTick() {
   var room = LV.room;
   if (!LV.st) { lvDraw(); if (Date.now() - room.at > 120000 && Object.keys(room.lobby || {}).length < 2) { toast("Nobody joined"); lvNet("delete", "rooms/" + LV.rid); lvClose(); } return; }
-  var st = LV.st, w = st.wait;
-  if (st.over || !w || w.uid === LV.me) return;
-  var a = room.acts && room.acts[w.uid];
-  if (a && a.v === st.v) { lvApply(w.key, a.act); return; }
-  if (Date.now() > w.until) { lvLog(lvU(w.key).name + " took too long"); lvApply(w.key, {k: "attack", t: lvAuto(lvU(w.key))}); }
+  // moves sent ahead by friends: each is used when that fighter's gauge is full
+  Object.keys(room.acts || {}).forEach(function (uid) { var a = room.acts[uid]; if (a && a.seq > (LV.st.got[uid] || 0)) { LV.st.got[uid] = a.seq; LV.queue[uid] = a.act; } });
 }
 /** The host starts once friends have joined. */
 function lvStart() {
@@ -165,45 +162,53 @@ function lvStart() {
         mhp: hp, hp: hp, atk: Math.round(m.atk * k), mag: Math.round(m.mag * k), def: Math.round(m.def * k), mdef: Math.round(m.def * .8 * k), spd: m.spd, weak: m.weak || [], buff: {}, st: {}});
     });
   }
-  LV.st = {v: 1, round: 0, units: units, order: [], idx: -1, log: room.kind === "pvp" ? "The duel begins!" : "The battle begins!", used: {}, over: null, at: Date.now(), players: uids};
-  lvNext();
+  units.forEach(function (u) { u.g = Math.random() * 40; });
+  LV.st = {v: 1, units: units, log: room.kind === "pvp" ? "The duel begins!" : "The battle begins!", used: {}, over: null, at: Date.now(), players: uids, got: {}, done: {}};
+  LV.queue = {}; LV.busy = false; LV.pushedAt = 0;
+  clearInterval(LV.atb); LV.atb = setInterval(lvAtb, 250);
+  lvPush();
 }
 function lvU(key) { return LV.st.units.filter(function (u) { return u.key === key; })[0]; }
 function lvAlive(side) { return LV.st.units.filter(function (u) { return u.side === side && u.hp > 0; }); }
 /** Still standing: in a duel only the heroes count (the pets help, but the duel ends when a hero falls). */
 function lvStanding(side) { return lvAlive(side).filter(function (u) { return LV.room.kind !== "pvp" || !u.pet; }); }
 function lvLog(s) { LV.st.log = s; }
-/** The next fighter's turn: a monster or pet acts by itself; a player chooses (on their own phone). */
-function lvNext() {
+/** Active time: every fighter's gauge fills by speed; whoever is full acts. Players act when their gauge is full and a move is chosen. */
+function lvAtb() {
   var st = LV.st;
+  if (!st || !LV.host || !LV.rid) { clearInterval(LV.atb); return; }
+  if (st.over) { clearInterval(LV.atb); return; }
   if (!lvStanding("a").length || !lvStanding("b").length) return lvOver();
-  st.idx++;
-  if (st.idx >= st.order.length) {
-    st.round++; st.idx = 0;
-    st.order = st.units.filter(function (u) { return u.hp > 0; }).sort(function (a, b) { return (b.spd + Math.random() * 3) - (a.spd + Math.random() * 3); }).map(function (u) { return u.key; });
-  }
-  var u = lvU(st.order[st.idx]);
-  if (!u || u.hp <= 0) return lvNext();
-  u.guard = false;
-  if (u.st.poison > 0) { var pd = Math.max(1, Math.round(u.mhp * .06)); u.hp = Math.max(0, u.hp - pd); u.st.poison--; lvLog(u.name + " is hurt by poison (" + pd + ")"); if (u.hp <= 0) return lvPush(lvNext, 700); }
-  Object.keys(u.buff).forEach(function (k) { if (--u.buff[k][1] <= 0) delete u.buff[k]; });
-  st.wait = null;
-  if (u.ai) { st.turn = u.key; lvPush(function () { lvApply(u.key, lvAi(u)); }, 900); return; }
-  st.turn = u.key; st.wait = {uid: u.owner, key: u.key, until: Date.now() + LIVE_TURN};
-  lvPush();
+  if (LV.busy) return; // one move at a time, so everyone can see it
+  var ready = null;
+  st.units.forEach(function (u) {
+    if (u.hp <= 0) { u.g = 0; return; }
+    u.g = Math.min(100, (u.g || 0) + (6 + lvStat(u, "spd") * .55) * .25 * 4); // about 2 to 4 seconds to fill
+    if (u.g >= 100 && !ready && (u.ai || LV.queue[u.owner])) ready = u;
+  });
+  if (ready) {
+    var u = ready, act = u.ai ? lvAi(u) : LV.queue[u.owner];
+    if (!u.ai) { delete LV.queue[u.owner]; st.done[u.owner] = st.got[u.owner] || st.done[u.owner] || 0; }
+    u.g = 0; u.guard = false;
+    Object.keys(u.buff).forEach(function (k) { if (--u.buff[k][1] <= 0) delete u.buff[k]; });
+    if (u.st.poison > 0) { var pd = Math.max(1, Math.round(u.mhp * .06)); u.hp = Math.max(0, u.hp - pd); u.st.poison--; if (u.hp <= 0) { lvLog(u.name + " falls to poison"); return lvPush(); } }
+    LV.busy = true; st.turn = u.key;
+    lvApply(u.key, act);
+    setTimeout(function () { LV.busy = false; }, 700);
+  } else if (Date.now() - LV.pushedAt > 1000) lvPush(); // the gauges, for everyone, once a second
+  else lvDraw();
 }
 /** Saves the state for everyone, redraws, then carries on. */
-function lvPush(then, ms) {
-  var st = LV.st; st.v++; st.at = Date.now();
+function lvPush() {
+  var st = LV.st; st.v++; st.at = Date.now(); LV.pushedAt = Date.now();
   lvNet("put", "rooms/" + LV.rid + "/state", st);
   lvDraw(); lvRewards();
-  if (then) setTimeout(function () { if (LV.st === st && LV.rid) then(); }, ms || 800);
 }
 function lvOver() {
   var st = LV.st;
   if (LV.room.kind === "pvp") { var a = lvStanding("a").length > 0; st.over = a ? LV.room.host : (st.players[1] || "b"); lvLog((a ? lvOwnerName(LV.room.host) : lvOwnerName(st.players[1])) + " wins the duel!"); }
   else { st.over = lvStanding("b").length ? "lose" : "win"; lvLog(st.over === "win" ? "Victory! Well fought, everyone!" : "The party has fallen…"); }
-  st.wait = null; lvPush();
+  clearInterval(LV.atb); lvPush();
 }
 function lvOwnerName(uid) { var l = LV.room && LV.room.lobby && LV.room.lobby[uid]; return l ? l.name : "Someone"; }
 
@@ -220,8 +225,7 @@ function lvStat(u, k) { return u[k] * (u.buff[k] ? u.buff[k][0] : 1); }
 
 /** Carries out a move. act: {k: attack|skill|item|defend|abil, id, t: [keys], a: ability}. */
 function lvApply(key, act) {
-  var st = LV.st, u = lvU(key); if (!u || st.over) return;
-  st.wait = null;
+  var st = LV.st, u = lvU(key); if (!u || st.over || u.hp <= 0) return;
   var ts = (act.t || []).map(lvU).filter(Boolean), sk = gcat().skills, shop = gcat().shop, said = u.name;
   var hit = function (t, pow, magic, types, drain) {
     if (t.hp <= 0) return 0;
@@ -260,7 +264,7 @@ function lvApply(key, act) {
     else ts.forEach(function (t) { hit(t, (p[3] || 1) * (p[4] === "all" ? .7 : 1), kind === "magic", [p[2]], kind === "drain"); if (kind === "poison" && t.hp > 0) t.st.poison = 3; });
   } else { var t2 = lvU(lvAuto(u)[0]); if (t2) hit(t2, 1, false, [u.wtype]); said += " attacks"; }
   lvLog(said);
-  lvPush(lvNext, 1100);
+  lvPush();
 }
 
 // ---------- drawing (the same on every phone) ----------
@@ -294,11 +298,11 @@ function lvDraw() {
     var c = el("div", "pc" + (st.turn === u.key ? " turn" : "") + (u.hp <= 0 ? " ko" : "")), t = el("span");
     c.append(lvArt(u, "down", 30)); t.append(el("b", "", u.name + (mine(u) ? "" : " · " + lvOwnerName(u.owner))), el("small", "", u.hp + "/" + u.mhp), bBar("hpbar", u.hp, u.mhp));
     if (u.msp) t.append(bBar("spbar", u.sp, u.msp));
+    t.append(bBar("atbbar" + ((u.g || 0) >= 100 ? " full" : ""), u.g || 0, 100));
     c.append(t); pz.append(c);
   });
-  var w = st.wait, cur = lvU(st.turn);
-  $("blog").textContent = st.log + (w && !st.over ? " · " + (w.uid === LV.me ? "Your turn: " + cur.name : lvOwnerName(w.uid) + " is choosing…") : "");
-  lvCmds();
+  $("blog").textContent = st.log;
+  if (!LV.picking && (LV.menu || "main") === "main" || st.over) lvCmds(); // a menu you are in stays open while the gauges move
 }
 function lvArt(u, dir, size) {
   if (u.mon || u.id) { var c = shinyIt(monsterCanvas(u.mon || u.id, u.v), u.shiny); c.style.width = c.style.height = size + "px"; c.style.imageRendering = "pixelated"; return c; }
@@ -318,13 +322,16 @@ function lvFloat(host, u) {
 function lvCmds() {
   var cz = $("cmds"), st = LV.st; cz.replaceChildren();
   if (st.over) return lvEndBox();
-  var w = st.wait; if (!w || w.uid !== LV.me) { cz.append(btn("Leave", lvLeave)); return; }
-  var u = lvU(w.key), sk = gcat().skills, shop = gcat().shop, enemies = lvAlive(u.side === "a" ? "b" : "a"), allies = st.units.filter(function (x) { return x.side === u.side; });
-  var send = function (act) { cz.replaceChildren(); var p = el("p", "", "Sent!"); p.style.cssText = "grid-column:1/-1;text-align:center"; cz.append(p); lvSend(act); };
+  var u = st.units.filter(function (x) { return x.owner === LV.me && !x.pet; })[0];
+  if (!u || u.hp <= 0) { var dn = el("p", "", "You are down. Your friends fight on!"); dn.style.cssText = "grid-column:1/-1;text-align:center"; cz.append(dn, btn("Leave", lvLeave)); return; }
+  var queued = LV.mine && LV.mine.seq > (st.done[LV.me] || 0) ? LV.mine.act : null;
+  if (queued) { var q = el("p", "", "Ready to " + lvActName(queued) + ((u.g || 0) >= 100 ? "…" : " when your gauge is full")); q.style.cssText = "grid-column:1/-1;text-align:center;margin:4px 0"; cz.append(q); }
+  var  sk = gcat().skills, shop = gcat().shop, enemies = lvAlive(u.side === "a" ? "b" : "a"), allies = st.units.filter(function (x) { return x.side === u.side; });
+  var send = function (act) { LV.menu = "main"; lvSend(act); lvCmds(); };
   var pick = function (list, then) {
-    cz.replaceChildren();
-    list.forEach(function (t) { cz.append(btn(t.name + " · " + t.hp + " HP", function () { then([t.key]); })); });
-    var b = btn("Back", lvCmds); b.className = "wide"; cz.append(b);
+    LV.picking = true; cz.replaceChildren();
+    list.forEach(function (t) { cz.append(btn(t.name + " · " + t.hp + " HP", function () { LV.picking = false; then([t.key]); })); });
+    var b = btn("Back", function () { LV.picking = false; LV.menu = "main"; lvCmds(); }); b.className = "wide"; cz.append(b);
   };
   var menu = LV.menu || "main";
   if (menu === "main") {
@@ -358,10 +365,15 @@ function lvCmds() {
     var bk2 = btn("Back", function () { LV.menu = "main"; lvCmds(); }); bk2.className = "wide"; cz.append(bk2);
   }
 }
+/** Your next move, chosen ahead: it happens as soon as your gauge is full. Choosing again replaces it. */
 function lvSend(act) {
-  var st = LV.st;
-  if (LV.host) { lvApply(st.wait.key, act); return; }
-  lvNet("put", "rooms/" + LV.rid + "/acts/" + LV.me, {v: st.v, act: act});
+  LV.seq = (LV.seq || 0) + 1; LV.mine = {seq: LV.seq, act: act};
+  if (LV.host) { LV.st.got[LV.me] = LV.seq; LV.queue[LV.me] = act; return; }
+  lvNet("put", "rooms/" + LV.rid + "/acts/" + LV.me, {seq: LV.seq, act: act});
+}
+function lvActName(a) {
+  var t = (a.t || []).map(lvU).filter(Boolean)[0];
+  return (a.k === "attack" ? "attack" : a.k === "defend" ? "defend" : a.k === "skill" ? "use " + ((gcat().skills[a.id] || {}).name || "a skill") : a.k === "item" ? "use " + ((gcat().shop[a.id] || {}).name || "an item") : "act") + (t ? " on " + t.name : "");
 }
 function lvLeave(ev) {
   var b = ev && ev.currentTarget;

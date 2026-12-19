@@ -224,3 +224,58 @@ battleEnd = function (won, ran) {
   _battleEndGear(won, ran);
   if (e && e.trialFight && won) { DG.ents.push({t: "godaltar", x: e.x, y: e.y}); setTimeout(function () { dgMsg("You are worthy. Step onto the altar"); dgDraw(); }, 100); }
 };
+
+// ---------- v0.18: the starter pack, gear boxes and dodging ----------
+setInterval(function () {
+  var h = G.st && G.st.hero;
+  if (!h || !h.packNew || document.querySelector(".dexcard.pack") || (window.B && B && !$("battle").hidden)) return;
+  var box = el("div", "dexcard pack"), inner = el("div", "gcard"), g = el("div", "drew");
+  inner.append(el("h3", "", "Starter pack"), el("p", "", "A gift to start your adventure. The boxes open into new gear: find them in the Bag."));
+  [["i_potion", "potion", "5 Potions"], ["i_ether", "ether", "2 Ethers"], ["i_seal", "seal", "5 Seal Cards"], ["i_seal2", "seal", "1 Great Seal Card"],
+    ["m_ore", "potion", "6 Iron Ore"], ["i_wbox", "sword2", "Weapon Box"], ["i_abox", "shield", "Armor Box"]].forEach(function (x) {
+    var d = el("div"); d.append(gearIco(x[0], x[1], 32), el("span", "", x[2])); g.append(d);
+  });
+  inner.append(g);
+  var ok = btn("Open the boxes now", function () {
+    box.remove(); gcall("packseen");
+    ["i_wbox", "i_abox"].forEach(function (b) { if ((G.st.hero.items || {})[b]) openBoxShow(b); });
+  }); ok.className = "gbig"; inner.append(ok);
+  var later = btn("Later", function () { box.remove(); gcall("packseen"); }); later.className = "plain"; inner.append(later);
+  box.append(inner); document.body.append(box);
+}, 2500);
+/** Opens a gear box and shows what came out. */
+function openBoxShow(id) {
+  var r = gcall("openbox", {id: id});
+  if (r.error) return;
+  var it = gcat().shop[r.opened];
+  if (!it) return;
+  bagCard({id: r.opened, it: it, gear: true}, false);
+  var cards = document.querySelectorAll(".dexcard"), top = cards[cards.length - 1];
+  if (top) { var p = el("p", "boxnew", "New from the box!"); top.querySelector(".gcard").prepend(p); }
+}
+var _bagCardBox = bagCard;
+bagCard = function (x, eq) {
+  _bagCardBox(x, eq);
+  if (!x.it || !x.it.box || x.gear) return;
+  var cards = document.querySelectorAll(".dexcard"), box = cards[cards.length - 1], inner = box && box.querySelector(".gcard");
+  if (!inner) return;
+  var b = btn("Open", function () { box.remove(); openBoxShow(x.id); if (G.tab === "bag") gameDraw(); }); b.className = "gbig";
+  inner.insertBefore(b, inner.querySelector(".plain"));
+};
+// dodging: the more dexterity, the more often an attack misses you (half as often for spells)
+function dexOf(u) { return u.dex != null ? u.dex : Math.round((u.spd || 8) * (u.side === "foe" ? .7 : .8)); }
+var _hurtDodge = hurt;
+hurt = function (src, t, d, o) {
+  o = o || {};
+  if (src && t && src !== t && t.hp > 0 && !o.reflected && !o.dot && (o.phys || o.magic)) {
+    var ch = Math.max(.02, Math.min(.3, (dexOf(t) - dexOf(src) * .5) / 100)) * (o.magic && !o.phys ? .5 : 1);
+    if (stOf(t).stun || stOf(t).sleep || stOf(t).freeze) ch = 0; // no dodging when you cannot move
+    if (Math.random() < ch) { floatTxt(t, "Dodge!", "#8ec8ff"); if (typeof anim === "function") anim(t, "dodge", 300); return 0; }
+  }
+  return _hurtDodge(src, t, d, o);
+};
+var _battleStartDodge = battleStart;
+battleStart = function (fight) {
+  _battleStartDodge(fight);
+  if (B && B.party[0] && G.st.stats) B.party[0].dex = G.st.stats.dex;
+};

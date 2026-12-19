@@ -190,7 +190,7 @@ function creator(b) {
     jobs.append(x);
   });
   c.append(jobs);
-  if (h && G.job !== h.job) c.append(el("p", "sub", "Changing your job costs 100 coins. Your level, gear and spells stay."));
+  if (h && G.job !== h.job) c.append(el("p", "sub", "Changing your job costs 100 coins. Each class has its own level, skill tree and ascension: a new one starts at level 1, and an old one comes back as you left it. Coins, gear and items are shared."));
   c.append(btn(h ? "Save" : "Begin the adventure", function () {
     var r = h && G.job === h.job ? gcall("look", {look: G.look, name: G.name}) : gcall("create", {job: G.job, look: G.look, name: G.name});
     if (!r.error) {
@@ -442,7 +442,7 @@ function petUnit(cd) {
 }
 function unitFromCard(c) {
   return {side: "ally", ai: true, name: c.name, look: c.look, job: c.job, wtype: c.wtype, welem: c.welem, mhp: c.hp, hp: c.hp, msp: c.sp, sp: c.sp,
-    atk: c.atk, def: c.def, mag: c.mag, mdef: c.mdef, spd: c.spd, skills: (c.skills || "").split(",").filter(function (k) { return gcat().skills[k]; }), bp: 1, buff: {}};
+    atk: c.atk, def: c.def, mag: c.mag, mdef: c.mdef, spd: c.spd, dex: c.dex, soul: c.soul, skills: (c.skills || "").split(",").filter(function (k) { return gcat().skills[k]; }), bp: 1, buff: {}};
 }
 function battleStart(fight) {
   gcat();

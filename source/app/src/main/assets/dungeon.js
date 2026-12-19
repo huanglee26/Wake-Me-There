@@ -83,7 +83,7 @@ function dgFloor(n) {
   if (n === 1) DG.ents.push({t: "stairs", x: last.cx, y: last.cy});
   else DG.ents.push({t: "boss", x: last.cx, y: last.cy, id: dgPickMon(rnd, true)});
   var cv = $("dgmap"); cv.width = W * DG_PX; cv.height = H * DG_PX; cv.style.width = W * DG_PX * DG_S + "px"; cv.style.height = H * DG_PX * DG_S + "px";
-  whenArt(function () { dgPaint(rnd); dgDraw(); });
+  whenArt(function () { dgPaint(); dgDraw(); });
   dgMsg(n === 1 ? DG_NAME[DG.run.theme] + " · floor 1. Find the stairs down" : "Floor 2. The boss waits in the far room");
 }
 function dgPickMon(rnd, boss) {
@@ -93,19 +93,58 @@ function dgPickMon(rnd, boss) {
   return pool[Math.floor(rnd() * pool.length)];
 }
 function dgEnt(x, y) { return DG.ents.filter(function (e) { return e.x === x && e.y === y && !e.gone; })[0]; }
-function dgPaint(rnd) {
-  var g = $("dgmap").getContext("2d"), sh = ART.sheets.dungeon, th = DG.run.theme; if (!sh) return;
-  var tile = function (i, x, y) { g.drawImage(sh.canvas, (i % 12) * 16, Math.floor(i / 12) * 16, 16, 16, x * DG_PX, y * DG_PX, DG_PX, DG_PX); };
-  g.imageSmoothingEnabled = false; g.fillStyle = "#0c0a10"; g.fillRect(0, 0, DG.W * DG_PX, DG.H * DG_PX);
-  for (var y = 0; y < DG.H; y++) for (var x = 0; x < DG.W; x++) {
-    var wall = DG.grid[y][x] === 1;
-    if (!wall) tile(DG_TILE.floor[th], x, y);
-    else if ((y + 1 < DG.H && DG.grid[y + 1][x] === 0) || (y > 0 && DG.grid[y - 1][x] === 0) || (x > 0 && DG.grid[y][x - 1] === 0) || (x + 1 < DG.W && DG.grid[y][x + 1] === 0)) {
-      tile(DG_TILE.wall[th], x, y); // only walls next to the floor are drawn; the rest is darkness
-      if (y + 1 < DG.H && DG.grid[y + 1][x] === 0 && ((x * 7 + y * 13) % 11 === 0)) tile(DG_TILE.torch, x, y);
-    }
+/** The 3/4 view of Kenney's Tiny Dungeon sample: plain floors, solid rock outside the rooms with a stone rim along its edge,
+    and brick only on the wall faces that look toward you. Each dungeon keeps its own colors. */
+var DG_LOOK = {
+  ruins: {floor: "", rock: "", face: 40},
+  crypt: {floor: "rgba(40,44,70,.55)", rock: "rgba(30,20,50,.45)", face: 14},
+  cave: {floor: "rgba(90,50,30,.45)", rock: "rgba(40,20,10,.35)", face: 57},
+  sea: {floor: "rgba(40,110,170,.35)", rock: "rgba(10,40,80,.45)", face: 58}};
+function dgPaint() {
+  var g = $("dgmap").getContext("2d"), sh = ART.sheets.dungeon, th = DG.run.theme, lk = DG_LOOK[th] || DG_LOOK.ruins; if (!sh) return;
+  var P = DG_PX, W = DG.W, H = DG.H, floor = function (x, y) { return x >= 0 && y >= 0 && x < W && y < H && DG.grid[y][x] === 0; };
+  var tile = function (i, x, y) { g.drawImage(sh.canvas, (i % 12) * 16, Math.floor(i / 12) * 16, 16, 16, x * P, y * P, P, P); };
+  var seed = function (x, y) { var n = (x * 73856093) ^ (y * 19349663) ^ DG.run.seed ^ DG.floor; return (n >>> 0) % 997; };
+  g.imageSmoothingEnabled = false;
+  // floors: plain sand, a stray pebble here and there
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+    if (floor(x, y)) { var k = seed(x, y); tile(k % 13 === 0 ? 49 : k % 17 === 0 ? 51 : 48, x, y); }
+    else tile(0, x, y);
   }
-  if (th === "sea") { g.fillStyle = "rgba(40,120,200,.18)"; g.fillRect(0, 0, DG.W * DG_PX, DG.H * DG_PX); }
+  if (lk.floor) { g.globalCompositeOperation = "source-atop"; } // tint below
+  // colors per dungeon: floors and rock separately
+  for (var y2 = 0; y2 < H; y2++) for (var x2 = 0; x2 < W; x2++) {
+    var c = floor(x2, y2) ? lk.floor : lk.rock;
+    if (c) { g.fillStyle = c; g.fillRect(x2 * P, y2 * P, P, P); }
+  }
+  g.globalCompositeOperation = "source-over";
+  // wall faces: rock with floor just below it shows its brick face, with a banner or a carving now and then
+  var deco = [29, 19, 7, 28];
+  for (var y3 = 0; y3 < H; y3++) for (var x3 = 0; x3 < W; x3++) {
+    if (floor(x3, y3) || !floor(x3, y3 + 1)) continue;
+    tile(lk.face, x3, y3);
+    var kk = seed(x3, y3);
+    if (kk % 9 === 0 && floor(x3 - 1, y3 + 1) && floor(x3 + 1, y3 + 1)) tile(deco[kk % deco.length], x3, y3);
+    g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(x3 * P, (y3 + 1) * P, P, 3); // its shadow on the floor
+  }
+  // the stone rim where the rock meets the room
+  var rim = "#a9b5c6", edge = "#2b2a3a", t = 3;
+  for (var y4 = 0; y4 < H; y4++) for (var x4 = 0; x4 < W; x4++) {
+    if (floor(x4, y4)) continue;
+    var face = floor(x4, y4 + 1), px = x4 * P, py = y4 * P;
+    var top = !face && floor(x4, y4 - 1), left = floor(x4 - 1, y4) && !face, right = floor(x4 + 1, y4) && !face;
+    var above = !floor(x4, y4) && floor(x4, y4 + 2) && !floor(x4, y4 + 1); // the rock right above a wall face
+    g.fillStyle = edge;
+    if (top) g.fillRect(px, py, P, t + 1);
+    if (left) g.fillRect(px, py, t + 1, P);
+    if (right) g.fillRect(px + P - t - 1, py, t + 1, P);
+    if (above) g.fillRect(px, py + P - t - 1, P, t + 1);
+    g.fillStyle = rim;
+    if (top) g.fillRect(px, py, P, t);
+    if (left) g.fillRect(px, py, t, P);
+    if (right) g.fillRect(px + P - t, py, t, P);
+    if (above) g.fillRect(px, py + P - t, P, t);
+  }
 }
 
 // ---------- drawing the things and you ----------

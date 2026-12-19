@@ -68,3 +68,41 @@ Object.assign(ABIL_OWN, {
   goldmimic: [["Chomp", "hit", null, 1.6], ["Golden Glare", "status", null, 0, null, {st: "stun", ch: .3}]],
   sagewisp: [["Mind Spark", "magic", "light", 1.2], ["Fade", "buff", "def", 1.6]]});
 Object.assign(TRAITS, {cait: {flee: .4, evade: .3}, goldmimic: {ambush: true, counter: .2}, sagewisp: {flee: .3, evade: .25}});
+
+// ---------- v0.18: folk tales and fairy tales from around the world ----------
+Object.assign(MONSTER_LOOK, {
+  bigbadwolf: ["beast", {A: "#5a5f6a", B: "#2f333a", E: "#ffd23f", W: "#e8e8e8"}], candywitch: ["humanoid", {A: "#ff7ab8", B: "#7a2f6a", E: "#3aff8a", W: "#ffe0f0"}],
+  beanstalk: ["humanoid", {A: "#c9a36a", B: "#3f7a2f", E: "#2a1a0a", W: "#f0dcb0"}], thornbriar: ["tree", {A: "#3f6a2f", B: "#a0304a", E: "#ff5a7a", W: "#c9e0a0"}],
+  frogprince: ["blob", {A: "#4fbf4a", B: "#ffd23f", E: "#1a2a10", W: "#e0ffd0"}], redcap: ["humanoid", {A: "#b3261e", B: "#5a3a2a", E: "#ffd23f", W: "#e0c0a0"}],
+  snowguard: ["humanoid", {A: "#e9f6ff", B: "#6fa8d6", E: "#2a7bd6", W: "#ffffff"}], sigbin: ["beast", {A: "#2a1a2a", B: "#6a3a5a", E: "#ff3b30", W: "#c0a0b0"}],
+  jorogumo: ["crab", {A: "#3a1a2a", B: "#d6407a", E: "#ffd23f", W: "#f0c0d0"}], bulgasari: ["beast", {A: "#7a7f86", B: "#3f444a", E: "#ff8a1f", W: "#c9ced4"}],
+  vetala: ["ghost", {A: "#4a5a3a", B: "#9ab07a", E: "#ff3b30", W: "#e0f0c0"}], blackshuck: ["beast", {A: "#141418", B: "#2a2a30", E: "#ff3b30", W: "#5a5a66"}],
+  erlking: ["ghost", {A: "#2a3a2a", B: "#7a9a6a", E: "#ffe27a", W: "#d0e0c0"}], jackalope: ["beast", {A: "#c9a06a", B: "#8a6a3a", E: "#1a1a1a", W: "#f5e6c8"}],
+  nahual: ["beast", {A: "#c08a2a", B: "#2a1a0a", E: "#3aff8a", W: "#f0d090"}], koschei: ["ghost", {A: "#1a1a24", B: "#ffd23f", E: "#7dfcff", W: "#e0e0e0"}],
+  saci: ["humanoid", {A: "#5a3a2a", B: "#d0302a", E: "#ffd23f", W: "#d9b38c"}], dropbear: ["beast", {A: "#8a8f96", B: "#4a4f56", E: "#ff3b30", W: "#d0d4d8"}],
+  gevaudan: ["beast", {A: "#7a4a2a", B: "#3a2010", E: "#ff3b30", W: "#c9a07a"}], mada: ["ghost", {A: "#2a5a6a", B: "#7ac0d0", E: "#e0ffff", W: "#c0f0ff"}],
+  thuongluong: ["serpent", {A: "#2a6a4a", B: "#7ad6a0", E: "#ffd23f", W: "#d0ffe0"}], orangminyak: ["humanoid", {A: "#1a1a1a", B: "#3a3a3a", E: "#ff3b30", W: "#5a5a5a"}],
+  toyol: ["blob", {A: "#6a8a3a", B: "#3a5a1a", E: "#ff3b30", W: "#c0e0a0"}], taniwha: ["dragon", {A: "#1a4a6a", B: "#4fa0c0", E: "#ffd23f", W: "#c0e8ff"}],
+  patupaiarehe: ["humanoid", {A: "#f0e0c0", B: "#c0a060", E: "#2a7bd6", W: "#ffffff"}], tokoloshe: ["humanoid", {A: "#3a2a1a", B: "#6a4a2a", E: "#ffd23f", W: "#a08060"}],
+  inkanyamba: ["serpent", {A: "#3a3a6a", B: "#8a7ad6", E: "#ff3b30", W: "#d0c8ff"}], anansi: ["crab", {A: "#2a1a0a", B: "#ffb020", E: "#ffffff", W: "#f0d090"}],
+  sasabonsam: ["winged", {A: "#3a1a1a", B: "#8a3a2a", E: "#ff3b30", W: "#d0a090"}], amaru: ["serpent", {A: "#ffd23f", B: "#2a8a5a", E: "#ff3b30", W: "#fff6c0"}],
+  leshy: ["tree", {A: "#4a6a2a", B: "#7a5a2a", E: "#ffd23f", W: "#c9e0a0"}], bazyliszek: ["winged", {A: "#5a8a3a", B: "#ffd23f", E: "#ff3b30", W: "#e0f0c0"}],
+  monaciello: ["humanoid", {A: "#5a3a2a", B: "#d0302a", E: "#1a1a1a", W: "#e0c0a0"}], orco: ["humanoid", {A: "#6a7a5a", B: "#3a4a2a", E: "#ff3b30", W: "#b0c0a0"}],
+  elcoco: ["ghost", {A: "#1a1a2a", B: "#4a4a6a", E: "#ffd23f", W: "#8a8aa0"}], cuelebre: ["dragon", {A: "#3a7a4a", B: "#ffd23f", E: "#ff3b30", W: "#d0f0c0"}],
+  yulecat: ["beast", {A: "#1a1a24", B: "#e9f6ff", E: "#ffd23f", W: "#ffffff"}], nykur: ["beast", {A: "#6a8aa0", B: "#2a4a6a", E: "#e0ffff", W: "#d0e8f0"}],
+  ogopogo: ["serpent", {A: "#2a6a3a", B: "#a0d06a", E: "#ffd23f", W: "#e0ffd0"}]});
+Object.assign(ABIL_OWN, {
+  bigbadwolf: [["Huff and Puff", "magic", "wind", 1.1, "all"], ["Big Teeth", "hit", null, 1.6]],
+  candywitch: [["Candy Curse", "status", null, 0, null, {st: "sleep", ch: .4}], ["Oven Blast", "magic", "fire", 1.3]],
+  beanstalk: [["Fee-Fi-Fo-Stomp", "hit", null, 1.2, "all"], ["Club Smash", "hit", null, 1.9]],
+  thornbriar: [["Hundred-Year Sleep", "status", null, 0, "all", {st: "sleep", ch: .3}], ["Thorns", "hit", null, 1.2]],
+  frogprince: [["Tongue Lash", "hit", null, 1.2], ["Royal Croak", "status", null, 0, null, {st: "stun", ch: .35}]],
+  redcap: [["Iron Boots", "hit", null, 1.5], ["Bloody Cap", "drain", null, 1.2]],
+  snowguard: [["Ice Mirror", "magic", "ice", 1.3], ["Frozen Heart", "status", null, 0, null, {st: "freeze", ch: .3}]],
+  koschei: [["Deathless", "buff", "def", 1.8], ["Soul Needle", "magic", "dark", 1.7]],
+  yulecat: [["New-Clothes Check", "hit", null, 1.6], ["Winter Pounce", "magic", "ice", 1.2]],
+  anansi: [["Web of Tales", "status", null, 0, "all", {st: "slow", ch: .5}], ["Trick", "steal", null, 0]],
+  jackalope: [["Antler Hop", "hit", null, 1.1], ["Mimic Voice", "status", null, 0, null, {st: "blind", ch: .4}]],
+  dropbear: [["Drop!", "hit", null, 2.0], ["Cuddle", "hit", null, .8]]});
+Object.assign(TRAITS, {jackalope: {evade: .3, flee: .2}, koschei: {revive: true}, erlking: {evade: .3}, mada: {evade: .25}, saci: {thief: true, evade: .25},
+  dropbear: {ambush: true}, anansi: {thief: true}, sasabonsam: {flying: true}, bazyliszek: {flying: true}, monaciello: {thief: true}, nykur: {counter: .2}});

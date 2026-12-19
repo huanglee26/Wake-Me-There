@@ -279,3 +279,29 @@ battleStart = function (fight) {
   _battleStartDodge(fight);
   if (B && B.party[0] && G.st.stats) B.party[0].dex = G.st.stats.dex;
 };
+
+// ---------- v0.18: hammers, and weapons from other classes ----------
+if (!ICO.hammer) ICO.hammer = [380, "#c9ced4"];
+if (typeof ARM_T !== "undefined" && ARM_T.hammer === undefined) ARM_T.hammer = 380;
+// a Blacksmith holding a weapon that is not a hammer: each battle, one of its effects may be sealed
+var _battleStartSeal = battleStart;
+battleStart = function (fight) {
+  _battleStartSeal(fight);
+  var hero = B && B.party[0], s = G.st.stats || {};
+  if (!hero || G.st.hero.job !== "smith" || (s.offhand || 1) >= 1) return;
+  var mine = (hero.pots || []).filter(function (e) { return e.slot === "weapon"; });
+  if (!mine.length || Math.random() < .35) return;
+  var e = mine[Math.floor(Math.random() * mine.length)];
+  hero.pots = hero.pots.filter(function (x) { return x !== e; });
+  if (e.k === "bp") hero.bp = Math.max(0, hero.bp - e.v);
+  if (e.k === "regen") hero.regen = Math.max(0, (hero.regen || 0) - e.v);
+  setTimeout(function () { blog("Your grip slips: “" + fxText(e) + "” is sealed this battle"); }, 900);
+};
+var _bagCardOff = bagCard;
+bagCard = function (x, eq) {
+  _bagCardOff(x, eq);
+  var it = x.it, h = G.st.hero;
+  if (!x.gear || !it || it.kind !== "weapon" || (gcat().jobs[h.job].arms || []).indexOf(it.type) >= 0) return;
+  var cards = document.querySelectorAll(".dexcard"), inner = cards.length && cards[cards.length - 1].querySelector(".gcard");
+  if (inner) inner.insertBefore(el("p", "warn", offText(h.job)), inner.querySelector(".gearsec") || inner.querySelector(".gbig"));
+};

@@ -273,8 +273,8 @@ function heroTab(b, st) {
   var arms = gcat().jobs[h.job].arms;
   h.owned.filter(function (id) { return shop[id] && shop[id].kind === "weapon"; }).forEach(function (id) {
     var it = shop[id], ok = arms.indexOf(it.type) >= 0;
-    b.append(gearRow(gearIco(id, it.type, 28), it.name, "Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") + (ok ? "" : " · not for a " + gcat().jobs[h.job].name),
-      h.weapon === id ? "Equipped" : ok ? "Equip" : "", function () { gcall("equip", {id: id}); gameDraw(); }, h.weapon === id || !ok));
+    b.append(gearRow(gearIco(id, it.type, 28), it.name, "Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") + (ok ? "" : " · " + offText(h.job, true)),
+      h.weapon === id ? "Equipped" : "Equip", function () { var r = gcall("equip", {id: id}); if (!r.error && !ok) toast(offText(h.job)); gameDraw(); }, h.weapon === id));
   });
   b.append(el("h2", "", "Armor"));
   h.owned.filter(function (id) { return shop[id] && shop[id].kind === "armor"; }).forEach(function (id) {
@@ -372,7 +372,7 @@ function shopPop(id) {
   inner.append(gearIco(it.kind === "tome" ? "tome" : id, itemIcon(id), 64), el("h3", "", it.name));
   if (typeof rarName === "function" && it.kind !== "tome") inner.append(el("p", "rar", rarName(it.rar)));
   inner.append(el("p", "", itemInfo(id)));
-  if (it.kind === "weapon" && gcat().jobs[h.job].arms.indexOf(it.type) < 0) inner.append(el("p", "warn", "A " + gcat().jobs[h.job].name + " cannot use this"));
+  if (it.kind === "weapon" && gcat().jobs[h.job].arms.indexOf(it.type) < 0) inner.append(el("p", "warn", offText(h.job)));
   inner.append(el("p", "sub", have ? "You already have this" : (count ? "In your bag: " + count + " · " : "") + "Your coins: " + st.coins));
   var pr = shopPrice(id), off = shopDeals(sh).deals[id] || 0;
   if (off && !have) inner.append(el("p", "dealnote", "On sale here this week: " + off + "% off (was " + it.price + ")"));
@@ -500,8 +500,15 @@ function nextTurn() {
   B.menu = "main"; bdraw();
 }
 // ----- what an action does -----
+/** A weapon not made for your class: weaker in your hands. Blacksmiths lose half as much, but their grip may seal an effect. */
+function offText(job, short) {
+  var smith = job === "smith", name = (gcat().jobs[job] || {}).name || "hero";
+  if (short) return smith ? "not a hammer: 80% attack" : "not for a " + name + ": 60% attack";
+  return smith ? "Not a hammer. A Blacksmith still makes it work: 80% of its attack, effects at three quarters, but each battle one of its effects may be sealed"
+    : "Not made for a " + name + ": you can use it, at 60% of its attack and with its effects at half strength";
+}
 function hitTypes(u, x) {
-  var split = function (s) { return String(s || "").split(",").filter(Boolean); }; // "gun,thunder" hits both weak spots
+  var split = function (s) { return String(s || "").replace(/\bhammer\b/, "hammer,axe").split(",").filter(Boolean); }; // "gun,thunder" hits both weak spots; a hammer hits where an axe would
   if (x.kind === "magic") return split(x.type);
   var t = split(x.type || u.wtype); if (!x.type && u.welem) t.push(u.welem);
   return t;

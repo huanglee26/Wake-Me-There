@@ -34,7 +34,7 @@ function skillLong(x) {
   return {name: x.name, tags: tags, lines: lines};
 }
 var TIP = {el: null, t: 0, shown: false};
-function tipShow(x, extra) {
+function tipShow(x, extra, anchor) {
   tipHide();
   var d = skillLong(x), box = el("div", "skilltip"), tg = el("div", "tags");
   box.append(el("b", "", d.name));
@@ -42,6 +42,12 @@ function tipShow(x, extra) {
   box.append(tg);
   d.lines.concat(extra || []).forEach(function (l) { box.append(el("div", "", l)); });
   document.body.append(box); TIP.el = box; TIP.shown = true;
+  // keep it clear of the finger: in battle just above the battle log, elsewhere above the button (or below it if there is no room)
+  var log = $("blog"), inBattle = log && !$("battle").hidden && log.getBoundingClientRect().height > 0, h = box.offsetHeight;
+  var limit = inBattle ? log.getBoundingClientRect().top : anchor ? anchor.getBoundingClientRect().top : innerHeight - 150;
+  var top = limit - h - 10;
+  if (top < 8 && anchor) top = anchor.getBoundingClientRect().bottom + 10;
+  box.style.top = Math.max(8, top) + "px"; box.style.bottom = "auto";
   try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
 }
 function tipHide() { if (TIP.el) TIP.el.remove(); TIP.el = null; }
@@ -50,7 +56,7 @@ function holdTip(b, get, extra) {
   var start = function (e) {
     TIP.shown = false; clearTimeout(TIP.t);
     var sx = e.clientX, sy = e.clientY;
-    TIP.t = setTimeout(function () { var x = get(); if (x) tipShow(x, typeof extra === "function" ? extra() : extra); }, 420);
+    TIP.t = setTimeout(function () { var x = get(); if (x) tipShow(x, typeof extra === "function" ? extra() : extra, b); }, 420);
     var move = function (m) { if (Math.abs(m.clientX - sx) + Math.abs(m.clientY - sy) > 14) { clearTimeout(TIP.t); } };
     var end = function () {
       clearTimeout(TIP.t); b.removeEventListener("pointermove", move); document.removeEventListener("pointerup", end); document.removeEventListener("pointercancel", end);

@@ -1,7 +1,7 @@
 {
-  "version": "0.6",
-  "code": 6,
-  "apk": "builds/WakeMeThere-v0.6.apk",
-  "sha256": "8d7717d45f75606550343a10134c6e8eaa0623254d2a7c0d274b734670b32afe",
-  "notes": "Minimap zoom, compass turning, and updates by itself"
+  "version": "0.7",
+  "code": 7,
+  "apk": "builds/WakeMeThere-v0.7.apk",
+  "sha256": "3a11967ef2150d67479e3a928936d7094292597588e47d7ca4835c5faf387d1b",
+  "notes": "Coins, levels and a shop with new looks, icons and sounds"
 }

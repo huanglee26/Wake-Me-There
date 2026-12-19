@@ -502,3 +502,26 @@ body #game .seg button{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* a tiny hero far out: no shadow filter (some phones draw it as a dark box) */
 body.tzsmall .thing.hero .body,body.tzsmall .thing .body{filter:none}
 body #ghud .who span{white-space:nowrap}
+/* ---------- v0.15: landscape ---------- */
+@media(min-aspect-ratio:1/1){
+  /* battles: the fight on the left, your team and commands on the right, so nothing falls off the screen */
+  #battle{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,44%);grid-template-rows:auto minmax(0,1fr) auto auto;
+    grid-template-areas:"foes party" "foes cmds" "heroes cmds" "blog cmds"}
+  body #blog{border-width:6px 10px;font-size:13px;margin:0 6px 6px}
+  body #party{padding:4px 4px 0}
+  body #party .pc{border-width:8px;padding:0}
+  body #party .pc canvas{max-height:40px}
+  #foes{grid-area:foes;min-height:0;padding-top:48px}
+  #heroes{grid-area:heroes;min-height:72px}
+  #blog{grid-area:blog;min-height:0;font-size:14px;padding:6px 10px}
+  #party{grid-area:party;padding:6px 8px}
+  #cmds{grid-area:cmds;overflow-y:auto;align-content:start;gap:6px;padding:6px 8px 10px}
+  #cmds button{min-height:40px;font-size:14px}
+  #cmds .boost,#cmds .boost button{min-height:34px}
+  #battle #bquit{right:calc(44% + 10px)}
+  #battle #bspeed{right:calc(44% + 96px)}
+  /* the hero, bag, skills and guild pages: less height on buttons, more room for what matters */
+  body #game .seg.cats{grid-template-columns:repeat(6,1fr)}
+  body #game .seg button,body #game .plain{min-height:38px}
+  body #game .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+}

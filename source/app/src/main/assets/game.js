@@ -143,7 +143,9 @@ function gameDraw() {
   if (G.tab === "shop" && !G.shop) G.tab = "hero";
   if (G.tab === "adventure") G.tab = "hero";
   [["hero", "Hero"], ["party", "Party"], ["skills", "Skills"], ["bag", "Bag"], ["craft", "Craft"], ["guild", "Guild"]].concat(G.shop ? [["shop", G.shop.title]] : []).forEach(function (x) {
-    var bt = btn(x[1], function () { G.tab = x[0]; $("game").scrollTop = 0; gameDraw(); });
+    var bt = btn("", function () { G.tab = x[0]; $("game").scrollTop = 0; gameDraw(); });
+    var TI = {hero: "helmet", party: "friends", skills: "star", bag: "bag", craft: "pot", guild: "house", shop: "coin"};
+    bt.append(ico(TI[x[0]] || "tag"), el("span", "", x[0] === "shop" ? "Shop" : x[1])); bt.title = x[1];
     bt.setAttribute("aria-pressed", G.tab === x[0]); tabs.append(bt);
   });
   tabs.id = "gtabs"; b.append(tabs);
@@ -269,18 +271,42 @@ function heroTab(b, st) {
   var g = el("div", "gcard");
   g.append(el("small", "", "HP " + s.hp + " · SP " + s.sp + " · Attack " + s.atk + " · Magic " + s.mag + " · Defense " + s.def + " · Magic defense " + s.mdef + " · Speed " + s.spd));
   b.append(g);
+  // weapons, sorted into their kinds: what your class uses first, the strongest first, with how each compares to what you hold
+  var arms = gcat().jobs[h.job].arms, TYPE_NAME = {sword: "Swords", axe: "Axes", spear: "Spears", dagger: "Daggers", bow: "Bows", staff: "Staves", gun: "Guns", whip: "Whips", fist: "Fist weapons", hammer: "Hammers"};
+  var held = shop[h.weapon] || {}, heldAtk = s.atk, power = function (it) { return (it.atk || 0) + (it.mag || 0); };
+  var ws = h.owned.filter(function (id) { return shop[id] && shop[id].kind === "weapon"; });
+  var types = {}; ws.forEach(function (id) { (types[shop[id].type] = types[shop[id].type] || []).push(id); });
+  var order = Object.keys(types).sort(function (a, c) { return (arms.indexOf(a) < 0) - (arms.indexOf(c) < 0) || (TYPE_NAME[a] || a).localeCompare(TYPE_NAME[c] || c); });
   b.append(el("h2", "", "Weapon"));
-  var arms = gcat().jobs[h.job].arms;
-  h.owned.filter(function (id) { return shop[id] && shop[id].kind === "weapon"; }).forEach(function (id) {
-    var it = shop[id], ok = arms.indexOf(it.type) >= 0;
-    b.append(gearRow(gearIco(id, it.type, 28), it.name, "Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") + (ok ? "" : " · " + offText(h.job, true)),
-      h.weapon === id ? "Equipped" : "Equip", function () { var r = gcall("equip", {id: id}); if (!r.error && !ok) toast(offText(h.job)); gameDraw(); }, h.weapon === id));
+  b.append(el("p", "sub", "Holding: " + (held.name || "nothing") + ". Your class uses " + arms.map(function (t) { return (TYPE_NAME[t] || t).toLowerCase(); }).join(", ") + "; other weapons work at " + (h.job === "smith" ? "80" : "60") + "% in your hands."));
+  order.forEach(function (ty) {
+    var mineT = arms.indexOf(ty) >= 0, sec = el("details", "gearsec2"); sec.open = mineT || types[ty].indexOf(h.weapon) >= 0;
+    sec.append(el("summary", "", (TYPE_NAME[ty] || ty) + " · " + types[ty].length + (mineT ? "" : " · not your class")));
+    types[ty].sort(function (a, c) { return (shop[c].rar || 0) - (shop[a].rar || 0) || power(shop[c]) - power(shop[a]); }).forEach(function (id) {
+      var it = shop[id], diff = power(it) - power(held), pot = (G.st.pots || {})[id], ref = pot && pot.ref ? " +" + pot.ref : "";
+      var info = rarName(it.rar) + " · Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") + (it.elem ? " · " + it.elem : "") + (h.weapon === id ? "" : diff ? " · " + (diff > 0 ? "▲ +" : "▼ ") + diff : " · same");
+      var row = gearRow(gearIco(id, it.type, 28), it.name + ref, info, h.weapon === id ? "Equipped" : "Equip", function () {
+        var r = gcall("equip", {id: id}); if (!r.error && !mineT) toast(offText(h.job)); gameDraw(); }, h.weapon === id);
+      row.classList.add(RAR_CLS[it.rar || 0]);
+      var nm = row.querySelector("b"); if (nm) { nm.style.cursor = "pointer"; nm.onclick = function () { bagCard({id: id, it: it, gear: true}, h.weapon === id); }; }
+      sec.append(row);
+    });
+    b.append(sec);
   });
   b.append(el("h2", "", "Armor"));
-  h.owned.filter(function (id) { return shop[id] && shop[id].kind === "armor"; }).forEach(function (id) {
-    var it = shop[id];
-    b.append(gearRow(gearIco(id, "shield", 28), it.name, "Defense " + it.def + " · Magic defense " + it.mdef, h.armor === id ? "Equipped" : "Equip", function () { gcall("equip", {id: id}); gameDraw(); }, h.armor === id));
+  var heldA = shop[h.armor] || {}, guard = function (it) { return (it.def || 0) + (it.mdef || 0); };
+  var ars = h.owned.filter(function (id) { return shop[id] && shop[id].kind === "armor"; }).sort(function (a, c) { return (shop[c].rar || 0) - (shop[a].rar || 0) || guard(shop[c]) - guard(shop[a]); });
+  var secA = el("details", "gearsec2"); secA.open = true; secA.append(el("summary", "", "Armor · " + ars.length));
+  ars.forEach(function (id) {
+    var it = shop[id], diff = guard(it) - guard(heldA);
+    var row = gearRow(gearIco(id, "shield", 28), it.name, rarName(it.rar) + " · Defense " + it.def + " · Magic defense " + it.mdef + (h.armor === id ? "" : diff ? " · " + (diff > 0 ? "▲ +" : "▼ ") + diff : " · same"),
+      h.armor === id ? "Equipped" : "Equip", function () { gcall("equip", {id: id}); gameDraw(); }, h.armor === id);
+    row.classList.add(RAR_CLS[it.rar || 0]);
+    var nm = row.querySelector("b"); if (nm) { nm.style.cursor = "pointer"; nm.onclick = function () { bagCard({id: id, it: it, gear: true}, h.armor === id); }; }
+    secA.append(row);
   });
+  b.append(secA);
+
   var lv = gcat().jobs[h.job].skills.filter(function (q) { return q[0] > st.level; });
   if (lv.length) b.append(el("p", "sub", "Next skill: " + sk[lv[0][1]].name + " at level " + lv[0][0] + ". Spell tomes in the shop teach more."));
   var ch = btn("Change look or job", function () { G.creating = true; G.look = Object.assign({}, h.look); G.job = h.job; G.name = h.name; gameDraw(); });

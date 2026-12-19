@@ -810,3 +810,35 @@ body #game .seg.titles{flex-wrap:wrap}
 .foe.warded .em{filter:drop-shadow(0 0 10px #8ec8ff) drop-shadow(0 0 4px #fff)}
 /* the command panel keeps one height in every menu, so the battle above does not jump when you pick a skill or a target */
 @media (orientation:portrait){body #cmds{min-height:282px;align-content:start}}
+/* gear sorted into kinds */
+body #game details.gearsec2{margin:4px 0;border:2px solid #c79a5a;background:#f5e6c6;padding:0 6px}
+body #game details.gearsec2>summary{font-family:KMini,monospace;font-size:14px;color:#7a2620;min-height:40px;display:flex;align-items:center;cursor:pointer}
+body #game .seg.kinds{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-top:4px;padding-bottom:4px;scrollbar-width:none}
+body #game .seg.kinds::-webkit-scrollbar{display:none}
+body #game .seg.kinds button{flex:0 0 auto;min-height:36px;font-size:11px;padding:0 6px;overflow:visible;white-space:nowrap}
+body #game .tile.offclass{opacity:.75}
+body #game .tile.offclass::after{content:"other class";position:absolute;left:4px;top:2px;font-size:9px;font-family:KMini,monospace;color:#7a2620}
+/* v0.20 declutter: one row of icon tabs, swipeable filter rows, one sort button */
+body #game #gtabs{display:flex;gap:4px;grid-template-columns:none}
+body #game #gtabs button{flex:1 1 0;min-height:52px;padding:2px 0;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-width:7px}
+body #game #gtabs button .ico{width:20px;height:20px}
+body #game #gtabs button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+body #game .seg.cats{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-top:8px;padding-bottom:2px;scrollbar-width:none;grid-template-columns:none}
+body #game .seg.cats::-webkit-scrollbar{display:none}
+body #game .seg.cats button{flex:0 0 auto;min-height:36px;font-size:11px;padding:0 8px;white-space:nowrap;overflow:visible}
+body #game .seg.kinds button{min-height:32px;font-size:10px;border-width:7px}
+body #game .bagsort{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+body #game .bagsort .sortbtn{width:auto;min-height:36px;font-size:11px;padding:0 10px;margin:0}
+body #game .seg.cats,body #game .seg.kinds{border-radius:0;background:none}
+/* no cut-off chips: the filter rows wrap instead of scrolling off the edge */
+body #game .seg.cats,body #game .seg.kinds{flex-wrap:wrap;overflow:visible;justify-content:flex-start}
+body #game .seg.cats button{flex:1 0 auto;min-height:34px;padding:0 6px}
+body #game .seg.kinds button{flex:0 1 auto;min-height:30px;padding:0 6px}
+/* shop dioramas */
+.thing.shopm img.dio{width:78px;height:auto;display:block;filter:drop-shadow(0 3px 3px #0006);pointer-events:none}
+body.tzsmall .thing.shopm img.dio{width:54px}
+#poicard img.dio,.poirow img.dio{width:72px;height:auto}
+body #game .shophero{display:flex;flex-direction:column;align-items:center;margin:6px 0}
+body #game .shophero img.dio{width:min(55vw,210px);height:auto}
+body #game .shophero small{color:#2f6b3a;font-family:KMini,monospace;font-size:12px}
+body #game .gprow img.dio,#gpop .gprow img.dio,.gprow img.dio{width:72px;height:auto;flex:none}

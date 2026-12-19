@@ -368,7 +368,7 @@ doAction = function (u, x, targets, boost) {
   if (x.sp) u.sp -= x.sp;
   var mult = 1 + boost * .7, said = x.name ? u.name + " uses " + x.name : u.name + " attacks";
   if (x.kind === "heal" || x.kind === "cure") {
-    targets.forEach(function (t) { if (t.hp <= 0) return; var n = Math.round(bStat(u, "mag") * x.pow * 2.2 * mult + 10); t.hp = Math.min(t.mhp, t.hp + n); floatNum(t, n, "heal"); fxOn(t, "heal"); if (x.kind === "cure") cureAll(t); });
+    targets.forEach(function (t) { if (t.hp <= 0) return; var n = Math.round(bStat(u, "mag") * (x.pow || .8) * 2.2 * mult + 10); t.hp = Math.min(t.mhp, t.hp + n); floatNum(t, n, "heal"); fxOn(t, "heal"); if (x.kind === "cure") cureAll(t); });
     blog(said); return;
   }
   if (x.kind === "revive") { targets.forEach(function (t) { if (t.hp > 0) return; t.hp = Math.round(t.mhp * x.pow); floatNum(t, t.hp, "heal"); fxOn(t, "ring"); }); blog(said); return; }
@@ -448,7 +448,7 @@ function runEffect(u, e, targets, partner) {
     (e.kind === "revive" ? B.party : party).forEach(function (t) {
       if (e.kind === "revive" && t.hp <= 0) { t.hp = Math.round(t.mhp * (e.full ? 1 : .5)); floatNum(t, t.hp, "heal"); return; }
       if (t.hp <= 0) return;
-      var n = e.full ? t.mhp - t.hp : Math.round(bStat(u, "mag") * (e.pow || e.heal) * 2.2 + 10);
+      var n = e.full ? t.mhp - t.hp : Math.round(bStat(u, "mag") * (e.pow || e.heal || .8) * 2.2 + 10);
       t.hp = Math.min(t.mhp, t.hp + n); if (n) floatNum(t, n, "heal");
       if (e.kind === "cure" || e.kind === "revive") cureAll(t);
       if (e.sp) t.sp = Math.min(t.msp, t.sp + Math.round(t.msp * e.sp));

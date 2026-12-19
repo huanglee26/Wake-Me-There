@@ -9,3 +9,4 @@ app/src/main/assets/art/srw.png
 app/src/main/assets/art/spirit.png
 app/src/main/assets/art/gear.png
 app/src/main/assets/art/guns.png
+app/src/main/assets/art/shops

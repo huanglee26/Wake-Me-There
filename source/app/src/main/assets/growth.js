@@ -90,20 +90,32 @@ function bagTab(b, st) {
     var x = btn(c[1], function () { BAG.cat = c[0]; gameDraw(); }); x.setAttribute("aria-pressed", BAG.cat === c[0]); seg.append(x);
   });
   b.append(seg);
-  var so = el("div", "seg sort");
-  [["rar", "Rarest"], ["name", "Name"], ["n", "Most"]].forEach(function (c) {
-    var x = btn(c[1], function () { BAG.sort = c[0]; gameDraw(); }); x.setAttribute("aria-pressed", BAG.sort === c[0]); so.append(x);
-  });
-  b.append(so);
+  var SORTS = [["rar", "Rarest"], ["power", "Power"], ["name", "Name"], ["n", "Most"]], si = Math.max(0, SORTS.map(function (c) { return c[0]; }).indexOf(BAG.sort));
+  var so = el("div", "bagsort"), sb = btn("Sort: " + SORTS[si][1] + " ⇅", function () { BAG.sort = SORTS[(si + 1) % SORTS.length][0]; gameDraw(); }); sb.className = "plain sortbtn"; so.append(sb);
   list = list.filter(function (x) { return BAG.cat === "all" || (x.it.cat || "gear") === BAG.cat; });
-  list.sort(function (a, c) { return BAG.sort === "name" ? a.it.name.localeCompare(c.it.name) : BAG.sort === "n" ? c.n - a.n : (c.it.rar || 0) - (a.it.rar || 0) || a.it.name.localeCompare(c.it.name); });
-  b.append(el("p", "sub", list.length ? list.length + " kinds of things" : "Nothing here yet. Monsters drop items, from Normal to Mythical."));
+  if (BAG.cat === "gear") { // gear by kind: each weapon type, armor, and what your class can use
+    var kinds = {}, TN = {sword: "Swords", axe: "Axes", spear: "Spears", dagger: "Daggers", bow: "Bows", staff: "Staves", gun: "Guns", whip: "Whips", fist: "Fists", hammer: "Hammers"};
+    list.forEach(function (x) { var k = x.it.kind === "armor" ? "armor" : x.it.type; kinds[k] = (kinds[k] || 0) + 1; });
+    var ks = el("div", "seg kinds"), add = function (k, label) { var x = btn(label, function () { BAG.kind = k; gameDraw(); }); x.setAttribute("aria-pressed", (BAG.kind || "all") === k); ks.append(x); };
+    add("all", "All"); add("mine", "My class");
+    Object.keys(kinds).sort().forEach(function (k) { add(k, (k === "armor" ? "Armor" : TN[k] || k) + " " + kinds[k]); });
+    b.append(ks);
+    var arms = gcat().jobs[h.job].arms;
+    list = list.filter(function (x) { var k = x.it.kind === "armor" ? "armor" : x.it.type, kd = BAG.kind || "all"; return kd === "all" || (kd === "mine" ? k === "armor" || arms.indexOf(k) >= 0 : k === kd); });
+  }
+  var pw = function (it) { return (it.atk || 0) + (it.mag || 0) + (it.def || 0) + (it.mdef || 0); };
+  list.sort(function (a, c) { return BAG.sort === "name" ? a.it.name.localeCompare(c.it.name) : BAG.sort === "n" ? c.n - a.n : BAG.sort === "power" ? pw(c.it) - pw(a.it) || (c.it.rar || 0) - (a.it.rar || 0) : (c.it.rar || 0) - (a.it.rar || 0) || a.it.name.localeCompare(c.it.name); });
+  so.prepend(el("span", "sub", list.length ? list.length + " kinds of things" : "Nothing here yet")); b.append(so);
+  if (!list.length) b.append(el("p", "sub", "Monsters drop items, from Normal to Mythical."));
   var g = el("div", "tiles bag");
   list.forEach(function (x) {
     var t = el("div", "tile " + RAR_CLS[x.it.rar || 0]), ti = el("div", "ti");
     ti.append(gearIco(x.id, x.it.kind === "weapon" ? x.it.type : x.it.kind === "armor" ? "shield" : x.it.kind === "mat" ? "gem" : "potion", 34));
     var eq = x.gear && (h.weapon === x.id || h.armor === x.id);
-    t.append(ti, el("b", "", x.it.name), el("span", "pr", x.gear ? (eq ? "Equipped" : rarName(x.it.rar)) : "× " + x.n));
+    var ref = x.gear && G.st.pots && G.st.pots[x.id] && G.st.pots[x.id].ref ? " +" + G.st.pots[x.id].ref : "";
+    var stat = x.gear ? (x.it.kind === "armor" ? "DEF " + ((x.it.def || 0) + (x.it.mdef || 0)) : "ATK " + ((x.it.atk || 0) + (x.it.mag || 0))) : "";
+    t.append(ti, el("b", "", x.it.name + ref), el("span", "pr", x.gear ? (eq ? "Equipped" : rarName(x.it.rar)) + " · " + stat : "× " + x.n));
+    if (x.gear && x.it.kind === "weapon" && gcat().jobs[h.job].arms.indexOf(x.it.type) < 0) t.classList.add("offclass");
     t.onclick = function () { bagCard(x, eq); };
     g.append(t);
   });

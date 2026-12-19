@@ -192,7 +192,7 @@ function worldTap(id) {
   } else {
     var sh = WD.shops.filter(function (x) { return x.id === id; })[0]; if (!sh) return;
     var ds = Math.round(metresApart(o, sh));
-    row(shopCanvas(sh.sells), sh.title + (sh.name ? " · " + sh.name : ""), ds + " m away · " + ({arms: "weapons and armor", tomes: "spell tomes", items: "potions and lures"})[sh.sells]);
+    row(shopCanvas(sh.sells), sh.title + (sh.name ? " · " + sh.name : ""), ds + " m away · " + ({arms: "weapons and armor", tomes: "spell tomes", items: "potions and lures"})[sh.sells] + " · safe zone: no monsters within 100 m");
     go(ds <= 150 ? "Enter" : "Walk to the shop (" + ds + " m)", function () { if (ds > 150) return toast("Walk within about 150 m"); card.hidden = true; openShop2(sh); });
   }
   var x = btn("Close", function () { card.hidden = true; }); x.className = "plain"; box.append(x);

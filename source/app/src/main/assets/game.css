@@ -2074,3 +2074,57 @@ html #battle #heroes .mini .limbar.full i{background:linear-gradient(90deg,#ff7a
   html body.dqb #battle #heroes{transform:none!important;padding-bottom:6px!important}
 }
 @media(min-aspect-ratio:1/1){html body.dqb #battle #blog{width:calc(58vw - 26px)!important}}
+/* ---------- v0.31c: text fixes and contrast ---------- */
+/* the status strip wraps instead of cutting words off */
+#hudstrip{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;color:#f1ead8!important}
+/* card titles: a clean navy header with a gold rule, in place of the red ribbon */
+body .dexcard .gcard h3{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;filter:none!important;
+  padding:2px 6px 10px!important;margin:0 0 10px!important;min-height:0!important;height:auto!important;width:auto!important;
+  font:700 19px/1.25 var(--ui-head)!important;letter-spacing:.06em;text-transform:none!important;color:#ffd76a!important;text-shadow:0 1px 0 #000,0 0 10px #f5c04a44!important;
+  position:relative}
+body .dexcard .gcard h3::before,body .dexcard .gcard h3::after{content:""!important;position:absolute!important;left:12%!important;right:12%!important;width:auto!important;height:1px!important;bottom:2px!important;top:auto!important;
+  background:linear-gradient(90deg,transparent,#f5d36a,transparent)!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
+body .dexcard .gcard h3::after{bottom:-1px!important;left:38%!important;right:38%!important;height:3px!important;background:#f5d36a!important}
+body .dexcard .gcard{background:#0e1622!important;border:1px solid #f5d36a66!important;color:#e8e2d2}
+body .dexcard .gcard p{color:#e8e2d2}
+body .dexcard .gcard .sub,body .dexcard .gcard p.sub{color:#b9b2a0!important}
+/* card buttons: centred labels, navy with a gold edge */
+body .dexcard .gcard>button:not(.vehbtn):not(.warprow){display:flex!important;align-items:center;justify-content:center;text-align:center;margin:10px auto 0;min-width:150px;min-height:44px;padding:0 18px;
+  background:#1a2536!important;border:1px solid #f5d36a!important;border-radius:8px!important;color:#ffe9a8!important;font:600 14px var(--ui-small)!important;letter-spacing:.06em;text-transform:uppercase}
+/* the top bar and the map buttons: brighter labels */
+body #ghud .who span{color:#f1ead8!important;text-shadow:0 1px 0 #000}
+body #ghud button.none{opacity:.6!important}
+body #ghud button.none canvas,body #ghud button.none img{filter:saturate(.6) brightness(1.15)!important}
+#joy .jwarp,#joy .jhome{color:#f1ead8!important}
+#joy .jwarp small,#joy .jwarp span{color:#f1ead8!important}
+body .dexcard .gcard h3{text-align:center!important}
+.warp .vehbtn small{color:#c8d0dc!important}
+.warp .vehbtn b{color:#f1ead8!important}
+/* ---------- v0.31c: game panel: readable text, centred titles, no ribbons ---------- */
+html body #game .ghead b{color:#3e2612!important;text-shadow:none!important}
+html body #game h2{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;filter:none!important;
+  display:block!important;width:auto!important;height:auto!important;min-height:0!important;margin:18px 8px 8px!important;padding:0 0 8px!important;position:relative;
+  font:700 20px/1.2 var(--ui-head)!important;letter-spacing:.06em;text-transform:none!important;text-align:center!important;color:#5a2a14!important;text-shadow:0 1px 0 #fff6e0!important}
+html body #game h2::before,html body #game h2::after{content:""!important;position:absolute!important;top:auto!important;bottom:0!important;left:15%!important;right:15%!important;width:auto!important;height:1px!important;
+  background:linear-gradient(90deg,transparent,#a8742a,transparent)!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
+html body #game h2::after{left:42%!important;right:42%!important;height:3px!important;bottom:-1px!important;background:#c08a2a!important}
+html body #game h2+p.sub,html body #game h2+.sub{text-align:center!important}
+/* small text on the dark cards */
+html body #game .gcard small,html body #game .gcard .rankline,html body #game .gcard p.sub{color:#cfc6b2!important}
+html body #game .gcard .limline{color:#e7b6ff!important}
+html body #game .gcard b{color:#f4f1ea}
+html body #game .gcard{text-align:center}
+html body #game .gcard .bar,html body #game .gcard .hpbar{text-align:left}
+/* buttons and tiles: centred labels and readable states */
+html body #game button{text-align:center}
+html body #game button .icot{justify-content:center}
+html body #game .grow button.off{color:#5a4630!important;background:#e6d6b0!important;border-color:#b99a6a!important}
+html body #game .tile small,html body #game .tiles small{color:#6b4a2a!important}
+html body #game .attr span,html body #game .attr small{color:#fff6e0!important;text-shadow:0 1px 0 #0008}
+html body #game .ranks i{color:#6b5236!important}
+/* pop-up cards: everything centred */
+body .dexcard .gcard{text-align:center}
+body .dexcard .gcard p,body .dexcard .gcard small{text-align:center}
+html body #game .tile .pr{color:#6b4a2a!important}
+html body #game .grow button.off{background-image:none!important;border:2px solid #b99a6a!important;border-image:none!important;opacity:1!important}
+html body #game .tabs+p.sub{text-align:center!important}

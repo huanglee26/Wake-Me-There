@@ -122,7 +122,7 @@ setInterval(function () {
   if (!document.body.classList.contains("adventure")) return;
   var g = $("groundtag"), w = $("wxtag"); if (!g && !w) return;
   var s = $("hudstrip"); if (!s) { s = el("div"); s.id = "hudstrip"; document.body.append(s); }
-  var txt = [g && g.textContent, w && w.textContent].filter(Boolean).join("   ·   ");
+  var txt = [g && g.textContent, w && w.textContent].filter(Boolean).join("   ·   ").replace(/\s*·\s*no effect/i, ""); // nothing to say about calm weather
   if (s.textContent !== txt) s.textContent = txt;
   var h = $("ghud"); if (h && !h.hidden) { var r = h.getBoundingClientRect(); s.style.top = Math.round(r.bottom + 6) + "px"; }
 }, 500);

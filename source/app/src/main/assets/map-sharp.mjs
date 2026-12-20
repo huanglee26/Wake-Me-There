@@ -199,7 +199,7 @@ function owPattern(map, id, size, draw, ratio, box) {
 function overworldSet(map, on) {
   // the map keeps its own shapes: we only recolor it and stand little houses on the buildings
   const town = window.ART && ART.sheets && ART.sheets.town && ART.sheets.town.canvas;
-  const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex", "ow-town", "ow-bld", "ow-woodedge", "ow-sand", "ow-rock", "ow-wet", "ow-farm", "ow-peaks", "ow-coast"];
+  const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex", "ow-town", "ow-bld", "ow-woodedge", "ow-sand", "ow-rock", "ow-wet", "ow-farm", "ow-peaks", "ow-coast", "ow-high", "ow-volc", "ow-volc2"];
   if (!on) {
     ids.forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
     Object.keys(OW_SAVE).forEach(k => { const [l, prop] = k.split("|"); try { if (!map.getLayer(l)) return; if (prop === "zoom") map.setLayerZoomRange(l, OW_SAVE[k], 24); else map.setPaintProperty(l, prop, OW_SAVE[k]); } catch (e) {} });
@@ -291,7 +291,7 @@ function overworldSet(map, on) {
     if (!map.getLayer(id)) map.addLayer({id, type: "fill", source: "m", "source-layer": "landcover", filter: is("class", ...cls), paint: {"fill-pattern": img, "fill-antialias": true}}, before("park"));
   };
   // desert and beach sand: warm sand with wind ripples
-  terr("ow-sand", ["sand"], "owp-sand", (cv, g) => { g.fillStyle = "#e8cf8a"; g.fillRect(0, 0, 64, 64); g.strokeStyle = "#d4b56c"; g.lineWidth = 2;
+  terr("ow-sand", ["sand"], "owp-sand", (cv, g) => { g.fillStyle = "#dca85e"; g.fillRect(0, 0, 64, 64); g.strokeStyle = "#c08640"; g.lineWidth = 2;
     for (let y = 6; y < 64; y += 14) { g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(16, y - 4, 32, y); g.quadraticCurveTo(48, y + 4, 64, y); g.stroke(); } });
   // bare rock and mountains: grey stone with cracks
   terr("ow-rock", ["rock"], "owp-rock", (cv, g) => { g.fillStyle = "#9c968c"; g.fillRect(0, 0, 64, 64);
@@ -302,6 +302,18 @@ function overworldSet(map, on) {
     g.fillStyle = "#2f5a32"; for (let i = 0; i < 10; i++) { const x = rnd() * 62, y = rnd() * 58; g.fillRect(x, y, 1, 5); g.fillRect(x + 2, y + 1, 1, 4); } });
   // farmland: light fields with furrows
   terr("ow-farm", ["farmland"], "owp-farm", (cv, g) => { g.fillStyle = "#93a36a"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#8a9a62"; g.fillRect(0, 31, 64, 1); g.fillRect(31, 0, 1, 64); });
+  // v0.31c: colour from afar. Highlands turn khaki-brown around their peaks, volcanoes glow red and orange;
+  // all of it sits under the water layer, so the sea stays clean
+  const R = (a, b, c, d) => ["interpolate", ["exponential", 2], ["zoom"], 5, a, 9, b, 12, c, 15, d];
+  const hiEle = ["coalesce", ["to-number", ["get", "ele"]], 0];
+  if (!map.getLayer("ow-high")) map.addLayer({id: "ow-high", type: "circle", source: "m", "source-layer": "mountain_peak",
+    filter: ["all", ["==", ["get", "class"], "peak"], [">", hiEle, 700]],
+    paint: {"circle-color": ["interpolate", ["linear"], hiEle, 700, "#8f7a4e", 1500, "#7d6243", 2500, "#8a8178"], "circle-opacity": .32, "circle-blur": 1,
+      "circle-radius": ["*", ["interpolate", ["linear"], hiEle, 700, .7, 2500, 1.4], R(5, 40, 260, 1800)], "circle-pitch-alignment": "map"}}, before("ow-water"));
+  if (!map.getLayer("ow-volc")) map.addLayer({id: "ow-volc", type: "circle", source: "m", "source-layer": "mountain_peak", filter: ["==", ["get", "class"], "volcano"],
+    paint: {"circle-color": "#d9641e", "circle-opacity": .5, "circle-blur": 1, "circle-radius": R(9, 60, 420, 2800), "circle-pitch-alignment": "map"}}, before("ow-water"));
+  if (!map.getLayer("ow-volc2")) map.addLayer({id: "ow-volc2", type: "circle", source: "m", "source-layer": "mountain_peak", filter: ["==", ["get", "class"], "volcano"],
+    paint: {"circle-color": "#a82a16", "circle-opacity": .55, "circle-blur": .9, "circle-radius": R(4, 24, 160, 1100), "circle-pitch-alignment": "map"}}, before("ow-water"));
   // mountain peaks and volcanoes stand out as landmarks
   owPattern(map, "owi-peak", 0, null, 2, {w: 32, h: 28, draw: g => {
     g.fillStyle = "#342228"; g.beginPath(); g.moveTo(1, 27); g.lineTo(16, 2); g.lineTo(31, 27); g.fill();

@@ -559,7 +559,9 @@ cmds = function () {
   var u = B && B.now, c = $("cmds");
   if (!u || u.side !== "hero" || B.menu !== "main" || B.over) return;
   var ally = B.party.filter(function (p) { return p.rid && p.hp > 0; })[0];
-  var lb = btn("", function () { useLimit(); }); lb.append(icoText("star", "Limit: " + (JOB_LIMIT[u.job] || {}).name));
+  var LM = JOB_LIMIT[u.job] || {}, pct = Math.floor(u.lim || 0);
+  var lb = btn("", function () { useLimit(); }); lb.append(icoText("star", (u.lim >= 100 ? "Limit ready: " : "Limit: ") + LM.name + (u.lim >= 100 ? "!" : " · " + pct + "%")));
+  if (typeof holdTip === "function") holdTip(lb, function () { return Object.assign({sp: 0, limitTip: true}, LM); });
   lb.className = "limit" + (u.lim >= 100 ? " ready" : ""); lb.disabled = u.lim < 100; c.prepend(lb);
   if (ally) {
     var dt = rec(ally).duo, db = btn("", function () { useDuo(ally); }); db.append(icoText("friends", "Duo: " + dt.name));

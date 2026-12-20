@@ -760,12 +760,12 @@ function bdraw() {
   }
   B.foes.forEach(function (f, i) {
     var d = fz.children[i];
-    var keep = ["lunge", "flash", "hit"].filter(function (k) { return d.classList.contains(k); }).map(function (k) { return " " + k; }).join("");
+    var keep = ["lunge", "flash", "hit", "sealing"].filter(function (k) { return d.classList.contains(k); }).map(function (k) { return " " + k; }).join("");
     d.className = "foe" + (f.boss ? " boss" : "") + (f.v === 2 ? " ultra" : f.v === 1 ? " rare" : "") + (f.shiny ? " shiny" : "") + (f.special ? " special" : "") + (f.sealed ? " sealed" : f.hp <= 0 ? " dead" : "") + (f.broken > 0 ? " broken" : "") + (B.menu === "target" && f.hp > 0 ? " target" : "") + keep;
     d.children[3].replaceWith(bBar("hpbar", f.hp, f.mhp));
     d.children[4].textContent = f.broken > 0 ? "0" : f.sh;
     var wk = d.children[5]; wk.replaceChildren();
-    f.weak.forEach(function (w) { var i = el("i", "", f.known[w] ? "" : "?"); if (f.known[w]) i.append(ico(w, 16)); wk.append(i); });
+    f.weak.forEach(function (w) { var i = el("i", f.known[w] ? "known" : ""); i.append(f.known[w] ? ico(w, 16) : el("span", "", "?")); wk.append(i); });
   });
   var pz = $("party"); pz.replaceChildren();
   B.party.forEach(function (u) {

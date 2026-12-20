@@ -87,6 +87,7 @@ sealTry = function (f) {
   if (!foe) { // no sprite to animate: fall back to the plain result
     setTimeout(function () { sealResult(f, ok); }, 600); return;
   }
+  foe.classList.add("sealing"); // its bar, shields and weak spots fade while it is being bound
   var L = sealLayer(), to = centreOf(biggestIn(foe.querySelector(".em") || foe) || foe), from = hero ? centreOf(hero.querySelector("canvas") || hero) : {x: innerWidth / 2, y: innerHeight * .7};
   var cardY = Math.max(70, to.y - to.h * .5 - 40), card = el("div", "sfx sealthrow"); card.append(typeof tcgBack === "function" ? tcgBack(sid, (G.st && G.st.design) || "classic") : sealCardArt(sid));
   card.style.left = to.x + "px"; card.style.top = cardY + "px";
@@ -157,7 +158,7 @@ sealTry = function (f) {
           L.append(half);
         });
         card.remove(); scraps(L, c0.x, c0.y, T, 12);
-        emEl.style.visibility = ""; foe.classList.remove("sealpull"); foe.classList.add("sealpop"); foe.style.animationDuration = 450 / FF + "ms";
+        emEl.style.visibility = ""; foe.classList.remove("sealpull", "sealing"); foe.classList.add("sealpop"); foe.style.animationDuration = 450 / FF + "ms";
         setTimeout(function () { foe.classList.remove("sealpop"); }, 500);
         var tag = sfx(L, "sealtag fail", to.x, to.y - to.h * .6); tag.textContent = "BROKE FREE!"; tag.style.animationDuration = 1300 / FF + "ms";
         $("battle").classList.add("shake"); setTimeout(function () { $("battle").classList.remove("shake"); }, 320);
@@ -165,7 +166,7 @@ sealTry = function (f) {
     }
   });
   at(end + (ok ? 1500 : 1100), function () {
-    L.remove(); emEl.style.visibility = ""; foe.classList.remove("sealpull", "sealpop"); foe.style.removeProperty("--py");
+    L.remove(); emEl.style.visibility = ""; foe.classList.remove("sealpull", "sealpop", "sealing"); foe.style.removeProperty("--py");
     sealResult(f, ok);
   });
 };

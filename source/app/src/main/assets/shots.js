@@ -68,6 +68,18 @@ function propsLayer(fight) {
     lay.append(cv);
   };
   var top = H * .13;
+  // a mountain or two far behind the back row (a volcano at boss lairs)
+  var mt = ART.sheets.mountains3d && ART.sheets.mountains3d.canvas, th = propsTheme(fight);
+  var mts = {green: [0, 1], autumn: [0, 1], snow: [4, 1], desert: [3, 5], dead: [2], sea: []}[th] || [];
+  if (fight.area === "boss") mts = [2];
+  if (fight.area === "spirit") mts = [];
+  if (mt) mts.forEach(function (i, n) {
+    var cv = document.createElement("canvas"); cv.width = cv.height = 96; var g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+    g.drawImage(mt, i * 96, 0, 96, 96, 0, 0, 96, 96);
+    var sz = 150 + rnd() * 40, x = n === 0 ? W * (.22 + rnd() * .12) : W * (.66 + rnd() * .12);
+    cv.style.cssText = "left:" + Math.round(x - sz / 2) + "px;top:" + Math.round(top + 12 - sz) + "px;width:" + sz + "px;height:" + sz + "px;z-index:1;filter:saturate(.8) brightness(.95)";
+    lay.append(cv);
+  });
   for (var x = -10; x < W + 30; x += 26 + rnd() * 16) put(x, top + rnd() * 10, 46 + rnd() * 14);             // far row along the back
   for (var k = 0; k < 9; k++) {                                                                          // both sides, nearer = bigger
     var t = k / 8, y = top + 30 + t * H * .5, s = 50 + t * 70;

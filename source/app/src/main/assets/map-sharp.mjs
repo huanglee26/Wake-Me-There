@@ -314,9 +314,16 @@ function overworldSet(map, on) {
     g.fillStyle = "#6b4a3e"; g.beginPath(); g.moveTo(4, 32); g.lineTo(14, 11); g.lineTo(22, 11); g.lineTo(32, 32); g.fill();
     g.fillStyle = "#e8481c"; g.beginPath(); g.moveTo(14, 11); g.lineTo(22, 11); g.lineTo(20, 13); g.lineTo(16, 13); g.fill();
     g.fillStyle = "#ff8a2a"; g.fillRect(17, 13, 2, 8); g.fillRect(16, 20, 2, 6); g.fillRect(19, 16, 2, 5); }});
+  // v0.29c: mountains and volcanoes baked from 3D models replace the drawn icons when that art is here
+  const mt = window.ART.sheets.mountains3d && ART.sheets.mountains3d.canvas;
+  if (mt) [["owi-peak", 0], ["owi-peak2", 1], ["owi-volcano", 2], ["owi-peak3", 4]].forEach(([id, i]) => {
+    if (map.hasImage(id)) map.removeImage(id);
+    owPattern(map, id, 0, null, 2, {w: 96, h: 96, draw: g => g.drawImage(mt, i * 96, 0, 96, 96, 0, 0, 96, 96)});
+  });
   if (!map.getLayer("ow-peaks")) map.addLayer({id: "ow-peaks", type: "symbol", source: "m", "source-layer": "mountain_peak", minzoom: 6,
     filter: ["in", ["get", "class"], ["literal", ["peak", "volcano"]]],
-    layout: {"icon-image": ["match", ["get", "class"], "volcano", "owi-volcano", "owi-peak"], "icon-size": ["interpolate", ["linear"], ["zoom"], 6, .7, 12, 1.1, 16, 1.6],
+    layout: {"icon-image": ["match", ["get", "class"], "volcano", "owi-volcano", ["case", [">", ["coalesce", ["get", "ele"], 0], 2000], "owi-peak3", [">", ["coalesce", ["get", "ele"], 0], 1000], "owi-peak2", "owi-peak"]],
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 6, .55, 12, .9, 16, 1.3],
       "icon-anchor": "bottom", "icon-allow-overlap": false, "icon-padding": 4, "symbol-sort-key": ["-", 0, ["coalesce", ["get", "ele"], 0]]}}, before("poi-icon"));
   // soft edges instead of stair-steps
   ["town", "green", "park", "water", "house"].forEach(l => { try { if (map.getLayer(l)) map.setPaintProperty(l, "fill-antialias", true); } catch (e) {} });

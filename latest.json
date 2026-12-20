@@ -1,7 +1,7 @@
 {
-  "version": "0.32",
-  "code": 38,
-  "apk": "builds/WakeMeThere-v0.32.apk",
-  "sha256": "2f83abc98e451a6f06d00b4b5319630a62661f219cb14e55dec8b9c5e1e9ddb4",
-  "notes": "New art for all 260 monsters, 113 new monsters, vehicles, idle battles and a new look"
+  "version": "0.33",
+  "code": 39,
+  "apk": "builds/WakeMeThere-v0.33.apk",
+  "sha256": "845cce04a6dc5845a2b9cc0653740cb7c9d274aec61a06dca1bf1240de35b445",
+  "notes": "Combat variety: monster roles, elites, combos, weather events, 50 new skills and books"
 }

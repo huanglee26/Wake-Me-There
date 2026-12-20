@@ -1,0 +1,198 @@
+/* v0.28: the overworld. Towns are safe (no monsters), houses nearby mean weak monsters, woods and empty land hold strong
+   ones. Each kind of monster has a tier from its legend; its level comes from the tier and the place. The map turns into
+   an RPG overworld while you explore, the sprites are smaller, and you can dash. */
+
+var TIER_BAND = [[1, 15], [5, 30], [20, 50], [40, 70], [60, 90]];
+// which kinds of monster each kind of place holds: near towns only minor and common ones, the legends only in the wilds
+var ZONE_MAX_TIER = {rural: 2, open: 3, wild: 5};
+var SPECIAL_IDS = {cait: 1, goldmimic: 1, sagewisp: 1};
+/** Same sums as the server (Hero.zoneLevel), so the level you see is the level you fight. */
+function zoneLevel(s, zone) {
+  var t = s.tier || 2, b = TIER_BAND[t - 1], lr = s.lr || 0;
+  var lo = zone === "rural" ? 0 : zone === "wild" ? .5 : .2, span = zone === "wild" ? .5 : zone === "rural" ? .25 : .35;
+  var lv = Math.round(b[0] + (b[1] - b[0]) * Math.min(1, lo + lr * span)) + (zone === "wild" ? Math.floor(lr * 5) : 0);
+  if (SPECIAL_IDS[s.id]) lv += 8;
+  return lv + (s.v === 2 ? 10 : s.v === 1 ? 5 : 0) + (s.s ? 3 : 0);
+}
+/** How dangerous a monster is for you: green (easy) to purple (deadly). */
+function danger(lv) { var me = (G.st && G.st.level) || 1, d = lv - me; return d <= -3 ? "easy" : d <= 3 ? "even" : d <= 10 ? "hard" : "deadly"; }
+var ZONE_NAME = {rural: "Near town", open: "Open land", wild: "The wilds", water: "Waters"};
+
+/** Each spawn's place, looked up once it is on screen (towns hide it). */
+function spawnZone(s) {
+  if (s.lured) return s.zone || "open";
+  if (s.zone && s.zoneAt && Date.now() - s.zoneAt < 60000) return s.zone;
+  var z = map && map.zoneAt ? map.zoneAt(s.lat0 != null ? s.lat0 : s.lat, s.lon0 != null ? s.lon0 : s.lon) : "open";
+  if (z) { s.zone = z === "water" ? "open" : z; s.zoneAt = Date.now(); }
+  return s.zone || "";
+}
+var _worldTick2OW = worldTick2;
+worldTick2 = function () {
+  var w = WD.data;
+  if (!w || !w.spawns) return _worldTick2OW.apply(this, arguments);
+  var all = w.spawns;
+  w.spawns = all.filter(function (s) {
+    var z = spawnZone(s);
+    if (z === "town") return false; // towns are safe
+    if (!z) return false; // not looked at yet: wait until the map knows where it is
+    if ((s.tier || 2) > (ZONE_MAX_TIER[z] || 3) && !s.lured) return false; // too mighty for this kind of place
+    s.dlv = zoneLevel(s, z); s.danger = danger(s.dlv);
+    return true;
+  });
+  try { _worldTick2OW.apply(this, arguments); } finally { w.spawns = all; }
+  // level tags and danger colours on the markers
+  w.spawns.forEach(function (s) {
+    if (!s.dlv || !map || !map.thingEl) return;
+  });
+  owTags();
+};
+/** Puts a small level tag on each monster marker. */
+function owTags() {
+  var w = WD.data; if (!w) return;
+  var by = {}; (w.spawns || []).forEach(function (s) { by[s.sid] = s; });
+  [].forEach.call(document.querySelectorAll(".thing.mon"), function (d) {
+    var sid = d.dataset.sid; if (!sid) return;
+    var s = by[sid]; if (!s || !s.dlv) return;
+    var tag = d.querySelector(".lvtag");
+    if (!tag) { tag = el("i", "lvtag"); d.append(tag); }
+    if (tag.textContent !== "Lv " + s.dlv) tag.textContent = "Lv " + s.dlv;
+    d.dataset.danger = s.danger;
+  });
+}
+// remember which spawn each marker is, so tags can find it
+var _thingsOW = null;
+function owHookThings() {
+  if (!map || !map.things || map.things._ow) return;
+  var orig = map.things;
+  map.things = function (list, tap) {
+    (list || []).forEach(function (t) {
+      if (t._ow) return; t._ow = true;
+      var mk = t.make;
+      t.make = function () { var e = mk.apply(this, arguments); e.dataset.sid = t.id; return e; };
+    });
+    return orig.call(this, list, tap);
+  };
+  map.things._ow = true;
+}
+// fights use the level of the place
+var _encounterOW = encounter;
+encounter = function (args) {
+  if (args && args.how === "spawn" && WD.data) {
+    var s = (WD.data.spawns || []).filter(function (x) { return x.sid === args.sid; })[0];
+    if (s) {
+      var z = spawnZone(s) || "open";
+      if (z === "town") return toast("Monsters stay out of towns");
+      args = Object.assign({}, args, {zone: z});
+      if (s.dlv && s.dlv - ((G.st && G.st.level) || 1) > 10 && !window.confirm("Danger: this " + s.name + " is level " + s.dlv + ", far stronger than you. Fight anyway?")) return;
+    }
+  }
+  return _encounterOW(args);
+};
+// the monster card shows the real level and the kind of place
+var _monsterPreviewOW = monsterPreview;
+monsterPreview = function (box, s, m, d) {
+  _monsterPreviewOW(box, s, m, d);
+  try {
+    var z = spawnZone(s) || "open", lv = s.dlv || zoneLevel(s, z);
+    var sm = box.querySelector(".mprev small");
+    if (sm) sm.textContent = "Lv " + lv + " · " + (ZONE_NAME[z] || "") + " · " + d + " m away" + (s.lured ? " · lured" : "");
+    var tier = ["", "Minor", "Common", "Dangerous", "Great", "Legendary"][s.tier || 2];
+    var row = el("small", "tierline t" + (s.tier || 2), tier + " monster · " + {easy: "easy for you", even: "an even fight", hard: "tough for you", deadly: "deadly for you"}[danger(lv)]);
+    var head = box.querySelector(".mprev span"); if (head) head.append(row);
+    // its stats at its real level
+    var k = (1 + .22 * (lv - 1)) * (s.v === 2 ? 1.75 : s.v === 1 ? 1.35 : 1), ka = 1 + .14 * (lv - 1), kd = 1 + .1 * (lv - 1);
+    var vals = [Math.round(m.hp * k), Math.round(m.atk * ka), Math.round(m.mag * ka), Math.round(m.def * kd), m.spd];
+    [].forEach.call(box.querySelectorAll(".mstats b"), function (b, i) { if (vals[i] != null) b.textContent = String(vals[i]); });
+  } catch (e) {}
+};
+
+// ---------- the overworld look, smaller sprites ----------
+var _worldOnOW = worldOn, _worldOffOW = worldOff;
+worldOn = function () {
+  _worldOnOW.apply(this, arguments);
+  owHookThings();
+  try { if (map && map.overworld) map.overworld(true); } catch (e) {}
+  dashMake();
+};
+worldOff = function () {
+  try { if (map && map.overworld) map.overworld(false); } catch (e) {}
+  _worldOffOW.apply(this, arguments);
+  if ($("dashbtn")) $("dashbtn").hidden = true;
+};
+// a map reload (new look) drops the overworld layers: put them back
+setInterval(function () { if (window.WD && WD.on && map && map.overworld) { owHookThings(); map.overworld(true); } }, 5000);
+
+// ---------- dash ----------
+var DASH = {on: false, until: 0};
+function dashMake() {
+  var b = $("dashbtn");
+  if (!b) {
+    b = el("button", "dashbtn", ""); b.id = "dashbtn"; b.setAttribute("aria-label", "Dash");
+    b.append(ico("wind", 22), el("span", "", "Dash"));
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); DASH.on = true; b.classList.add("on"); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { b.addEventListener(ev, function () { DASH.on = false; b.classList.remove("on"); }); });
+    document.body.append(b);
+  }
+  b.hidden = false;
+}
+
+// ---------- travel: back to your real place, or to a safe town within reach ----------
+function warpMake() {
+  var j = $("joy"); if (!j || j.querySelector(".jwarp")) return;
+  var b = btn("", warpMenu); b.className = "jwarp"; b.append(ico("star", 20)); b.setAttribute("aria-label", "Travel");
+  j.append(b);
+}
+function warpMenu() {
+  var here = st && st.here; if (!here) return toast("Finding where you are…");
+  var box = el("div", "dexcard"), inner = el("div", "gcard warp");
+  inner.append(el("h3", "", "Travel"), el("p", "sub hint", "Return to where you really are, or travel to a safe town within " + (ROAM_M / 1000) + " km."));
+  var go = function (p, label) {
+    box.remove();
+    if (!p) { roamHome(); toast("Back where you are"); return; }
+    WD.roam = {lat: p.lat, lon: p.lon}; roamSend();
+    if (WD.roam && map) { map.go(p.lat, p.lon, 16.5); toast("You travel to " + label); }
+  };
+  var me = btn("", function () { go(null); }); me.className = "gbig"; me.append(icoText("person", "My real location (GPS)")); inner.append(me);
+  var seen = {}, towns = (map && map.townsNear ? map.townsNear() : []).filter(function (t) {
+    if (!t.name || seen[t.name]) return false; seen[t.name] = 1;
+    t.d = metresApart(here, t); return t.d <= ROAM_M;
+  }).sort(function (a, b) { return a.d - b.d; }).slice(0, 12);
+  if (!towns.length) inner.append(el("p", "sub", "No towns in reach on the map here. Zoom out a little to load more of the map."));
+  towns.forEach(function (t) {
+    var r = btn("", function () { go(t, t.name); }); r.className = "warprow";
+    r.append(el("b", "", t.name), el("small", "", (t.cls === "city" ? "City" : t.cls === "town" ? "Town" : "Village") + " · " + (t.d >= 1000 ? (t.d / 1000).toFixed(1) + " km" : Math.round(t.d) + " m") + " · safe"));
+    inner.append(r);
+  });
+  var c = btn("Close", function () { box.remove(); }); c.className = "plain"; inner.append(c);
+  box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
+  document.body.append(box);
+}
+var _joyMakeOW = joyMake;
+joyMake = function () { _joyMakeOW.apply(this, arguments); warpMake(); };
+
+// ---------- shops as town buildings on the map (the room still shows inside the shop) ----------
+var SHOP_BLD = {arms: {roof: [48, 49, 50, 60, 61, 62], wall: [76, 90, 79]}, tomes: {roof: [52, 53, 54, 64, 65, 66], wall: [72, 85, 75]},
+  items: {roof: [52, 53, 54, 64, 65, 66], wall: [76, 89, 79]}, all: {roof: [48, 49, 50, 60, 61, 62], wall: [72, 86, 75]}};
+var shopRoom = shopCanvas; // the diorama, for the shop screen
+shopCanvas = function (kind) {
+  var k = SHOP_BLD[kind] ? kind : "all", B = SHOP_BLD[k], cv = document.createElement("canvas"); cv.width = 48; cv.height = 52; cv.className = "shopbld";
+  whenArt(function () {
+    var g = cv.getContext("2d"), t = ART.sheets.town.canvas; g.imageSmoothingEnabled = false;
+    var put = function (i, x, y) { g.drawImage(t, (i % 12) * 16, Math.floor(i / 12) * 16, 16, 16, x, y, 16, 16); };
+    for (var i = 0; i < 3; i++) { put(B.roof[i], i * 16, 0); put(B.roof[3 + i], i * 16, 16); put(B.wall[i], i * 16, 32); }
+    // the sign over the door: what the shop sells
+    var L = SHOP_LOOK[k];
+    g.fillStyle = "#3a2410"; g.fillRect(14, 22, 20, 13); g.fillStyle = "#fff6dc"; g.fillRect(15, 23, 18, 11);
+    if (L.sign && RAVEN[L.sign] != null && ART.sheets.raven) { var n = RAVEN[L.sign]; g.drawImage(ART.sheets.raven.canvas, (n % 16) * 32, Math.floor(n / 16) * 32, 32, 32, 18, 23, 12, 12); }
+    else { g.fillStyle = "#e8b21c"; g.fillRect(21, 26, 6, 6); }
+    g.fillStyle = "#00000040"; g.fillRect(2, 48, 44, 3);
+  });
+  return cv;
+};
+if (typeof shopTab === "function") { // the shop screen keeps its room
+  var _shopTabOW = shopTab;
+  shopTab = function (b, s) {
+    var keep = shopCanvas; shopCanvas = shopRoom;
+    try { return _shopTabOW(b, s); } finally { shopCanvas = keep; }
+  };
+}

@@ -89,7 +89,7 @@ setInterval(function () { document.body.classList.toggle("night", typeof isNight
 setTimeout(function () { document.body.classList.toggle("night", typeof isNight === "function" && isNight()); }, 1000);
 
 // ---------- mounts: faster on the ground they suit, and farther from home ----------
-var MOUNT_BASE = {roam: 25, spirit: 60, range: 1000, foot: {road: 1.1, open: 1, forest: .8, water: .35}};
+var MOUNT_BASE = {roam: 25, spirit: 60, range: 10000, foot: {road: 1.1, open: 1, forest: .8, water: .35}};
 function mountNow() { var m = G.st && G.st.hero && G.st.hero.mount; return m && gcat().mounts ? gcat().mounts[m] : null; }
 setInterval(function () {
   if (!(window.WD && WD.on) || !map || !map.terrainAt) return;
@@ -109,7 +109,7 @@ heroTab = function (b, st) {
   var ms = st.hero.mounts || [], all = gcat().mounts || {};
   b.append(el("h2", "", "Mount"));
   if (!ms.length) { b.append(el("p", "sub", "Make a mount in the Craft tab: a horse for roads, a wolf for forests, a turtle for water, a griffin that flies. Mounts move faster and go farther from where you are.")); return; }
-  b.append(gearRow(ico("person", 28), "On foot", "Normal speed, up to 1 km away", !st.hero.mount ? "Chosen" : "Walk", function () { gcall("mount", {id: ""}); gameDraw(); }, !st.hero.mount));
+  b.append(gearRow(ico("person", 28), "On foot", "Normal speed, up to 10 km away", !st.hero.mount ? "Chosen" : "Walk", function () { gcall("mount", {id: ""}); gameDraw(); }, !st.hero.mount));
   ms.forEach(function (m) {
     var x = all[m]; if (!x) return;
     b.append(gearRow(ico("horse", 28) || ico("star", 28), x.name, x.d + " · up to " + (x.range / 1000) + " km away", st.hero.mount === m ? "Riding" : "Ride", function () { gcall("mount", {id: m}); gameDraw(); }, st.hero.mount === m));

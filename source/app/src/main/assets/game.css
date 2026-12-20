@@ -1136,3 +1136,34 @@ body #cmds button.limit.godform{grid-column:1/-1;border-image-source:url(art/ui/
 .godglow canvas{filter:drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 16px #fff6b0) !important}
 .godreveal .godart{display:block;margin:10px auto;filter:drop-shadow(0 0 14px #ffd23f)}
 .godreveal .gcard{text-align:center}
+/* ---------- v0.28 overworld: smaller sprites in proportion to the town ---------- */
+body.adventure .thing canvas{width:34px;height:34px}
+body.adventure .thing.hero canvas{width:26px;height:32px}
+body.adventure .thing.pal canvas{width:26px;height:32px}
+body.adventure .thing.lair canvas{width:56px;height:56px}
+body.adventure .thing.mon::after,body.adventure .thing.lair::after,body.adventure .thing.merchant::after{width:24px;height:6px}
+body.adventure .thing.shopm canvas.shopbld{width:48px;height:52px}
+body.adventure .thing.shopm img.dio{width:48px}
+body.adventure .thing b{font-size:9px;padding:1px 4px}
+/* the level tag and danger colours on monsters */
+.thing.mon .lvtag{position:absolute;left:50%;top:-12px;transform:translateX(-50%);font:700 9px/1 system-ui;font-style:normal;color:#fff;background:#2f8f4e;padding:2px 4px;border-radius:3px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 0 #0006}
+.thing.mon[data-danger="even"] .lvtag{background:#c98a16}
+.thing.mon[data-danger="hard"] .lvtag{background:#d0461c}
+.thing.mon[data-danger="deadly"] .lvtag{background:#7a2ab0;animation:pulse .9s ease-in-out infinite}
+.thing.mon{position:relative}
+.mprev .tierline{display:block;font-weight:700;margin-top:2px}
+.mprev .tierline.t3{color:#c0461c}.mprev .tierline.t4{color:#a02b20}.mprev .tierline.t5{color:#7a2ab0}
+/* dash */
+.dashbtn{position:fixed;right:18px;bottom:120px;z-index:1150;width:64px;height:64px;border-radius:50%;border:4px solid #3a2410;background:#e9b52c;color:#3a2410;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 11px/1 KMini,monospace;box-shadow:0 4px 0 #3a2410,0 6px 10px #0005;touch-action:none}
+.dashbtn.on{transform:translateY(3px);box-shadow:0 1px 0 #3a2410;background:#ffd23f}
+.dashbtn .ico{width:22px;height:22px}
+body:not(.adventure) .dashbtn{display:none}
+/* travel */
+#joy .jwarp{width:52px;height:52px;padding:0;display:grid;place-items:center;border-style:solid;border-color:transparent;border-width:10px;border-image:url(art/ui/wood.png) 8 fill/14px}
+.warp .warprow{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:4px 0;padding:6px 12px;text-align:left}
+.warp .warprow b{font-family:KMini,monospace;font-size:13px}
+.warp .warprow small{font-size:11px;color:#2f6b3a}
+/* the spirit journey bar stays clear of the buttons down the right side */
+body.calm #spiritbar,body.adventure #spiritbar{right:90px !important;max-width:560px}
+body.calm #spiritbar span{font-size:11px;line-height:1.3}
+body.calm #spiritbar button{min-height:40px;padding:0 10px;flex:none}

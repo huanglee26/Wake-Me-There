@@ -1162,14 +1162,17 @@ final class Hero {
             if (gap > 0) return err("Walk closer: it is " + gap + " m away");
             JSONObject mons = catalog().getJSONObject("monsters");
             JSONArray foes = new JSONArray();
-            JSONObject f0 = variant(foe(mons, sp.getString("id"), Math.max(1, lvl - 1 + r.nextInt(3)), r), sp.optInt("v"));
+            String zone = a.optString("zone", "open"); if (!zone.matches("rural|open|wild")) zone = "open";
+            int zl = sp.getString("sid").startsWith("L") ? Math.max(1, lvl - 1 + r.nextInt(3)) : zoneLevel(sp.getString("id"), zone, spawnLr(sp.getString("sid")), sp.optInt("v"), sp.optBoolean("s"));
+            JSONObject f0 = variant(foe(mons, sp.getString("id"), zl, r), sp.optInt("v"));
             if (sp.optBoolean("s")) f0.put("shiny", true);
             foes.put(f0);
             // it may have friends with it
             String ar = mons.getJSONObject(sp.getString("id")).getString("area");
             java.util.List<String> pool = pool(ar, region(sp.getDouble("lat"), sp.getDouble("lon")));
             int more = r.nextInt(lvl >= 4 ? 3 : 2);
-            for (int i = 0; i < more; i++) foes.put(foe(mons, pick(pool, r), Math.max(1, lvl - 1 + r.nextInt(2)), r));
+            for (int i = 0; i < more; i++) { String fid = pick(pool, r); int t0 = tierOf(sp.getString("id")); for (int k = 0; k < 6 && tierOf(fid) > t0; k++) fid = pick(pool, r); // friends are never stronger kinds
+                foes.put(foe(mons, fid, Math.max(1, zoneLevel(fid, zone, r.nextDouble(), 0, false)), r)); }
             return start(c, h, foes, ar, "spawn", sid, r);
         }
         if (how.equals("dungeon")) { // a fight inside a dungeon run: its monsters, its level, and the boss at the end
@@ -1656,6 +1659,7 @@ final class Hero {
             JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + i).put("id", id).put("lat", la).put("lon", lo).put("v", v)
                     .put("name", mons.getJSONObject(id).getString("name")).put("e", mons.getJSONObject(id).getString("e"));
             if (shiny) sp.put("s", true);
+            sp.put("tier", tierOf(id)).put("lr", spawnLr(sp.getString("sid")));
             out.put(sp);
         }
         return out;
@@ -2705,7 +2709,7 @@ final class Hero {
         return state(c);
     }
 
-    static final int ROAM_M = 1000;
+    static final int ROAM_M = 10000; // v0.28: towns are safe, so you can walk 10 km with the pad
 
     /** The place you walked to with the controls, if it is still within 1 km of where you really are. */
     static JSONObject roamNow(Context c) {
@@ -2718,11 +2722,29 @@ final class Hero {
             if (here == null) return null;
             float[] d = new float[1];
             Location.distanceBetween(here.getLatitude(), here.getLongitude(), o.getDouble("lat"), o.getDouble("lon"), d);
-            return d[0] <= ROAM_M + Math.min(here.getAccuracy(), 50) ? o : null;
+            return d[0] <= 30000 + Math.min(here.getAccuracy(), 50) ? o : null; // the farthest a mount carries you
         } catch (JSONException e) { return null; }
     }
 
     // ---------- v0.27: the class ladder: Amateur, class, Advanced (the ascension), Legendary, and a hidden god ----------
+    // ---------- v0.28: monster tiers by the strength of their legend, and levels set by where they roam ----------
+    static final String[] TIER_LIST = {
+        "1:slime gleam rat bee bat vampbat sprite mushroom crab jelly kobold imp goblin duwende leprechaun domovoi monaciello toyol saci jackalope dropbear frogprince",
+        "2:wolf boar octo bandit skeleton spider beetle orc cultist drowned ghost wisp lantern mimic armor bomb shriek tortoise hawk seahorse golemite angler frostjelly icewolf thornbriar kappa tiyanak sigbin redcap orangminyak tokoloshe nahual yowie bigfoot elcoco orco cait goldmimic sagewisp",
+        "3:tikbalang aswang manananggal kapre sirena pontianak krasue kitsune gumiho oni yukionna tengu jorogumo jiangshi dokkaebi banshee kelpie nykur troll leshy erlking blackshuck lougarou gevaudan chupacabra llorona wendigo mummy ogre golem cockatrice bazyliszek harpy minotaur cyclops gargoyle wraith mirror boneknight wight necro nightmare vetala sasabonsam curupira boitata bunyip mada cuelebre yulecat bigbadwolf candywitch beanstalk snowguard ratking webqueen bandking sandworm",
+        "4:hydra chimera rakshasa naga babayaga krampus tarasque lich titan wraithlord dragon sunbird serpent nessie ogopogo taniwha inkanyamba thuongluong amaru",
+        "5:bakunawa kraken garuda koschei anansi nian bulgasari fenrir jormungandr"};
+    static final int[][] TIER_BAND = {{1, 15}, {5, 30}, {20, 50}, {40, 70}, {60, 90}};
+    static int tierOf(String id) { for (String t : TIER_LIST) if ((" " + t.substring(2) + " ").contains(" " + id + " ")) return t.charAt(0) - '0'; return 2; }
+    /** The level a monster has where it roams: low near towns, high in the wilds. lr (0..1) keeps it the same for everyone who sees it. */
+    static int zoneLevel(String id, String zone, double lr, int v, boolean shiny) {
+        int t = tierOf(id); int[] b = TIER_BAND[t - 1];
+        double lo = zone.equals("rural") ? 0 : zone.equals("wild") ? .5 : .2, span = zone.equals("wild") ? .5 : zone.equals("rural") ? .25 : .35;
+        int lv = (int) Math.round(b[0] + (b[1] - b[0]) * Math.min(1, lo + lr * span)) + (zone.equals("wild") ? (int) (lr * 5) : 0);
+        if (id.equals("cait") || id.equals("goldmimic") || id.equals("sagewisp")) lv += 8;
+        return lv + (v == 2 ? 10 : v == 1 ? 5 : 0) + (shiny ? 3 : 0);
+    }
+    static double spawnLr(String sid) { long x = sid.hashCode() * 2654435761L; return ((x >>> 8) & 0xFFFF) / 65535.0; }
     static final java.util.Set<String> TIER5 = new java.util.HashSet<String>(java.util.Arrays.asList("bakunawa", "kraken", "garuda", "koschei", "anansi", "nian", "bulgasari", "fenrir", "jormungandr"));
     static final String[][] AMATEUR = {{"warrior", "Squire"}, {"mage", "Apprentice"}, {"thief", "Pickpocket"}, {"cleric", "Acolyte"}, {"archer", "Hunter"}, {"vampire", "Fledgling"},
             {"tamer", "Herder"}, {"merchant", "Peddler"}, {"apothecary", "Herbalist"}, {"gunner", "Rookie"}, {"business", "Intern"}, {"smith", "Amateur Blacksmith"}};

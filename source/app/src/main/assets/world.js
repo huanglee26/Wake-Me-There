@@ -257,8 +257,8 @@ function heroWalk(o) {
   srwWalk(cv, 500); srwDraw(cv);
 }
 
-// ---------- walking with the on-screen controls, up to 1 km from where you really are ----------
-var ROAM_M = 1000, ROAM_SPEED = 25, SPIRIT_SPEED = 60; // metres a second at full tilt: a spirit floats faster
+// ---------- walking with the on-screen controls, up to 10 km from where you really are ----------
+var ROAM_M = 10000, ROAM_SPEED = 25, SPIRIT_SPEED = 60; // metres a second at full tilt: a spirit floats faster
 function joyMake() {
   var j = $("joy");
   if (!j) {
@@ -277,7 +277,7 @@ function joyMake() {
       if (!v || (!st.here && !sp)) return;
       var now = Date.now(), dt = Math.min(.2, (now - (last || now)) / 1000); last = now;
       var o = sp || WD.roam || {lat: st.here.lat, lon: st.here.lon};
-      var m = (sp ? SPIRIT_SPEED : ROAM_SPEED) * dt, k = 111320 * Math.cos(o.lat * Math.PI / 180);
+      var m = (sp ? SPIRIT_SPEED : ROAM_SPEED) * (window.DASH && DASH.on ? 2.5 : 1) * dt, k = 111320 * Math.cos(o.lat * Math.PI / 180);
       var n = {lat: o.lat - v.y * m / 110540, lon: o.lon + v.x * m / k};
       if (sp) { // a spirit walks freely
         sp.lat = n.lat; sp.lon = n.lon;
@@ -286,9 +286,9 @@ function joyMake() {
         return;
       }
       var d = metresApart(st.here, n);
-      if (d > ROAM_M) { // stop at the edge of the 1 km circle
+      if (d > ROAM_M) { // stop at the edge of the circle you may walk in
         var f = ROAM_M / d; n = {lat: st.here.lat + (n.lat - st.here.lat) * f, lon: st.here.lon + (n.lon - st.here.lon) * f};
-        if (!WD.edgeToast || now - WD.edgeToast > 4000) { toast("You can walk up to 1 km from where you are"); WD.edgeToast = now; }
+        if (!WD.edgeToast || now - WD.edgeToast > 4000) { toast("You can go up to " + (ROAM_M / 1000) + " km from where you are"); WD.edgeToast = now; }
       }
       WD.roam = n;
       if (map && now - (WD.panAt || 0) > 300) { WD.panAt = now; map.go(n.lat, n.lon, map.zoom()); }

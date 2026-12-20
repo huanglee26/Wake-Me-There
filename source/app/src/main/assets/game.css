@@ -2187,3 +2187,18 @@ html body #game .statchip .ico{filter:drop-shadow(0 1px 0 #0004)}
 /* the hero card: potion buttons side by side */
 html body #game .gcard>button.plain{background:linear-gradient(180deg,#26406a,#1b2e4d)!important;border:1px solid #5a7bb0!important;border-image:none!important;color:#f4efe2!important;border-radius:6px!important}
 html body #game .statchip .ico{background:#16243d;border-radius:4px;padding:2px;width:20px!important;height:20px!important}
+/* v0.31e: monster art */
+img.monhd{image-rendering:auto;filter:drop-shadow(0 3px 4px #0008)}
+.tcg .tart img.tmon.hd{width:86%!important;height:86%!important;object-fit:contain;image-rendering:auto}
+canvas.monpix{image-rendering:pixelated}
+@media(min-aspect-ratio:1/1){html body.dqb .dqplate{background-size:cover!important;background-position:50% 55%!important}}
+/* card pop-up: stat boxes and move rows in the navy theme, readable */
+body .dexcard .gcard.cardinfo .cstats div{background:#1b2a44!important;border:1px solid #4a6a9a!important;border-radius:6px}
+body .dexcard .gcard.cardinfo .cstats small{color:#b8c4d6!important}
+body .dexcard .gcard.cardinfo .cstats b{color:#fff6e0!important}
+body .dexcard .gcard.cardinfo .cmove,body .dexcard .gcard.cardinfo .cinfo{background:#1b2a44!important;border:1px solid #3d5a85!important;border-radius:6px;color:#e8e2d2!important}
+body .dexcard .gcard.cardinfo .cmove b{color:#ffd76a!important}
+body .dexcard .gcard.cardinfo .cmove small,body .dexcard .gcard.cardinfo .cinfo *{color:#d9d2c0!important}
+body .dexcard .gcard.cardinfo .cweak{color:#ff9a8a!important}
+body .dexcard .gcard.cardinfo h4{color:#ffd76a!important}
+body .dexcard .gcard .clore{background:#1b2a44!important;border:1px solid #3d5a85!important;border-left:3px solid #c9a24a!important;border-radius:6px;color:#e8e2d2!important;font-style:italic}

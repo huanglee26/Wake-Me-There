@@ -48,7 +48,7 @@ function tcgFront(cd) {
   var card = el("div", "tcg front" + (cd.v === 2 ? " ultra" : cd.v === 1 ? " rare" : "") + (cd.s ? " shiny" : ""));
   card.style.setProperty("--ink", E.ink);
   var art = el("div", "tart"); art.style.background = "radial-gradient(circle at 50% 70%," + E.bg[0] + "," + E.bg[1] + ")";
-  var mc = monsterCanvas(cd.id, cd.v || 0); mc.className = "tmon"; if (typeof shinyIt === "function") shinyIt(mc, !!cd.s); art.append(mc);
+  var mc = (window.monsterHD || monsterCanvas)(cd.id, cd.v || 0); mc.className = "tmon" + (mc.tagName === "IMG" ? " hd" : ""); if (typeof shinyIt === "function") shinyIt(mc, !!cd.s); art.append(mc);
   var box = el("div", "tbox");
   var moves = (abilities(cd.id) || []).slice(0, 2);
   if (!moves.length) moves = [["Attack", "hit", null, 1]];

@@ -23,7 +23,8 @@ function dqStage(fight) {
   stg.querySelectorAll(".dqbg,.dqatmo").forEach(function (x) { x.remove(); });
   stg.dataset.biome = bio;
   var bg = el("div", "dqbg"), img = el("div", "dqplate"), blur = el("div", "dqplate blur");
-  img.style.backgroundImage = blur.style.backgroundImage = "url(art/plates/" + bio + ".jpg)";
+  var wide = matchMedia("(min-aspect-ratio:1/1)").matches; // v0.31e: wide paintings for landscape
+  img.style.backgroundImage = blur.style.backgroundImage = "url(art/" + (wide ? "wide" : "plates") + "/" + bio + ".jpg)";
   bg.append(img, blur);
   var at = el("div", "dqatmo " + bio);
   var kind = {snow: "snow", boss_lair: "ember", spirit_journey: "wisp", desert: "dust", sea: "spray"}[bio] || "firefly";
@@ -200,7 +201,7 @@ function dqDepth() {
 function dqFoeCard(f, i) {
   var old = document.querySelector(".dexcard"); if (old) old.remove();
   var box = el("div", "dexcard"), inner = el("div", "gcard dqfoecard");
-  var cv = typeof monsterCanvas === "function" ? monsterCanvas(f.id, f.v) : null; if (cv) { cv.style.cssText = "width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto 4px"; inner.append(cv); }
+  var cv = typeof monsterCanvas === "function" ? (window.monsterHD || monsterCanvas)(f.id, f.v) : null; if (cv) { cv.style.cssText += ";width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 4px" + (cv.tagName === "IMG" ? "" : ";image-rendering:pixelated"); inner.append(cv); }
   inner.append(el("h3", "", f.name + " · Lv " + f.lv));
   var hp = el("p", "", "HP " + Math.max(0, f.hp) + " / " + f.mhp); inner.append(hp, bBar("dqbar hp", f.hp, f.mhp));
   inner.append(el("p", "", "Shields: " + (f.broken > 0 ? "broken" : f.sh)));

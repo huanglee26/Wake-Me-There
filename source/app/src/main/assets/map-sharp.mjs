@@ -189,16 +189,17 @@ function badge(map, id, theme) {
 // ---------- the overworld look (v0.28) ----------
 const OW_SAVE = {};
 function owTile(sheet, idx, cv, x, y) { cv.getContext("2d").drawImage(sheet, (idx % 12) * 16, Math.floor(idx / 12) * 16, 16, 16, x, y, 16, 16); }
-function owPattern(map, id, size, draw, ratio) {
+function owPattern(map, id, size, draw, ratio, box) {
   if (map.hasImage(id)) return;
-  const cv = document.createElement("canvas"); cv.width = cv.height = size; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
-  draw(cv, g);
-  map.addImage(id, g.getImageData(0, 0, size, size), {pixelRatio: ratio || 1});
+  const w = box ? box.w : size, h = box ? box.h : size;
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+  if (box) box.draw(g); else draw(cv, g);
+  map.addImage(id, g.getImageData(0, 0, w, h), {pixelRatio: ratio || 1});
 }
 function overworldSet(map, on) {
   // the map keeps its own shapes: we only recolor it and stand little houses on the buildings
   const town = window.ART && ART.sheets && ART.sheets.town && ART.sheets.town.canvas;
-  const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex"];
+  const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex", "ow-town"];
   if (!on) {
     ids.forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
     Object.keys(OW_SAVE).forEach(k => { const [l, prop] = k.split("|"); try { if (map.getLayer(l)) map.setPaintProperty(l, prop, OW_SAVE[k]); } catch (e) {} });
@@ -256,6 +257,32 @@ function overworldSet(map, on) {
       layout: {"icon-image": ["match", ["get", "class"], "city", "owx-city", "owx-town"],
         "icon-size": ["interpolate", ["linear"], ["zoom"], 3, .6, 8, .9, 11, 1.1], "icon-anchor": "bottom", "icon-allow-overlap": false, "icon-padding": 2,
         "symbol-sort-key": ["coalesce", ["get", "rank"], 99]}}, before("village"));
+  }
+  // v0.29: hex terrain. Every area is filled with a honeycomb of hex tiles, so the real coastlines,
+  // forest edges and town shapes crop the hexes, and the real roads run on top.
+  const ht = window.ART.sheets.hexterrain && ART.sheets.hexterrain.canvas;
+  if (ht) {
+    // pointy-top hexes 32 wide, rows 24 apart, odd rows shifted 16: repeats every 32 x 48
+    const hexPat = (id, cols, rows, pick) => owPattern(map, id, 0, null, 2, {w: cols * 32, h: rows * 48, draw: g => {
+      const R = rows * 2;
+      for (let r = -1; r <= R; r++) for (let c = -1; c <= cols; c++) {
+        const t = pick(((c % cols) + cols) % cols, ((r % R) + R) % R);
+        const x = c * 32 + (((r % 2) + 2) % 2 ? 16 : 0), y = r * 24;
+        g.drawImage(ht, t * 32, 0, 32, 32, x, y, 32, 32);
+        if (t === 4) { g.drawImage(ht, 0, 0, 32, 32, x, y, 32, 32); g.drawImage(ht, 128, 0, 32, 32, x, y, 32, 32); }
+      }
+    }});
+    hexPat("owh-grass", 1, 1, () => 0);
+    hexPat("owh-forest", 1, 1, () => 1);
+    hexPat("owh-water", 1, 1, () => 2);
+    hexPat("owh-snow", 1, 1, () => 3);
+    hexPat("owh-town", 3, 1, (c, r) => (c + r) % 3 === 0 ? 4 : 0); // a village on every third hex
+    const setPat = (l, img) => { try { if (map.getLayer(l)) map.setPaintProperty(l, l === "ow-land" ? "background-pattern" : "fill-pattern", img); } catch (e) {} };
+    try { map.setLayerZoomRange("ow-land", 0, 24); } catch (e) {}
+    setPat("ow-land", "owh-grass"); setPat("ow-wood", "owh-forest"); setPat("ow-water", "owh-water"); setPat("ow-snow", "owh-snow");
+    if (!map.getLayer("ow-town")) map.addLayer({id: "ow-town", type: "fill", source: "m", "source-layer": "landuse", maxzoom: 16, filter: is("class", "residential", "commercial", "retail"), paint: {"fill-pattern": "owh-town", "fill-antialias": true}}, before("house"));
+    if (map.getLayer("ow-village")) map.removeLayer("ow-village");
+    paint("green", "fill-opacity", 0); paint("park", "fill-opacity", 0); paint("town", "fill-opacity", 0);
   }
   // soft edges instead of stair-steps
   ["town", "green", "park", "water", "house"].forEach(l => { try { if (map.getLayer(l)) map.setPaintProperty(l, "fill-antialias", true); } catch (e) {} });

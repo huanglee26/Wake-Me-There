@@ -14,3 +14,4 @@ app/src/main/assets/art/cards
 app/src/main/assets/art/acc.png
 app/src/main/assets/art/snow.png
 app/src/main/assets/art/hex.png
+app/src/main/assets/art/hexterrain.png

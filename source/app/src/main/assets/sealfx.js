@@ -1,5 +1,5 @@
 /* v0.21: an epic sealing scene. The card flies out spinning, a rune circle opens under the monster, light pillars rise,
-   the monster is pulled into the card in a stream of light, the card shakes, then either bursts into a sealed card
+   the monster is pulled into the card in a stream of light, the beast fights the seal and the card rips, more with every struggle, then either bursts into a sealed card
    with the monster's portrait, or cracks and shatters as the monster breaks free. */
 
 var SEAL_TIER = {
@@ -34,6 +34,34 @@ function sealCardArt(sid, monId, v) {
   return cv;
 }
 
+/** A jagged tear across the card, from one side. */
+function ripLine(side) {
+  // a tear that runs edge to edge across the card only: a slanted, ragged line with paper fibres on both lips
+  var r = el("i", "rip"), n = 14, k, ys = [];
+  var y0 = side === "left" ? 30 : side === "right" ? 62 : 46, y1 = side === "left" ? 52 : side === "right" ? 38 : 22;
+  for (k = 0; k <= n; k++) ys.push(y0 + (y1 - y0) * k / n + (Math.random() - .5) * 7);
+  var band = function (top, bot, j) {
+    var a = [], b = [];
+    for (k = 0; k <= n; k++) {
+      var x = (k / n * 100).toFixed(1) + "%";
+      a.push(x + " " + (ys[k] - top - Math.random() * j).toFixed(1) + "%");
+      b.unshift(x + " " + (ys[k] + bot + Math.random() * j).toFixed(1) + "%");
+    }
+    return "polygon(" + a.concat(b).join(",") + ")";
+  };
+  var edge = el("i", "ripedge"), gap = el("i", "ripgap");
+  edge.style.clipPath = band(2.6, 3.6, 1.8); gap.style.clipPath = band(1, 1.8, .6);
+  r.append(edge, gap);
+  return r;
+}
+/** Bits of torn card. */
+function scraps(L, x, y, T, n) {
+  for (var i = 0; i < n; i++) {
+    var a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 60, s = sfx(L, "scrap", x, y);
+    s.style.background = i % 2 ? T.a : "#f4ead2"; s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + 30 + "px");
+    s.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg"); s.style.animationDuration = 700 / FF + "ms";
+  }
+}
 function sealLayer() { var L = el("div", "sealfx"); document.body.append(L); return L; }
 function biggestIn(n) { var best = null, ba = 0; [].forEach.call(n.querySelectorAll("canvas,img"), function (c) { var r = c.getBoundingClientRect(), a = r.width * r.height; if (a > ba) { ba = a; best = c; } }); return best || n; }
 function centreOf(node) { var r = node.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height}; }
@@ -51,7 +79,8 @@ sealTry = function (f) {
   B.used[sid] = (B.used[sid] || 0) + 1;
   B.lastSeal = sid;
   var T = SEAL_TIER[sid] || SEAL_TIER.i_seal, chance = sealChance(f, pow), ok = Math.random() < chance;
-  var shakes = ok ? 3 : chance > .6 ? 2 : chance > .3 ? 1 : 0; // a near miss shakes longer
+  // the beast struggles and the card rips: more rips, worse odds. A sure catch barely tears; a fail tears clean in two
+  var rips = ok ? (chance > .75 ? 0 : chance > .45 ? 1 : 2) : (chance > .55 ? 2 : chance > .25 ? 1 : 0);
   var foe = spriteOf(f), hero = spriteOf(B.now);
   blog(B.now.name + " throws a " + gcat().shop[sid].name + "!");
   bdraw();
@@ -91,14 +120,17 @@ sealTry = function (f) {
   var emEl = foe.querySelector(".em") || foe;
   at(t - 20, function () { emEl.style.visibility = "hidden"; }); // stays inside the card even if the field redraws
   at(t, function () { card.classList.remove("hover"); card.classList.add("closed"); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} });
-  for (var n = 0; n < shakes; n++) (function (n) {
-    at(t + 250 + n * 520, function () {
-      card.classList.remove("wobble"); void card.offsetWidth; card.classList.add("wobble"); card.style.setProperty("--wd", 420 / FF + "ms");
-      sparkTrail(L, to.x, cardY, T.glow, 6, 30, 400);
-      try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
+  var ripSides = ["left", "right", "top"];
+  for (var n = 0; n < rips; n++) (function (n) {
+    at(t + 350 + n * 600, function () {
+      card.classList.remove("jolt"); void card.offsetWidth; card.classList.add("jolt"); card.style.setProperty("--wd", 300 / FF + "ms");
+      var holder = card.querySelector(".rips"); if (!holder) { holder = el("i", "rips"); card.append(holder); } holder.append(ripLine(ripSides[n % 3]));
+      var c0 = centreOf(card); scraps(L, c0.x, c0.y, T, 5);
+      blog(n === 0 ? "The seal tears!" : "It tears again!");
+      try { navigator.vibrate && navigator.vibrate([25, 30, 25]); } catch (e) {}
     });
   })(n);
-  var end = t + 300 + shakes * 520;
+  var end = t + 450 + rips * 600 + (ok ? 0 : 250);
   at(end, function () {
     $("battle").classList.remove("sealdim");
     if (ok) {
@@ -116,12 +148,15 @@ sealTry = function (f) {
       // 4b. broke free: the card cracks and shatters, the monster bursts back out
       card.classList.add("crack");
       setTimeout(function () {
-        var c0 = centreOf(card); card.remove();
-        for (var i = 0; i < 10; i++) {
-          var sh = sfx(L, "shard", c0.x, c0.y), a = (i / 10) * Math.PI * 2 + Math.random() * .4;
-          sh.style.background = i % 2 ? T.a : T.b; sh.style.setProperty("--dx", Math.cos(a) * (60 + Math.random() * 50) + "px"); sh.style.setProperty("--dy", Math.sin(a) * (60 + Math.random() * 50) + 40 + "px");
-          sh.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg"); sh.style.animationDuration = 800 / FF + "ms";
-        }
+        // the card tears in two: each half flies off
+        var c0 = centreOf(card), zig = "50% 0,44% 12%,56% 25%,45% 38%,57% 52%,43% 66%,55% 80%,46% 92%,50% 100%";
+        ["L", "R"].forEach(function (side) {
+          var half = card.cloneNode(true); half.classList.remove("crack", "jolt", "closed"); half.classList.add("tornhalf", "half" + side);
+          half.style.left = c0.x + "px"; half.style.top = c0.y + "px"; half.style.animationDuration = 900 / FF + "ms";
+          half.style.clipPath = side === "L" ? "polygon(0 0," + zig + ",0 100%)" : "polygon(100% 0," + zig + ",100% 100%)";
+          L.append(half);
+        });
+        card.remove(); scraps(L, c0.x, c0.y, T, 12);
         emEl.style.visibility = ""; foe.classList.remove("sealpull"); foe.classList.add("sealpop"); foe.style.animationDuration = 450 / FF + "ms";
         setTimeout(function () { foe.classList.remove("sealpop"); }, 500);
         var tag = sfx(L, "sealtag fail", to.x, to.y - to.h * .6); tag.textContent = "BROKE FREE!"; tag.style.animationDuration = 1300 / FF + "ms";

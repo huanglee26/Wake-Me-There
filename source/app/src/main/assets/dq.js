@@ -115,8 +115,7 @@ battleStart = function (fight) {
   try { if (matchMedia("(max-aspect-ratio:1/1)").matches) { document.body.classList.add("dqb"); dqStage(fight); bdraw(); } } catch (e) { console.warn("dq", e); }
   return r;
 };
-// the old top-right Run button goes; Run lives in the command list again
-cmds = _cmdsCompact;
+// Run sits at the top right as plain text (the menu does not repeat it)
 
 // ---------- overworld: one status strip under the top bar ----------
 setInterval(function () {
@@ -210,3 +209,12 @@ bdraw = function () {
     d.addEventListener("click", function () { var f = B && B.foes[i]; if (f && B.menu !== "target" && f.hp > 0) dqFoeCard(f, i); });
   });
 };
+
+/** The backdrop ends just above the message line, so its ground meets the menu and monsters stand on it. */
+function dqFit() {
+  var bg = document.querySelector("#bstage .dqbg"), lg = $("blog"), st = $("bstage"); if (!bg || !lg || !st) return;
+  var bottom = st.getBoundingClientRect().bottom - lg.getBoundingClientRect().top + 4;
+  if (bottom > 0 && Math.abs((parseFloat(bg.style.bottom) || 0) - bottom) > 2) bg.style.bottom = Math.round(bottom) + "px";
+}
+var _bdrawFit = bdraw;
+bdraw = function () { _bdrawFit.apply(this, arguments); try { if (B && document.body.classList.contains("dqb")) dqFit(); } catch (e) {} };

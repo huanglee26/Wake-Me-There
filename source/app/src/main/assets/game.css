@@ -1679,3 +1679,28 @@ body.adventure .thing.shopm .body{
 }
 .dqfoecard p{margin:4px 0;font:600 13px/1.3 var(--ui-small)}.dqfoecard .dqbar{height:6px}.dqwkrow{display:flex;align-items:center;gap:4px}
 body .dexcard .dqfoecard h3{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;padding:0!important;margin:2px 0 6px!important;font:700 16px/1.2 var(--ui-head)!important;color:var(--ui-text)!important;text-shadow:0 1px 0 #000!important;min-height:0!important}
+@media(max-aspect-ratio:1/1){
+  /* the backdrop stops at the message line; below it, the menu sits on a dark base */
+  body.dqb #bstage .dqbg{top:0;left:0;right:0;height:auto}
+  body.dqb #battle #bstage{background:#0b1018!important}
+  body.dqb #bstage .dqbg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,#0b1018)}
+  /* Run, as plain text at the top right, level with ROUND | Speed */
+  body.dqb #battle #bquit{display:block!important;position:absolute!important;right:12px;top:8px;left:auto;z-index:5;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;
+    padding:4px 2px!important;min-height:0!important;width:auto!important;height:auto!important;font:700 13px/1 var(--ui-head)!important;letter-spacing:.1em;text-transform:uppercase;color:var(--ui-text)!important;text-shadow:0 1px 2px #000,0 0 6px #000!important}
+  body.dqb #battle #bquit img,body.dqb #battle #bquit svg,body.dqb #battle #bquit canvas{display:none!important}
+}
+@media(max-aspect-ratio:1/1){
+  /* opaque menu and message line; labels always fit inside their borders */
+  body.dqb #battle #cmds,body #battle #cmds{background:#0e1622!important}
+  body.dqb #battle #blog{background:#0e1622!important}
+  body #battle #cmds button,body #battle #cmds button.go,body #battle #cmds button.plain,body #battle #cmds button[disabled]{
+    background:#1a2536!important;min-width:0!important;overflow:hidden!important;white-space:normal!important;word-break:break-word;
+    font-size:12px!important;line-height:1.15!important;padding:4px 8px!important;text-align:center}
+  body #battle #cmds button.go{background:#3a3220!important}
+  body #battle #cmds button[disabled]{background:#141c28!important}
+  body #battle #cmds button>*{min-width:0;max-width:100%}
+  body #battle #cmds button span,body #battle #cmds button b{overflow:hidden;text-overflow:ellipsis}
+  body #battle #cmds>button.limit{background:#151f2d!important;white-space:nowrap!important;text-overflow:ellipsis}
+  body #battle #cmds>.boost,body #battle #cmds>.bprow{background:#0a111b!important}
+}
+@media(max-aspect-ratio:1/1){body.dqb #battle #cmds{height:238px!important;max-height:238px!important;min-height:238px!important}}

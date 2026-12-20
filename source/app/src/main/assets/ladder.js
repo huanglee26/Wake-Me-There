@@ -136,7 +136,7 @@ function ladderCard(b, st) {
     if (!q.open) card.append(el("small", "", rk === 3 ? "Something stirs beyond the legends…" : "At level " + q.level + " your next trial opens."));
     else {
       (q.steps || []).forEach(function (x) { var row = el("div", "qstep" + (x.n >= x.need ? " done" : "")); row.append(el("span", "", x.t), el("i", "", x.n.toLocaleString() + " / " + x.need.toLocaleString())); card.append(row); });
-      var label = rk === 0 ? "Become a " + job.name : rk === 2 ? "Seek the Legendary form · " + q.chance + "% chance" : "Answer the call of the gods";
+      var label = rk === 0 ? "Become a " + job.name : rk === 2 ? "Seek the Legendary form · " + q.chance + "% chance" : "Answer a mysterious call";
       var go = btn(label, function () {
         var res = gcall("rankup", {});
         if (res.error) return toast(res.error);

@@ -281,8 +281,19 @@ public class MainActivity extends Activity implements LocationListener {
         /** Asks to count steps. */
         @JavascriptInterface public void askSteps() {
             ui(new Runnable() { @Override public void run() {
-                if (Steps.allowed(MainActivity.this)) Steps.sample(MainActivity.this);
-                else requestPermissions(new String[]{Steps.perm()}, 77);
+                if (Steps.allowed(MainActivity.this)) { Steps.sample(MainActivity.this); return; }
+                android.content.SharedPreferences sp = getSharedPreferences("steps", MODE_PRIVATE);
+                // after a "Don't allow" the phone stops asking: open the app's settings page instead
+                if (sp.getBoolean("asked", false) && !shouldShowRequestPermissionRationale(Steps.perm())) {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName())));
+                        android.widget.Toast.makeText(MainActivity.this, "Tap Permissions, then Physical activity, then Allow", android.widget.Toast.LENGTH_LONG).show();
+                    } catch (RuntimeException ignored) {
+                    }
+                    return;
+                }
+                sp.edit().putBoolean("asked", true).apply();
+                requestPermissions(new String[]{Steps.perm()}, 77);
             } });
         }
 
@@ -515,7 +526,7 @@ public class MainActivity extends Activity implements LocationListener {
     @Override
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         if (code == ASK_ALL) asked();
-        if (code == 77 && Steps.allowed(this)) { Steps.sample(this); if (ready) js("App.questsNow&&App.questsNow()"); }
+        if (code == 77 && Steps.allowed(this)) { Steps.sample(this); if (ready) { js("App.questsNow&&App.questsNow()"); js("try{gstate();if(!$('game').hidden)gameDraw()}catch(e){}"); } }
         if (code == ASK_CAMERA && camAsk != null) {
             if (has(Manifest.permission.CAMERA)) camAsk.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE});
             else camAsk.deny();

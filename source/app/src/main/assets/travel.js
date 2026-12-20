@@ -292,3 +292,22 @@ function idleCard(got) {
   document.body.append(box);
   if (typeof gameDraw === "function" && G.open) try { gameDraw(); } catch (e) {}
 }
+
+// ---------- steps: the phone only counts for us once it is allowed ----------
+var _gameDrawSteps = gameDraw;
+gameDraw = function () {
+  _gameDrawSteps.apply(this, arguments);
+  try {
+    var s = G.st && G.st.steps, g = $("game"), tabs = g && g.querySelector(".tabs");
+    if (!tabs || !G.st.hero || !G.st.hero.job) return;
+    if (s === "ask") {
+      if (!localStorage.getItem("wmt.stepsAsked")) { localStorage.setItem("wmt.stepsAsked", "1"); if (window.Phone && Phone.askSteps) Phone.askSteps(); }
+      var box = el("div", "stepask");
+      box.append(el("b", "", "Your steps are not being counted"), el("small", "", "Walking quests, recruits and more need them. Allow Physical activity."));
+      var b = btn("Let the app count my steps", function () { if (window.Phone && Phone.askSteps) Phone.askSteps(); });
+      box.append(b); tabs.after(box);
+    } else if (s === "on" && G.tab === "hero") {
+      tabs.after(el("p", "sub stepline", "Steps today: " + (G.st.stepsToday || 0).toLocaleString()));
+    }
+  } catch (e) {}
+};

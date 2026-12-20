@@ -119,7 +119,7 @@ guildTab = function (b, st) {
   _guildTabGear(b, st);
   var rs = st.rumors || [];
   b.append(el("h2", "", "Tavern rumors"));
-  b.append(el("p", "sub", rs.length ? "Travelers talk of seven god weapons, one in every corner of the world. New talk every Monday." : "No one has anything new to tell. You may have found them all."));
+  b.append(el("p", "sub", rs.length ? "Travelers whisper of old legends hidden around the world. New talk every Monday." : "No one has anything new to tell."));
   rs.forEach(function (t) { var c = el("div", "gcard rumor"); c.append(el("small", "", "“" + t + "”")); b.append(c); });
 };
 

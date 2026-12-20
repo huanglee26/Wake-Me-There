@@ -1930,6 +1930,12 @@ final class Hero {
         out.put("rankQuest", rankQuest(c, h)).put("ascension", ascension(c, h)).put("daily", !day().equals(h.optString("dailyDay")));
         JSONObject ro = roamNow(c);
         if (ro != null) out.put("roam", ro);
+        // steps: whether the phone lets us count, and today's count (read again at most once a minute while you play)
+        try {
+            out.put("steps", Steps.has(c) ? Steps.allowed(c) ? "on" : "ask" : "none").put("stepsToday", Steps.today(c));
+            long now = System.currentTimeMillis();
+            if (now - lastStepSample > 60_000 && Steps.allowed(c)) { lastStepSample = now; Steps.sample(c); }
+        } catch (RuntimeException e) { }
         try { Location lk = TripService.lastKnown(c); if (lk != null && lk.hasSpeed() && System.currentTimeMillis() - lk.getTime() < 60000) out.put("realSpd", lk.getSpeed()); } catch (Exception e) { }
         out.put("cur", cur(h));
         JSONObject rs = recruitsState(c, h);
@@ -2808,6 +2814,7 @@ final class Hero {
     }
 
     static final int ROAM_M = 10000;
+    static long lastStepSample = 0;
 
     // ---------- v0.31: the idle auto-battler ----------
     static final long IDLE_GAP = 5 * 60000L, IDLE_MAX = 8 * 3600000L, IDLE_FIGHT = 5 * 60000L;
@@ -2960,7 +2967,7 @@ final class Hero {
             boolean godW = false; JSONArray own = h.optJSONArray("owned");
             if (own != null) for (int i = 0; i < own.length(); i++) godW |= own.optString(i).startsWith("g_");
             long lg = h.optInt("legendWins") - base.optLong("legends");
-            st.put(step("Carry a weapon of the gods", godW ? 1 : 0, 1)).put(step("Walk 1,000,000 steps", steps, 1000000)).put(step("Fell three of the oldest legends", lg, 3));
+            st.put(step("Carry a weapon no forge can make", godW ? 1 : 0, 1)).put(step("Walk 1,000,000 steps", steps, 1000000)).put(step("Fell three of the oldest legends", lg, 3));
             done = godW && steps >= 1000000 && lg >= 3;
         }
         return q.put("steps", st).put("done", done);

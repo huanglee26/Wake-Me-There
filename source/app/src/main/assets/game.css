@@ -2128,3 +2128,9 @@ body .dexcard .gcard p,body .dexcard .gcard small{text-align:center}
 html body #game .tile .pr{color:#6b4a2a!important}
 html body #game .grow button.off{background-image:none!important;border:2px solid #b99a6a!important;border-image:none!important;opacity:1!important}
 html body #game .tabs+p.sub{text-align:center!important}
+html body #game .stepask{margin:8px 0;padding:10px 12px;border-radius:8px;background:#0e1622;border:1px solid #f5d36a88;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+html body #game .stepask b{color:#ffd76a}
+html body #game .stepask small{color:#cfc6b2}
+html body #game .stepask button{margin-top:4px}
+html body #game .stepline{text-align:center!important;margin:6px 0}
+html body #game .stepask button{background:#3a2c10!important;background-image:none!important;border:1px solid #f5d36a!important;border-image:none!important;color:#ffe9a8!important;border-radius:8px!important;min-height:40px;padding:0 16px!important;font:600 13px var(--ui-small)!important;letter-spacing:.04em}

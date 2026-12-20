@@ -5,6 +5,7 @@ var SHOP_LOOK = {
   arms:  {a: "#c8463c", b: "#f4e3c1", sign: "w_isword", label: "Armory"},
   tomes: {a: "#6b46b0", b: "#efe4fb", sign: "tome", label: "Spell library"},
   items: {a: "#2f8f4e", b: "#e6f6e9", sign: "i_potion", label: "Apothecary"},
+  church: {a: "#d9c27e", b: "#fbf6e6", sign: "m_dust", label: "Church"},
   all:   {a: "#c99316", b: "#fff2c4", sign: null, label: "Merchant"}
 };
 var stallCanvas = function (kind) {

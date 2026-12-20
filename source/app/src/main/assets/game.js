@@ -346,7 +346,7 @@ function itemIcon(id) {
 }
 function shopTab(b, st) {
   var shop = gcat().shop, h = st.hero, sh = G.shop;
-  var kinds = {arms: ["weapon", "armor"], tomes: ["tome"], items: ["item"], all: ["weapon", "armor", "tome", "item"]}[sh.sells];
+  var kinds = {arms: ["weapon", "armor"], tomes: ["tome"], items: ["item"], church: ["mat"], all: ["weapon", "armor", "tome", "item"]}[sh.sells] || ["item"];
   if (sh.sells === "all") {
     var f = G.shopKind || "weapon", chips = el("div", "seg");
     [["weapon", "Weapons"], ["armor", "Armor"], ["tome", "Tomes"], ["item", "Items"]].forEach(function (k) {
@@ -360,16 +360,16 @@ function shopTab(b, st) {
   b.append(el("p", "sub hint", "New wares arrive every week, and every shop stocks different things."));
   var grid = el("div", "tiles");
   var stock = dl.stock;
-  Object.keys(shop).filter(function (id) { return kinds.indexOf(shop[id].kind) >= 0 && shop[id].price > 0 && (!stock || stock.indexOf(id) >= 0); })
+  Object.keys(shop).filter(function (id) { return kinds.indexOf(shop[id].kind) >= 0 && (shop[id].price > 0 || dl.prices[id] > 0) && (!stock || stock.indexOf(id) >= 0); })
     .sort(function (a, c) { return (dl.deals[c] ? 1 : 0) - (dl.deals[a] ? 1 : 0); }).forEach(function (id) {
-    var it = shop[id], have = it.kind === "tome" ? h.spells.indexOf(it.spell) >= 0 : it.kind !== "item" && h.owned.indexOf(id) >= 0;
-    var count = it.kind === "item" ? (h.items || {})[id] || 0 : 0;
+    var it = shop[id], stack = it.kind === "item" || it.kind === "mat", have = it.kind === "tome" ? h.spells.indexOf(it.spell) >= 0 : !stack && h.owned.indexOf(id) >= 0;
+    var count = stack ? (h.items || {})[id] || 0 : 0;
     var pr = shopPrice(id), off = dl.deals[id] || 0;
     var t = el("button", "tile shopt" + (have ? " own" : "") + (st.coins < pr && !have ? " dear" : "") + (off ? " hasdeal" : ""));
     if (off && !have) t.append(el("i", "deal", "−" + off + "%"));
     var ti = el("div", "ti"); ti.append(gearIco(it.kind === "tome" ? "tome" : id, itemIcon(id), 30));
     if (it.kind === "tome" && ICO[gcat().skills[it.spell].type]) { var sm = ico(gcat().skills[it.spell].type, 16); sm.className = "ico badge2"; ti.append(sm); }
-    var prs = el("span", "pr"); if (!have && pr !== it.price) prs.append(el("s", "was", it.price + "")); prs.append(have ? "Owned" : pr + " coins");
+    var prs = el("span", "pr"); if (!have && pr !== it.price && it.price > 0) prs.append(el("s", "was", it.price + "")); prs.append(have ? "Owned" : pr + " coins");
     t.append(ti, el("b", "", it.name.replace("Tome of ", "")), prs);
     if (count) t.append(el("i", "have", "×" + count));
     t.onclick = function () { shopPop(id); };
@@ -394,8 +394,8 @@ function shopPrice(id) { var d = G.shop && shopDeals(G.shop); return d && d.pric
 function shopPop(id) {
   var old = document.querySelector(".dexcard"); if (old) old.remove();
   var st = G.st, sh = G.shop, it = gcat().shop[id], h = st.hero;
-  var have = it.kind === "tome" ? h.spells.indexOf(it.spell) >= 0 : it.kind !== "item" && h.owned.indexOf(id) >= 0;
-  var count = it.kind === "item" ? (h.items || {})[id] || 0 : 0;
+  var stack = it.kind === "item" || it.kind === "mat", have = it.kind === "tome" ? h.spells.indexOf(it.spell) >= 0 : !stack && h.owned.indexOf(id) >= 0;
+  var count = stack ? (h.items || {})[id] || 0 : 0;
   var box = el("div", "dexcard"), inner = el("div", "gcard shoppop " + (window.RAR_CLS ? RAR_CLS[it.rar || 0] : ""));
   inner.append(gearIco(it.kind === "tome" ? "tome" : id, itemIcon(id), 64), el("h3", "", it.name));
   if (typeof rarName === "function" && it.kind !== "tome") inner.append(el("p", "rar", rarName(it.rar)));

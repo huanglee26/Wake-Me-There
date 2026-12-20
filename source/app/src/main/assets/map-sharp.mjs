@@ -199,7 +199,7 @@ function owPattern(map, id, size, draw, ratio, box) {
 function overworldSet(map, on) {
   // the map keeps its own shapes: we only recolor it and stand little houses on the buildings
   const town = window.ART && ART.sheets && ART.sheets.town && ART.sheets.town.canvas;
-  const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex", "ow-town", "ow-bld", "ow-woodedge"];
+  const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex", "ow-town", "ow-bld", "ow-woodedge", "ow-sand", "ow-rock", "ow-wet", "ow-farm", "ow-peaks"];
   if (!on) {
     ids.forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
     Object.keys(OW_SAVE).forEach(k => { const [l, prop] = k.split("|"); try { if (map.getLayer(l)) map.setPaintProperty(l, prop, OW_SAVE[k]); } catch (e) {} });
@@ -284,20 +284,63 @@ function overworldSet(map, on) {
     if (map.getLayer("ow-village")) map.removeLayer("ow-village");
     paint("green", "fill-opacity", 0); paint("park", "fill-opacity", 0); paint("town", "fill-opacity", 0);
   }
+  // v0.29b: more kinds of land, each easy to tell apart
+  const terr = (id, cls, img, draw, size) => {
+    owPattern(map, img, size || 64, draw, 2);
+    if (!map.getLayer(id)) map.addLayer({id, type: "fill", source: "m", "source-layer": "landcover", filter: is("class", ...cls), paint: {"fill-pattern": img, "fill-antialias": true}}, before("park"));
+  };
+  // desert and beach sand: warm sand with wind ripples
+  terr("ow-sand", ["sand"], "owp-sand", (cv, g) => { g.fillStyle = "#e8cf8a"; g.fillRect(0, 0, 64, 64); g.strokeStyle = "#d4b56c"; g.lineWidth = 2;
+    for (let y = 6; y < 64; y += 14) { g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(16, y - 4, 32, y); g.quadraticCurveTo(48, y + 4, 64, y); g.stroke(); } });
+  // bare rock and mountains: grey stone with cracks
+  terr("ow-rock", ["rock"], "owp-rock", (cv, g) => { g.fillStyle = "#9c968c"; g.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 9; i++) { const x = rnd() * 60, y = rnd() * 60; g.fillStyle = "#857f76"; g.fillRect(x, y, 6, 3); g.fillStyle = "#b5afa4"; g.fillRect(x + 1, y - 1, 4, 1); } });
+  // swamps: murky green with reeds
+  terr("ow-wet", ["wetland"], "owp-wet", (cv, g) => { g.fillStyle = "#4e7a5a"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#3f6a6a";
+    for (let i = 0; i < 6; i++) { g.fillRect(rnd() * 56, rnd() * 60, 9, 3); }
+    g.fillStyle = "#2f5a32"; for (let i = 0; i < 10; i++) { const x = rnd() * 62, y = rnd() * 58; g.fillRect(x, y, 1, 5); g.fillRect(x + 2, y + 1, 1, 4); } });
+  // farmland: light fields with furrows
+  terr("ow-farm", ["farmland"], "owp-farm", (cv, g) => { g.fillStyle = "#b9c96b"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#a3b358"; for (let y = 2; y < 64; y += 6) g.fillRect(0, y, 64, 2); });
+  // mountain peaks and volcanoes stand out as landmarks
+  owPattern(map, "owi-peak", 0, null, 2, {w: 32, h: 28, draw: g => {
+    g.fillStyle = "#342228"; g.beginPath(); g.moveTo(1, 27); g.lineTo(16, 2); g.lineTo(31, 27); g.fill();
+    g.fillStyle = "#8d877d"; g.beginPath(); g.moveTo(4, 26); g.lineTo(16, 5); g.lineTo(28, 26); g.fill();
+    g.fillStyle = "#6f6a62"; g.beginPath(); g.moveTo(16, 5); g.lineTo(28, 26); g.lineTo(18, 26); g.fill();
+    g.fillStyle = "#f4f6fa"; g.beginPath(); g.moveTo(11, 14); g.lineTo(16, 5); g.lineTo(21, 14); g.lineTo(18, 12); g.lineTo(16, 15); g.lineTo(13, 12); g.fill(); }});
+  owPattern(map, "owi-volcano", 0, null, 2, {w: 36, h: 34, draw: g => {
+    g.fillStyle = "#ff7a2a55"; g.beginPath(); g.arc(18, 8, 8, 0, 7); g.fill();
+    g.fillStyle = "#555"; g.fillRect(14, 0, 3, 3); g.fillRect(19, 2, 3, 3); g.fillStyle = "#777"; g.fillRect(16, 3, 3, 2);
+    g.fillStyle = "#342228"; g.beginPath(); g.moveTo(1, 33); g.lineTo(13, 9); g.lineTo(23, 9); g.lineTo(35, 33); g.fill();
+    g.fillStyle = "#6b4a3e"; g.beginPath(); g.moveTo(4, 32); g.lineTo(14, 11); g.lineTo(22, 11); g.lineTo(32, 32); g.fill();
+    g.fillStyle = "#e8481c"; g.beginPath(); g.moveTo(14, 11); g.lineTo(22, 11); g.lineTo(20, 13); g.lineTo(16, 13); g.fill();
+    g.fillStyle = "#ff8a2a"; g.fillRect(17, 13, 2, 8); g.fillRect(16, 20, 2, 6); g.fillRect(19, 16, 2, 5); }});
+  if (!map.getLayer("ow-peaks")) map.addLayer({id: "ow-peaks", type: "symbol", source: "m", "source-layer": "mountain_peak", minzoom: 6,
+    filter: ["in", ["get", "class"], ["literal", ["peak", "volcano"]]],
+    layout: {"icon-image": ["match", ["get", "class"], "volcano", "owi-volcano", "owi-peak"], "icon-size": ["interpolate", ["linear"], ["zoom"], 6, .7, 12, 1.1, 16, 1.6],
+      "icon-anchor": "bottom", "icon-allow-overlap": false, "icon-padding": 4, "symbol-sort-key": ["-", 0, ["coalesce", ["get", "ele"], 0]]}}, before("poi-icon"));
   // soft edges instead of stair-steps
   ["town", "green", "park", "water", "house"].forEach(l => { try { if (map.getLayer(l)) map.setPaintProperty(l, "fill-antialias", true); } catch (e) {} });
   // close up: one small house (drawn in the hex village style) per building, sized to the map, thinning out by itself
-  const hs = window.ART.sheets.owhouses && ART.sheets.owhouses.canvas;
+  const hs = window.ART.sheets.owhouses2 && ART.sheets.owhouses2.canvas;
   if (hs) {
-    for (let i = 0; i < 8; i++) owPattern(map, "owb-" + i, 0, null, 2, {w: i < 6 ? 24 : 32, h: 24, draw: g => g.drawImage(hs, i < 6 ? i * 24 : 144 + (i - 6) * 32, 0, i < 6 ? 24 : 32, 24, 0, 0, i < 6 ? 24 : 32, 24)});
-    if (!map.getLayer("ow-bld")) map.addLayer({id: "ow-bld", type: "symbol", source: "m", "source-layer": "building", minzoom: 15,
-      layout: {"icon-image": ["case", [">", ["coalesce", ["get", "render_height"], 0], 9], ["concat", "owb-", ["to-string", ["+", 6, ["%", ["to-number", ["id"], 0], 2]]]],
-          ["concat", "owb-", ["to-string", ["%", ["to-number", ["id"], 0], 6]]]],
-        "icon-size": ["interpolate", ["exponential", 2], ["zoom"], 15, 1, 17, 2, 19, 4], "icon-allow-overlap": false, "icon-padding": 1, "icon-anchor": "bottom"}}, before("poi-icon"));
+    // 10 kinds of house, a watchtower and 3 mansions; only some buildings get one, so a town reads as a town without crowding
+    for (let i = 0; i < 10; i++) owPattern(map, "owb-" + i, 0, null, 2, {w: 24, h: 32, draw: g => g.drawImage(hs, i * 24, 0, 24, 32, 0, 0, 24, 32)});
+    owPattern(map, "owb-tower", 0, null, 2, {w: 24, h: 32, draw: g => g.drawImage(hs, 240, 0, 24, 32, 0, 0, 24, 32)});
+    for (let i = 0; i < 3; i++) owPattern(map, "owb-m" + i, 0, null, 2, {w: 40, h: 32, draw: g => g.drawImage(hs, 264 + i * 40, 0, 40, 32, 0, 0, 40, 32)});
+    const hid = ["to-number", ["id"], 0];
+    if (!map.getLayer("ow-bld")) map.addLayer({id: "ow-bld", type: "symbol", source: "m", "source-layer": "building", minzoom: 14.5,
+      layout: {"icon-image": ["case",
+          [">", ["coalesce", ["get", "render_height"], 0], 11], ["concat", "owb-m", ["to-string", ["%", hid, 3]]],
+          ["==", ["%", hid, 31], 0], ["concat", "owb-m", ["to-string", ["%", hid, 3]]],
+          ["==", ["%", hid, 37], 0], "owb-tower",
+          ["concat", "owb-", ["to-string", ["%", hid, 10]]]],
+        "icon-size": ["interpolate", ["exponential", 2], ["zoom"], 14.5, .8, 17, 1.7, 19, 3.2], "icon-allow-overlap": false, "icon-padding": 12, "icon-anchor": "bottom",
+        "symbol-sort-key": ["-", 0, ["coalesce", ["get", "render_height"], 0]]}}, before("poi-icon"));
   }
 }
 
 let tell = () => {};
+let northLock = false;
 gl.addProtocol("drawn", async (q, stop) => {
   const r = await fetch("drawn/" + q.url.slice(8), {signal: stop.signal});
   if (!r.ok) { tell(false); throw new Error("map piece " + r.status); }
@@ -383,14 +426,21 @@ export function sharpMap(box, start, on, opt = {}) {
     /** Keep the traveler in the middle, heading up. Waits a while after the person moves the map by hand. */
     /** Keep the traveler in the middle. heading null keeps the turn, z null keeps the zoom. Waits 15 s after a hand moves the map. */
     follow: (lat, lon, heading, z) => {
-      goal = {lat, lon, bearing: heading == null ? goal && goal.bearing : heading, zoom: z == null ? goal && goal.zoom : z - 1};
+      goal = {lat, lon, bearing: northLock ? 0 : heading == null ? goal && goal.bearing : heading, zoom: z == null ? goal && goal.zoom : z - 1};
       kick();
     },
     /** Stop following and turning with you. */
     unfollow: () => { goal = null; },
     /** North up again. */
     north: () => { if (goal) goal.bearing = 0; map.easeTo({bearing: 0, duration: 400}); },
-    face: heading => { if (goal && heading != null) { goal.bearing = heading; kick(); } },
+    face: heading => { if (northLock) return; if (goal && heading != null) { goal.bearing = heading; kick(); } },
+    /** Exploring keeps north up: no two-finger turning, no turning with the compass. */
+    lockNorth: on => {
+      northLock = !!on;
+      try { if (on) { map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation(); if (goal) goal.bearing = 0; map.easeTo({bearing: 0, duration: 300}); }
+        else { map.touchZoomRotate.enableRotation(); map.keyboard.enableRotation(); } } catch (e) {}
+    },
+    rawZoom: () => map.getZoom(),
     zoomNow: z => { map.jumpTo({zoom: z - 1}); if (goal) goal.zoom = z - 1; },
     project: (lat, lon) => map.project([lon, lat]),
     center: () => { const c = map.getCenter(); return {lat: c.lat, lon: c.lng}; },
@@ -441,7 +491,7 @@ export function sharpMap(box, start, on, opt = {}) {
       // Only decided when zoomed in enough for houses to be drawn, so a place never flips between kinds.
       if (!ready) return "open";
       try {
-        if (map.getZoom() < 14.5) return "";
+        if (map.getZoom() < 13.5) return "";
         const p = map.project([lon, lat]), c = map.getCanvas(), w = c.clientWidth, h = c.clientHeight;
         if (p.x < -20 || p.y < -20 || p.x > w + 20 || p.y > h + 20) return "";
         if (!map.queryRenderedFeatures({layers: ["town", "green", "water", "house", "minor", "main"].filter(id => map.getLayer(id))}).length) return ""; // map not drawn here yet

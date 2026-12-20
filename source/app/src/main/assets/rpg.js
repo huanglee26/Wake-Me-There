@@ -464,6 +464,7 @@ function runEffect(u, e, targets, partner) {
 
 // ---------- what monsters do ----------
 foeAct = function (f) {
+  if (!B || B.over) return; // the battle already ended (closed or fled) before this foe's turn came
   var party = bAlive(B.party);
   if (!party.length) return defeat();
   var m = f.plan || ["Attack", "hit", null, 1.0]; f.plan = null;
@@ -873,3 +874,10 @@ function ffButton() {
 }
 var _battleStartFF = battleStart;
 battleStart = function (fight) { _battleStartFF(fight); ffButton(); };
+
+// v0.29b: the Run button already sits at the top of the battle, so the menu does not repeat it
+var _cmdsCompact = cmds;
+cmds = function () {
+  _cmdsCompact.apply(this, arguments);
+  [].forEach.call(document.querySelectorAll("#cmds > button"), function (b) { if (/^\s*Run\s*$/i.test(b.textContent) && $("bquit") && !$("bquit").hidden) b.remove(); });
+};

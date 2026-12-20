@@ -724,18 +724,19 @@ final class Hero {
         } else if (action.equals("buy")) {
             String id = a.optString("id");
             JSONObject it = catalog().getJSONObject("shop").optJSONObject(id);
-            if (it == null || it.getInt("price") <= 0) return err("Not for sale");
-            String kind = it.getString("kind");
             JSONObject shopAt = a.optJSONObject("shop");
+            boolean church = shopAt != null && "church".equals(shopAt.optString("sells"));
+            if (it == null || (church ? churchPrice(id) <= 0 : it.getInt("price") <= 0)) return err("Not for sale");
+            String kind = it.getString("kind");
             if (shopAt == null) return err("Visit a shop on the map to buy this");
             String sells = shopAt.optString("sells");
             if (!sells(sells, kind) || !stock(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon")).contains(id)) return err("This shop does not sell that this week");
             if (far(c, shopAt.optDouble("lat"), shopAt.optDouble("lon"), 150) > 0) return err("Walk to the shop first");
-            if (!kind.equals("item") && has(h.getJSONArray("owned"), id)) return err("You have it already");
+            if (!kind.equals("item") && !kind.equals("mat") && has(h.getJSONArray("owned"), id)) return err("You have it already");
             if (kind.equals("tome") && has(h.getJSONArray("spells"), it.getString("spell"))) return err("You know that spell");
-            int deal = deals(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon")).optInt(id);
-            if (!Wallet.spend(c, price(h, it, deal), it.getString("name"))) return err("Not enough coins");
-            if (kind.equals("item")) h.getJSONObject("items").put(id, h.getJSONObject("items").optInt(id) + 1);
+            int deal = church ? 0 : deals(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon")).optInt(id);
+            if (!Wallet.spend(c, church ? churchPrice(id) : price(h, it, deal), it.getString("name"))) return err("Not enough coins");
+            if (kind.equals("item") || kind.equals("mat")) h.getJSONObject("items").put(id, h.getJSONObject("items").optInt(id) + 1);
             else if (kind.equals("tome")) h.getJSONArray("spells").put(it.getString("spell"));
             else h.getJSONArray("owned").put(id);
             save(c, h);
@@ -768,6 +769,7 @@ final class Hero {
             String sells = shopAt.optString("sells");
             JSONObject d = deals(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon")), pr = new JSONObject(), shop = catalog().getJSONObject("shop");
             for (Iterator<String> it = shop.keys(); it.hasNext(); ) { String id = it.next(); JSONObject x = shop.getJSONObject(id); if (x.getInt("price") > 0 && sells(sells, x.getString("kind"))) pr.put(id, price(h, x, d.optInt(id))); }
+            if (sells.equals("church")) { d = new JSONObject(); pr = new JSONObject(); for (String[] r : CHURCH) pr.put(r[0], Integer.parseInt(r[1])); }
             JSONArray stk = new JSONArray(); for (String id : stock(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon"))) stk.put(id);
             return state(c).put("deals", d).put("prices", pr).put("stock", stk);
         } else if (action.equals("encounter")) return encounter(c, h, a);
@@ -829,10 +831,18 @@ final class Hero {
             if (stats(h).getInt("points") <= 0) return err("No skill points left. You get one each level");
             tree.put(n.getString("id"));
             save(c, h);
+        } else if (action.equals("attr")) { // v0.29b: spare skill points go into training a stat, +2% each
+            String q = a.optString("stat");
+            if (!java.util.Arrays.asList(ATTR_STATS).contains(q)) return err("?");
+            if (stats(h).getInt("points") <= 0) return err("No skill points left. You get one each level");
+            JSONObject at = h.optJSONObject("attr"); if (at == null) h.put("attr", at = new JSONObject());
+            at.put(q, at.optInt(q) + 1);
+            save(c, h);
         } else if (action.equals("reset")) {
-            if (h.optJSONArray("tree") == null || h.getJSONArray("tree").length() == 0) return err("Nothing to reset");
+            boolean none = (h.optJSONArray("tree") == null || h.getJSONArray("tree").length() == 0) && (h.optJSONObject("attr") == null || h.getJSONObject("attr").length() == 0);
+            if (none) return err("Nothing to reset");
             if (!Wallet.spend(c, 100, "Skill tree reset")) return err("A reset costs 100 coins");
-            h.remove("tree"); save(c, h);
+            h.remove("tree"); h.remove("attr"); save(c, h);
         } else if (action.equals("rankup")) { // Amateur to full class, a Legendary trial roll, or the god's trial
             return rankUp(c, h);
         } else if (action.equals("ascend")) { // the hero's class evolves
@@ -854,7 +864,7 @@ final class Hero {
             if (!has(stats(h).getJSONArray("skills"), id) || has(ev, id)) return err("?");
             if (m == null || m.optInt(id) < EVOLVE_USES) return err("Use it " + EVOLVE_USES + " times first");
             JSONObject items = h.getJSONObject("items");
-            if (items.optInt("m_dust") < 1 || items.optInt("m_crystal") < 1) return err("You need Arcane Dust and a Mana Crystal. Monsters drop them");
+            if (items.optInt("m_dust") < 1 || items.optInt("m_crystal") < 1) return err("You need Arcane Dust and a Mana Crystal. Monsters drop them, and churches sell them");
             take(h, "m_dust", 1); take(h, "m_crystal", 1);
             ev.put(id); save(c, h);
         } else if (action.equals("allyAscend")) { // an adventurer evolves
@@ -1068,13 +1078,18 @@ final class Hero {
         return (int) Math.ceil(h.optString("job").matches("merchant|business") ? p * .85 : p);
     }
 
+    /** v0.29b: churches sell the rare materials that skills and monsters need to evolve. Their prices are set here. */
+    static final String[][] CHURCH = {{"m_dust", "150"}, {"m_crystal", "260"}, {"m_heart", "650"}, {"m_ecto", "70"}, {"m_bone", "45"}, {"m_feather", "45"}, {"m_silk", "45"}, {"m_ore", "55"}, {"m_scale", "60"}};
+    static int churchPrice(String id) { for (String[] r : CHURCH) if (r[0].equals(id)) return Integer.parseInt(r[1]); return 0; }
     static boolean sells(String sells, String kind) {
+        if (sells.equals("church")) return kind.equals("mat");
         return sells.equals("all") || (sells.equals("arms") ? kind.equals("weapon") || kind.equals("armor") || kind.equals("accessory") : sells.equals("tomes") ? kind.equals("tome") : kind.equals("item"));
     }
 
     /** v0.29: what a shop has on its shelves this week: a fresh random pick each week, different in every shop. Staples are always there. */
     static final String[] STAPLES = {"i_potion", "i_ether", "i_seal", "i_remedy", "i_lure"};
     static java.util.List<String> stock(String sells, double lat, double lon) throws JSONException {
+        if (sells.equals("church")) { java.util.List<String> ch = new java.util.ArrayList<String>(); for (String[] r : CHURCH) ch.add(r[0]); return ch; }
         JSONObject shop = catalog().getJSONObject("shop");
         java.util.Map<String, java.util.List<String>> byKind = new java.util.TreeMap<String, java.util.List<String>>();
         for (Iterator<String> it = shop.keys(); it.hasNext(); ) { String id = it.next(); JSONObject x = shop.getJSONObject(id); String k = x.getString("kind");
@@ -1960,6 +1975,10 @@ final class Hero {
             for (Iterator<String> it = b.keys(); it.hasNext(); ) { String q = it.next(); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + b.getDouble(q)); }
             s.put("cls", cl.getString("id")).put("clsName", cl.getString("name"));
         }
+        int attrSpent = 0;
+        { JSONObject at = h.optJSONObject("attr"); // trained stats: +2% per point
+          if (at != null) for (String q : ATTR_STATS) { int n = at.optInt(q); attrSpent += n; if (n > 0) plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + n * ATTR_STEP); }
+          s.put("attr", at == null ? new JSONObject() : at); }
         double sb = shrineBonus(h); // shrines visited: a little better at everything
         if (sb > 0) for (String q : new String[]{"hp", "atk", "mag", "def", "mdef"}) plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + sb);
         JSONArray pa = potActive(h); // open potentials of equipped gear
@@ -1976,7 +1995,7 @@ final class Hero {
             for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"}) if (ac.has(q)) s.put(q, s.getInt(q) + ac.getInt(q));
         }
         { boolean lens = h.optJSONArray("owned") != null && has(h.getJSONArray("owned"), "x_lens"); s.put("lens", lens); }
-        s.put("points", Math.max(0, lv - 1 + (cl != null ? 3 : 0) - (tree == null ? 0 : tree.length())));
+        s.put("points", Math.max(0, lv - 1 + (cl != null ? 3 : 0) - (tree == null ? 0 : tree.length()) - attrSpent));
         return s.put("skills", skills).put("passives", passives);
     }
 
@@ -2658,7 +2677,9 @@ final class Hero {
     }
 
     /** What each hero class keeps for itself: its level, skill tree, ascended class and mastery. */
-    static final String[] JOB_OWN = {"xp", "tree", "cls", "ascBase", "mastery", "evolved", "rank", "rankBase", "legTries", "legDay", "legend", "god"};
+    static final String[] ATTR_STATS = {"hp", "sp", "atk", "mag", "def", "mdef", "spd"};
+    static final double ATTR_STEP = .02;
+    static final String[] JOB_OWN = {"xp", "tree", "attr", "cls", "ascBase", "mastery", "evolved", "rank", "rankBase", "legTries", "legDay", "legend", "god"};
     /** Each class's dexterity at level 1: more of it, more often you dodge. */
     static int dexOf(String job) {
         switch (job) {

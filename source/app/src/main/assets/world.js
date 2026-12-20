@@ -3,7 +3,8 @@
 var WD = {on: false, data: null, at: null, shops: [], timer: 0, last: 0, tick: 0, selected: null};
 var SHOPKIND = [
   [/^(shop|clothing_store|hardware|marketplace|mall|department_store|convenience|grocery|supermarket|car|bicycle|furniture|electronics|jewelry)$/, "arms", "sword2", "Armory"],
-  [/^(library|school|college|university|place_of_worship|museum|art_gallery|books?|bookshop|kindergarten)$/, "tomes", "tome", "Spell library"],
+  [/^(place_of_worship|church|chapel|cathedral|temple|shrine|monastery)$/, "church", "star", "Church"],
+  [/^(library|school|college|university|museum|art_gallery|books?|bookshop|kindergarten)$/, "tomes", "tome", "Spell library"],
   [/^(pharmacy|hospital|doctors|clinic|dentist|chemist|health|veterinary|bakery|cafe)$/, "items", "potion", "Apothecary"]];
 
 function worldOrigin() {
@@ -192,7 +193,7 @@ function worldTap(id) {
   } else {
     var sh = WD.shops.filter(function (x) { return x.id === id; })[0]; if (!sh) return;
     var ds = Math.round(metresApart(o, sh));
-    row(shopCanvas(sh.sells), sh.title + (sh.name ? " · " + sh.name : ""), ds + " m away · " + ({arms: "weapons and armor", tomes: "spell tomes", items: "potions and lures"})[sh.sells] + " · safe zone: no monsters within 100 m");
+    row(shopCanvas(sh.sells), sh.title + (sh.name ? " · " + sh.name : ""), ds + " m away · " + ({arms: "weapons and armor", tomes: "spell tomes", items: "potions and lures", church: "arcane dust, crystals and relics"})[sh.sells] + " · safe zone: no monsters within 100 m");
     go(ds <= 150 ? "Enter" : "Walk to the shop (" + ds + " m)", function () { if (ds > 150) return toast("Walk within about 150 m"); card.hidden = true; openShop2(sh); });
   }
   var x = btn("Close", function () { card.hidden = true; }); x.className = "plain"; box.append(x);

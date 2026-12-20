@@ -85,7 +85,7 @@ encounter = function (args) {
       var z = spawnZone(s) || "open";
       if (z === "town") return toast("Monsters stay out of towns");
       args = Object.assign({}, args, {zone: z});
-      if (s.dlv && s.dlv - ((G.st && G.st.level) || 1) > 10 && !window.confirm("Danger: this " + s.name + " is level " + s.dlv + ", far stronger than you. Fight anyway?")) return;
+      if (s.dlv && s.dlv - ((G.st && G.st.level) || 1) > 10 && !args.braved && !owNoWarn()) { owDanger(s, args); return; }
     }
   }
   return _encounterOW(args);
@@ -141,7 +141,7 @@ function dashMake() {
 // ---------- travel: back to your real place, or to a safe town within reach ----------
 function warpMake() {
   var j = $("joy"); if (!j || j.querySelector(".jwarp")) return;
-  var b = btn("", warpMenu); b.className = "jwarp"; b.append(ico("star", 20)); b.setAttribute("aria-label", "Travel");
+  var b = btn("", warpMenu); b.className = "jwarp"; b.append(ico("star", 18), el("small", "", "Travel")); b.setAttribute("aria-label", "Travel");
   j.append(b);
 }
 function warpMenu() {
@@ -174,7 +174,8 @@ joyMake = function () { _joyMakeOW.apply(this, arguments); warpMake(); };
 
 // ---------- shops as town buildings on the map (the room still shows inside the shop) ----------
 var SHOP_BLD = {arms: {roof: [48, 49, 50, 60, 61, 62], wall: [76, 90, 79]}, tomes: {roof: [52, 53, 54, 64, 65, 66], wall: [72, 85, 75]},
-  items: {roof: [52, 53, 54, 64, 65, 66], wall: [76, 89, 79]}, all: {roof: [48, 49, 50, 60, 61, 62], wall: [72, 86, 75]}};
+  items: {roof: [52, 53, 54, 64, 65, 66], wall: [76, 89, 79]}, all: {roof: [48, 49, 50, 60, 61, 62], wall: [72, 86, 75]},
+  church: {roof: [48, 49, 50, 60, 61, 62], wall: [76, 88, 79]}};
 var shopRoom = shopCanvas; // the diorama, for the shop screen
 shopCanvas = function (kind) {
   var k = SHOP_BLD[kind] ? kind : "all", B = SHOP_BLD[k], cv = document.createElement("canvas"); cv.width = 48; cv.height = 52; cv.className = "shopbld";
@@ -243,3 +244,57 @@ setInterval(function () {
     function (m, W, H) { return [12, H * .5]; }
   ]); }
 }, 800);
+
+// ---- v0.29b: north stays up while exploring, and sprite sizes follow the zoom smoothly (no jump after a pinch) ----
+(function () {
+  var _on = worldOn, _off = worldOff;
+  worldOn = function () { var r = _on.apply(this, arguments); try { map.lockNorth && map.lockNorth(true); } catch (e) {} return r; };
+  worldOff = function () { var r = _off.apply(this, arguments); try { map.lockNorth && map.lockNorth(false); } catch (e) {} return r; };
+  if (window.WD && WD.on) setTimeout(function () { try { map.lockNorth && map.lockNorth(true); } catch (e) {} }, 1500);
+  var last = -1;
+  (function frame() {
+    try {
+      if (document.body.classList.contains("adventure") && map && map.rawZoom) {
+        var z = map.rawZoom() + 1;
+        if (Math.abs(z - last) > .01) { last = z; var tz = Math.max(.16, Math.min(1, Math.pow(2, (z - 17) * .4)));
+          document.body.style.setProperty("--tz", tz.toFixed(3)); document.body.classList.toggle("tzsmall", tz < .5); }
+      }
+    } catch (e) {}
+    requestAnimationFrame(frame);
+  })();
+})();
+
+// ---- in-game danger warning, with "don't show this again" ----
+function owNoWarn() { try { return localStorage.getItem("wmt.nodanger") === "1"; } catch (e) { return false; } }
+function owDanger(s, args) {
+  var box = el("div", "dexcard"), inner = el("div", "gcard dangerbox");
+  inner.append(el("h3", "", "A mighty foe"), el("p", "", "This " + s.name + " is level " + s.dlv + ", far stronger than you (level " + ((G.st && G.st.level) || 1) + "). Strong foes hit harder and take less from you."));
+  var lab = el("label", "dangerskip"), cb = el("input"); cb.type = "checkbox"; lab.append(cb, document.createTextNode(" Don't show this again"));
+  inner.append(lab);
+  var go = btn("Fight anyway", function () { if (cb.checked) try { localStorage.setItem("wmt.nodanger", "1"); } catch (e) {} box.remove(); encounter(Object.assign({}, args, {braved: true})); });
+  var no = btn("Back away", function () { if (cb.checked) try { localStorage.setItem("wmt.nodanger", "1"); } catch (e) {} box.remove(); }); no.className = "plain";
+  inner.append(go, no); box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
+  document.body.append(box);
+}
+
+// ---- v0.29b: level gaps matter. Each level a foe is above you: it gets +1% and you get -1%; below you, the other way round.
+// From hero level 60 the swing is halved, since levels come slower. Your HP is never cut (only how hard you hit and how well you guard).
+var _battleStartLvGap = battleStart;
+battleStart = function (fight) {
+  var r = _battleStartLvGap.apply(this, arguments);
+  try {
+    if (!B || !B.foes || !B.party || B.lvGap) return r;
+    var me = (G.st && G.st.level) || 1, k = me >= 60 ? .005 : .01, worst = 0;
+    B.foes.forEach(function (f) {
+      var d = (f.lv || me) - me; worst = Math.max(worst, d);
+      var m = Math.max(.5, Math.min(2, 1 + k * d));
+      ["mhp", "hp", "atk", "mag", "def", "mdef"].forEach(function (q) { if (f[q] != null) f[q] = Math.max(1, Math.round(f[q] * m)); });
+    });
+    var avg = B.foes.reduce(function (a, f) { return a + ((f.lv || me) - me); }, 0) / B.foes.length;
+    var hm = Math.max(.5, Math.min(1.5, 1 - k * avg));
+    B.party.forEach(function (p) { ["atk", "mag", "def", "mdef"].forEach(function (q) { if (p[q] != null) p[q] = Math.max(1, Math.round(p[q] * hm)); }); });
+    B.lvGap = {foe: 1 + k * avg, you: hm};
+    if (Math.abs(avg) >= 3) blog(avg > 0 ? "The foes outclass you: they are " + Math.round(k * avg * 100) + "% stronger, you " + Math.round(k * avg * 100) + "% weaker" : "You outclass the foes: you are " + Math.round(-k * avg * 100) + "% stronger");
+  } catch (e) { console.warn(e); }
+  return r;
+};

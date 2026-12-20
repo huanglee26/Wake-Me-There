@@ -40,10 +40,21 @@ function skillsTab(b, st) {
     grid.append(col);
   });
   b.append(grid);
-  if (mine.length) { var rs = btn("Reset the tree (100 coins)", function () { var r = gcall("reset"); if (!r.error) { toast("Skill points returned"); gameDraw(); } }); rs.className = "plain"; b.append(rs); }
+  // v0.29b: spare points train a stat (+2% each), so every point has a use
+  var at = s.attr || {}, tr = el("div", "attrs");
+  tr.append(el("b", "bname", "Training · +2% per point"));
+  [["hp", "HP"], ["sp", "SP"], ["atk", "Attack"], ["mag", "Magic"], ["def", "Defense"], ["mdef", "Magic def."], ["spd", "Speed"]].forEach(function (q) {
+    var n = at[q[0]] || 0, x = el("button", "attr" + (s.points > 0 ? " open" : ""));
+    x.append(el("span", "", q[1]), el("small", "", n ? "+" + (n * 2) + "% (" + n + ")" : "—"));
+    x.disabled = s.points <= 0;
+    x.onclick = function () { var r = gcall("attr", {stat: q[0]}); if (!r.error) { toast(q[1] + " +2%"); gameDraw(); } };
+    tr.append(x);
+  });
+  b.append(tr);
+  if (mine.length || Object.keys(at).length) { var rs = btn("Reset the tree (100 coins)", function () { var r = gcall("reset"); if (!r.error) { toast("Skill points returned"); gameDraw(); } }); rs.className = "plain"; b.append(rs); }
   // spells grow with use
   b.append(el("h2", "", "Mastery"));
-  b.append(el("p", "sub", "Hold any skill to see what it does. Use a skill 20 times in battle to master it, then evolve it with Arcane Dust and a Mana Crystal."));
+  b.append(el("p", "sub", "Hold any skill to see what it does. Use a skill 20 times in battle to master it, then evolve it with Arcane Dust and a Mana Crystal (monsters drop them, and churches sell them)."));
   var ms = h.mastery || {}, ev = h.evolved || [], items = h.items || {};
   s.skills.forEach(function (id) {
     var x = skillOf(id), n = ms[id] || 0, done = ev.indexOf(id) >= 0, ready = !done && n >= 20;

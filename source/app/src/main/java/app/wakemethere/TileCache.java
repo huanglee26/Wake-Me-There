@@ -18,7 +18,7 @@ import java.util.Comparator;
  */
 final class TileCache {
     static final String AGENT = "WakeMeThere/" + MainActivity.VERSION + " (Android; app.wakemethere)";
-    private static final long WEEK = 7 * 86400_000L, MAX_BYTES = 120L << 20;
+    private static final long WEEK = 7 * 86400_000L, MAX_BYTES = 300L << 20;
 
     private final File dir;
 

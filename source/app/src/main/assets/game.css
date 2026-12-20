@@ -1192,3 +1192,48 @@ body.adventure .thing.shopm b{font-size:8px;padding:1px 4px;border-width:2px}
 #battle #heroes .hs canvas.srw{width:52px!important;height:54px!important}
 #battle .foe .em canvas{width:72px!important;height:72px!important}
 #battle .foe.boss .em canvas{width:150px!important;height:150px!important}
+/* v0.29b: monsters a bit bigger on the overworld; feet stay exactly on their spot at every zoom */
+body.adventure .thing.mon .body,body.adventure .thing.lair .body{scale:calc(var(--tz,1) * 1.05)}
+body.adventure .thing.mon{position:relative}
+body.adventure .thing.mon::after{position:absolute;left:50%;bottom:-3px;margin:0;translate:-50% 0;scale:var(--tz,1);display:block!important}
+.mprev canvas,.mprev > canvas,.mprev .em canvas{width:76px!important;height:76px!important;max-width:76px!important;max-height:76px!important;flex:none;object-fit:contain}
+.dangerbox h3{color:#a02b20}.dangerbox p{margin:6px 0 10px}
+.dangerskip{display:flex;align-items:center;gap:8px;margin:4px 0 12px;font-size:14px}
+.dangerskip input{width:20px;height:20px}
+/* v0.29b battle: a compact command panel that always keeps its size, so fighters never jump around */
+@media(max-aspect-ratio:1/1){
+  #battle #cmds{flex:none;height:206px;overflow-y:auto;align-content:start;gap:5px;padding:6px 8px 8px}
+  #battle #cmds button{min-height:40px!important;font-size:13px;padding:2px 4px}
+  #battle #cmds>button.limit{min-height:28px!important;font-size:11px}
+  #battle #cmds .bp,#battle #cmds .bprow{margin:0;min-height:22px;font-size:12px}
+  #battle #cmds>p{margin:0;font-size:11px}
+  #battle #blog{min-height:34px;max-height:34px;overflow:hidden}
+}
+/* the one whose turn it is glows instead of stepping forward */
+#heroes .hs.turn{transform:none!important;filter:drop-shadow(0 0 6px #ffd23f)}
+body.nohints #cmds .boost small,#battle #cmds .boost small{display:none}
+@media(max-aspect-ratio:1/1){
+  #battle:not([hidden]) #cmds{display:grid!important;box-sizing:border-box}
+  #battle:not([hidden]) #cmds:empty::before{content:"";grid-column:1/-1}
+  #battle #blog{min-height:40px;max-height:40px}
+}
+@media(max-aspect-ratio:1/1){ body #battle #cmds{height:198px!important;min-height:198px!important} }
+@media(max-aspect-ratio:1/1){
+  #battle #blog{min-height:46px!important;max-height:46px!important;padding-top:0!important;padding-bottom:0!important;display:flex;align-items:center;justify-content:center}
+  #battle #cmds .boost{min-height:0!important;margin:0!important;padding:0!important}
+  #battle #cmds .boost b{font-size:13px}
+  body #battle #party .pc{padding-top:4px;padding-bottom:4px}
+}
+.attrs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}
+.attrs .bname{grid-column:1/-1}
+.attrs button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;min-height:48px;font-size:12px}
+.attrs button small{font-size:11px;opacity:.85}
+.attrs button.open{box-shadow:0 0 0 2px #ffd23f inset}
+#joy .jwarp{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#joy .jwarp small{font:400 8px/1 KMini,monospace;color:#fff1d2;text-shadow:0 1px 0 #3a2410}
+/* v0.29b: Dragon Quest style in portrait: foes in the middle of the field, your party in a row centred below them, seen from behind */
+@media(max-aspect-ratio:1/1){
+  #battle #heroes{justify-content:center!important;gap:22px;padding:0 10px 10px;margin-top:-6px}
+  #battle #heroes .hs{flex:none}
+  #battle #foes{align-items:center;justify-content:center;padding-top:70px;padding-bottom:0;gap:14px}
+}

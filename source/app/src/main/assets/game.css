@@ -2294,3 +2294,4 @@ html body #game .tiles.bag .tile::after{inset:-1px;border:2px solid var(--rc);bo
 html body #game .grow .gi{flex:none;width:44px;height:44px;display:grid;place-items:center;overflow:hidden}
 html body #game .grow .gi canvas,html body #game .grow .gi img{max-width:44px!important;max-height:44px!important;width:auto;height:auto}
 html body #game .grow>span{min-width:0;flex:1}
+body .dexcard .gcard .capnote{color:#ffcf7a!important;text-align:center;margin:-4px 8px 8px;font-size:13px}

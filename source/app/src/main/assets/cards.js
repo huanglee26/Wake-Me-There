@@ -30,6 +30,7 @@ function cardInfo(cd, count) {
   var m = gcat().monsters[cd.id] || {}, u = petUnit(cd), box = el("div", "dexcard"), inner = el("div", "gcard cardinfo" + (cd.v === 2 ? " r4" : cd.v === 1 ? " r3" : ""));
   var cv = window.monsterCard ? monsterCard(cd.id, cd.v || 0, 150) : monsterCanvas(cd.id, cd.v || 0); if (!window.monsterCard) cv.style.cssText = "width:88px;height:88px;image-rendering:pixelated"; shinyIt(cv._art || cv, !!cd.s);
   inner.append(cv, el("h3", "", u.name), el("p", "rar", "Level " + (cd.lv || 1) + (cd.evo ? " · evolved " + cd.evo + "×" : "") + (count > 1 ? " · you have " + count : "")));
+  if (window.cardFightLv && cardFightLv(cd) < (cd.lv || 1)) inner.append(el("p", "sub capnote", "Fights at level " + cardFightLv(cd) + " for now: a card can be at most 5 levels above you. It reaches its full strength when you are level " + ((cd.lv || 1) - 5) + "."));
   var st = el("div", "cstats");
   [["HP", u.mhp], ["Attack", u.atk], ["Magic", u.mag], ["Defense", u.def], ["Magic def.", u.mdef], ["Speed", u.spd]].forEach(function (r) {
     var c = el("div"); c.append(el("small", "", r[0]), el("b", "", String(r[1]))); st.append(c);

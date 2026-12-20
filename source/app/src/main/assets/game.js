@@ -468,8 +468,10 @@ function allyUnit(a) {
   return u;
 }
 /** A sealed monster as a fighter: from its card. */
+function cardFightLv(cd) { return Math.max(1, Math.min(cd.lv || 1, ((G.st && G.st.level) || 1) + 5)); }
 function petUnit(cd) {
-  var m = gcat().monsters[cd.id], lv = cd.lv || 1, k = (1 + .22 * (lv - 1)) * (cd.v === 2 ? 1.75 : cd.v === 1 ? 1.35 : 1) * (cd.s ? 1.1 : 1);
+  // v0.32c: a card fights at most 5 levels above you; it keeps its real level and grows into it as you level up
+  var m = gcat().monsters[cd.id], lv = cardFightLv(cd), k = (1 + .22 * (lv - 1)) * (cd.v === 2 ? 1.75 : cd.v === 1 ? 1.35 : 1) * (cd.s ? 1.1 : 1);
   return {side: "ally", ai: true, mon: cd.id, v: cd.v || 0, shiny: !!cd.s, name: monPrefix(cd.v, cd.s) + m.name, mhp: Math.round(m.hp * k), hp: Math.round(m.hp * k),
     msp: 0, sp: 0, atk: Math.round(m.atk * k), mag: Math.round(m.mag * k), def: Math.round(m.def * k), mdef: Math.round(m.def * .8 * k), spd: m.spd, skills: [], bp: 1, buff: {}, st: {}};
 }
@@ -1068,7 +1070,9 @@ function shatter(t) {
 function sealChance(f, pow) {
   if ((pow || 1) >= 99) return 1; // the Master Seal Card
   var left = f.hp / f.mhp, c = .08 + .82 * Math.pow(1 - left, 1.6) + (f.broken > 0 ? .15 : 0);
-  return Math.max(.03, Math.min(.97, c * (pow || 1) * (f.v === 2 ? .45 : f.v === 1 ? .7 : 1) * (f.shiny ? .8 : 1)));
+  // v0.32c: a monster far above your level resists the seal: from 6 levels up the chance falls, down to a tenth at 20 up
+  var gap = (f.lv || 1) - ((G.st && G.st.level) || 1), up = gap > 5 ? Math.max(.1, 1 - (gap - 5) * .06) : 1;
+  return Math.max(.01, Math.min(.97, c * (pow || 1) * up * (f.v === 2 ? .45 : f.v === 1 ? .7 : 1) * (f.shiny ? .8 : 1)));
 }
 /** The seal cards you still have in this battle: [[id, count]], weakest first. */
 function sealKinds() {

@@ -137,7 +137,9 @@ function gameDraw() {
   head.append(heroCanvas(h.look, h.job, s.wtype));
   t.append(el("b", "", (h.name || "Hero") + " · Lv " + st.level + " " + (s.rankName || s.clsName || gcat().jobs[h.job].name)));
   var xb = el("div", "xpbar"), xi = el("i"); xi.style.width = Math.min(100, Math.round((h.xp - st.xpFrom) / Math.max(1, st.xpNext - st.xpFrom) * 100)) + "%"; xb.append(xi);
-  t.append(xb, el("small", "", "HP " + s.hp + " · SP " + s.sp + " · " + st.coins + " coins"));
+  var cur = st.cur || {}, pills = el("div", "hpills");
+  pills.append(el("span", "pill hp", "HP " + (cur.hp != null ? cur.hp : s.hp) + " / " + s.hp), el("span", "pill sp", "SP " + (cur.sp != null ? cur.sp : s.sp) + " / " + s.sp), el("span", "pill coin", st.coins.toLocaleString() + " coins"));
+  t.append(pills, xb);
   head.append(t); b.append(head);
   var tabs = el("div", "tabs");
   if (G.tab === "shop" && !G.shop) G.tab = "hero";
@@ -269,7 +271,10 @@ function heroTab(b, st) {
   b.append(hpc);
   b.append(el("h2", "", "Stats"));
   var g = el("div", "gcard");
-  g.append(el("small", "", "HP " + s.hp + " · SP " + s.sp + " · Attack " + s.atk + " · Magic " + s.mag + " · Defense " + s.def + " · Magic defense " + s.mdef + " · Speed " + s.spd));
+  g.className = "statgrid";
+  [["heart", "HP", s.hp], ["ether", "SP", s.sp], ["sword", "Attack", s.atk], ["staff", "Magic", s.mag], ["shield", "Defense", s.def], ["spirit", "Magic defense", s.mdef], ["wind", "Speed", s.spd]].forEach(function (x) {
+    var c = el("div", "statchip"); c.append(ico(x[0], 16), el("span", "", x[1]), el("b", "", String(x[2]))); g.append(c);
+  });
   b.append(g);
   // weapons, sorted into their kinds: what your class uses first, the strongest first, with how each compares to what you hold
   var arms = gcat().jobs[h.job].arms, TYPE_NAME = {sword: "Swords", axe: "Axes", spear: "Spears", dagger: "Daggers", bow: "Bows", staff: "Staves", gun: "Guns", whip: "Whips", fist: "Fist weapons", hammer: "Hammers"};

@@ -300,7 +300,7 @@ gameDraw = function () {
   try {
     var s = G.st && G.st.steps, g = $("game"), tabs = g && g.querySelector(".tabs");
     if (!tabs || !G.st.hero || !G.st.hero.job) return;
-    if (s === "ask") {
+    if (s === "ask" && (G.tab === "hero" || G.tab === "party")) {
       if (!localStorage.getItem("wmt.stepsAsked")) { localStorage.setItem("wmt.stepsAsked", "1"); if (window.Phone && Phone.askSteps) Phone.askSteps(); }
       var box = el("div", "stepask");
       box.append(el("b", "", "Your steps are not being counted"), el("small", "", "Walking quests, recruits and more need them. Allow Physical activity."));

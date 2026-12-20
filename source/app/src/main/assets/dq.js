@@ -98,7 +98,7 @@ function dqCmds() {
 function dqArrows() {
   [].forEach.call($("foes").children, function (d, i) {
     var f = B.foes[i]; if (!f) return;
-    var a = d.querySelector(".dqarrow"); if (!a) { a = el("i", "dqarrow"); d.prepend(a); }
+    var a = d.querySelector(".dqarrow"); if (!a) { a = el("i", "dqarrow"); d.append(a); }
     a.hidden = !(B.menu === "target" && f.hp > 0 && !f.sealed);
   });
 }

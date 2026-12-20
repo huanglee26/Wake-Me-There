@@ -28,7 +28,7 @@ function moveWords(mv) {
 /** The popup for a card. cd: the card; count: how many you hold. */
 function cardInfo(cd, count) {
   var m = gcat().monsters[cd.id] || {}, u = petUnit(cd), box = el("div", "dexcard"), inner = el("div", "gcard cardinfo" + (cd.v === 2 ? " r4" : cd.v === 1 ? " r3" : ""));
-  var cv = (window.monsterHD || monsterCanvas)(cd.id, cd.v || 0); cv.style.cssText += ";width:120px;height:120px;object-fit:contain" + (cv.tagName === "IMG" ? "" : ";image-rendering:pixelated"); shinyIt(cv, !!cd.s);
+  var cv = (window.monsterHD || monsterCanvas)(cd.id, cd.v || 0); cv.style.cssText += ";width:120px;height:120px;object-fit:contain" + (cv.classList.contains("monhd") ? "" : ";image-rendering:pixelated"); shinyIt(cv, !!cd.s);
   inner.append(cv, el("h3", "", u.name), el("p", "rar", "Level " + (cd.lv || 1) + (cd.evo ? " · evolved " + cd.evo + "×" : "") + (count > 1 ? " · you have " + count : "")));
   var st = el("div", "cstats");
   [["HP", u.mhp], ["Attack", u.atk], ["Magic", u.mag], ["Defense", u.def], ["Magic def.", u.mdef], ["Speed", u.spd]].forEach(function (r) {

@@ -2188,8 +2188,8 @@ html body #game .statchip .ico{filter:drop-shadow(0 1px 0 #0004)}
 html body #game .gcard>button.plain{background:linear-gradient(180deg,#26406a,#1b2e4d)!important;border:1px solid #5a7bb0!important;border-image:none!important;color:#f4efe2!important;border-radius:6px!important}
 html body #game .statchip .ico{background:#16243d;border-radius:4px;padding:2px;width:20px!important;height:20px!important}
 /* v0.31e: monster art */
-img.monhd{image-rendering:auto;filter:drop-shadow(0 3px 4px #0008)}
-.tcg .tart img.tmon.hd{width:86%!important;height:86%!important;object-fit:contain;image-rendering:auto}
+.monhd{image-rendering:auto;filter:drop-shadow(0 3px 4px #0008)}
+.tcg .tart .tmon.hd{width:86%!important;height:86%!important;object-fit:contain;image-rendering:auto}
 canvas.monpix{image-rendering:pixelated}
 @media(min-aspect-ratio:1/1){html body.dqb .dqplate{background-size:cover!important;background-position:50% 55%!important}}
 /* card pop-up: stat boxes and move rows in the navy theme, readable */

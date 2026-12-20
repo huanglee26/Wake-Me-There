@@ -1266,3 +1266,15 @@ body.nohints #cmds .boost small,#battle #cmds .boost small{display:none}
   #battle.sea #bstage{background:linear-gradient(#7fbfe8,#cfeaf6 20%,#2f7fae 21%,#1c5d86 32%)}
   #battle #bstage::after{background:linear-gradient(transparent 0%,transparent 60%,#0004 100%)}
 }
+@media(max-aspect-ratio:1/1){
+  /* with the party cards gone, the menu has room: every action fits without scrolling */
+  body #battle #cmds{height:252px!important;min-height:252px!important;overflow-y:visible}
+  #battle #cmds button{min-height:46px!important;font-size:14px}
+  #battle #cmds>button.limit{min-height:32px!important;font-size:12px}
+}
+@media(max-aspect-ratio:1/1){
+  /* the floor reaches the top of the screen; foes stand farther back, the party a step forward */
+  #bstage canvas.arena{transform-origin:50% 100%!important;transform:perspective(700px) rotateX(24deg) scale(1.9,2.3)!important}
+  #battle #foes{align-items:flex-start!important;padding-top:118px!important}
+  #battle #heroes{transform:translateY(-70px)}
+}

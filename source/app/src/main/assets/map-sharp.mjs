@@ -521,6 +521,11 @@ export function sharpMap(box, start, on, opt = {}) {
         return map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]]).some(f => f.sourceLayer === "transportation" && /^(rail|transit)$/.test((f.properties || {}).class || ""));
       } catch (e) { return false; }
     },
+    /** v0.32: desert or volcano ground here? (sand or bare rock, or inside a volcano's glow) */
+    dryAt: (lat, lon) => {
+      if (!ready) return false;
+      try { return map.queryRenderedFeatures(map.project([lon, lat])).some(f => /^ow-(sand|rock|volc)/.test(f.layer.id)); } catch (e) { return false; }
+    },
     terrainAt: (lat, lon) => {
       if (!ready) return "open";
       try {

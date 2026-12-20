@@ -1752,6 +1752,19 @@ final class Hero {
             sp.put("tier", tierOf(id)).put("lr", spawnLr(sp.getString("sid")));
             out.put(sp);
         }
+        // v0.32: two desert or volcano monsters a square; the map only shows the ones standing on sand, rock or a volcano's slopes
+        java.util.List<String> dpool = pool("dry", rg);
+        if (!dpool.isEmpty()) for (int i = 0; i < 2; i++) {
+            String id = pick(dpool, r);
+            for (int t = 0; t < 6 && !timeFits(mons, id, night); t++) id = pick(dpool, r);
+            double la = (cy + r.nextDouble()) * CELL, lo = (cx + r.nextDouble()) * CELL;
+            int vr = r.nextInt(1000), v = vr < 3 ? 2 : vr < 23 ? 1 : 0;
+            JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + (n + 2 + i)).put("id", id).put("lat", la).put("lon", lo).put("v", v)
+                    .put("name", mons.getJSONObject(id).getString("name")).put("e", "").put("d", true);
+            if (r.nextInt(SHINY) == 0) sp.put("s", true);
+            sp.put("tier", tierOf(id)).put("lr", spawnLr(sp.getString("sid")));
+            out.put(sp);
+        }
         return out;
     }
 

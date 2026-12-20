@@ -63,6 +63,7 @@ function simpleMap(box, start, on, opt) {
     places: function () { return []; },
     terrainAt: function () { return "open"; },
     nearRail: function () { return false; },
+    dryAt: function () { return false; },
     /** Friends on the map. list: [{uid, html, lat, lon}]. tap(uid) when one is touched. */
     friends: function (list, tap) {
       pals.forEach(function (m) { m.remove(); });

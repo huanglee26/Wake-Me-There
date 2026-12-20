@@ -498,6 +498,9 @@ export function sharpMap(box, start, on, opt = {}) {
     // faded out rather than removed, so the shops can still be found in the same map data
     poiFade: on => { poisOn = on; try { if (map.getLayer("poi-icon")) { map.setPaintProperty("poi-icon", "icon-opacity", on ? 1 : 0); map.setPaintProperty("poi-icon", "text-opacity", on ? 1 : 0); } } catch (e) {} },
     /** Game things on the map: [{id, lat, lon, make()}]. Moves the ones already there, so they can walk. */
+    /** v0.38b: move one marker and keep the view on it, every frame while you walk (smooth instead of 4 jumps a second). */
+    move: (id, lat, lon) => { const m = things[id]; if (m) m.setLngLat([lon, lat]); },
+    follow: (lat, lon) => map.jumpTo({center: [lon, lat]}),
     things: (list, tap) => {
       const seen = {};
       (list || []).forEach(t => {

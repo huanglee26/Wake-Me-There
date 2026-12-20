@@ -633,6 +633,11 @@ final class Hero {
                         for (int q = 0; q < more.length(); q++) list.put(more.get(q));
                     }
                 }
+                { // v0.38b: mounts carry you farther than walking (walking reaches 10 km)
+                    JSONObject ms = c.optJSONObject("mounts");
+                    if (ms != null) for (String[] mr : new String[][]{{"horse", "15000"}, {"wolf", "15000"}, {"turtle", "15000"}, {"griffin", "25000"}})
+                        if (ms.optJSONObject(mr[0]) != null) ms.getJSONObject(mr[0]).put("range", Integer.parseInt(mr[1]));
+                }
                 { // v0.37: thirty more trinkets and their recipes
                     JSONObject c9 = new JSONObject(Catalog9.JSON);
                     for (String part : new String[]{"shop", "recipes"}) {
@@ -2956,7 +2961,7 @@ final class Hero {
         float[] d = new float[1];
         Location.distanceBetween(here.getLatitude(), here.getLongitude(), la, lo, d);
         int range = ROAM_M; // a mount carries you farther
-        try { JSONObject h = me(c), mt = catalog().optJSONObject("mounts") == null ? null : catalog().getJSONObject("mounts").optJSONObject(h.optString("mount")); if (mt != null) range = mt.optInt("range", ROAM_M); } catch (JSONException e) {}
+        try { JSONObject h = me(c), mt = catalog().optJSONObject("mounts") == null ? null : catalog().getJSONObject("mounts").optJSONObject(h.optString("mount")); if (mt != null) range = Math.max(ROAM_M, mt.optInt("range", ROAM_M)); } catch (JSONException e) {}
         try { // v0.31: a vehicle carries you farther still
             String[] v = vehicleOf(a.optString("veh").equals("train") ? "train" : me(c).optString("ride"));
             if (v != null) range = Math.max(range, Integer.parseInt(v[4]));
@@ -2996,7 +3001,7 @@ final class Hero {
 
     // ---------- v0.31: vehicles ----------
     /** id, name, level needed, price, how far from where you really are it takes you (m). */
-    static final String[][] VEHICLES = {{"car", "Car", "5", "800", "20000"}, {"boat", "Boat", "10", "1500", "20000"}, {"train", "Train Pass", "15", "2000", "50000"}, {"plane", "Plane", "25", "5000", "50000"}};
+    static final String[][] VEHICLES = {{"car", "Car", "5", "800", "30000"}, {"boat", "Boat", "10", "1500", "30000"}, {"train", "Train Pass", "15", "2000", "60000"}, {"plane", "Plane", "25", "5000", "80000"}};
     static String[] vehicleOf(String id) { for (String[] v : VEHICLES) if (v[0].equals(id)) return v; return null; }
     /** v0.33: teach a skill you learned from a tome, scroll or manual to one of your adventurers, for half the book's price. */
     static JSONObject teach(Context c, JSONObject h, JSONObject a) throws JSONException {
@@ -3058,7 +3063,7 @@ final class Hero {
             if (here == null) return null;
             float[] d = new float[1];
             Location.distanceBetween(here.getLatitude(), here.getLongitude(), o.getDouble("lat"), o.getDouble("lon"), d);
-            return d[0] <= 52000 + Math.min(here.getAccuracy(), 50) ? o : null; // the farthest a plane or train carries you
+            return d[0] <= 83000 + Math.min(here.getAccuracy(), 50) ? o : null; // the farthest a plane carries you (80 km)
         } catch (JSONException e) { return null; }
     }
 

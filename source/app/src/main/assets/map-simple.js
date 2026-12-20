@@ -46,6 +46,8 @@ function simpleMap(box, start, on, opt) {
     },
     pois: function () {},
     poiNames: function () {},
+    move: function (id, lat, lon) { var m = things[id]; if (m) m.setLatLng([lat, lon]); },
+    follow: function (lat, lon) { map.panTo([lat, lon], {animate: false}); },
     things: function (list, tap) {
       var seen = {};
       (list || []).forEach(function (t) {

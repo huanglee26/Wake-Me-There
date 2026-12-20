@@ -298,7 +298,8 @@ function joyMake() {
       var n = {lat: o.lat - v.y * m / 110540, lon: o.lon + v.x * m / k};
       if (sp) { // a spirit walks freely
         sp.lat = n.lat; sp.lon = n.lon;
-        if (map && now - (WD.panAt || 0) > 300) { WD.panAt = now; map.go(n.lat, n.lon, map.zoom()); }
+        if (map && map.follow) { map.move("me", n.lat, n.lon); map.follow(n.lat, n.lon); }
+        else if (map && now - (WD.panAt || 0) > 300) { WD.panAt = now; map.go(n.lat, n.lon, map.zoom()); }
         if (now - sent > 1500) { sent = now; spiritWalk(n.lat, n.lon); }
         return;
       }
@@ -308,13 +309,15 @@ function joyMake() {
         if (!WD.edgeToast || now - WD.edgeToast > 4000) { toast("You can go up to " + (ROAM_M / 1000) + " km from where you are"); WD.edgeToast = now; }
       }
       WD.roam = n;
-      if (map && now - (WD.panAt || 0) > 300) { WD.panAt = now; map.go(n.lat, n.lon, map.zoom()); }
+      if (map && map.follow) { map.move("me", n.lat, n.lon); map.follow(n.lat, n.lon); } // smooth: every frame
+      else if (map && now - (WD.panAt || 0) > 300) { WD.panAt = now; map.go(n.lat, n.lon, map.zoom()); }
       if (now - sent > 1500) { sent = now; roamSend(); }
     };
-    base.addEventListener("pointerdown", function (e) { id = e.pointerId; base.setPointerCapture(id); at(e); last = 0; if (!timer) timer = setInterval(step, 50); e.preventDefault(); });
+    var frame = function () { if (!timer) return; step(); requestAnimationFrame(frame); }; // every screen frame, not every 50 ms
+    base.addEventListener("pointerdown", function (e) { id = e.pointerId; base.setPointerCapture(id); at(e); last = 0; if (!timer) { timer = 1; requestAnimationFrame(frame); } e.preventDefault(); });
     base.addEventListener("pointermove", function (e) { if (e.pointerId === id) at(e); });
     var up = function (e) {
-      if (e.pointerId !== id) return; id = null; v = null; knob.style.transform = ""; clearInterval(timer); timer = 0;
+      if (e.pointerId !== id) return; id = null; v = null; knob.style.transform = ""; timer = 0;
       var sp = G.st && G.st.spirit && G.st.spirit.until > Date.now() ? G.st.spirit : null;
       if (sp) spiritWalk(sp.lat, sp.lon); else roamSend();
       worldLoad(true);

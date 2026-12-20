@@ -97,7 +97,7 @@ setInterval(function () {
   var o = worldOrigin(); if (!o) return;
   var ground = map.terrainAt(o.lat, o.lon), mt = mountNow(), k = mt ? (mt.speed[ground] != null ? mt.speed[ground] : 1) : MOUNT_BASE.foot[ground];
   if (mt && k === 0) { k = MOUNT_BASE.foot.water; if (!WD.swimToast || Date.now() - WD.swimToast > 6000) { WD.swimToast = Date.now(); toast("Your " + mt.name + " will not swim: you wade slowly"); } }
-  ROAM_SPEED = MOUNT_BASE.roam * k; SPIRIT_SPEED = MOUNT_BASE.spirit * k; ROAM_M = mt ? mt.range : MOUNT_BASE.range;
+  ROAM_SPEED = MOUNT_BASE.roam * k; SPIRIT_SPEED = MOUNT_BASE.spirit * k; ROAM_M = Math.max(MOUNT_BASE.range, mt ? mt.range : 0); // v0.38b: riding goes at least as far as walking
   WD.ground = ground;
   var tag = $("groundtag");
   if (!tag) { tag = el("div"); tag.id = "groundtag"; document.body.append(tag); }

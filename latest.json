@@ -1,7 +1,7 @@
 {
-  "version": "0.33",
-  "code": 39,
-  "apk": "builds/WakeMeThere-v0.33.apk",
-  "sha256": "845cce04a6dc5845a2b9cc0653740cb7c9d274aec61a06dca1bf1240de35b445",
-  "notes": "Combat variety: monster roles, elites, combos, weather events, 50 new skills and books"
+  "version": "0.35",
+  "code": 41,
+  "apk": "builds/WakeMeThere-v0.35.apk",
+  "sha256": "bb3c2898c22ad31198b85a360a982a4bb0dcde1f0d56212b1da93369353c71c4",
+  "notes": "Command your party, class arts and kits, crossroads skill trees, weapon basic attacks"
 }

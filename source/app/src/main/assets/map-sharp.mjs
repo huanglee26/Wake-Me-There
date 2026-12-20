@@ -321,7 +321,7 @@ function overworldSet(map, on) {
     if (map.hasImage(id)) map.removeImage(id);
     owPattern(map, id, 0, null, 2, {w: 96, h: 96, draw: g => g.drawImage(mt, i * 96, 0, 96, 96, 0, 0, 96, 96)});
   });
-  if (!map.getLayer("ow-peaks")) map.addLayer({id: "ow-peaks", type: "symbol", source: "m", "source-layer": "mountain_peak", minzoom: 6,
+  if (false) map.addLayer({id: "ow-peaks", type: "symbol", source: "m", "source-layer": "mountain_peak", minzoom: 6,
     filter: ["in", ["get", "class"], ["literal", ["peak", "volcano"]]],
     layout: {"icon-image": ["match", ["get", "class"], "volcano", "owi-volcano", ["case", [">", ["coalesce", ["get", "ele"], 0], 2000], "owi-peak3", [">", ["coalesce", ["get", "ele"], 0], 1000], "owi-peak2", "owi-peak"]],
       "icon-size": ["interpolate", ["linear"], ["zoom"], 6, .55, 12, .9, 16, 1.3],

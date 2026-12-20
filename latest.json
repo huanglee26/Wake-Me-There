@@ -1,7 +1,7 @@
 {
-  "version": "0.36",
-  "code": 42,
-  "apk": "builds/WakeMeThere-v0.36.apk",
-  "sha256": "9d735fcfa050bbea49daef830c4d55489aa84cf73c04ddc70dc72f051d73c53f",
-  "notes": "New card fronts and backs, redesigned menus, turn order strip"
+  "version": "0.37",
+  "code": 43,
+  "apk": "builds/WakeMeThere-v0.37.apk",
+  "sha256": "7dee858cc1b1884bc7f6fcc330aa0bb3d420c0d27d7197435f0682e396b02f80",
+  "notes": "More trinkets, card evolution by level, ride your pet, day and night in fights"
 }

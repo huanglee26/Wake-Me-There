@@ -1704,3 +1704,7 @@ body .dexcard .dqfoecard h3{background:none!important;border:0!important;border-
   body #battle #cmds>.boost,body #battle #cmds>.bprow{background:#0a111b!important}
 }
 @media(max-aspect-ratio:1/1){body.dqb #battle #cmds{height:238px!important;max-height:238px!important;min-height:238px!important}}
+@media(max-aspect-ratio:1/1){
+  body.dqb #battle #foes.arc{display:block!important;position:relative;padding:0!important}
+  body.dqb #battle #foes.arc>.foe{position:absolute!important;transform:translateX(-50%);transform-origin:50% 0;margin:0;width:110px;max-width:30%}
+}

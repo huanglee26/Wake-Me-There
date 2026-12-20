@@ -176,11 +176,24 @@ setInterval(function () {
   } catch (e) {}
 }, 4000);
 
-/** Distance: monsters in the back row stand smaller than the ones in front. */
+/** Formation: monsters stand in one shallow arc across the field, the middle ones farther back (higher, smaller),
+    the ones at the sides a step closer (lower, bigger), like a Dragon Quest battle line. */
+// the five marked spots (x in % of the width, feet in % of the screen height): middle farthest, sides nearest
+var DQ_SPOTS = [{x: 14, y: .395, s: .95}, {x: 33, y: .361, s: .86}, {x: 52, y: .336, s: .78}, {x: 69, y: .361, s: .86}, {x: 88, y: .395, s: .95}];
+var DQ_PICK = {1: [2], 2: [1, 3], 3: [1, 2, 3], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4]};
 function dqDepth() {
-  var fs = [].slice.call($("foes").children); if (!fs.length) return;
-  var tops = fs.map(function (d) { return d.offsetTop; }), min = Math.min.apply(null, tops), max = Math.max.apply(null, tops);
-  fs.forEach(function (d, i) { var back = max - min > 20 && tops[i] - min < 20; d.classList.toggle("far", back); d.classList.toggle("near", max - min > 20 && !back); });
+  var fz = $("foes"), fs = [].slice.call(fz.children); if (!fs.length) return;
+  var Hs = $("battle").clientHeight, top = fz.getBoundingClientRect().top - $("battle").getBoundingClientRect().top, n = fs.length;
+  var pick = DQ_PICK[n];
+  fz.classList.add("arc");
+  fs.forEach(function (d, i) {
+    var sp = pick ? DQ_SPOTS[pick[i]] : {x: 8 + i * 84 / Math.max(1, n - 1), y: .37, s: .8};
+    var em = d.querySelector(".em"), feet = em ? em.offsetTop + em.offsetHeight : d.offsetHeight * .55;
+    var foot = Hs * sp.y - top;
+    d.style.left = sp.x + "%"; d.style.top = Math.round(foot - feet * sp.s) + "px";
+    d.style.scale = sp.s; d.style.zIndex = Math.round(foot);
+    d.classList.remove("far", "near");
+  });
 }
 
 /** Tap a monster (when not picking a target) to see what it is: HP, shields, weaknesses and its next move. */

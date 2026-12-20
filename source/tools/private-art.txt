@@ -12,3 +12,5 @@ app/src/main/assets/art/guns.png
 app/src/main/assets/art/shops
 app/src/main/assets/art/cards
 app/src/main/assets/art/acc.png
+app/src/main/assets/art/snow.png
+app/src/main/assets/art/hex.png

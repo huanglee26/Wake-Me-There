@@ -198,7 +198,7 @@ function owPattern(map, id, size, draw, ratio) {
 function overworldSet(map, on) {
   // the map keeps its own shapes: we only recolor it and stand little houses on the buildings
   const town = window.ART && ART.sheets && ART.sheets.town && ART.sheets.town.canvas;
-  const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow"];
+  const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex"];
   if (!on) {
     ids.forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
     Object.keys(OW_SAVE).forEach(k => { const [l, prop] = k.split("|"); try { if (map.getLayer(l)) map.setPaintProperty(l, prop, OW_SAVE[k]); } catch (e) {} });
@@ -232,8 +232,13 @@ function overworldSet(map, on) {
   owPattern(map, "owp-land", 256, (cv, g) => { g.fillStyle = grass; g.fillRect(0, 0, 256, 256); trees(cv, .1, 40); }, 3);
   // woods: the same grass, trees close together
   owPattern(map, "owp-wood", 128, (cv, g) => { g.fillStyle = grass; g.fillRect(0, 0, 128, 128); trees(cv, .95, 20); }, 3);
-  // snow and ice stay white
-  owPattern(map, "owp-snow", 64, (cv, g) => { g.fillStyle = "#f4f8fc"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#dfe9f3"; g.fillRect(10, 14, 6, 2); g.fillRect(40, 38, 8, 2); g.fillRect(24, 54, 4, 2); }, 2);
+  // snow and ice stay white: snow ground with a frosted pine here and there (from the snowy pack)
+  const snow = window.ART.sheets.snow && ART.sheets.snow.canvas;
+  owPattern(map, "owp-snow", 128, (cv, g) => {
+    g.fillStyle = "#f4f6fa"; g.fillRect(0, 0, 128, 128);
+    if (snow) { for (let y = 0; y < 128; y += 32) for (let x = 0; x < 128; x += 32) g.drawImage(snow, 416, 0, 32, 32, x, y, 32, 32);
+      g.drawImage(snow, 384, 128, 33, 57, 14, 10, 33, 57); g.drawImage(snow, 384, 128, 33, 57, 78, 60, 33, 57); }
+  }, 4);
   owPattern(map, "owp-water", 64, (cv, g) => { g.fillStyle = "#3d8fd1"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#7fc0f0"; g.fillRect(8, 12, 12, 2); g.fillRect(40, 44, 12, 2); }, 2);
   // towns: little houses scattered on clear ground, until real buildings take over close up
   owPattern(map, "owp-village", 288, cv => { for (let y = 0; y < 288; y += 96) for (let x = 0; x < 288; x += 96) if (rnd() < .7) house(cv, x + 4 + Math.floor(rnd() * 26), y + 4 + Math.floor(rnd() * 40)); }, 4);
@@ -242,6 +247,16 @@ function overworldSet(map, on) {
   if (!map.getLayer("ow-snow")) map.addLayer({id: "ow-snow", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "ice", "glacier", "snow"), paint: {"fill-pattern": "owp-snow", "fill-antialias": true}}, before("park"));
   if (!map.getLayer("ow-water")) map.addLayer({id: "ow-water", type: "fill", source: "m", "source-layer": "water", paint: {"fill-pattern": "owp-water", "fill-antialias": true}}, before("river"));
   if (!map.getLayer("ow-village")) map.addLayer({id: "ow-village", type: "fill", source: "m", "source-layer": "landuse", minzoom: 12, maxzoom: 16, filter: is("class", "residential", "commercial", "retail"), paint: {"fill-pattern": "owp-village", "fill-antialias": true}}, before("house"));
+  // wide view: towns and cities get a little hex landmark (village / castle / snowy town) under their name
+  const hex = window.ART.sheets.hex && ART.sheets.hex.canvas;
+  if (hex) {
+    [["owx-town", 0, 1], ["owx-city", 2, 1], ["owx-snow", 6, 2]].forEach(([id, c, r]) => owPattern(map, id, 32, cv => cv.getContext("2d").drawImage(hex, c * 32, r * 32, 32, 32, 0, 0, 32, 32), 1.4));
+    if (!map.getLayer("ow-hex")) map.addLayer({id: "ow-hex", type: "symbol", source: "m", "source-layer": "place", minzoom: 3, maxzoom: 12,
+      filter: is("class", "city", "town"),
+      layout: {"icon-image": ["match", ["get", "class"], "city", "owx-city", "owx-town"],
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 3, .6, 8, .9, 11, 1.1], "icon-anchor": "bottom", "icon-allow-overlap": false, "icon-padding": 2,
+        "symbol-sort-key": ["coalesce", ["get", "rank"], 99]}}, before("village"));
+  }
   // soft edges instead of stair-steps
   ["town", "green", "park", "water", "house"].forEach(l => { try { if (map.getLayer(l)) map.setPaintProperty(l, "fill-antialias", true); } catch (e) {} });
   [0, 1, 2].forEach(i => owPattern(map, "owh-" + i, 64, cv => { seed = 11 + i; house(cv, 0, 8); }, 4));

@@ -543,7 +543,8 @@ public class MainActivity extends Activity implements LocationListener {
 
     private boolean screenOk() {
         return Build.VERSION.SDK_INT < 34
-                || ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).canUseFullScreenIntent();
+                || ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).canUseFullScreenIntent()
+                || android.provider.Settings.canDrawOverlays(this); // the alarm can open its screen that way instead
     }
 
     /** Plays one of the lines in Settings, as normal sound. */
@@ -591,7 +592,8 @@ public class MainActivity extends Activity implements LocationListener {
         Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me);
         if ("gps".equals(what)) i = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
         if ("battery".equals(what)) i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, me);
-        if ("screen".equals(what)) i = new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", me);
+        // "draw over other apps" survives app updates, unlike Android 14's full-screen alarm switch, so ask for that
+        if ("screen".equals(what)) i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, me);
         if ("overlay".equals(what)) i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, me);
         if ("install".equals(what)) i = new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", me);
         if ("voice".equals(what)) i = new Intent("com.android.settings.TTS_SETTINGS");

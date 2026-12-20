@@ -368,6 +368,12 @@ public class TripService extends Service implements LocationListener {
                 notes().notify(RING_ID, n);
             }
         }
+        // Android 14+ can take back the "full-screen alarm" right after an app update. If it did, and the app may
+        // draw over other apps, open the alarm screen directly so it still lights up the phone.
+        if (Build.VERSION.SDK_INT >= 34 && !notes().canUseFullScreenIntent() && android.provider.Settings.canDrawOverlays(this)) {
+            try { startActivity(new Intent(this, RingActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)); }
+            catch (RuntimeException e) { /* the notification is still there */ }
+        }
         line = 0;
         quietUntil = 0;
         noise();

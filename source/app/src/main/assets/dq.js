@@ -106,13 +106,13 @@ function dqArrows() {
 var _bdrawDQ = bdraw;
 bdraw = function () {
   _bdrawDQ.apply(this, arguments);
-  if (!B || !matchMedia("(max-aspect-ratio:1/1)").matches) return;
+  if (!B) return; // v0.31b: portrait and landscape both
   try { dqTopline(); dqEnemyStrip(); dqArrows(); dqCmds(); dqDepth(); } catch (e) { console.warn("dq", e); }
 };
 var _battleStartDQ = battleStart;
 battleStart = function (fight) {
   var r = _battleStartDQ.apply(this, arguments);
-  try { if (matchMedia("(max-aspect-ratio:1/1)").matches) { document.body.classList.add("dqb"); dqStage(fight); bdraw(); } } catch (e) { console.warn("dq", e); }
+  try { document.body.classList.add("dqb"); dqStage(fight); bdraw(); } catch (e) { console.warn("dq", e); }
   return r;
 };
 // Run sits at the top right as plain text (the menu does not repeat it)

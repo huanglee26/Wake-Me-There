@@ -840,12 +840,13 @@ function cmds() {
     var seals = sealKinds().reduce(function (n, k) { return n + k[1]; }, 0);
     add("Seal (" + seals + ")", function () { var ks = sealKinds(); B.sealWith = ks.length === 1 ? ks[0][0] : null; B.menu = "seal"; bdraw(); }, null, seals <= 0 || !bAlive(B.foes).some(function (f) { return !f.boss; }));
     var cards = B.petIn ? 0 : (G.st.hero.cards || []).length, helpers = B.called ? 0 : friendsWithHero.length && (G.st.summons || 0) > 0 ? 1 : 0;
-    add("Call", function () { heroCmd("summon"); }, null, !cards && !helpers);
+    add("Summon", function () { heroCmd("summon"); }, null, !cards && !helpers);
     if ((B.bench || []).length) add(icoText("friends", "Swap"), function () { B.menu = "swap"; B.swapOut = null; bdraw(); });
     add(icoText("person", "Run"), function () { heroCmd("run"); }, null, B.fight.how === "boss" && false);
   } else if (B.menu === "skills") {
     boostRow();
-    u.skills.forEach(function (id) {
+    var allSk = skOrdered(u), pages = Math.max(1, Math.ceil(allSk.length / 4)); B.skPage = Math.min(B.skPage || 0, pages - 1);
+    allSk.slice(B.skPage * 4, B.skPage * 4 + 4).forEach(function (id) {
       var x = skillOf(id);
       var cant = x.sp > u.sp ? "Not enough SP (" + u.sp + " / " + x.sp + ")" : x.kind === "revive" && !B.party.some(function (p) { return p.hp <= 0; }) ? "No one has fallen" : "";
       // not disabled, so it can still be held to read; a tap says why it cannot be used
@@ -853,8 +854,13 @@ function cmds() {
       if (typeof holdTip === "function") holdTip(sb, function () { return x; });
       if (!cant) dragBoost(sb, u, function () { bChoose(x); });
     });
-    var hh = el("p", "hold-hint", "Hold a skill to see what it does"); hh.style.gridColumn = "1/-1"; c.append(hh);
-    add("Back", function () { heroCmd("back"); }, "wide");
+    for (var pad = allSk.slice(B.skPage * 4, B.skPage * 4 + 4).length; pad < 4 && pages > 1; pad++) c.append(el("span", "skgap"));
+    var pg = el("div", "skpager");
+    var prev = btn("◀", function () { B.skPage = (B.skPage + pages - 1) % pages; bdraw(); }), next = btn("▶", function () { B.skPage = (B.skPage + 1) % pages; bdraw(); });
+    var dots = el("span", "skdots"); for (var di = 0; di < pages; di++) { (function (n) { var d = el("button", "skdot" + (n === B.skPage ? " on" : ""), String(n + 1)); d.onclick = function () { B.skPage = n; bdraw(); }; dots.append(d); })(di); }
+    prev.disabled = next.disabled = pages < 2; pg.append(prev, dots, next); c.append(pg);
+    skSwipe(c, pages);
+    add("Back", function () { B.skPage = 0; heroCmd("back"); }, "wide");
   } else if (B.menu === "items") {
     itemsLeft().forEach(function (p) {
       var it = shop[p[0]], x = Object.assign({}, it, {item: p[0], to: it.dmg ? (it.to === "all" ? "all" : "one") : it.escape ? "self" : it.all ? "party" : "ally"});

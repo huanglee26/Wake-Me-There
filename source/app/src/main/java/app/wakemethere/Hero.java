@@ -1313,7 +1313,7 @@ final class Hero {
     /** One monster in this many is shiny. */
     static final int SHINY = 500;
     /** Special enemies (Cait, Gilded Mimic, Sage Wisp), per 1000 spawns. */
-    static final int SPECIAL = 14;
+    static final int SPECIAL = 25; // per 10,000 spawns: about 1 in 400
 
     /** Rare (v 1) and ultra rare (v 2) monsters: stronger, and worth more. */
     static JSONObject variant(JSONObject f, int v) throws JSONException {
@@ -1607,7 +1607,7 @@ final class Hero {
             java.util.List<String> pool = pool(area, rg);
             String id = !legs.isEmpty() && r.nextInt(100) < 30 ? legs.get(r.nextInt(legs.size())) : pick(pool, r);
             for (int t = 0; t < 6 && !timeFits(mons, id, night); t++) id = pick(pool, r); // night monsters at night, day ones by day
-            int spr = r.nextInt(1000);
+            int spr = r.nextInt(10000);
             if (spr < SPECIAL) id = spr < SPECIAL / 2 ? "cait" : spr < SPECIAL * 3 / 4 ? "goldmimic" : "sagewisp"; // special: rare, and worth far more
             double la = (cy + r.nextDouble()) * CELL, lo = (cx + r.nextDouble()) * CELL;
             int vr = r.nextInt(1000), v = vr < 3 ? 2 : vr < 23 ? 1 : 0; // ultra rare 0.3%, rare 2%: precious finds

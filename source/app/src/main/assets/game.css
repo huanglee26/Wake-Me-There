@@ -871,3 +871,67 @@ body #cmds{padding-top:16px}
 .cardinfo .cmove small{font-size:12px;color:#4a3420}
 .cardinfo .cweak{color:#a02b20;font-weight:600;margin-top:8px}
 .dexcard .cardinfo{max-height:86vh;overflow-y:auto}
+/* skills: 4 a page in a 2x2 grid, a pager, and the order list in the Skills tab */
+@media (orientation:portrait){
+  body #cmds[data-menu="skills"] button:not(.wide):not(.skdot){min-height:52px;font-size:12px}
+}
+body #cmds[data-menu="skills"] .boost{grid-column:1/-1}
+body #cmds .skgap{min-height:52px}
+body #cmds .skpager{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+body #cmds .skpager>button{width:56px;min-height:38px;padding:0;font-size:16px;flex:none}
+body #cmds .skdots{display:flex;gap:6px;justify-content:center;flex:1}
+body #cmds .skdots .skdot{min-height:30px;width:30px;padding:0;font-size:11px;border-width:5px;flex:none}
+body #cmds .skdots .skdot.on{background:#e9b52c;color:#3a2410}
+.skarr .skrow{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed #c9a46a}
+.skarr .skrow .icot{flex:1;font-family:KMini,monospace;font-size:13px;display:flex;align-items:center;gap:6px}
+.skarr .skrow small{min-width:44px;text-align:right;color:#6b4a2a}
+.skarr .skmv{width:38px;min-height:34px;padding:0;margin:0;font-size:14px}
+.skarr .skpage{margin:10px 0 2px;font-family:KMini,monospace;color:#8a5a00}
+/* ---------- the sealing scene ---------- */
+body #battle .sealfx,.sealfx{position:fixed !important;inset:0;width:auto;height:auto;margin:0;padding:0;pointer-events:none;z-index:60;overflow:hidden;display:block}
+.sfx{position:absolute;transform:translate(-50%,-50%)}
+.sealthrow{animation:sealthrow 650ms cubic-bezier(.2,.7,.3,1) forwards;filter:drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 22px var(--glow))}
+.sealthrow canvas{display:block;width:60px;height:84px;image-rendering:pixelated}
+@keyframes sealthrow{0%{transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) rotate(-720deg) scale(.35)}80%{transform:translate(-50%,-50%) rotate(10deg) scale(1.1)}to{transform:translate(-50%,-50%) rotate(0) scale(1)}}
+.sealthrow.hover{animation:sealhover 1.2s ease-in-out infinite}
+@keyframes sealhover{50%{transform:translate(-50%,calc(-50% - 6px)) scale(1.06)}}
+.sealthrow.closed{animation:none;transform:translate(-50%,-50%) scale(.85);filter:drop-shadow(0 0 14px var(--glow)) brightness(1.25)}
+.sealthrow.wobble{animation:sealwobble var(--wd,420ms) ease-in-out}
+@keyframes sealwobble{0%,100%{transform:translate(-50%,-50%) scale(.85) rotate(0)}25%{transform:translate(-50%,-50%) scale(.85) rotate(-18deg)}60%{transform:translate(-50%,-50%) scale(.85) rotate(14deg)}}
+.sealthrow.sealed{animation:sealedcard 1.4s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes sealedcard{0%{transform:translate(-50%,-50%) scale(.85) rotateY(90deg)}35%{transform:translate(-50%,-50%) scale(1.7) rotateY(0)}to{transform:translate(-50%,-50%) scale(1.35)}}
+.sealthrow.crack{animation:sealcrack .26s steps(2) forwards}
+@keyframes sealcrack{50%{transform:translate(-48%,-50%) scale(.9) rotate(6deg);filter:brightness(2)}to{transform:translate(-52%,-50%) scale(.95) rotate(-6deg);filter:brightness(2.5)}}
+.sealring{width:170px;height:62px;border:4px solid var(--c);border-radius:50%;box-shadow:0 0 18px var(--c),inset 0 0 18px var(--c);animation:sealring 1.6s ease-out forwards}
+.sealring::before{content:"";position:absolute;inset:8px;border:3px dashed var(--c);border-radius:50%;animation:runespin 1s linear infinite}
+.sealring.inner{width:110px;height:40px;border-width:2px}
+@keyframes sealring{0%{transform:translate(-50%,-50%) scale(0);opacity:0}25%{transform:translate(-50%,-50%) scale(1.1);opacity:1}80%{opacity:1}to{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+@keyframes runespin{to{transform:rotate(360deg)}}
+.sealpillar{width:18px;height:260px;transform-origin:50% 100%;background:linear-gradient(to top,var(--c),#fff8 60%,transparent);filter:blur(1px);mix-blend-mode:screen;animation:sealpillar 1.3s ease-out both;margin-top:-130px}
+@keyframes sealpillar{0%{transform:translate(-50%,-50%) scaleY(0);opacity:0}30%{transform:translate(-50%,-50%) scaleY(1);opacity:.95}to{transform:translate(-50%,-50%) scaleY(1.1) scaleX(.2);opacity:0}}
+#battle.sealdim::after{content:"";position:absolute;inset:0;background:radial-gradient(transparent 25%,#0a0418cc 80%);pointer-events:none;z-index:50;animation:fadein .4s}
+@keyframes fadein{from{opacity:0}}
+.foe.sealpull .em{animation:sealpull .7s ease-in forwards;animation-duration:inherit}
+@keyframes sealpull{0%{filter:brightness(1)}30%{filter:brightness(3) saturate(0)}to{filter:brightness(5) saturate(0);transform:translateY(var(--py,-80px)) scale(0);opacity:0}}
+.foe.sealpop .em{animation:sealpop .45s ease-out}
+@keyframes sealpop{0%{transform:scale(.2);filter:brightness(4)}60%{transform:scale(1.25)}to{transform:scale(1);filter:none}}
+.stream{width:6px;height:6px;box-shadow:0 0 8px currentColor;animation:stream .52s ease-in both}
+@keyframes stream{to{transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(.3);opacity:.2}}
+.spark{width:5px;height:5px;animation:spark .7s ease-out both}
+@keyframes spark{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+.sealflash{position:absolute;inset:0;background:#fff;animation:sealflash .7s ease-out forwards}
+@keyframes sealflash{0%{opacity:.95}to{opacity:0}}
+.sealwave{width:40px;height:40px;border:6px solid var(--c);border-radius:50%;box-shadow:0 0 30px var(--c);animation:sealwave .8s ease-out forwards}
+@keyframes sealwave{to{transform:translate(-50%,-50%) scale(9);opacity:0;border-width:1px}}
+.sealrays{width:420px;height:420px;background:repeating-conic-gradient(#fff6 0 6deg,transparent 6deg 22deg);border-radius:50%;-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%);animation:sealrays 1.6s ease-out forwards}
+.sealrays.gold{background:repeating-conic-gradient(#ffd84a99 0 7deg,transparent 7deg 20deg)}
+@keyframes sealrays{0%{transform:translate(-50%,-50%) rotate(0) scale(.3);opacity:0}25%{opacity:1}to{transform:translate(-50%,-50%) rotate(90deg) scale(1.1);opacity:0}}
+.sealtag{font-family:KMini,monospace;font-size:28px;color:#fff6c8;white-space:nowrap;-webkit-text-stroke:2px #3a1a00;text-shadow:0 3px 0 #3a1a00,0 0 18px #ffb347;animation:sealtag 1.5s cubic-bezier(.2,.9,.3,1.4) forwards}
+.sealtag.fail{color:#ffd0c8;text-shadow:0 3px 0 #3a0a00,0 0 18px #ff4a3a;font-size:24px}
+@keyframes sealtag{0%{transform:translate(-50%,-50%) scale(3);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{opacity:1}to{transform:translate(-50%,-80%) scale(1);opacity:0}}
+.shard{width:12px;height:16px;border:2px solid #1d1020;animation:shard .8s ease-out forwards}
+@keyframes shard{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot));opacity:0}}
+body #cmds[data-menu="skills"]>button:not(.wide),body #cmds[data-menu="skills"]>.skgap{grid-column:span 3}
+body #cmds[data-menu="skills"]>.boost,body #cmds[data-menu="skills"]>.skpager{grid-column:1/-1}
+body #cmds .skdots button.skdot.on{background:#e9b52c !important;color:#3a2410 !important;border-color:#8a5a00 !important;transform:scale(1.12)}
+body #cmds[data-menu="skills"] .boost small{display:none}

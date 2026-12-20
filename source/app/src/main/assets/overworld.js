@@ -196,3 +196,42 @@ if (typeof shopTab === "function") { // the shop screen keeps its room
     try { return _shopTabOW(b, s); } finally { shopCanvas = keep; }
   };
 }
+
+// ---- v0.29: keep floating buttons from sitting on each other ----
+// Each floater tries a few spots in order and takes the first one that touches no other visible control.
+function ovFree(el, spots) {
+  if (!el || el.hidden || getComputedStyle(el).display === "none") return;
+  var mine = el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+  var others = Array.prototype.filter.call(document.querySelectorAll("button,#joy,.spiritbar,#hud,.hud"), function (o) {
+    if (o === el || el.contains(o) || o.contains(el)) return false;
+    var r = o.getBoundingClientRect(); if (!r.width || !r.height) return false;
+    var cs = getComputedStyle(o); return cs.visibility !== "hidden" && cs.display !== "none" && +cs.opacity !== 0;
+  }).map(function (o) { return o.getBoundingClientRect(); });
+  function hits(x, y) { return others.some(function (r) { return x < r.right + 6 && x + mine.width > r.left - 6 && y < r.bottom + 6 && y + mine.height > r.top - 6; }); }
+  for (var i = 0; i < spots.length; i++) {
+    var s = spots[i](mine, W, H); if (!s) continue;
+    var x = Math.max(4, Math.min(W - mine.width - 4, s[0])), y = Math.max(4, Math.min(H - mine.height - 4, s[1]));
+    if (!hits(x, y)) { el.style.left = x + "px"; el.style.top = y + "px"; el.style.right = "auto"; el.style.bottom = "auto"; return; }
+  }
+}
+function ovRect(id) { var e = $(id); if (!e) return null; var r = e.getBoundingClientRect(); return r.width ? r : null; }
+setInterval(function () {
+  if (!document.body.classList.contains("adventure")) return;
+  var joy = ovRect("joy"), loc = ovRect("locate");
+  // dash: left of the locate button, else above the pad's right edge, else above the pad
+  ovFree($("dashbtn"), [
+    function (m) { return loc && [loc.left - m.width - 12, loc.top + (loc.height - m.height) / 2]; },
+    function (m) { return loc && [loc.left + (loc.width - m.width) / 2, loc.top - m.height - 12]; },
+    function (m) { return joy && [joy.right - m.width, joy.top - m.height - 12]; },
+    function (m) { return joy && [joy.left, joy.top - m.height - 12]; },
+    function (m, W, H) { return [W - m.width - 14, H * .45]; }
+  ]);
+  // the alarm warning: above the pad, else top-left under the header
+  var w = $("warn");
+  if (w && !w.hidden) { w.style.position = "fixed"; ovFree(w, [
+    function (m) { return joy && [joy.left, joy.top - m.height - 84]; },
+    function (m) { return joy && [joy.left, joy.top - m.height - 10]; },
+    function (m, W, H) { return [12, H * .35]; },
+    function (m, W, H) { return [12, H * .5]; }
+  ]); }
+}, 800);

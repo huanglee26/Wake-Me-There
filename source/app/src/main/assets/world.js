@@ -105,8 +105,8 @@ function worldTick2() {
   if (WD.tick % 240 === 2 && (window.FR && (FR.friends || []).length)) advShare(); // every 60 seconds, and only with friends to see you
   if (WD.tick % 8 === 1 && map.poiFade) map.poiFade(false); // also after the map reloads (a new look)
   // things shrink as you zoom out, and monsters hide when far out
-  var z = map.zoom ? map.zoom() : 17, tz = Math.max(.35, Math.min(1, (z - 14) / 3));
-  document.body.style.setProperty("--tz", tz.toFixed(2)); document.body.classList.toggle("tzsmall", tz < .6);
+  var z = map.zoom ? map.zoom() : 17, tz = Math.max(.16, Math.min(1, Math.pow(2, (z - 17) * .4)));
+  document.body.style.setProperty("--tz", tz.toFixed(2)); document.body.classList.toggle("tzsmall", tz < .5);
   var w = WD.data; if (!w) return;
   var t = Date.now(), list = [], far = z < 13.5;
   var o = worldOrigin();

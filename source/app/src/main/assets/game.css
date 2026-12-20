@@ -1174,3 +1174,5 @@ body.tzsmall .thing.mon .lvtag{display:none}
 /* the alarm warning sat under the pad in adventure mode: lift it above the pad as a small pill */
 body.adventure #warn{position:absolute;left:14px;right:auto;bottom:250px;top:auto;z-index:1160;max-width:62vw;padding:4px 10px;gap:6px;background:#fff3e0;border:2px solid #8a3b2a;border-radius:14px;font-size:13px;line-height:1.2;box-shadow:0 2px 4px #0006}
 body.adventure #warn svg{width:16px;height:16px;flex:none}
+/* the hero shrinks with the map too, and sits at a house-like size up close */
+body.adventure .thing.hero .body{scale:calc(var(--tz,1) * .8)}

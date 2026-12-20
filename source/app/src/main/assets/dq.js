@@ -179,7 +179,7 @@ setInterval(function () {
 /** Formation: monsters stand in one shallow arc across the field, the middle ones farther back (higher, smaller),
     the ones at the sides a step closer (lower, bigger), like a Dragon Quest battle line. */
 // the five marked spots (x in % of the width, feet in % of the screen height): middle farthest, sides nearest
-var DQ_SPOTS = [{x: 14, y: .395, s: .95}, {x: 33, y: .361, s: .86}, {x: 52, y: .336, s: .78}, {x: 69, y: .361, s: .86}, {x: 88, y: .395, s: .95}];
+var DQ_SPOTS = [{x: 12, y: .396, s: .95}, {x: 31, y: .366, s: .86}, {x: 50, y: .336, s: .78}, {x: 69, y: .366, s: .86}, {x: 88, y: .396, s: .95}]; // a straight, symmetrical V
 var DQ_PICK = {1: [2], 2: [1, 3], 3: [1, 2, 3], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4]};
 function dqDepth() {
   var fz = $("foes"), fs = [].slice.call(fz.children); if (!fs.length) return;

@@ -64,3 +64,17 @@ heroTab = function (b, st) {
     if (n) n.before(row); else b.append(row);
   } catch (e) {}
 };
+
+// ---------- the welcome gift: two trinkets ----------
+setInterval(function () {
+  var h = G.st && G.st.hero, got = h && h.welcomeNew;
+  if (!got || !got.length || h.packNew || document.querySelector(".dexcard.pack, .dexcard.welcome") || (window.B && B && !$("battle").hidden) || !$("game") || $("game").hidden) return;
+  var shop = gcat().shop, box = el("div", "dexcard welcome"), inner = el("div", "gcard"), g = el("div", "drew");
+  inner.append(el("h3", "", "Welcome gift"), el("p", "", "Two trinkets to start you off. Wear them in the Hero tab, under Gear → Trinkets."));
+  got.forEach(function (id) { var it = shop[id]; if (!it) return; var d = el("div"); d.append(gearIco(id, itemIcon(id), 32), el("span", "", it.name), el("small", "", it.d || "")); g.append(d); });
+  inner.append(g);
+  var wear = btn("Wear them", function () { box.remove(); got.forEach(function (id) { gcall("equip", {id: id}); }); gcall("welcomeseen"); toast("Trinkets on!"); gameDraw(); });
+  wear.className = "gbig"; inner.append(wear);
+  var later = btn("Later", function () { box.remove(); gcall("welcomeseen"); gameDraw(); }); later.className = "plain"; inner.append(later);
+  box.append(inner); document.body.append(box);
+}, 3000);

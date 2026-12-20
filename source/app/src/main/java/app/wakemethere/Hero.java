@@ -820,6 +820,7 @@ final class Hero {
         } else if (action.equals("vehicle")) { return vehicle(c, h, a);
         } else if (action.equals("teach")) { return teach(c, h, a);
         } else if (action.equals("packseen")) { h.remove("packNew"); save(c, h);
+        } else if (action.equals("welcomeseen")) { h.remove("welcomeNew"); save(c, h);
         } else if (action.equals("deals")) { // what a shop charges you this week: its deals and your prices
             JSONObject shopAt = a.optJSONObject("shop");
             if (shopAt == null) return err("?");
@@ -2013,6 +2014,7 @@ final class Hero {
         JSONObject h = me(c), out = new JSONObject().put("coins", Wallet.coins(c)).put("hero", h);
         if (!h.has("job")) return out.put("new", true);
         if (starterPack(h)) save(c, h);
+        if (welcomeTrinkets(h)) save(c, h);
         String seasonBefore = h.optJSONObject("season") == null ? "" : h.getJSONObject("season").toString(), titlesBefore = String.valueOf(h.opt("titles")), passBefore = String.valueOf(h.opt("passport"));
         season(h); checkTitles(c, h); milestones(c, h);
         Location loc = TripService.lastKnown(c);
@@ -2859,6 +2861,21 @@ final class Hero {
         String[][] pack = {{"i_potion", "5"}, {"i_ether", "2"}, {"i_seal", "5"}, {"i_seal2", "1"}, {"m_ore", "6"}, {"i_wbox", "1"}, {"i_abox", "1"}};
         for (String[] p : pack) items.put(p[0], items.optInt(p[0]) + Integer.parseInt(p[1]));
         h.put("pack", true).put("packNew", true);
+        return true;
+    }
+    /** v0.37: a welcome gift of two random trinkets, once for every hero, old and new. Shop trinkets only (no rare finds). */
+    static boolean welcomeTrinkets(JSONObject h) throws JSONException {
+        if (h.optBoolean("welcomeGift") || h.optString("job").isEmpty()) return false;
+        JSONObject shop = catalog().getJSONObject("shop"); JSONArray owned = h.getJSONArray("owned");
+        java.util.List<String> pool = new java.util.ArrayList<String>();
+        for (Iterator<String> i = shop.keys(); i.hasNext(); ) {
+            String k = i.next(); JSONObject it = shop.getJSONObject(k);
+            if ("accessory".equals(it.optString("kind")) && it.optInt("price") > 0 && it.optInt("rar") <= 1 && !has(owned, k)) pool.add(k);
+        }
+        java.util.Collections.shuffle(pool, new SecureRandom());
+        JSONArray got = new JSONArray();
+        for (int i = 0; i < Math.min(2, pool.size()); i++) { owned.put(pool.get(i)); got.put(pool.get(i)); }
+        h.put("welcomeGift", true).put("welcomeNew", got);
         return true;
     }
     /** Opens a Weapon Box or Armor Box: a new generated piece, Uncommon to Unique. */

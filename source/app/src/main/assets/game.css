@@ -2478,3 +2478,17 @@ html body #game .tiles.bag .tile .ti canvas{display:block;margin:0 auto}
 .tcg2 .c2move span{font:700 11px/1 "Rajdhani Bold","Rajdhani",sans-serif!important}
 .tcg2 .c2stats{font:600 7.8px/1 "Rajdhani Bold","Rajdhani",sans-serif!important;letter-spacing:.02em!important;color:#4a3420!important}
 .tcg2 .c2weak{font:600 7.2px/1 "Rajdhani Bold","Rajdhani",sans-serif!important}
+body .dexcard.welcome .drew small{display:block;font-size:11px;color:#cfc6b2;margin-top:2px}
+/* v0.37b: a bigger Limit button that fills the BP row; heroes glow when their ultimate is ready */
+html body #battle #cmds>.boost{min-height:52px!important;align-items:center!important}
+html body #battle #cmds>.boost>button.limbtn{height:40px!important;min-height:40px!important;flex:1 1 auto!important;margin-left:14px!important;padding:0 14px!important;border-radius:9px!important;font:700 15px var(--ui-small)!important;letter-spacing:.1em!important;text-transform:uppercase!important;gap:8px!important}
+html body #battle #cmds>.boost>button.limbtn .ico,html body #battle #cmds>.boost>button.limbtn canvas,html body #battle #cmds>.boost>button.limbtn img{width:18px!important;height:18px!important}
+html body #battle #cmds>.boost>button.limbtn.ready{background:linear-gradient(180deg,#5a4214,#3a2a0a)!important;border:2px solid #f5d36a!important;color:#ffe9a8!important}
+#heroes .hs.ultready canvas{animation:ultglow 1.4s ease-in-out infinite}
+#heroes .hs.ultready .hsplate,#heroes .hs.ultready .plate{box-shadow:0 0 0 2px #f5d36a,0 0 12px #ffd23f}
+@keyframes ultglow{0%,100%{filter:drop-shadow(0 0 3px #ffd23f) drop-shadow(0 0 1px #fff3b0)}50%{filter:drop-shadow(0 0 10px #ffb02e) drop-shadow(0 0 3px #fff3b0)}}
+body .dexcard.welcome .drew{display:flex!important;flex-direction:column;gap:8px}
+body .dexcard.welcome .drew>div{display:grid!important;grid-template-columns:36px 1fr;column-gap:10px;align-items:center;text-align:left;background:#0f1a2d;border:1px solid #4a6a9a;border-radius:8px;padding:8px}
+body .dexcard.welcome .drew>div>canvas,body .dexcard.welcome .drew>div>img{grid-row:span 2}
+body .dexcard.welcome .drew span{font:700 14px var(--ui-small)!important;color:#ffd76a!important;letter-spacing:.03em}
+body .dexcard.welcome .drew small{font:500 12px var(--ui-small)!important;color:#d8d0bc!important;margin:0}

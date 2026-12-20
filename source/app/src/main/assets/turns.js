@@ -277,3 +277,11 @@ bdraw = function () {
     bar.append(c);
   });
 };
+// heroes glow when their ultimate is ready (Limit 100% or more)
+var _bdrawUlt = bdraw;
+bdraw = function () {
+  _bdrawUlt.apply(this, arguments);
+  if (!B) return; var hs = $("heroes"); if (!hs) return;
+  var slots = hs.querySelectorAll(".hs");
+  B.party.slice().reverse().forEach(function (u, i) { var d = slots[i]; if (d) d.classList.toggle("ultready", u.hp > 0 && !u.mon && (u.lim || 0) >= 100); }); // the row is drawn right to left
+};

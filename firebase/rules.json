@@ -188,28 +188,28 @@
           }
         },
         "lv": {
-          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200"
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999"
         },
         "hp": {
-          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000"
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10000000"
         },
         "sp": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
         },
         "atk": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
         },
         "mag": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
         },
         "def": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
         },
         "mdef": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
         },
         "spd": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
         },
         "wtype": {
           ".validate": "newData.isString() && newData.val().length <= 10"
@@ -224,7 +224,7 @@
           ".validate": "newData.isString() && newData.val().length <= 10"
         },
         "kills": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
         },
         "boss": {
           ".validate": "newData.isBoolean()"

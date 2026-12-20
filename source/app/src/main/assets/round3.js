@@ -51,7 +51,8 @@ partyTab = function (b, st) {
   else {
     var need = e === 0 ? [["m_dust", 2], ["m_crystal", 1]] : [["m_heart", 1], ["m_crystal", 2]], coins = e === 0 ? 200 : 500, ok = st.coins >= coins;
     var txt = need.map(function (n) { if ((items[n[0]] || 0) < n[1]) ok = false; return shop[n[0]].name + " " + Math.min(items[n[0]] || 0, n[1]) + "/" + n[1]; }).join(", ");
-    card.append(el("small", "", "It becomes " + EVO_TAG[e + 1] + (m.name || pet.id) + ": 35% stronger and faster. Needs " + txt + ", " + coins + " coins."));
+    var needLv = e === 0 ? 20 : 40, lvNow = pet.lv || 1; if (lvNow < needLv) ok = false;
+    card.append(el("small", "", "It becomes " + EVO_TAG[e + 1] + (m.name || pet.id) + ": 35% stronger and faster. Needs card level " + needLv + " (now " + lvNow + "), " + txt + ", " + coins + " coins."));
     var go = btn("Evolve", function () { var r = gcall("evolvecard", {key: st.hero.pet}); if (!r.error) { toast((m.name || "Your pet") + " evolved!"); gameDraw(); } });
     go.className = "gbig"; go.disabled = !ok; card.append(go);
   }

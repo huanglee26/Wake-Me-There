@@ -53,7 +53,7 @@ worldTick2 = function () {
     var z = spawnZone(s);
     if (z === "town") return false; // towns are safe
     if (!s.lured && typeof inSafeZone === "function" && owSafe(s)) return false; // shops are safe too
-    if (!z) return false; // not looked at yet: wait until the map knows where it is
+    if (!z) { if (s.w || s.d) return false; z = "open"; } // v0.37: land monsters show at once (the ground is checked when the map has drawn it)
     if (!s.lured && (s.w ? !OW_WET[s.sid] : OW_WET[s.sid])) return false;
     if (!s.lured && s.d && !OW_DRY[s.sid]) return false; // desert and volcano monsters keep to their ground // v0.31: water monsters only on water, land ones only on land
     if ((s.tier || 2) > (ZONE_MAX_TIER[z] || 3) && !s.lured) return false; // too mighty for this kind of place

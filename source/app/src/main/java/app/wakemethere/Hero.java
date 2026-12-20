@@ -633,6 +633,13 @@ final class Hero {
                         for (int q = 0; q < more.length(); q++) list.put(more.get(q));
                     }
                 }
+                { // v0.37: thirty more trinkets and their recipes
+                    JSONObject c9 = new JSONObject(Catalog9.JSON);
+                    for (String part : new String[]{"shop", "recipes"}) {
+                        JSONObject add = c9.getJSONObject(part), to = c.optJSONObject(part); if (to == null) c.put(part, to = new JSONObject());
+                        for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); to.put(k, add.get(k)); }
+                    }
+                }
                 { // v0.35: class kits and crossroads in every skill tree
                     JSONObject c8 = new JSONObject(Catalog8.JSON), sk8 = c8.getJSONObject("skills"), skTo = c.getJSONObject("skills");
                     for (Iterator<String> i = sk8.keys(); i.hasNext(); ) { String k = i.next(); skTo.put(k, sk8.get(k)); }
@@ -742,6 +749,10 @@ final class Hero {
         else if (action.equals("equip")) {
             String id = a.optString("id");
             JSONObject it = catalog().getJSONObject("shop").optJSONObject(id);
+            // v0.36: gear that came in as a bag item (chests, quest rewards) moves to your gear when you put it on
+            if (it != null && !has(h.getJSONArray("owned"), id) && !"item".equals(it.optString("kind")) && h.getJSONObject("items").optInt(id) > 0) {
+                h.getJSONArray("owned").put(id); take(h, id, 1);
+            }
             if (it == null || !has(h.getJSONArray("owned"), id)) return err("You do not have that");
             if (it.getString("kind").equals("weapon")) {
                 h.put("weapon", id); // any weapon goes in your hand; one not made for your class is weaker there (see offhand)
@@ -793,6 +804,16 @@ final class Hero {
             return me(c);
         } else if (action.equals("mount")) { // ride a mount you have, or walk (id "")
             String m = a.optString("id");
+            if (m.equals("pet")) { // v0.37: ride your pet card once it is grown: sea monsters swim, great ones fly, the rest run
+                JSONObject pc = h.has("pet") ? cardOf(h, h.getString("pet")) : null;
+                if (pc == null) return err("Take a pet along first");
+                if (pc.optInt("evo") < 1 || pc.optInt("lv", 1) < 30) return err("Your pet must be level 30 and evolved once to carry you");
+                JSONObject pm = catalog().getJSONObject("monsters").optJSONObject(pc.getString("id"));
+                String ar = pm == null ? "" : pm.optString("area");
+                m = ar.matches("sea|water") ? "turtle" : tierOf(pc.getString("id")) >= 4 ? "griffin" : "wolf";
+                JSONArray ms = h.optJSONArray("mounts"); if (ms == null) h.put("mounts", ms = new JSONArray()); if (!has(ms, m)) ms.put(m);
+                h.put("mount", m).put("petRide", pc.getString("id")); save(c, h); return state(c);
+            }
             if (!m.isEmpty() && (h.optJSONArray("mounts") == null || !has(h.getJSONArray("mounts"), m))) return err("You do not have that mount");
             h.put("mount", m); save(c, h);
         } else if (action.equals("idle")) { return idle(c, h);
@@ -1143,7 +1164,7 @@ final class Hero {
         java.util.List<String> out = new java.util.ArrayList<String>();
         for (java.util.Map.Entry<String, java.util.List<String>> e : byKind.entrySet()) {
             java.util.List<String> ids = e.getValue(); java.util.Collections.sort(ids);
-            int n = sells.equals("all") ? 4 : e.getKey().equals("tome") ? 9 : e.getKey().equals("item") ? 8 : e.getKey().equals("accessory") ? 3 : 6;
+            int n = sells.equals("all") ? 4 : e.getKey().equals("tome") ? 9 : e.getKey().equals("item") ? 8 : e.getKey().equals("accessory") ? 5 : 6;
             if (e.getKey().equals("item")) for (String st : STAPLES) if (ids.remove(st)) out.add(st);
             for (int i = 0; i < n && !ids.isEmpty(); i++) out.add(ids.remove(r.nextInt(ids.size())));
         }
@@ -2618,6 +2639,10 @@ final class Hero {
             ms.put(makes.substring(6));
             if (h.optString("mount").isEmpty()) h.put("mount", makes.substring(6));
             out.put("mount", makes.substring(6));
+        } else if (catalog().getJSONObject("shop").optJSONObject(makes) != null && catalog().getJSONObject("shop").getJSONObject(makes).optString("kind").matches("accessory|weapon|armor")) {
+            // v0.37: crafted gear goes with your gear, ready to wear
+            if (!has(h.getJSONArray("owned"), makes)) h.getJSONArray("owned").put(makes); else items.put(makes, items.optInt(makes) + 1);
+            out.put("item", makes).put("n", 1);
         } else { items.put(makes, items.optInt(makes) + rc.getInt("n") * times); out.put("item", makes).put("n", rc.getInt("n") * times); }
         save(c, h);
         return state(c).put("crafted", out);
@@ -2628,6 +2653,8 @@ final class Hero {
         if (cd == null) return err("You do not have that card");
         int evo = cd.optInt("evo");
         if (evo >= 2) return err("It has grown all it can");
+        int needLv = evo == 0 ? 20 : 40; // v0.37: cards level up now, so evolving waits for the card's level
+        if (cd.optInt("lv", 1) < needLv) return err("The card must reach level " + needLv + " first (it is level " + cd.optInt("lv", 1) + ")");
         String[][] need = evo == 0 ? new String[][]{{"m_dust", "2"}, {"m_crystal", "1"}} : new String[][]{{"m_heart", "1"}, {"m_crystal", "2"}};
         int coins = evo == 0 ? 200 : 500;
         for (String[] n : need) if (items.optInt(n[0]) < Integer.parseInt(n[1])) return err("You need " + n[1] + " " + catalog().getJSONObject("shop").getJSONObject(n[0]).getString("name"));

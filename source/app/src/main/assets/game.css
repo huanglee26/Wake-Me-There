@@ -1736,3 +1736,32 @@ body #battle #cmds>.boost>button.limbtn{flex:1 1 auto!important;margin-left:12px
 body.dqb #battle #dqenv b{font-weight:700;color:#f1ead8;letter-spacing:.1em}
 body.dqb #battle #dqenv .up{color:#8fe08a}
 body.dqb #battle #dqenv .down{color:#ff8a7a}
+/* ---------- v0.31: vehicles, travel mode, the idle auto-battler ---------- */
+.thing.hero .vehcv{width:calc(48px * var(--tz,1));height:calc(48px * var(--tz,1));image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0008)}
+#travelchip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:88vw;padding:6px 12px;border-radius:10px;background:var(--ui-bg,#0e1622ee);border:1px solid #f5d36a66;color:#f1ead8;font:600 12px var(--ui-small,sans-serif);pointer-events:none}
+#travelchip canvas{width:24px;height:24px;image-rendering:pixelated}
+#travelchip small{flex-basis:100%;text-align:center;color:#c8bfa8;font-weight:400}
+body:not(.adventure) #travelchip{display:none}
+#idlebar{position:fixed;left:50%;transform:translateX(-50%);top:calc(120px + env(safe-area-inset-top));z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:88vw;padding:8px 14px;border-radius:10px;background:var(--ui-bg,#0e1622ee);border:1px solid #8fe08a66;color:#f1ead8;font:600 12px var(--ui-small,sans-serif);pointer-events:none}
+#idlebar small{flex-basis:100%;text-align:center;color:#c8bfa8;font-weight:400}
+#idlebar .spin{width:12px;height:12px;border-radius:50%;border:2px solid #8fe08a;border-right-color:transparent;animation:idlespin 1s linear infinite}
+@keyframes idlespin{to{transform:rotate(360deg)}}
+body:not(.adventure) #idlebar{display:none}
+.warp .vehrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 10px}
+.warp .vehbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:0;border-radius:8px;background:#1a2536;border:1px solid #3a4a62;color:#f1ead8}
+.warp .vehbtn canvas{width:32px;height:32px;image-rendering:pixelated}
+.warp .vehbtn b{font-size:10px;line-height:1.1;text-align:center}
+.warp .vehbtn small{font-size:9px;color:#9aa6b8}
+.warp .vehbtn.on{border-color:#f5d36a;background:#3a2c10}
+.warp .vehbtn.on small{color:#ffe9a8}
+.warp .vehbtn.locked{opacity:.5}
+.warp .vehbtn.buy small{color:#f5d36a}
+.warp .warprow.bytrain{border-left:3px solid #5ab0e8}
+.idlecard .idlexp{font:700 26px var(--ui-small,sans-serif);color:#8fe08a;margin:6px 0}
+.idlecard .idlelv{font-weight:700;color:#ffd76a}
+.idlecard button{min-width:140px;min-height:40px;margin-top:8px}
+.warp .vehbtn.on{border-color:#f5d36a!important;background:#3a2c10!important}
+.warp .vehbtn{min-height:0!important;padding:6px 2px!important}
+#travelchip{top:calc(112px + env(safe-area-inset-top));bottom:auto!important;z-index:700}
+#idlebar{top:calc(170px + env(safe-area-inset-top));z-index:700}
+.thing.hero .vehcv{width:calc(64px * var(--tz,1));height:calc(64px * var(--tz,1))}

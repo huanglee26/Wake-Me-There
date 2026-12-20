@@ -615,6 +615,11 @@ final class Hero {
                 if (c4.has("recipes")) c.put("recipes", c4.get("recipes")); // v0.18: crafting
                 if (c4.has("mounts")) c.put("mounts", c4.get("mounts"));
                 if (c4.has("passives")) c.put("passives", c4.get("passives"));
+                { // v0.31: fifty more monsters, and what the water ones drop
+                    JSONObject c5 = new JSONObject(Catalog5.JSON), m5 = c5.getJSONObject("monsters"), mTo = c.getJSONObject("monsters"), d5 = c5.getJSONObject("drops");
+                    for (Iterator<String> i = m5.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, m5.get(k)); }
+                    for (Iterator<String> i = d5.keys(); i.hasNext(); ) { String k = i.next(); c.getJSONObject("drops").put(k, d5.get(k)); }
+                }
                 // v0.19: passive skills at the end of every path of every tree, and a gift for every ascended class
                 JSONObject tp = c4.optJSONObject("treeplus"), trees = c.getJSONObject("trees");
                 if (tp != null) for (Iterator<String> i = tp.keys(); i.hasNext(); ) {
@@ -762,6 +767,8 @@ final class Hero {
             String m = a.optString("id");
             if (!m.isEmpty() && (h.optJSONArray("mounts") == null || !has(h.getJSONArray("mounts"), m))) return err("You do not have that mount");
             h.put("mount", m); save(c, h);
+        } else if (action.equals("idle")) { return idle(c, h);
+        } else if (action.equals("vehicle")) { return vehicle(c, h, a);
         } else if (action.equals("packseen")) { h.remove("packNew"); save(c, h);
         } else if (action.equals("deals")) { // what a shop charges you this week: its deals and your prices
             JSONObject shopAt = a.optJSONObject("shop");
@@ -1728,6 +1735,19 @@ final class Hero {
             sp.put("tier", tierOf(id)).put("lr", spawnLr(sp.getString("sid")));
             out.put(sp);
         }
+        // v0.31: two water monsters a square; the map only shows the ones that really are on water, met by boat
+        java.util.List<String> wpool = pool("water", rg);
+        if (!wpool.isEmpty()) for (int i = 0; i < 2; i++) {
+            String id = pick(wpool, r);
+            for (int t = 0; t < 6 && !timeFits(mons, id, night); t++) id = pick(wpool, r);
+            double la = (cy + r.nextDouble()) * CELL, lo = (cx + r.nextDouble()) * CELL;
+            int vr = r.nextInt(1000), v = vr < 3 ? 2 : vr < 23 ? 1 : 0;
+            JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + (n + i)).put("id", id).put("lat", la).put("lon", lo).put("v", v)
+                    .put("name", mons.getJSONObject(id).getString("name")).put("e", "").put("w", true);
+            if (r.nextInt(SHINY) == 0) sp.put("s", true);
+            sp.put("tier", tierOf(id)).put("lr", spawnLr(sp.getString("sid")));
+            out.put(sp);
+        }
         return out;
     }
 
@@ -1910,6 +1930,7 @@ final class Hero {
         out.put("rankQuest", rankQuest(c, h)).put("ascension", ascension(c, h)).put("daily", !day().equals(h.optString("dailyDay")));
         JSONObject ro = roamNow(c);
         if (ro != null) out.put("roam", ro);
+        try { Location lk = TripService.lastKnown(c); if (lk != null && lk.hasSpeed() && System.currentTimeMillis() - lk.getTime() < 60000) out.put("realSpd", lk.getSpeed()); } catch (Exception e) { }
         out.put("cur", cur(h));
         JSONObject rs = recruitsState(c, h);
         out.put("recruits", rs);
@@ -2767,7 +2788,7 @@ final class Hero {
     /** Walking with the on-screen controls: anywhere within 1 km of where you really are. off: back to your real place. */
     private static JSONObject roam(Context c, JSONObject a) throws JSONException {
         SharedPreferences s = p(c);
-        if (a.optBoolean("off")) { s.edit().remove("roam").commit(); return state(c); }
+        if (a.optBoolean("off")) { s.edit().remove("roam").remove("roamFar").commit(); return state(c); }
         double la = a.optDouble("lat", Double.NaN), lo = a.optDouble("lon", Double.NaN);
         Location here = TripService.lastKnown(c);
         if (here == null) return err("Finding where you are…");
@@ -2776,12 +2797,75 @@ final class Hero {
         Location.distanceBetween(here.getLatitude(), here.getLongitude(), la, lo, d);
         int range = ROAM_M; // a mount carries you farther
         try { JSONObject h = me(c), mt = catalog().optJSONObject("mounts") == null ? null : catalog().getJSONObject("mounts").optJSONObject(h.optString("mount")); if (mt != null) range = mt.optInt("range", ROAM_M); } catch (JSONException e) {}
+        try { // v0.31: a vehicle carries you farther still
+            String[] v = vehicleOf(a.optString("veh").equals("train") ? "train" : me(c).optString("ride"));
+            if (v != null) range = Math.max(range, Integer.parseInt(v[4]));
+            if (!a.optString("veh").equals("train")) range = Math.max(range, s.getInt("roamFar", 0)); // after a train ride you may walk about where it left you
+        } catch (Exception e) { }
         if (d[0] > range + Math.min(here.getAccuracy(), 50)) return err("You can go up to " + (range >= 1000 ? (range / 1000.0 + " km").replace(".0 ", " ") : range + " m") + " from where you are");
         s.edit().putString("roam", new JSONObject().put("lat", la).put("lon", lo).put("at", System.currentTimeMillis()).toString()).commit();
         return state(c);
     }
 
-    static final int ROAM_M = 10000; // v0.28: towns are safe, so you can walk 10 km with the pad
+    static final int ROAM_M = 10000;
+
+    // ---------- v0.31: the idle auto-battler ----------
+    static final long IDLE_GAP = 5 * 60000L, IDLE_MAX = 8 * 3600000L, IDLE_FIGHT = 5 * 60000L;
+    /** The page says "I am here" every minute while you play. A gap of 5 minutes or more (away, idle, or the app closed)
+        was spent auto-battling: one fight every 5 minutes, up to 8 hours, at half the experience of a two-monster fight. */
+    static JSONObject idle(Context c, JSONObject h) throws JSONException {
+        long now = System.currentTimeMillis(), seen = h.optLong("seen", 0);
+        JSONObject got = new JSONObject();
+        h.put("seen", now);
+        if (seen > 0 && now - seen >= IDLE_GAP) {
+            long gap = Math.min(IDLE_MAX, now - seen);
+            int fights = (int) (gap / IDLE_FIGHT), lv = level(h.optInt("xp"));
+            if (fights > 0) {
+                int xp = fights * (8 + lv * 6); // a two-monster fight pays about 2 × (8 + 6 × level); half of that
+                double px = potSum(h, "xp"); if (px > 0) xp = (int) Math.round(xp * (1 + px));
+                h.put("xp", h.optInt("xp") + xp).put("idleWins", h.optInt("idleWins") + fights);
+                int lv2 = level(h.optInt("xp"));
+                if (lv2 > lv) { JSONObject ns = stats(h); h.put("cur", new JSONObject().put("hp", ns.getInt("hp")).put("sp", ns.getInt("sp")).put("at", now)); }
+                got.put("fights", fights).put("xp", xp).put("mins", gap / 60000).put("lvFrom", lv).put("lvTo", lv2);
+            }
+        }
+        save(c, h);
+        return state(c).put("idle", got);
+    }
+
+    // ---------- v0.31: vehicles ----------
+    /** id, name, level needed, price, how far from where you really are it takes you (m). */
+    static final String[][] VEHICLES = {{"car", "Car", "5", "800", "20000"}, {"boat", "Boat", "10", "1500", "20000"}, {"train", "Train Pass", "15", "2000", "50000"}, {"plane", "Plane", "25", "5000", "50000"}};
+    static String[] vehicleOf(String id) { for (String[] v : VEHICLES) if (v[0].equals(id)) return v; return null; }
+    static JSONObject vehicle(Context c, JSONObject h, JSONObject a) throws JSONException {
+        String id = a.optString("id"), op = a.optString("op", "ride");
+        JSONArray own = h.optJSONArray("vehs");
+        if (own == null) h.put("vehs", own = new JSONArray());
+        if (id.isEmpty()) { h.put("ride", ""); save(c, h); return state(c); }
+        String[] v = vehicleOf(id);
+        if (v == null) return err("No such vehicle");
+        if (op.equals("buy")) {
+            if (has(own, id)) return err("You already have it");
+            if (level(h.optInt("xp")) < Integer.parseInt(v[2])) return err("Reach level " + v[2] + " first");
+            if (!Wallet.spend(c, Integer.parseInt(v[3]), v[1])) return err("You need " + v[3] + " coins");
+            own.put(id);
+            if (!id.equals("train")) h.put("ride", id);
+        } else if (op.equals("train")) { // a ride to a town: pay the fare and you are there
+            if (!has(own, "train")) return err("Get a Train Pass first");
+            int km = Math.max(1, Math.min(50, a.optInt("km"))), fare = 10 + km * 2;
+            if (!Wallet.spend(c, fare, "Train fare")) return err("The fare is " + fare + " coins");
+            JSONObject r = roam(c, new JSONObject().put("lat", a.optDouble("lat")).put("lon", a.optDouble("lon")).put("veh", "train"));
+            if (r.has("error")) Wallet.refund(c, fare);
+            else p(c).edit().putInt("roamFar", km * 1000 + 3000).commit();
+            return r.put("fare", fare);
+        } else {
+            if (!has(own, id)) return err("Get the " + v[1] + " first");
+            if (id.equals("train")) return err("Take the train from the Travel menu");
+            h.put("ride", id);
+        }
+        save(c, h);
+        return state(c);
+    } // v0.28: towns are safe, so you can walk 10 km with the pad
 
     /** The place you walked to with the controls, if it is still within 1 km of where you really are. */
     static JSONObject roamNow(Context c) {
@@ -2794,7 +2878,7 @@ final class Hero {
             if (here == null) return null;
             float[] d = new float[1];
             Location.distanceBetween(here.getLatitude(), here.getLongitude(), o.getDouble("lat"), o.getDouble("lon"), d);
-            return d[0] <= 30000 + Math.min(here.getAccuracy(), 50) ? o : null; // the farthest a mount carries you
+            return d[0] <= 52000 + Math.min(here.getAccuracy(), 50) ? o : null; // the farthest a plane or train carries you
         } catch (JSONException e) { return null; }
     }
 
@@ -2807,7 +2891,9 @@ final class Hero {
         "4:hydra chimera rakshasa naga babayaga krampus tarasque lich titan wraithlord dragon sunbird serpent nessie ogopogo taniwha inkanyamba thuongluong amaru",
         "5:bakunawa kraken garuda koschei anansi nian bulgasari fenrir jormungandr"};
     static final int[][] TIER_BAND = {{1, 15}, {5, 30}, {20, 50}, {40, 70}, {60, 90}};
-    static int tierOf(String id) { for (String t : TIER_LIST) if ((" " + t.substring(2) + " ").contains(" " + id + " ")) return t.charAt(0) - '0'; return 2; }
+    static int tierOf(String id) {
+        try { JSONObject m = catalog().getJSONObject("monsters").optJSONObject(id); if (m != null && m.has("tier")) return m.getInt("tier"); } catch (Exception e) { }
+        for (String t : TIER_LIST) if ((" " + t.substring(2) + " ").contains(" " + id + " ")) return t.charAt(0) - '0'; return 2; }
     /** The level a monster has where it roams: low near towns, high in the wilds. lr (0..1) keeps it the same for everyone who sees it. */
     static int zoneLevel(String id, String zone, double lr, int v, boolean shiny) {
         int t = tierOf(id); int[] b = TIER_BAND[t - 1];

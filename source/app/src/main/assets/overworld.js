@@ -4,7 +4,7 @@
 
 var TIER_BAND = [[1, 15], [5, 30], [20, 50], [40, 70], [60, 90]];
 // which kinds of monster each kind of place holds: near towns only minor and common ones, the legends only in the wilds
-var OW_ZONES = {};
+var OW_ZONES = {}, OW_WET = {}; // v0.31: which spawns stand on water
 var ZONE_MAX_TIER = {rural: 2, open: 3, wild: 5};
 var SPECIAL_IDS = {cait: 1, goldmimic: 1, sagewisp: 1};
 /** Same sums as the server (Hero.zoneLevel), so the level you see is the level you fight. */
@@ -25,7 +25,7 @@ function spawnZone(s) {
   // decided once per monster and kept, so monsters do not pop in and out as the map redraws
   var memo = OW_ZONES[s.sid]; if (memo) return memo;
   var z = map && map.zoneAt ? map.zoneAt(s.lat0 != null ? s.lat0 : s.lat, s.lon0 != null ? s.lon0 : s.lon) : "open";
-  if (z) { z = z === "water" ? "open" : z; OW_ZONES[s.sid] = z; }
+  if (z) { if (z === "water") { OW_WET[s.sid] = 1; z = s.w ? "wild" : "open"; } else if (s.w) z = "open"; OW_ZONES[s.sid] = z; }
   return z || "";
 }
 var _worldTick2OW = worldTick2;
@@ -38,6 +38,7 @@ worldTick2 = function () {
     if (z === "town") return false; // towns are safe
     if (!s.lured && typeof inSafeZone === "function" && safeShops().some(function (sh) { return metresApart(sh, s) < SAFE_M + 25; })) return false; // shops are safe too
     if (!z) return false; // not looked at yet: wait until the map knows where it is
+    if (!s.lured && (s.w ? !OW_WET[s.sid] : OW_WET[s.sid])) return false; // v0.31: water monsters only on water, land ones only on land
     if ((s.tier || 2) > (ZONE_MAX_TIER[z] || 3) && !s.lured) return false; // too mighty for this kind of place
     s.dlv = zoneLevel(s, z); s.danger = danger(s.dlv);
     return true;

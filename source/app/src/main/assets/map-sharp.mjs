@@ -501,6 +501,14 @@ export function sharpMap(box, start, on, opt = {}) {
       Object.keys(things).forEach(id => { if (!seen[id]) { things[id].remove(); delete things[id]; } });
     },
     /** What the ground is at a place on screen: water, forest (woods and parks), road or open. For mounts. */
+    /** v0.31: a railway within about 40 m (for travel mode: are you on a train?) */
+    nearRail: (lat, lon) => {
+      if (!ready) return false;
+      try {
+        const p = map.project([lon, lat]), m = 1 / (156543 * Math.cos(lat * Math.PI / 180) / Math.pow(2, map.getZoom())), r = Math.max(6, 40 * m);
+        return map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]]).some(f => f.sourceLayer === "transportation" && /^(rail|transit)$/.test((f.properties || {}).class || ""));
+      } catch (e) { return false; }
+    },
     terrainAt: (lat, lon) => {
       if (!ready) return "open";
       try {

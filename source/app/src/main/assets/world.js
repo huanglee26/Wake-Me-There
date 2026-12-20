@@ -218,7 +218,7 @@ function monsterPreview(box, s, m, d) {
   art.classList.add("big");
   var rar = (s.s ? "Shiny " : "") + (s.v === 2 ? "Ultra rare" : s.v === 1 ? "Rare" : "");
   t.append(el("b", "", (rar ? rar.trim() + " " : "") + s.name), el("small", "", "Lv " + Math.max(1, lv - 1) + " to " + (lv + 1) + " · " + d + " m away" + (s.lured ? " · lured" : "")),
-    el("small", "", ({wild: "Wild lands", town: "Towns", spirit: "Spirit places", sea: "By the sea", boss: "Boss"})[m.area] + (m.region ? " · a legend of this land" : "")));
+    el("small", "", ({wild: "Wild lands", town: "Towns", spirit: "Spirit places", sea: "By the sea", water: "Out on the water (by boat)", boss: "Boss"})[m.area] + (m.region ? " · a legend of this land" : "")));
   head.append(art, t); box.append(head);
   var k = (1 + .22 * (lv - 1)) * (s.v === 2 ? 1.75 : s.v === 1 ? 1.35 : 1);
   var stats = el("div", "mstats");
@@ -331,7 +331,7 @@ function roamHome() {
 function lureCard() {
   var box = $("gpopin"), have = (G.st.hero.items || {}).i_lure || 0;
   box.replaceChildren(el("b", "", "Monster Lure"), el("small", "", "Calls 3 monsters right to you for 10 minutes. You have " + have + ". Apothecaries and the merchant sell them."));
-  [["wild", "Beasts"], ["town", "Goblins"], ["spirit", "Spirits"], ["sea", "Sea creatures"]].forEach(function (a) {
+  [["wild", "Beasts"], ["town", "Goblins"], ["spirit", "Spirits"], ["sea", "Sea creatures"], ["water", "Water creatures"]].forEach(function (a) {
     var x = btn(a[1], function () {
       var o = worldOrigin(); if (!o) return toast("Finding where you are…");
       var r;

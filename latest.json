@@ -1,7 +1,7 @@
 {
-  "version": "0.37",
-  "code": 43,
-  "apk": "builds/WakeMeThere-v0.37.apk",
-  "sha256": "7dee858cc1b1884bc7f6fcc330aa0bb3d420c0d27d7197435f0682e396b02f80",
-  "notes": "More trinkets, card evolution by level, ride your pet, day and night in fights"
+  "version": "0.38",
+  "code": 44,
+  "apk": "builds/WakeMeThere-v0.38.apk",
+  "sha256": "ddccad2853c1f6c5ea3c1a3a396ba770e07ee616613cc9665fb8c9c674c53a39",
+  "notes": "Welcome gift, ultimate glow, whole paintings and holo foil on cards"
 }

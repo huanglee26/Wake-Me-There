@@ -107,7 +107,7 @@ var _bdrawDQ = bdraw;
 bdraw = function () {
   _bdrawDQ.apply(this, arguments);
   if (!B || !matchMedia("(max-aspect-ratio:1/1)").matches) return;
-  try { dqTopline(); dqStatus(); dqEnemyStrip(); dqArrows(); dqCmds(); } catch (e) { console.warn("dq", e); }
+  try { dqTopline(); dqEnemyStrip(); dqArrows(); dqCmds(); dqDepth(); } catch (e) { console.warn("dq", e); }
 };
 var _battleStartDQ = battleStart;
 battleStart = function (fight) {
@@ -176,3 +176,10 @@ setInterval(function () {
     if (t.name !== DQ.lastPlace) { DQ.lastPlace = t.name; dqCut(t.name, "NOW ENTERING"); }
   } catch (e) {}
 }, 4000);
+
+/** Distance: monsters in the back row stand smaller than the ones in front. */
+function dqDepth() {
+  var fs = [].slice.call($("foes").children); if (!fs.length) return;
+  var tops = fs.map(function (d) { return d.offsetTop; }), min = Math.min.apply(null, tops), max = Math.max.apply(null, tops);
+  fs.forEach(function (d, i) { var back = max - min > 20 && tops[i] - min < 20; d.classList.toggle("far", back); d.classList.toggle("near", max - min > 20 && !back); });
+}

@@ -1373,3 +1373,44 @@ body .dexcard .gcard .gbig{border-color:var(--ui-gold)!important;color:var(--ui-
   body.dqb #battle #cmds:empty{display:grid!important;visibility:hidden}
 }
 @media(max-aspect-ratio:1/1){body #battle #cmds .boost b{color:var(--ui-muted)}}
+/* v0.30c battle fixes: portrait backdrops, bars under each fighter, monster shields and weaknesses back, smaller buttons and text */
+@media(max-aspect-ratio:1/1){
+  .dqplate{background-size:cover!important;background-position:50% 100%!important;inset:-1% -2%!important}
+  #battle #dqstat{display:none!important}
+  /* bars under your fighters */
+  #battle #heroes{gap:10px!important;align-items:flex-end;padding-bottom:6px}
+  #battle #heroes .hs{display:flex;flex-direction:column;align-items:center}
+  #battle #heroes .hs::after{order:1}
+  #battle #heroes .mini{display:flex!important;order:2;width:64px;margin-top:2px;flex-direction:column;gap:2px;align-items:stretch;padding:3px 4px 4px;background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:3px;box-shadow:0 0 0 1px var(--ui-outer)}
+  #battle #heroes .mini b{font:700 10px/1.1 var(--ui-small);color:var(--ui-text);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #battle #heroes .mini .hpbar,#battle #heroes .mini .spbar{height:4px!important;margin:0!important;border-radius:2px;background:#ffffff22!important;border:0!important;overflow:hidden}
+  #battle #heroes .mini .hpbar i{background:#5fd36a}
+  #battle #heroes .mini .spbar i{background:#4f9cf0}
+  #battle #heroes .mini .hpbar.low i{background:#e0574a}
+  #battle #heroes .mini .bp{display:flex;justify-content:center;gap:2px;margin-top:1px}
+  #battle #heroes .mini .bp i{width:5px;height:5px;transform:rotate(45deg);background:transparent;border:1px solid var(--ui-gold)}
+  #battle #heroes .mini .bp i.on{background:var(--ui-gold)}
+  #battle #heroes .hs canvas.srw{width:52px!important;height:54px!important}
+  /* monsters: name, HP, shields and weaknesses come back (compact); the intent banner stays in the enemy strip */
+  #battle #foes .foe .nm,#battle #foes .foe .hpbar,#battle #foes .foe .sh,#battle #foes .foe .wk{display:block!important}
+  #battle #foes .foe .wk{display:flex!important}
+  #battle #foes .foe .nm{font:700 10px/1.1 var(--ui-small)!important;color:var(--ui-text);text-shadow:0 1px 0 #000,0 0 3px #000;margin-top:2px}
+  #battle #foes .foe .hpbar{height:4px!important;margin:2px 12px 0!important}
+  #battle #foes .foe .sh{transform:scale(.7);margin-top:-2px}
+  #battle #foes .foe .wk{transform:scale(.75);margin-top:-4px;min-height:0}
+  #battle #foes .foe.far{scale:.68!important}
+  #battle #foes .foe.near{scale:.9!important}
+  /* message line: smaller text */
+  #battle #blog{min-height:30px!important;max-height:30px!important;font-size:12px!important;margin-bottom:4px}
+  /* command window: smaller buttons and text so everything fits */
+  body.dqb #battle #cmds{height:auto!important;max-height:none!important;padding:6px!important;gap:4px 5px!important}
+  body.dqb #battle #cmds[data-menu=main]{grid-template-columns:1fr 1fr 1fr!important}
+  body #battle #cmds button{min-height:32px!important;font-size:11px!important;padding:2px 3px!important;line-height:1.1}
+  body #battle #cmds>button.limit{min-height:22px!important;font-size:10px!important}
+  body #battle #cmds button.dqinfo{min-height:22px!important;font-size:10px!important}
+  body #battle #cmds .boost{font-size:10px}
+  body #battle #cmds .skpager button{min-height:28px!important}
+  #dqenemy{max-height:88px;font-size:11px}
+  .dqfoe,.dqfoe b{font-size:11px!important}
+}
+@media(max-aspect-ratio:1/1){body.dqb #battle #cmds{height:214px!important;overflow-y:auto!important;align-content:start}}

@@ -2295,3 +2295,15 @@ html body #game .grow .gi{flex:none;width:44px;height:44px;display:grid;place-it
 html body #game .grow .gi canvas,html body #game .grow .gi img{max-width:44px!important;max-height:44px!important;width:auto;height:auto}
 html body #game .grow>span{min-width:0;flex:1}
 body .dexcard .gcard .capnote{color:#ffcf7a!important;text-align:center;margin:-4px 8px 8px;font-size:13px}
+/* v0.33: elites, Alphas, covered foes, the teach row */
+#foes .foe.elite .em canvas,#foes .foe.elite canvas.monpix{filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 2px #ffd23f)}
+#foes .foe.alpha .em canvas,#foes .foe.alpha canvas.monpix{filter:drop-shadow(0 0 8px #ff4a3a) drop-shadow(0 0 3px #ffb03a)}
+#foes .foe.elite .nm,#foes .foe.elite b{color:#ffd76a!important}
+#foes .foe.alpha .nm,#foes .foe.alpha b{color:#ff8a6a!important}
+#foes .foe.covered::after{content:"🛡";position:absolute;top:0;right:8%;font-size:16px;filter:drop-shadow(0 1px 1px #000)}
+html body #game .teachrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:6px 0 12px}
+html body #game .teachrow small{flex-basis:100%;text-align:center;color:var(--th-ink)}
+html body #game .teachrow button{min-height:36px;padding:0 12px!important}
+body .dexcard .gcard.teachcard .grow b{font:700 14px var(--ui-small)!important;letter-spacing:.04em;color:#ffd76a}
+body .dexcard .gcard.teachcard .grow small{color:#d8d0bc!important}
+body .dexcard .gcard.teachcard .grow button{font:600 13px var(--ui-small)!important;min-height:38px;padding:0 14px!important;text-transform:uppercase;letter-spacing:.06em}

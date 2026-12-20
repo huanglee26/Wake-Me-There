@@ -620,6 +620,19 @@ final class Hero {
                     for (Iterator<String> i = m5.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, m5.get(k)); }
                     for (Iterator<String> i = d5.keys(); i.hasNext(); ) { String k = i.next(); c.getJSONObject("drops").put(k, d5.get(k)); }
                 }
+                { // v0.33: more skills for every class, tomes, scrolls, martial manuals and the Taunt Bell
+                    JSONObject c7 = new JSONObject(Catalog7.JSON);
+                    for (String part : new String[]{"skills", "shop"}) {
+                        JSONObject add = c7.getJSONObject(part), to = c.getJSONObject(part);
+                        for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); to.put(k, add.get(k)); }
+                    }
+                    JSONObject js7 = c7.getJSONObject("jobskills"), jobs7 = c.getJSONObject("jobs");
+                    for (Iterator<String> i = js7.keys(); i.hasNext(); ) {
+                        String j = i.next(); JSONObject job = jobs7.optJSONObject(j); if (job == null) continue;
+                        JSONArray more = js7.getJSONArray(j), list = job.getJSONArray("skills");
+                        for (int q = 0; q < more.length(); q++) list.put(more.get(q));
+                    }
+                }
                 { // v0.32: sixty-three more monsters
                     JSONObject m6 = new JSONObject(Catalog6.JSON).getJSONObject("monsters"), mTo = c.getJSONObject("monsters");
                     for (Iterator<String> i = m6.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, m6.get(k)); }
@@ -773,6 +786,7 @@ final class Hero {
             h.put("mount", m); save(c, h);
         } else if (action.equals("idle")) { return idle(c, h);
         } else if (action.equals("vehicle")) { return vehicle(c, h, a);
+        } else if (action.equals("teach")) { return teach(c, h, a);
         } else if (action.equals("packseen")) { h.remove("packNew"); save(c, h);
         } else if (action.equals("deals")) { // what a shop charges you this week: its deals and your prices
             JSONObject shopAt = a.optJSONObject("shop");
@@ -1354,6 +1368,19 @@ final class Hero {
         JSONArray fx = new JSONArray(), fc = new JSONArray(); // each foe's share, so one that flees pays nothing
         JSONObject monsAll = catalog().getJSONObject("monsters"), dex = h.optJSONObject("dex");
         if (dex == null) h.put("dex", dex = new JSONObject());
+        // v0.33: elites (tougher, a signature move, more reward) and now and then a whole elite pack led by an Alpha
+        int hlvE = level(h.optInt("xp"));
+        boolean canElite = hlvE >= 5 && !area.equals("boss") && !how.equals("boss") && !how.equals("tower") && !how.equals("dungeon");
+        boolean pack = canElite && foes.length() >= 2 && r.nextInt(100) < 3;
+        for (int i = 0; i < foes.length(); i++) {
+            JSONObject f = foes.getJSONObject(i);
+            if (!canElite || f.optBoolean("boss") || !monsAll.getJSONObject(f.getString("id")).optString("special").isEmpty()) continue;
+            boolean alpha = pack && i == 0;
+            if (!pack && r.nextInt(100) >= 6) continue;
+            double hk = alpha ? 3.0 : 2.2, ak = alpha ? 1.45 : 1.3;
+            f.put("hp", (int) (f.getInt("hp") * hk)).put("atk", (int) (f.getInt("atk") * ak)).put("mag", (int) (f.getInt("mag") * ak)).put("def", (int) (f.getInt("def") * 1.15))
+             .put("sh", f.getInt("sh") + (alpha ? 2 : 1)).put("elite", alpha ? 2 : 1).put("name", (alpha ? "Alpha " : "Elite ") + f.getString("name"));
+        }
         for (int i = 0; i < foes.length(); i++) {
             JSONObject f = foes.getJSONObject(i);
             int v = f.optInt("v");
@@ -1365,6 +1392,7 @@ final class Hero {
                 c1 *= spc.equals("gold") ? 12 : 4; x1 *= spc.equals("xp") ? 10 : 3; f.put("special", spc); special = true;
             }
             if (f.optBoolean("shiny")) { c1 *= 2; x1 *= 2; } // a shiny pays double
+            if (f.optInt("elite") > 0) { c1 *= f.optInt("elite") == 2 ? 3 : 2; x1 = (int) Math.round(x1 * (f.optInt("elite") == 2 ? 4 : 2.5)); }
             if (h.optString("job").equals("business")) c1 = (int) Math.round(c1 * 1.25); // a businessman earns more
             coins += c1; xp += x1; fc.put(c1); fx.put(x1);
             JSONObject d = dex.optJSONObject(f.getString("id")); // the bestiary: met once is enough to list it
@@ -1971,6 +1999,8 @@ final class Hero {
                 for (String k : new String[]{"hp", "sp", "atk", "mag", "def", "mdef"}) al.put(k, (int) Math.round(al.getInt(k) * 1.2));
                 al.put("asc", true);
             }
+            { JSONObject tg = h.optJSONObject("taught"); JSONArray tl = tg == null ? null : tg.optJSONArray(id); // v0.33: skills taught from your books
+              if (tl != null && tl.length() > 0) { StringBuilder sb2 = new StringBuilder(al.optString("skills")); for (int q = 0; q < tl.length(); q++) { if (sb2.length() > 0) sb2.append(","); sb2.append(tl.getString(q)); } al.put("skills", sb2.toString()); al.put("taught", tl); } }
             (has(tmS, id) ? teamOut : benchOut).put(al);
         }
         out.put("team", teamOut).put("bench", benchOut);
@@ -2861,6 +2891,25 @@ final class Hero {
     /** id, name, level needed, price, how far from where you really are it takes you (m). */
     static final String[][] VEHICLES = {{"car", "Car", "5", "800", "20000"}, {"boat", "Boat", "10", "1500", "20000"}, {"train", "Train Pass", "15", "2000", "50000"}, {"plane", "Plane", "25", "5000", "50000"}};
     static String[] vehicleOf(String id) { for (String[] v : VEHICLES) if (v[0].equals(id)) return v; return null; }
+    /** v0.33: teach a skill you learned from a tome, scroll or manual to one of your adventurers, for half the book's price. */
+    static JSONObject teach(Context c, JSONObject h, JSONObject a) throws JSONException {
+        String skill = a.optString("skill"), who = a.optString("who");
+        if (!has(h.getJSONArray("spells"), skill)) return err("Learn it from its book first");
+        JSONObject book = null; JSONObject shop = catalog().getJSONObject("shop");
+        for (Iterator<String> i = shop.keys(); i.hasNext(); ) { JSONObject it = shop.getJSONObject(i.next()); if ("tome".equals(it.optString("kind")) && skill.equals(it.optString("spell"))) { book = it; break; } }
+        if (book == null) return err("That skill cannot be taught");
+        JSONObject rs = recruitsState(c, h);
+        if (!rs.has(who)) return err("No such adventurer");
+        JSONObject tg = h.optJSONObject("taught"); if (tg == null) h.put("taught", tg = new JSONObject());
+        JSONArray tl = tg.optJSONArray(who); if (tl == null) tg.put(who, tl = new JSONArray());
+        if (has(tl, skill)) return err("They already know it");
+        if (tl.length() >= 4) return err("They can learn at most 4 skills from books");
+        int price = Math.max(10, book.optInt("price") / 2);
+        if (!Wallet.spend(c, price, "Teaching " + book.optString("name"))) return err("Teaching costs " + price + " coins");
+        tl.put(skill); save(c, h);
+        return state(c);
+    }
+
     static JSONObject vehicle(Context c, JSONObject h, JSONObject a) throws JSONException {
         String id = a.optString("id"), op = a.optString("op", "ride");
         JSONArray own = h.optJSONArray("vehs");

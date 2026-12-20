@@ -21,7 +21,8 @@ tcgFront = function (cd) {
   // the painting first, then the frame over it
   var art = el("div", "c2art");
   art.style.background = window.cardBgCss ? cardBgCss(cd.id) : "#1d2636";
-  var mc = (window.monsterHD || monsterCanvas)(cd.id, cd.v || 0); mc.className = "c2mon" + (mc.classList.contains("monhd") ? " hd" : "");
+  // the whole painting on the card (the bestiary keeps its close-up)
+  var mc = window.MON_HD && MON_HD[cd.id] ? artCanvas(cd.id, cd.v || 0, "art/hd/" + cd.id + ".webp", 256, "monhd") : (window.monsterHD || monsterCanvas)(cd.id, cd.v || 0); mc.className = "c2mon" + (mc.classList.contains("monhd") ? " hd" : "");
   if (typeof shinyIt === "function") shinyIt(mc, !!cd.s);
   art.append(mc);
   var parch = el("div", "c2parch"), nameBg = el("div", "c2namebg"), hpBg = el("div", "c2hpbg");
@@ -46,6 +47,8 @@ tcgFront = function (cd) {
     m.weak.slice(0, 2).forEach(function (w, i) { if (i) wk.append(document.createTextNode(", ")); if (ICO[w]) wk.append(ico(w, 11)); wk.append(document.createTextNode(" " + w.charAt(0).toUpperCase() + w.slice(1))); });
     card.append(wk);
   }
+  // holographic foil: on the frame for rare and ultra cards, over the whole card (softly) for shiny ones
+  if (cd.v || cd.s) card.append(el("div", "c2holo" + (cd.s ? " s" : cd.v === 2 ? " u" : " r")));
   if (cd.s) card.append(el("div", "c2foil"));
   if (cd.v === 2) card.append(el("div", "c2shine"));
   return card;

@@ -2492,3 +2492,13 @@ body .dexcard.welcome .drew>div{display:grid!important;grid-template-columns:36p
 body .dexcard.welcome .drew>div>canvas,body .dexcard.welcome .drew>div>img{grid-row:span 2}
 body .dexcard.welcome .drew span{font:700 14px var(--ui-small)!important;color:#ffd76a!important;letter-spacing:.03em}
 body .dexcard.welcome .drew small{font:500 12px var(--ui-small)!important;color:#d8d0bc!important;margin:0}
+/* holographic foil on special cards: a moving rainbow on the gold frame */
+.tcg2 .c2holo{inset:0;border-radius:11px;pointer-events:none;-webkit-mask:url(art/card2/cardframe.webp) center/100% 100% no-repeat;mask:url(art/card2/cardframe.webp) center/100% 100% no-repeat;
+  background:linear-gradient(115deg,#ff5fd2 0%,#ffd36a 14%,#7dffb2 28%,#6ad8ff 42%,#b48aff 56%,#ff5fd2 70%,#ffd36a 84%,#7dffb2 100%);background-size:300% 300%;
+  mix-blend-mode:color-dodge;opacity:.6;animation:c2holo 5s linear infinite}
+.tcg2 .c2holo.r{opacity:.4}
+.tcg2 .c2holo.u{opacity:.55;filter:saturate(.7) sepia(.4)}
+.tcg2 .c2holo.s{opacity:.75}
+@keyframes c2holo{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.tcg2.shiny .c2foil{animation:c2foilmove 4s ease-in-out infinite alternate;background-size:250% 250%!important;opacity:.35!important}
+@keyframes c2foilmove{from{background-position:0% 0%}to{background-position:100% 100%}}

@@ -620,6 +620,10 @@ final class Hero {
                     for (Iterator<String> i = m5.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, m5.get(k)); }
                     for (Iterator<String> i = d5.keys(); i.hasNext(); ) { String k = i.next(); c.getJSONObject("drops").put(k, d5.get(k)); }
                 }
+                { // v0.32: sixty-three more monsters
+                    JSONObject m6 = new JSONObject(Catalog6.JSON).getJSONObject("monsters"), mTo = c.getJSONObject("monsters");
+                    for (Iterator<String> i = m6.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, m6.get(k)); }
+                }
                 // v0.19: passive skills at the end of every path of every tree, and a gift for every ascended class
                 JSONObject tp = c4.optJSONObject("treeplus"), trees = c.getJSONObject("trees");
                 if (tp != null) for (Iterator<String> i = tp.keys(); i.hasNext(); ) {

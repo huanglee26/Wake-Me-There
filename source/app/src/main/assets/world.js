@@ -214,7 +214,8 @@ function openShop2(sh) { G.shop = sh; G.tab = "shop"; gameOpen("shop"); }
 // ---------- a fuller look at a monster before you fight it ----------
 function monsterPreview(box, s, m, d) {
   var lv = G.st.level || 1, dex = (G.st.hero.dex || {})[s.id] || {}, known = (dex.won || 0) >= 3;
-  var head = el("div", "mprev"), art = window.monsterCard ? monsterCard(s.id, s.v, 72) : shinyIt(monsterLive(s.id, s.v, 64), s.s); if (window.monsterCard && s.s) shinyIt(art._art, true), t = el("span");
+  var head = el("div", "mprev"), art = window.monsterCard ? monsterCard(s.id, s.v, 72) : shinyIt(monsterLive(s.id, s.v, 64), s.s), t = el("span");
+  if (window.monsterCard && s.s) shinyIt(art._art, true);
   art.classList.add("big");
   var rar = (s.s ? "Shiny " : "") + (s.v === 2 ? "Ultra rare" : s.v === 1 ? "Rare" : "");
   t.append(el("b", "", (rar ? rar.trim() + " " : "") + s.name), el("small", "", "Lv " + Math.max(1, lv - 1) + " to " + (lv + 1) + " · " + d + " m away" + (s.lured ? " · lured" : "")),

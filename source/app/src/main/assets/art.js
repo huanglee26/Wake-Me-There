@@ -425,7 +425,7 @@ function arenaCanvas(area, foes, seed, w, h, night) {
     }
     for (y = 0; y < rows; y++) for (x = 0; x < cols; x++) {
       if (kind === "town") break;
-      if (!edge(x, y)) { if (rnd() < .05 && kind !== "sea" && kind !== "boss") put(kind === "desert" ? dun : town, kind === "desert" ? 52 : pick([6, 7, 8, 29]), x, y); continue; }
+      if (!edge(x, y)) { if (rnd() < .05 && kind !== "sea" && kind !== "boss") put(kind === "desert" ? dun : town, kind === "desert" ? 52 : pick([29, 1, 2, 29]), x, y); continue; }
       if (kind === "wild" || kind === "snow") { if (rnd() < .8 && !(y > 0 && ((x + y) % 2))) tree(x, y); }
       else if (kind === "spirit") put(dun, rnd() < .5 ? pick([64, 65]) : 40, x, y);
       else if (kind === "town") { if (y === 0) put(town, x % 4 === 1 ? 85 : pick([72, 73, 75]), x, y); else put(town, pick([45, 57, 69]), x, y); }

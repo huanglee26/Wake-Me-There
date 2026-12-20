@@ -1199,30 +1199,6 @@ body.adventure .thing.mon::after{position:absolute;left:50%;bottom:-3px;margin:0
 .dangerbox h3{color:#a02b20}.dangerbox p{margin:6px 0 10px}
 .dangerskip{display:flex;align-items:center;gap:8px;margin:4px 0 12px;font-size:14px}
 .dangerskip input{width:20px;height:20px}
-/* v0.29b battle: a compact command panel that always keeps its size, so fighters never jump around */
-@media(max-aspect-ratio:1/1){
-  #battle #cmds{flex:none;height:206px;overflow-y:auto;align-content:start;gap:5px;padding:6px 8px 8px}
-  #battle #cmds button{min-height:40px!important;font-size:13px;padding:2px 4px}
-  #battle #cmds>button.limit{min-height:28px!important;font-size:11px}
-  #battle #cmds .bp,#battle #cmds .bprow{margin:0;min-height:22px;font-size:12px}
-  #battle #cmds>p{margin:0;font-size:11px}
-  #battle #blog{min-height:34px;max-height:34px;overflow:hidden}
-}
-/* the one whose turn it is glows instead of stepping forward */
-#heroes .hs.turn{transform:none!important;filter:drop-shadow(0 0 6px #ffd23f)}
-body.nohints #cmds .boost small,#battle #cmds .boost small{display:none}
-@media(max-aspect-ratio:1/1){
-  #battle:not([hidden]) #cmds{display:grid!important;box-sizing:border-box}
-  #battle:not([hidden]) #cmds:empty::before{content:"";grid-column:1/-1}
-  #battle #blog{min-height:40px;max-height:40px}
-}
-@media(max-aspect-ratio:1/1){ body #battle #cmds{height:198px!important;min-height:198px!important} }
-@media(max-aspect-ratio:1/1){
-  #battle #blog{min-height:46px!important;max-height:46px!important;padding-top:0!important;padding-bottom:0!important;display:flex;align-items:center;justify-content:center}
-  #battle #cmds .boost{min-height:0!important;margin:0!important;padding:0!important}
-  #battle #cmds .boost b{font-size:13px}
-  body #battle #party .pc{padding-top:4px;padding-bottom:4px}
-}
 .attrs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}
 .attrs .bname{grid-column:1/-1}
 .attrs button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;min-height:48px;font-size:12px}
@@ -1230,52 +1206,170 @@ body.nohints #cmds .boost small,#battle #cmds .boost small{display:none}
 .attrs button.open{box-shadow:0 0 0 2px #ffd23f inset}
 #joy .jwarp{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #joy .jwarp small{font:400 8px/1 KMini,monospace;color:#fff1d2;text-shadow:0 1px 0 #3a2410}
-/* v0.29b: Dragon Quest style in portrait: foes in the middle of the field, your party in a row centred below them, seen from behind */
-@media(max-aspect-ratio:1/1){
-  #battle #heroes{justify-content:center!important;gap:22px;padding:0 10px 10px;margin-top:-6px}
-  #battle #heroes .hs{flex:none}
-  #battle #foes{align-items:center;justify-content:center;padding-top:70px;padding-bottom:0;gap:14px}
-}
-@media(max-aspect-ratio:1/1){
-  #battle #party{display:none!important}
-  #battle #heroes{gap:10px;align-items:flex-end}
-  #battle #heroes .hs{display:flex;flex-direction:column;align-items:center;pointer-events:auto}
-  #battle #heroes .hs::after{order:1}
-  #battle #heroes .mini{order:2;width:66px;margin-top:2px;display:flex;flex-direction:column;gap:2px;align-items:stretch}
-  #battle #heroes .mini b{font:400 8px/1 KMini,monospace;color:#fff;text-align:center;text-shadow:0 1px 0 #000,0 0 3px #000;white-space:nowrap;overflow:hidden}
-  #battle #heroes .mini .hpbar,#battle #heroes .mini .spbar{height:5px!important;margin:0!important;border-radius:2px;background:#0008;border:1px solid #000a}
-  #battle #heroes .mini .bp{display:flex;justify-content:center;gap:2px}
-  #battle #heroes .mini .bp i{width:6px;height:6px;transform:rotate(45deg);background:#0006;border:1px solid #ffd23f88}
-  #battle #heroes .mini .bp i.on{background:#ffd23f}
-  #battle #heroes .hs.ko .mini{opacity:.6}
-  #battle #heroes .hs.target canvas{filter:drop-shadow(0 0 6px #7fe07f)}
-}
-/* v0.29c: HD-2D style camera: the arena floor tilts away into the distance, foes stand farther off, your party close in front */
-@media(max-aspect-ratio:1/1){
-  #bstage canvas.arena{transform-origin:50% 80%;transform:perspective(560px) rotateX(30deg) scale(2.3,2.9);filter:saturate(1.05)}
-  #bstage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0008 0%,#0003 22%,transparent 45%,transparent 75%,#0004 100%)}
-  #battle #foes .foe{scale:.86}
-  #battle #heroes .hs canvas{scale:1.25;transform-origin:50% 100%}
-}
-@media(max-aspect-ratio:1/1){
-  /* the distance beyond the arena: sky and far hills, darker for spirit and boss fights */
-  #battle #bstage{background:linear-gradient(#6fa8dc 0%,#a9d2ec 14%,#d8ecf2 20%,#6f9f58 21%,#4f8442 26%,#3d6b36 32%)}
-  #battle.spirit #bstage{background:linear-gradient(#1a1030,#3b2357 20%,#2c2540 21%,#1a1426 32%)}
-  #battle.boss #bstage{background:linear-gradient(#2a0606,#5a1414 20%,#3a1410 21%,#1c0806 32%)}
-  #battle.sea #bstage{background:linear-gradient(#7fbfe8,#cfeaf6 20%,#2f7fae 21%,#1c5d86 32%)}
-  #battle #bstage::after{background:linear-gradient(transparent 0%,transparent 60%,#0004 100%)}
-}
-@media(max-aspect-ratio:1/1){
-  /* with the party cards gone, the menu has room: every action fits without scrolling */
-  body #battle #cmds{height:252px!important;min-height:252px!important;overflow-y:visible}
-  #battle #cmds button{min-height:46px!important;font-size:14px}
-  #battle #cmds>button.limit{min-height:32px!important;font-size:12px}
-}
-@media(max-aspect-ratio:1/1){
-  /* the floor reaches the top of the screen; foes stand farther back, the party a step forward */
-  #bstage canvas.arena{transform-origin:50% 100%!important;transform:perspective(700px) rotateX(24deg) scale(1.9,2.3)!important}
-  #battle #foes{align-items:flex-start!important;padding-top:118px!important}
-  #battle #heroes{transform:translateY(-70px)}
-}
 .props3d{position:absolute;inset:0;pointer-events:none;z-index:0}
 .props3d canvas{position:absolute;image-rendering:pixelated;filter:drop-shadow(0 4px 2px #0005)}
+
+/* ===================== v0.30 · one HD-2D Dragon Quest design system ===================== */
+:root{--ui-bg:rgba(12,18,30,.86);--ui-border:#dce5f2;--ui-outer:#090d14;--ui-gold:#e6c268;--ui-text:#f4f6fa;--ui-muted:#9eb0c7;
+  --ui-shadow:0 0 0 1px var(--ui-outer),0 6px 16px rgba(0,0,0,.45);--ui-head:"Cinzel","Cinzel Bold",Georgia,serif;--ui-small:"Rajdhani",system-ui,sans-serif}
+/* the window: dark translucent fill, crisp light inner border, dark outer ring, soft shadow */
+.dqwin,body.adventure #ghud,body.adventure #ghud .who,body.adventure #ghud>button,body.adventure #advside button,body.adventure #advfab,
+body.adventure #filt,body.adventure #locate,#joy .jhome,#joy .jwarp,#hudstrip,body.adventure #spiritbar,body #warn,
+#battle #cmds,#battle #blog,#dqstat .dqcard,#dqenemy,body .dexcard .gcard,body #gpopin,body #game .gcard{
+  background:var(--ui-bg)!important;border:1.5px solid var(--ui-border)!important;border-image:none!important;border-radius:5px!important;
+  box-shadow:var(--ui-shadow)!important;color:var(--ui-text)!important;image-rendering:auto}
+body.adventure #ghud .who{background:transparent!important;box-shadow:none!important;border:0!important}
+body.adventure #ghud>button,body.adventure #advside button,#joy .jhome,#joy .jwarp{color:var(--ui-text)!important}
+body.adventure #ghud>button img,body.adventure #advside button img,#joy button img{filter:drop-shadow(0 1px 0 #000)}
+body.adventure #ghud>button:active,body.adventure #advside button:active,#joy button:active{border-color:var(--ui-gold)!important}
+/* readable small text */
+#joy .jwarp small{font:600 11px/1 var(--ui-small)!important;color:var(--ui-text)!important;text-shadow:none!important;letter-spacing:.04em}
+.thing b,body.adventure .thing b{font:600 11px/1.1 var(--ui-small)!important;background:var(--ui-bg)!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important;border-radius:3px!important;padding:2px 6px!important}
+/* the alarm warning, in the same window style */
+body #warn{color:var(--ui-text)!important;font:600 13px/1.2 var(--ui-small)!important}
+body #warn svg{stroke:var(--ui-gold)!important}
+
+/* ---------- overworld ---------- */
+body.adventure #groundtag,body.adventure #wxtag{display:none!important}
+#hudstrip{position:fixed;z-index:1150;left:12px;right:96px;padding:4px 10px;font:600 12px/1.25 var(--ui-small);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+body:not(.adventure) #hudstrip{display:none}
+/* the joystick: a quiet dark ring and a softly glowing puck */
+#joy .jbase{background:radial-gradient(circle,rgba(12,18,30,.25),rgba(12,18,30,.55))!important;border:2px solid rgba(220,229,242,.55)!important;border-image:none!important;box-shadow:0 0 0 1px var(--ui-outer),inset 0 0 14px rgba(0,0,0,.4)!important;image-rendering:auto}
+#joy .jbase::before,#joy .jbase::after{display:none!important}
+#joy .jknob{width:38%!important;height:38%!important;background:radial-gradient(circle at 40% 35%,#ffffff,#c9d8ee 45%,#7f97b8 100%)!important;border:1.5px solid var(--ui-outer)!important;border-radius:50%!important;box-shadow:0 0 12px rgba(160,200,255,.6)!important;border-image:none!important}
+/* dash: a navy disc with a glowing gold rim */
+.dashbtn{background:var(--ui-bg)!important;border:2px solid var(--ui-gold)!important;color:var(--ui-gold)!important;box-shadow:0 0 0 1px var(--ui-outer),0 0 14px rgba(230,194,104,.55)!important;font-family:var(--ui-head)!important}
+.dashbtn.on{background:rgba(230,194,104,.22)!important;box-shadow:0 0 0 1px var(--ui-outer),0 0 22px rgba(230,194,104,.9)!important}
+/* the map: a lit diorama in the middle, darker at the edges, with slow cloud shadows */
+body.adventure #map::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 52%,transparent 52%,rgba(6,10,18,.45) 100%)}
+body.adventure #map::before{content:"";position:absolute;inset:-20%;pointer-events:none;z-index:3;opacity:.16;
+  background:radial-gradient(ellipse 22% 14% at 20% 30%,#0b1420,transparent 70%),radial-gradient(ellipse 30% 16% at 70% 60%,#0b1420,transparent 70%),radial-gradient(ellipse 18% 12% at 45% 85%,#0b1420,transparent 70%);
+  animation:dqclouds 90s linear infinite}
+@keyframes dqclouds{from{transform:translate(-8%,-3%)}to{transform:translate(8%,3%)}}
+
+/* ---------- battle (portrait): the HD-2D stage and Dragon Quest windows ---------- */
+@media(max-aspect-ratio:1/1){
+  body.dqb #bstage canvas.arena,body.dqb #bstage .props3d,body.dqb #bstage .sky,body.dqb #bstage .ground,body.dqb #bstage .far,body.dqb #bstage .bloom,body.dqb #bstage .rays{display:none!important}
+  /* gradient fallbacks per biome; a painted plate (art/plates/<biome>.jpg) covers them when present */
+  #bstage{background:linear-gradient(#6fa8dc,#cfe6f2 24%,#6f9f58 26%,#3d6b36)}
+  #battle[data-biome=snow] #bstage{background:linear-gradient(#9fc3e6,#eef5fb 24%,#dfe9f2 26%,#b9c8d6)}
+  #battle[data-biome=desert] #bstage{background:linear-gradient(#7fb7e6,#f1e2bd 24%,#e3c07c 26%,#c99a55)}
+  #battle[data-biome=sea] #bstage{background:linear-gradient(#7fbfe8,#cfeaf6 24%,#2f7fae 26%,#e3c98f 60%)}
+  #battle[data-biome=spirit_journey] #bstage{background:linear-gradient(#140c26,#3b2357 24%,#2c2540 26%,#151022)}
+  #battle[data-biome=boss_lair] #bstage{background:linear-gradient(#200404,#5a1414 24%,#3a1410 26%,#140604)}
+  #battle[data-biome=town] #bstage{background:linear-gradient(#7fb0dc,#d6e8f2 24%,#c9b48a 26%,#9b8560)}
+  #battle[data-biome=autumn] #bstage{background:linear-gradient(#8fb4d8,#f0dcc0 24%,#a08848 26%,#6f5a30)}
+  .dqbg{position:absolute;inset:0;z-index:0;overflow:hidden}
+  .dqplate{position:absolute;inset:-2% -3%;background-size:auto 80%;background-repeat:no-repeat;background-position:50% 0;animation:dqpar 14s ease-in-out infinite alternate}
+  .dqplate.blur{filter:blur(2.5px) saturate(.9);-webkit-mask-image:linear-gradient(#000 0%,#000 10%,transparent 18%);mask-image:linear-gradient(#000 0%,#000 10%,transparent 18%)}
+  @keyframes dqpar{from{transform:translateX(-1.2%)}to{transform:translateX(1.2%)}}
+  .dqatmo{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(4,6,12,.55) 100%)}
+  .dqatmo::before{content:"";position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.5;background:radial-gradient(ellipse at 30% 20%,rgba(255,214,120,.55),transparent 60%)}
+  .dqatmo.snow::before{background:linear-gradient(rgba(150,190,255,.6),rgba(120,160,230,.25))}
+  .dqatmo.spirit_journey::before{opacity:.75;background:radial-gradient(ellipse at 50% 70%,rgba(140,80,220,.7),rgba(40,10,80,.4))}
+  .dqatmo.boss_lair::before{opacity:.7;background:linear-gradient(transparent 40%,rgba(255,110,30,.7))}
+  .dqatmo.sea::before{background:linear-gradient(rgba(140,210,255,.5),transparent)}
+  .dqp{position:absolute;width:4px;height:4px;border-radius:50%;animation:dqfloat 8s linear infinite}
+  .dqp.firefly{background:#fff2a8;box-shadow:0 0 6px 2px rgba(255,230,120,.8)}
+  .dqp.snow{background:#fff;width:3px;height:3px;animation-name:dqfall}
+  .dqp.ember{background:#ffb060;box-shadow:0 0 6px 2px rgba(255,120,40,.8);animation-name:dqrise}
+  .dqp.wisp{background:#cdb8ff;box-shadow:0 0 8px 3px rgba(170,130,255,.7)}
+  .dqp.dust{background:#f3dca8;opacity:.6;width:2px;height:2px}
+  .dqp.spray{background:#e8f6ff;width:3px;height:3px}
+  @keyframes dqfloat{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(18px,-60px);opacity:0}}
+  @keyframes dqfall{0%{transform:translate(0,-40px);opacity:0}15%{opacity:1}100%{transform:translate(-14px,90px);opacity:0}}
+  @keyframes dqrise{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(10px,-90px);opacity:0}}
+
+  /* the sprite plane: foes up in the mid-ground, your party lower centre, each on a soft contact shadow */
+  #battle #foes{flex:1;align-items:flex-start!important;justify-content:center;gap:14px;padding:22vh 8px 0!important}
+  #battle #foes .foe{scale:.9;background:none!important}
+  #battle #foes .foe::after{width:66%;height:12px;margin:-6px auto 0;background:radial-gradient(rgba(0,0,0,.48),transparent 72%);filter:blur(1px)}
+  #battle #foes .foe .intent,#battle #foes .foe .sh,#battle #foes .foe .wk,#battle #foes .foe .nm,#battle #foes .foe .hpbar,#battle #foes .foe .brk{display:none!important}
+  #battle #foes .foe.broken .em canvas{filter:drop-shadow(0 0 6px #7fd0ff)}
+  .dqarrow{display:block;width:0;height:0;margin:0 auto 4px;border:9px solid transparent;border-top:12px solid var(--ui-gold);filter:drop-shadow(0 1px 0 #000);animation:dqbob .7s ease-in-out infinite alternate}
+  .dqarrow[hidden]{display:none}
+  @keyframes dqbob{from{transform:translateY(-4px)}to{transform:translateY(3px)}}
+  #battle #heroes{justify-content:center!important;gap:20px;padding:0 10px 12px;min-height:80px;transform:translateY(-8px)}
+  #battle #heroes .hs{flex:none;pointer-events:auto}
+  #battle #heroes .hs canvas.srw{width:60px!important;height:62px!important;transform-origin:50% 100%}
+  #battle #heroes .hs::after{width:58px;height:12px;margin:-7px auto 0;background:radial-gradient(rgba(0,0,0,.48),transparent 72%);filter:blur(1px)}
+  #battle #heroes .hs.turn{transform:none!important}
+  #battle #heroes .hs.turn canvas{filter:drop-shadow(0 0 6px var(--ui-gold))}
+  #battle #heroes .mini,#battle #party{display:none!important}
+
+  /* top-left: plain text, tap to change speed */
+  #battle #bturn{position:absolute;left:12px;top:12px;z-index:4;background:none!important;border:0!important;box-shadow:none!important;font:700 13px/1 var(--ui-head);letter-spacing:.08em;color:var(--ui-text);text-shadow:0 1px 2px #000,0 0 6px #000;cursor:pointer}
+  #battle #bspeed,#battle #bquit{display:none!important}
+
+  /* middle-right: status cards */
+  #dqstat{position:absolute;right:10px;top:46%;z-index:4;display:flex;flex-direction:column;gap:6px;width:136px;pointer-events:auto}
+  #dqstat .dqcard{padding:5px 8px 6px}
+  #dqstat .dqcard.now{border-color:var(--ui-gold)!important;box-shadow:0 0 0 1px var(--ui-outer),0 0 10px rgba(230,194,104,.5)!important}
+  #dqstat .dqcard.ko{opacity:.55}
+  #dqstat b{display:block;font:700 12px/1.2 var(--ui-head);color:var(--ui-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dqstat .dqrow{display:flex;justify-content:space-between;font:600 11px/1.1 var(--ui-small);color:var(--ui-muted);margin-top:2px}
+  #dqstat .dqrow em{font-style:normal;color:var(--ui-text)}
+  .dqbar{height:4px;border-radius:2px;background:#ffffff22;overflow:hidden;margin-top:1px}
+  .dqbar i{display:block;height:100%;background:#5fd36a}
+  .dqbar.mp i{background:#4f9cf0}
+  .dqbar.low i{background:#e0574a}
+  .dqbp{display:flex;gap:3px;margin-top:4px}
+  .dqbp i{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--ui-gold);background:transparent}
+  .dqbp i.on{background:var(--ui-gold)}
+  body #battle #party+#dqstat{}
+
+  /* message line and enemy strip */
+  #battle #blog{min-height:38px!important;max-height:38px!important;margin:0 10px 6px;padding:0 12px!important;display:flex;align-items:center;justify-content:center;font:600 14px/1.2 var(--ui-small)!important;letter-spacing:.03em;text-transform:none}
+  #battle #blog::before,#battle #blog::after{display:none!important}
+  #dqenemy{margin:0 10px 6px;padding:6px 8px;display:flex;flex-direction:column;gap:4px;max-height:120px;overflow-y:auto}
+  #dqenemy[hidden]{display:none}
+  .dqfoe{display:grid;grid-template-columns:1fr 70px auto;align-items:center;gap:6px;font:600 12px/1.2 var(--ui-small);color:var(--ui-text)}
+  .dqfoe b{font:700 12px/1.2 var(--ui-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dqfoe .dqsh{color:#8cc4ff;white-space:nowrap}
+  .dqfoe .dqwk{grid-column:1/-1;display:flex;gap:4px;align-items:center}
+  .dqfoe .dqwk i{font-style:normal;color:var(--ui-muted);width:14px;text-align:center}
+  .dqfoe .dqint{grid-column:1/-1;color:var(--ui-muted)}
+
+  /* the command window: two columns of text with a gold cursor */
+  body #battle #cmds{flex:none;height:auto!important;min-height:0!important;max-height:42vh;overflow-y:auto;margin:0 10px 12px;padding:8px!important;
+    display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px 8px!important;align-content:start}
+  body #battle #cmds:empty{display:none!important}
+  body #battle #cmds>*{grid-column:auto!important}
+  body #battle #cmds button{min-height:46px!important;font-size:14px!important}
+  body #battle #cmds button.sel{outline:2px solid var(--ui-gold);outline-offset:1px}
+  body #battle #cmds>button.limit,body #battle #cmds>.boost,body #battle #cmds>p,body #battle #cmds>button.wide,body #battle #cmds>.skpager{grid-column:1/-1!important}
+  body #battle #cmds>button.limit{min-height:26px!important;font:600 12px/1.1 var(--ui-small)!important;color:var(--ui-muted)!important;padding-left:8px!important;border-bottom:1px solid #ffffff22!important;border-radius:0!important}
+  body #battle #cmds>button.limit.ready{color:var(--ui-gold)!important;animation:none;background:rgba(230,194,104,.12)!important}
+  body #battle #cmds .boost{display:flex;align-items:center;gap:6px;min-height:0;margin:0 0 2px;padding:0 4px;font:600 12px var(--ui-small);color:var(--ui-muted)}
+  body #battle #cmds .boost small{display:none}
+  body #battle #cmds button.dqinfo{font:600 12px/1 var(--ui-small)!important;color:var(--ui-muted)!important;min-height:26px!important;padding-left:8px!important;border-top:1px solid #ffffff22!important;border-radius:0!important}
+  body #battle #cmds .skpager button{text-align:center!important;padding:2px 6px!important}
+}
+/* the same window look for pop-up cards, shops, the binder and the class ladder */
+body .dexcard .gcard h3,body #game h2,body #game .ghead b{font-family:var(--ui-head)!important;color:var(--ui-text)!important}
+body .dexcard .gcard p,body .dexcard .gcard small{color:var(--ui-muted)}
+body .dexcard .gcard button,body #game .gcard button{border-image:none!important;background:rgba(255,255,255,.06)!important;border:1.5px solid var(--ui-border)!important;border-radius:4px!important;color:var(--ui-text)!important;box-shadow:0 0 0 1px var(--ui-outer)!important}
+body .dexcard .gcard .gbig{border-color:var(--ui-gold)!important;color:var(--ui-gold)!important}
+/* cut-in banners (Duo Techs, landmarks) */
+.dqcut{position:fixed;left:0;right:0;top:38%;z-index:9500;pointer-events:none;text-align:center;font:700 26px/1.2 var(--ui-head);letter-spacing:.14em;color:var(--ui-text);
+  text-shadow:0 2px 0 #000,0 0 14px rgba(230,194,104,.8);padding:12px 0;background:linear-gradient(90deg,transparent,rgba(12,18,30,.86) 20%,rgba(12,18,30,.86) 80%,transparent);
+  border-top:1px solid rgba(230,194,104,.6);border-bottom:1px solid rgba(230,194,104,.6);animation:dqcut 1.2s ease forwards}
+.dqcut small{display:block;font:600 12px var(--ui-small);letter-spacing:.3em;color:var(--ui-gold)}
+@keyframes dqcut{0%{opacity:0;transform:scaleX(.6)}15%{opacity:1;transform:scaleX(1)}75%{opacity:1}100%{opacity:0}}
+.dqflash{position:fixed;inset:0;z-index:9400;pointer-events:none;background:#fff;animation:dqflash .14s ease-out forwards}
+@keyframes dqflash{from{opacity:.55}to{opacity:0}}
+.dqshake{animation:dqshake .22s linear}
+@keyframes dqshake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-1px)}}
+.dqspark{position:fixed;z-index:9450;pointer-events:none;width:6px;height:6px;margin:-3px;background:#fff;border-radius:50%;box-shadow:0 0 8px 3px rgba(255,230,140,.9);animation:dqspark .5s ease-out forwards}
+@keyframes dqspark{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+@media(max-aspect-ratio:1/1){
+  #battle #dqstat{position:absolute!important;right:10px;top:44%;z-index:4}
+  body.dqb #battle{justify-content:flex-end}
+  body.dqb #battle #foes{flex:1 1 auto!important}
+  body.dqb #battle #cmds{margin-bottom:14px!important}
+}
+@media(max-aspect-ratio:1/1){
+  body.dqb #battle #cmds{height:250px!important;max-height:250px}
+  body.dqb #battle #cmds:empty{display:grid!important;visibility:hidden}
+}
+@media(max-aspect-ratio:1/1){body #battle #cmds .boost b{color:var(--ui-muted)}}

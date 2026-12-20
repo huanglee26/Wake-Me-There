@@ -1,0 +1,178 @@
+"use strict";
+/* v0.30: the HD-2D Dragon Quest look.
+   Battle: a 3-layer stage (backdrop plate per biome, the sprite plane, an atmosphere layer), dark-navy windows,
+   a 2-column command list with a gold cursor, a hero status card, and calm monsters (details in a strip on demand).
+   Overworld: one status strip under the top bar. Combat logic is untouched: this only changes how things look. */
+
+var DQ_BIOME = {wild: "grass", town: "town", snow: "snow", desert: "desert", sea: "sea", spirit: "spirit_journey", boss: "boss_lair", dungeon: "spirit_journey"};
+var DQ = {info: false};
+try { DQ.info = localStorage.getItem("wmt.einfo") === "1"; } catch (e) {}
+
+/** Which backdrop plate a fight uses. */
+function dqBiome(fight) {
+  if (fight.theme === "autumn") return "autumn";
+  var t = typeof propsTheme === "function" ? propsTheme(fight) : "green";
+  if (fight.area === "wild" || !DQ_BIOME[fight.area]) return t === "autumn" ? "autumn" : t === "snow" ? "snow" : t === "desert" ? "desert" : t === "sea" ? "sea" : "grass";
+  return DQ_BIOME[fight.area];
+}
+
+/** Builds the three stage layers once per battle. The plate image is swappable: art/plates/<biome>.jpg. */
+function dqStage(fight) {
+  var stg = $("bstage"); if (!stg) return;
+  var bio = dqBiome(fight);
+  stg.querySelectorAll(".dqbg,.dqatmo").forEach(function (x) { x.remove(); });
+  stg.dataset.biome = bio;
+  var bg = el("div", "dqbg"), img = el("div", "dqplate"), blur = el("div", "dqplate blur");
+  img.style.backgroundImage = blur.style.backgroundImage = "url(art/plates/" + bio + ".jpg)";
+  bg.append(img, blur);
+  var at = el("div", "dqatmo " + bio);
+  var kind = {snow: "snow", boss_lair: "ember", spirit_journey: "wisp", desert: "dust", sea: "spray"}[bio] || "firefly";
+  for (var i = 0; i < 16; i++) {
+    var p = el("i", "dqp " + kind);
+    p.style.left = (Math.random() * 100).toFixed(1) + "%"; p.style.top = (Math.random() * 100).toFixed(1) + "%";
+    p.style.animationDelay = (-Math.random() * 9).toFixed(2) + "s"; p.style.animationDuration = (6 + Math.random() * 6).toFixed(2) + "s";
+    at.append(p);
+  }
+  stg.prepend(bg); stg.append(at);
+  $("battle").dataset.biome = bio;
+}
+
+/** Top-left: ROUND X | Speed: 1x, as plain text you can tap. */
+function dqTopline() {
+  var t = $("bturn"); if (!t || !B) return;
+  t.textContent = "ROUND " + B.round + "  |  Speed: " + (window.FF || 1) + "x";
+  if (!t.dataset.dq) { t.dataset.dq = 1; t.onclick = function () { var s = $("bspeed"); if (s) s.click(); dqTopline(); }; }
+}
+
+/** Middle-right: a compact status card for each fighter on your side. */
+function dqStatus() {
+  var box = $("dqstat");
+  if (!box) { box = el("div"); box.id = "dqstat"; $("battle").append(box); }
+  box.replaceChildren();
+  B.party.forEach(function (u) {
+    var c = el("div", "dqcard" + (B.now === u && u.side !== "foe" ? " now" : "") + (u.hp <= 0 ? " ko" : ""));
+    c.append(el("b", "", u.name));
+    var hp = el("div", "dqrow"); hp.append(el("span", "", "HP"), el("em", "", u.hp + "/" + u.mhp)); c.append(hp, bBar("dqbar hp", u.hp, u.mhp));
+    if (u.msp) { var mp = el("div", "dqrow"); mp.append(el("span", "", "MP"), el("em", "", u.sp + "/" + u.msp)); c.append(mp, bBar("dqbar mp", u.sp, u.msp)); }
+    if (B.now === u && u.side !== "foe" && u.bp != null) { var bp = el("div", "dqbp"); for (var k = 0; k < 5; k++) bp.append(el("i", k < u.bp ? "on" : "")); c.append(bp); }
+    c.onclick = function () { if (B.menu === "ally") bAct([u]); };
+    box.append(c);
+  });
+}
+
+/** The enemy strip above the commands: open while choosing a target, or when Enemy Info is on. */
+function dqEnemyStrip() {
+  var s = $("dqenemy");
+  if (!s) { s = el("div"); s.id = "dqenemy"; var c = $("cmds"); c.parentNode.insertBefore(s, c); }
+  var show = DQ.info || B.menu === "target";
+  s.hidden = !show; if (!show) return;
+  s.replaceChildren();
+  B.foes.forEach(function (f, i) {
+    if (f.hp <= 0 || f.sealed) return;
+    var r = el("div", "dqfoe"), d = $("foes").children[i];
+    r.append(el("b", "", f.name + " Lv" + f.lv));
+    r.append(bBar("dqbar hp", f.hp, f.mhp));
+    r.append(el("span", "dqsh", "Shield " + (f.broken > 0 ? 0 : f.sh)));
+    var wk = el("span", "dqwk"); (f.weak || []).forEach(function (w) { wk.append(f.known[w] ? ico(w, 14) : el("i", "", "?")); }); r.append(wk);
+    var it = d && d.querySelector(".intent:not(.off)"); if (it) r.append(el("small", "dqint", "Next: " + it.textContent));
+    r.onclick = function () { if (B.menu === "target" && f.hp > 0) bAct(B.pick.to === "all" ? bAlive(B.foes) : [f]); };
+    s.append(r);
+  });
+}
+
+/** Commands: a 2-column list with a gold cursor that follows your finger; Enemy Info toggle at the end. */
+function dqCmds() {
+  var c = $("cmds"); if (!c) return;
+  var bs = [].slice.call(c.querySelectorAll(":scope > button:not(.limit):not(.wide)"));
+  if (!bs.length) return;
+  var mark = function (b) { bs.forEach(function (x) { x.classList.toggle("sel", x === b); }); };
+  bs.forEach(function (b) { b.addEventListener("pointerenter", function () { mark(b); }); b.addEventListener("focus", function () { mark(b); }); });
+  mark(bs.filter(function (b) { return !b.disabled; })[0] || bs[0]);
+  if ((c.dataset.menu || "main") === "main" && !c.querySelector(".dqinfo")) {
+    var ib = btn(DQ.info ? "Enemy info: on" : "Enemy info", function () { DQ.info = !DQ.info; try { localStorage.setItem("wmt.einfo", DQ.info ? "1" : "0"); } catch (e) {} bdraw(); });
+    ib.className = "dqinfo wide"; c.append(ib);
+  }
+}
+
+/** A bouncing arrow over every monster you can pick while targeting. */
+function dqArrows() {
+  [].forEach.call($("foes").children, function (d, i) {
+    var f = B.foes[i]; if (!f) return;
+    var a = d.querySelector(".dqarrow"); if (!a) { a = el("i", "dqarrow"); d.prepend(a); }
+    a.hidden = !(B.menu === "target" && f.hp > 0 && !f.sealed);
+  });
+}
+
+var _bdrawDQ = bdraw;
+bdraw = function () {
+  _bdrawDQ.apply(this, arguments);
+  if (!B || !matchMedia("(max-aspect-ratio:1/1)").matches) return;
+  try { dqTopline(); dqStatus(); dqEnemyStrip(); dqArrows(); dqCmds(); } catch (e) { console.warn("dq", e); }
+};
+var _battleStartDQ = battleStart;
+battleStart = function (fight) {
+  var r = _battleStartDQ.apply(this, arguments);
+  try { if (matchMedia("(max-aspect-ratio:1/1)").matches) { document.body.classList.add("dqb"); dqStage(fight); bdraw(); } } catch (e) { console.warn("dq", e); }
+  return r;
+};
+// the old top-right Run button goes; Run lives in the command list again
+cmds = _cmdsCompact;
+
+// ---------- overworld: one status strip under the top bar ----------
+setInterval(function () {
+  if (!document.body.classList.contains("adventure")) return;
+  var g = $("groundtag"), w = $("wxtag"); if (!g && !w) return;
+  var s = $("hudstrip"); if (!s) { s = el("div"); s.id = "hudstrip"; document.body.append(s); }
+  var txt = [g && g.textContent, w && w.textContent].filter(Boolean).join("   ·   ");
+  if (s.textContent !== txt) s.textContent = txt;
+  var h = $("ghud"); if (h && !h.hidden) { var r = h.getBoundingClientRect(); s.style.top = Math.round(r.bottom + 6) + "px"; }
+}, 500);
+
+// ---------- impact juice: hit-stop, white flash, shake and sparkles on criticals, shatters and shield breaks ----------
+function dqImpact(u) {
+  try {
+    var e = typeof spriteOf === "function" && spriteOf(u), r = e && e.getBoundingClientRect();
+    var fl = el("div", "dqflash"); document.body.append(fl); setTimeout(function () { fl.remove(); }, 160);
+    var bt = $("battle"); bt.classList.remove("dqshake"); void bt.offsetWidth; bt.classList.add("dqshake");
+    // hit-stop: freeze sprite animations for a moment
+    bt.style.setProperty("animation-play-state", "paused");
+    [].forEach.call(bt.querySelectorAll("canvas"), function (c) { c.style.animationPlayState = "paused"; });
+    setTimeout(function () { [].forEach.call(bt.querySelectorAll("canvas"), function (c) { c.style.animationPlayState = ""; }); }, 75);
+    if (r) for (var i = 0; i < 10; i++) {
+      var s = el("i", "dqspark"), a = Math.random() * 6.283, d = 30 + Math.random() * 40;
+      s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top + r.height / 2) + "px";
+      s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+      document.body.append(s); (function (s) { setTimeout(function () { s.remove(); }, 520); })(s);
+    }
+  } catch (x) {}
+}
+// floating numbers: the party cards are gone, so numbers float over the fighters themselves
+floatTxt = function (u, s, color) {
+  if (!B) return;
+  var at = u.side === "foe" ? $("foes").children[B.foes.indexOf(u)] : $("heroes").children[B.party.length - 1 - B.party.indexOf(u)];
+  if (!at) return;
+  var d = el("div", "dmg tag", s); if (color) d.style.color = color; at.append(d);
+  setTimeout(function () { d.remove(); }, 1100);
+  if (/Critical|Shatter/i.test(s)) dqImpact(u);
+};
+var _shatterDQ = shatter;
+shatter = function (t) { var r = _shatterDQ.apply(this, arguments); dqImpact(t); return r; };
+
+// ---------- cut-in banners ----------
+function dqCut(title, sub) {
+  var c = el("div", "dqcut"); c.append(document.createTextNode(title)); if (sub) c.append(el("small", "", sub));
+  document.body.append(c); setTimeout(function () { c.remove(); }, 1250);
+}
+var _useDuoDQ = useDuo;
+useDuo = function (ally) { try { var t = rec(ally).duo; dqCut(t && t.name || "Duo Tech", "DUO TECH"); } catch (e) {} return _useDuoDQ.apply(this, arguments); };
+// entering a landmark on the overworld: the nearest town name, once per place
+DQ.lastPlace = "";
+setInterval(function () {
+  if (!document.body.classList.contains("adventure") || !window.map || !map.townsNear) return;
+  try {
+    var o = worldOrigin(); if (!o) return;
+    var t = (map.townsNear() || []).filter(function (p) { return (p.cls === "city" || p.cls === "town") && p.name && metresApart(o, p) < 1500; })
+      .sort(function (a, b) { return metresApart(o, a) - metresApart(o, b); })[0]; if (!t) return;
+    if (t.name !== DQ.lastPlace) { DQ.lastPlace = t.name; dqCut(t.name, "NOW ENTERING"); }
+  } catch (e) {}
+}, 4000);

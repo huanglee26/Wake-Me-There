@@ -199,7 +199,7 @@ function owPattern(map, id, size, draw, ratio, box) {
 function overworldSet(map, on) {
   // the map keeps its own shapes: we only recolor it and stand little houses on the buildings
   const town = window.ART && ART.sheets && ART.sheets.town && ART.sheets.town.canvas;
-  const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex", "ow-town"];
+  const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex", "ow-town", "ow-bld", "ow-woodedge"];
   if (!on) {
     ids.forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
     Object.keys(OW_SAVE).forEach(k => { const [l, prop] = k.split("|"); try { if (map.getLayer(l)) map.setPaintProperty(l, prop, OW_SAVE[k]); } catch (e) {} });
@@ -211,13 +211,10 @@ function overworldSet(map, on) {
   paint("green", "fill-opacity", 1);
   paint("park", "fill-color", "#6fb85a"); paint("park", "fill-opacity", .9);
   paint("water", "fill-color", "#3d8fd1"); paint("river", "line-color", "#3d8fd1");
-  paint("house", "fill-color", "#c4553e"); paint("house", "fill-opacity", 1);
+  paint("house", "fill-opacity", 0); // real footprints stay hidden: little houses stand on them instead
   paint("path", "line-color", "#b08850"); paint("minor", "line-color", "#e2c98e"); paint("minor-edge", "line-color", "#9a7a46");
   paint("main", "line-color", "#d9d0b8"); paint("main-edge", "line-color", "#7a705c"); paint("big", "line-color", "#cfc6ae"); paint("big-edge", "line-color", "#5a5446");
   const before = id => map.getLayer(id) ? id : undefined;
-  // roofs get a dark rim so each building reads on its own
-  if (!map.getLayer("ow-house")) map.addLayer({id: "ow-house", type: "line", source: "m", "source-layer": "building", minzoom: 15, paint: {"line-color": "#6e2a1e", "line-width": .8}}, before("path"));
-  // close up, a little house sprite on each building (they thin out by themselves so they never pile up)
   if (!town) { if (window.whenArt) whenArt(() => overworldSet(map, true)); return; }
   // decorated tiles only where they read well. Everything is drawn on the SAME grass colour
   // taken from the art, so land, woods and towns join without seams. Trees are drawn small.
@@ -244,15 +241,17 @@ function overworldSet(map, on) {
   // towns: little houses scattered on clear ground, until real buildings take over close up
   owPattern(map, "owp-village", 288, cv => { for (let y = 0; y < 288; y += 96) for (let x = 0; x < 288; x += 96) if (rnd() < .7) house(cv, x + 4 + Math.floor(rnd() * 26), y + 4 + Math.floor(rnd() * 40)); }, 4);
   if (!map.getLayer("ow-land")) map.addLayer({id: "ow-land", type: "background", maxzoom: 12, paint: {"background-pattern": "owp-land"}}, before("town"));
-  if (!map.getLayer("ow-wood")) map.addLayer({id: "ow-wood", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "wood"), paint: {"fill-pattern": "owp-wood", "fill-antialias": true}}, before("park"));
+  owPattern(map, "owp-deep", 64, (cv, g) => { g.fillStyle = "#2f6b33"; g.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 14; i++) { const x = rnd() * 64, y = rnd() * 64, r = 4 + rnd() * 4; g.fillStyle = "#3a7d3c"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = "#285c2c"; g.beginPath(); g.arc(x + 1, y + r * .6, r * .5, 0, 7); g.fill(); } }, 2);
+  if (!map.getLayer("ow-wood")) map.addLayer({id: "ow-wood", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "wood"), paint: {"fill-pattern": "owp-deep", "fill-antialias": true}}, before("park"));
+  if (!map.getLayer("ow-woodedge")) map.addLayer({id: "ow-woodedge", type: "line", source: "m", "source-layer": "landcover", filter: is("class", "wood"), paint: {"line-color": "#1f4a22", "line-width": ["interpolate", ["linear"], ["zoom"], 8, .6, 16, 2.2], "line-blur": .4}}, before("park"));
   if (!map.getLayer("ow-snow")) map.addLayer({id: "ow-snow", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "ice", "glacier", "snow"), paint: {"fill-pattern": "owp-snow", "fill-antialias": true}}, before("park"));
   if (!map.getLayer("ow-water")) map.addLayer({id: "ow-water", type: "fill", source: "m", "source-layer": "water", paint: {"fill-pattern": "owp-water", "fill-antialias": true}}, before("river"));
-  if (!map.getLayer("ow-village")) map.addLayer({id: "ow-village", type: "fill", source: "m", "source-layer": "landuse", minzoom: 12, maxzoom: 16, filter: is("class", "residential", "commercial", "retail"), paint: {"fill-pattern": "owp-village", "fill-antialias": true}}, before("house"));
   // wide view: towns and cities get a little hex landmark (village / castle / snowy town) under their name
   const hex = window.ART.sheets.hex && ART.sheets.hex.canvas;
   if (hex) {
     [["owx-town", 0, 1], ["owx-city", 2, 1], ["owx-snow", 6, 2]].forEach(([id, c, r]) => owPattern(map, id, 32, cv => cv.getContext("2d").drawImage(hex, c * 32, r * 32, 32, 32, 0, 0, 32, 32), 1.4));
-    if (!map.getLayer("ow-hex")) map.addLayer({id: "ow-hex", type: "symbol", source: "m", "source-layer": "place", minzoom: 3, maxzoom: 12,
+    if (false) map.addLayer({id: "ow-hex", type: "symbol", source: "m", "source-layer": "place", minzoom: 3, maxzoom: 12,
       filter: is("class", "city", "town"),
       layout: {"icon-image": ["match", ["get", "class"], "city", "owx-city", "owx-town"],
         "icon-size": ["interpolate", ["linear"], ["zoom"], 3, .6, 8, .9, 11, 1.1], "icon-anchor": "bottom", "icon-allow-overlap": false, "icon-padding": 2,
@@ -276,19 +275,25 @@ function overworldSet(map, on) {
     hexPat("owh-forest", 1, 1, () => 1);
     hexPat("owh-water", 1, 1, () => 2);
     hexPat("owh-snow", 1, 1, () => 3);
-    hexPat("owh-town", 3, 1, (c, r) => (c + r) % 3 === 0 ? 4 : 0); // a village on every third hex
-    const setPat = (l, img) => { try { if (map.getLayer(l)) map.setPaintProperty(l, l === "ow-land" ? "background-pattern" : "fill-pattern", img); } catch (e) {} };
+        const setPat = (l, img) => { try { if (map.getLayer(l)) map.setPaintProperty(l, l === "ow-land" ? "background-pattern" : "fill-pattern", img); } catch (e) {} };
     try { map.setLayerZoomRange("ow-land", 0, 24); } catch (e) {}
-    setPat("ow-land", "owh-grass"); setPat("ow-wood", "owh-forest"); setPat("ow-water", "owh-water"); setPat("ow-snow", "owh-snow");
-    if (!map.getLayer("ow-town")) map.addLayer({id: "ow-town", type: "fill", source: "m", "source-layer": "landuse", maxzoom: 16, filter: is("class", "residential", "commercial", "retail"), paint: {"fill-pattern": "owh-town", "fill-antialias": true}}, before("house"));
+    setPat("ow-land", "owh-grass"); setPat("ow-water", "owh-water"); setPat("ow-snow", "owh-snow");
+    if (!map.getLayer("ow-town")) map.addLayer({id: "ow-town", type: "line", source: "m", "source-layer": "landuse", filter: is("class", "residential", "commercial", "retail"),
+      paint: {"line-color": "#8a5a2b", "line-width": ["interpolate", ["linear"], ["zoom"], 9, .8, 15, 2], "line-dasharray": [3, 2], "line-opacity": ["interpolate", ["linear"], ["zoom"], 14, .9, 16, .35]}}, before("house"));
     if (map.getLayer("ow-village")) map.removeLayer("ow-village");
     paint("green", "fill-opacity", 0); paint("park", "fill-opacity", 0); paint("town", "fill-opacity", 0);
   }
   // soft edges instead of stair-steps
   ["town", "green", "park", "water", "house"].forEach(l => { try { if (map.getLayer(l)) map.setPaintProperty(l, "fill-antialias", true); } catch (e) {} });
-  [0, 1, 2].forEach(i => owPattern(map, "owh-" + i, 64, cv => { seed = 11 + i; house(cv, 0, 8); }, 4));
-  if (!map.getLayer("ow-hut")) map.addLayer({id: "ow-hut", type: "symbol", source: "m", "source-layer": "building", minzoom: 15.5,
-    layout: {"icon-image": ["concat", "owh-", ["to-string", ["%", ["to-number", ["id"], 0], 3]]], "icon-size": ["interpolate", ["linear"], ["zoom"], 16, 1, 19, 2], "icon-allow-overlap": false, "icon-padding": 4, "symbol-placement": "point"}}, before("poi-icon"));
+  // close up: one small house (drawn in the hex village style) per building, sized to the map, thinning out by itself
+  const hs = window.ART.sheets.owhouses && ART.sheets.owhouses.canvas;
+  if (hs) {
+    for (let i = 0; i < 8; i++) owPattern(map, "owb-" + i, 0, null, 2, {w: i < 6 ? 24 : 32, h: 24, draw: g => g.drawImage(hs, i < 6 ? i * 24 : 144 + (i - 6) * 32, 0, i < 6 ? 24 : 32, 24, 0, 0, i < 6 ? 24 : 32, 24)});
+    if (!map.getLayer("ow-bld")) map.addLayer({id: "ow-bld", type: "symbol", source: "m", "source-layer": "building", minzoom: 15,
+      layout: {"icon-image": ["case", [">", ["coalesce", ["get", "render_height"], 0], 9], ["concat", "owb-", ["to-string", ["+", 6, ["%", ["to-number", ["id"], 0], 2]]]],
+          ["concat", "owb-", ["to-string", ["%", ["to-number", ["id"], 0], 6]]]],
+        "icon-size": ["interpolate", ["exponential", 2], ["zoom"], 15, .55, 17, 1.1, 19, 2.6], "icon-allow-overlap": false, "icon-padding": 0, "icon-anchor": "bottom"}}, before("poi-icon"));
+  }
 }
 
 let tell = () => {};

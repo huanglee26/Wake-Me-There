@@ -357,8 +357,10 @@ function shopTab(b, st) {
   b.append(el("p", "sub", sh.title + (sh.name ? " · " + sh.name : "") + " · you have " + st.coins + " coins"));
   var dl = shopDeals(sh), nd = Object.keys(dl.deals).length;
   if (nd) b.append(el("p", "dealnote", "This week's deals here: " + nd + " item" + (nd > 1 ? "s" : "") + " on sale. Other shops have other deals"));
+  b.append(el("p", "sub hint", "New wares arrive every week, and every shop stocks different things."));
   var grid = el("div", "tiles");
-  Object.keys(shop).filter(function (id) { return kinds.indexOf(shop[id].kind) >= 0 && shop[id].price > 0; })
+  var stock = dl.stock;
+  Object.keys(shop).filter(function (id) { return kinds.indexOf(shop[id].kind) >= 0 && shop[id].price > 0 && (!stock || stock.indexOf(id) >= 0); })
     .sort(function (a, c) { return (dl.deals[c] ? 1 : 0) - (dl.deals[a] ? 1 : 0); }).forEach(function (id) {
     var it = shop[id], have = it.kind === "tome" ? h.spells.indexOf(it.spell) >= 0 : it.kind !== "item" && h.owned.indexOf(id) >= 0;
     var count = it.kind === "item" ? (h.items || {})[id] || 0 : 0;
@@ -383,7 +385,7 @@ function shopDeals(sh) {
     try { r = JSON.parse(Phone.game("deals", JSON.stringify({shop: {sells: sh.sells, lat: sh.lat, lon: sh.lon}})) || "{}"); } catch (e) {}
     if (r.error || !r.deals) r = {deals: {}, prices: {}}; else G.st = r;
     if (!G.st) G.st = keep;
-    sh.dl = {deals: r.deals || {}, prices: r.prices || {}}; sh.dlKey = key;
+    sh.dl = {deals: r.deals || {}, prices: r.prices || {}, stock: r.stock || null}; sh.dlKey = key;
   }
   return sh.dl;
 }

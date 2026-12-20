@@ -196,36 +196,32 @@ function owPattern(map, id, size, draw) {
   map.addImage(id, g.getImageData(0, 0, size, size), {pixelRatio: 1});
 }
 function overworldSet(map, on) {
+  // the map keeps its own shapes: we only recolor it and stand little houses on the buildings
   const town = window.ART && ART.sheets && ART.sheets.town && ART.sheets.town.canvas;
-  if (on && !town) { if (window.whenArt) whenArt(() => overworldSet(map, true)); return; }
-  const ids = ["ow-land", "ow-wood", "ow-town", "ow-house", "ow-water"];
+  const ids = ["ow-house", "ow-hut"];
   if (!on) {
     ids.forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
     Object.keys(OW_SAVE).forEach(k => { const [l, prop] = k.split("|"); try { if (map.getLayer(l)) map.setPaintProperty(l, prop, OW_SAVE[k]); } catch (e) {} });
     return;
   }
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  // countryside: grass of three kinds, a tree here and there
-  owPattern(map, "owp-land", 64, cv => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) owTile(town, [0, 0, 1, 2][Math.floor(rnd() * 4)], cv, x * 16, y * 16); owTile(town, 4, cv, 16, 16); owTile(town, 16, cv, 48, 32); });
-  // woods: trees close together
-  owPattern(map, "owp-wood", 32, cv => { owTile(town, 1, cv, 0, 0); owTile(town, 0, cv, 16, 0); owTile(town, 0, cv, 0, 16); owTile(town, 1, cv, 16, 16); owTile(town, 4, cv, 0, 0); owTile(town, 5, cv, 16, 16); owTile(town, 16, cv, 16, 0); owTile(town, 28, cv, 0, 16); });
-  // towns: a paved square
-  owPattern(map, "owp-town", 32, cv => { owTile(town, 25, cv, 0, 0); owTile(town, 25, cv, 16, 0); owTile(town, 25, cv, 0, 16); owTile(town, 43, cv, 16, 16); });
-  // buildings: red roofs
-  owPattern(map, "owp-house", 16, cv => owTile(town, 52, cv, 0, 0));
-  // water: blue with ripples
-  owPattern(map, "owp-water", 32, (cv, g) => { g.fillStyle = "#3d8fd1"; g.fillRect(0, 0, 32, 32); g.fillStyle = "#7fc0f0"; g.fillRect(4, 6, 8, 2); g.fillRect(20, 20, 8, 2); g.fillStyle = "#2f78bd"; g.fillRect(12, 14, 6, 2); g.fillRect(26, 4, 4, 2); });
-  const before = id => map.getLayer(id) ? id : undefined;
-  if (!map.getLayer("ow-land")) map.addLayer({id: "ow-land", type: "background", paint: {"background-pattern": "owp-land"}}, before("town"));
-  if (!map.getLayer("ow-town")) map.addLayer({id: "ow-town", type: "fill", source: "m", "source-layer": "landuse", filter: is("class", "residential", "commercial", "industrial", "retail", "school", "university", "hospital"), paint: {"fill-pattern": "owp-town"}}, before("green"));
-  if (!map.getLayer("ow-wood")) map.addLayer({id: "ow-wood", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "wood", "wetland"), paint: {"fill-pattern": "owp-wood"}}, before("park"));
-  if (!map.getLayer("ow-water")) map.addLayer({id: "ow-water", type: "fill", source: "m", "source-layer": "water", paint: {"fill-pattern": "owp-water"}}, before("river"));
-  if (!map.getLayer("ow-house")) map.addLayer({id: "ow-house", type: "fill", source: "m", "source-layer": "building", minzoom: 14, paint: {"fill-pattern": "owp-house"}}, before("path"));
-  // roads become trails and stone roads
   const paint = (l, prop, v) => { if (!map.getLayer(l)) return; const k = l + "|" + prop; if (!(k in OW_SAVE)) OW_SAVE[k] = map.getPaintProperty(l, prop); map.setPaintProperty(l, prop, v); };
-  paint("path", "line-color", "#c8a060"); paint("minor", "line-color", "#d8b878"); paint("minor-edge", "line-color", "#8a6a3a");
-  paint("main", "line-color", "#c9c2b0"); paint("main-edge", "line-color", "#6e6656"); paint("big", "line-color", "#b8b0a0"); paint("big-edge", "line-color", "#5a5446");
-  paint("green", "fill-opacity", .35); paint("park", "fill-opacity", .3);
+  // storybook colours
+  paint("land", "background-color", "#8fc96a");
+  paint("town", "fill-color", "#e6d7a8");
+  paint("green", "fill-color", "#4f9a4a"); paint("green", "fill-opacity", 1);
+  paint("park", "fill-color", "#6fb85a"); paint("park", "fill-opacity", .9);
+  paint("water", "fill-color", "#3d8fd1"); paint("river", "line-color", "#3d8fd1");
+  paint("house", "fill-color", "#c4553e"); paint("house", "fill-opacity", 1);
+  paint("path", "line-color", "#b08850"); paint("minor", "line-color", "#e2c98e"); paint("minor-edge", "line-color", "#9a7a46");
+  paint("main", "line-color", "#d9d0b8"); paint("main-edge", "line-color", "#7a705c"); paint("big", "line-color", "#cfc6ae"); paint("big-edge", "line-color", "#5a5446");
+  const before = id => map.getLayer(id) ? id : undefined;
+  // roofs get a dark rim so each building reads on its own
+  if (!map.getLayer("ow-house")) map.addLayer({id: "ow-house", type: "line", source: "m", "source-layer": "building", minzoom: 15, paint: {"line-color": "#6e2a1e", "line-width": .8}}, before("path"));
+  // close up, a little house sprite on each building (they thin out by themselves so they never pile up)
+  if (!town) { if (window.whenArt) whenArt(() => overworldSet(map, true)); return; }
+  [72, 74, 75].forEach((t, i) => owPattern(map, "owh-" + i, 16, cv => owTile(town, t, cv, 0, 0)));
+  if (!map.getLayer("ow-hut")) map.addLayer({id: "ow-hut", type: "symbol", source: "m", "source-layer": "building", minzoom: 16,
+    layout: {"icon-image": ["concat", "owh-", ["to-string", ["%", ["to-number", ["id"], 0], 3]]], "icon-size": ["interpolate", ["linear"], ["zoom"], 16, 1, 19, 2], "icon-allow-overlap": false, "icon-padding": 4, "symbol-placement": "point"}}, before("poi-icon"));
 }
 
 let tell = () => {};
@@ -375,9 +371,9 @@ export function sharpMap(box, start, on, opt = {}) {
         if (p.x < -20 || p.y < -20 || p.x > w + 20 || p.y > h + 20) return "";
         if (!map.queryRenderedFeatures({layers: ["town", "green", "water", "house", "minor", "main"].filter(id => map.getLayer(id))}).length) return "open"; // no map data here yet
         const here = map.queryRenderedFeatures(p).map(f => f.layer.id);
-        if (here.some(i => /^(ow-)?water/.test(i) || i === "river")) return "water";
-        const greenHere = here.some(i => /^(ow-)?(green|park|wood)/.test(i));
-        if (!greenHere && here.some(i => /^(ow-)?(town|house)/.test(i))) return "town";
+        if (here.some(i => /^water/.test(i) || i === "river")) return "water";
+        const greenHere = here.some(i => /^(green|park)/.test(i));
+        if (!greenHere && here.some(i => /^(town|house|ow-house)/.test(i))) return "town";
         const r = Math.max(30, 140 * Math.pow(2, map.getZoom() - 16)); // about 140 m around
         const near = map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], {layers: ["house", "town"].filter(id => map.getLayer(id))});
         if (near.length >= 4) return "rural";

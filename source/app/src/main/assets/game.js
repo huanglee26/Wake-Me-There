@@ -880,7 +880,7 @@ function cmds() {
       add(f.hero.name + " · Lv " + f.hero.lv, function () { B.called = true; bSummon(f.uid); });
     });
     var seen = {};
-    (B.petIn ? [] : G.st.hero.cards || []).forEach(function (cd, k) {
+    (B.petIn ? [] : window.deckCards ? deckCards() : G.st.hero.cards || []).forEach(function (cd, k) {
       var key = cd.id + ":" + (cd.v || 0) + ":" + (cd.s ? 1 : 0); if (seen[key]) return; seen[key] = 1;
       var m = gcat().monsters[cd.id] || {};
       add(monPrefix(cd.v, cd.s) + (m.name || cd.id) + " card", function () { callCard(cd); });

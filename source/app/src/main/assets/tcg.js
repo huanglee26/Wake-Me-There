@@ -124,7 +124,7 @@ cardInfo = function (cd, count) {
   _cardInfoTcg(cd, count);
   var inner = document.querySelector(".dexcard:last-of-type .cardinfo");
   if (!inner) return;
-  var old = inner.querySelector("canvas"); var t = tcgCard(cd, 1, true);
+  var old = inner.querySelector(".monframe") || inner.querySelector("canvas"); var t = tcgCard(cd, 1, true);
   if (old) old.replaceWith(t); else inner.prepend(t);
   var hint = el("p", "sub tflipnote", "Bound by a " + ((window.SEAL_TIER && SEAL_TIER[cd.sd || "i_seal"] || {}).name || "Seal") + " · " + (DESIGN_INFO[cd.dz || "classic"] || "Classic") + " sigil · touch the card to turn it");
   t.after(hint);

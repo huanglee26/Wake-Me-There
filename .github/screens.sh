@@ -25,6 +25,7 @@ shot adventure:15 12-adventure-z15 30
 shot adventure:13 13-adventure-z13 30
 shot adventure:9 14-adventure-z9 25
 shot adventure:6 15-adventure-z6 25
+shot adventure:17 16-adventure-z17-again 25
 adb shell settings put secure immersive_mode_confirmations confirmed
 shot battle 20-battle 22
 adb logcat -d -s chromium:I | grep -i "error\|uncaught" | tail -40 > shots/console.txt || true

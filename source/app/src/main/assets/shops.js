@@ -70,10 +70,7 @@ function pushOut(s) {
 }
 var _wander0 = wander;
 wander = function (s, t) {
-  // each monster's home is settled once (pushed out of any shop's safe zone) and then stays put;
-  // only a shop found later right next to it moves it again
-  if (s.lat0 == null) { s.lat0 = s.lat; s.lon0 = s.lon; pushOut(s); s.safeAt = 1; }
-  else if (safeShops().some(function (sh) { return metresApart(sh, s) < SAFE_M + 40; })) pushOut(s);
+  // monsters never move to make room for a shop: one that lives inside a safe zone is simply not shown (see worldTick2 below)
   return _wander0(s, t);
 };
 /** True when a point is inside a shop's safe zone. */

@@ -36,6 +36,7 @@ worldTick2 = function () {
   w.spawns = all.filter(function (s) {
     var z = spawnZone(s);
     if (z === "town") return false; // towns are safe
+    if (!s.lured && typeof inSafeZone === "function" && safeShops().some(function (sh) { return metresApart(sh, s) < SAFE_M + 25; })) return false; // shops are safe too
     if (!z) return false; // not looked at yet: wait until the map knows where it is
     if ((s.tier || 2) > (ZONE_MAX_TIER[z] || 3) && !s.lured) return false; // too mighty for this kind of place
     s.dlv = zoneLevel(s, z); s.danger = danger(s.dlv);

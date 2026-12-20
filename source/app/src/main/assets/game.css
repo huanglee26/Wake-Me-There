@@ -1150,7 +1150,7 @@ body.adventure .thing b{font-size:9px;padding:1px 4px}
 .thing.mon[data-danger="even"] .lvtag{background:#c98a16}
 .thing.mon[data-danger="hard"] .lvtag{background:#d0461c}
 .thing.mon[data-danger="deadly"] .lvtag{background:#7a2ab0;animation:pulse .9s ease-in-out infinite}
-.thing.mon{position:relative}
+
 .mprev .tierline{display:block;font-weight:700;margin-top:2px}
 .mprev .tierline.t3{color:#c0461c}.mprev .tierline.t4{color:#a02b20}.mprev .tierline.t5{color:#7a2ab0}
 /* dash */
@@ -1194,7 +1194,6 @@ body.adventure .thing.shopm b{font-size:8px;padding:1px 4px;border-width:2px}
 #battle .foe.boss .em canvas{width:150px!important;height:150px!important}
 /* v0.29b: monsters a bit bigger on the overworld; feet stay exactly on their spot at every zoom */
 body.adventure .thing.mon .body,body.adventure .thing.lair .body{scale:calc(var(--tz,1) * 1.05)}
-body.adventure .thing.mon{position:relative}
 body.adventure .thing.mon::after{position:absolute;left:50%;bottom:-3px;margin:0;translate:-50% 0;scale:var(--tz,1);display:block!important}
 .mprev canvas,.mprev > canvas,.mprev .em canvas{width:76px!important;height:76px!important;max-width:76px!important;max-height:76px!important;flex:none;object-fit:contain}
 .dangerbox h3{color:#a02b20}.dangerbox p{margin:6px 0 10px}

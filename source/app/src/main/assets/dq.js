@@ -231,3 +231,60 @@ function dqFit() {
 }
 var _bdrawFit = bdraw;
 bdraw = function () { _bdrawFit.apply(this, arguments); try { if (B && document.body.classList.contains("dqb")) dqFit(); } catch (e) {} };
+
+// ---------- Limit: a gauge up to 200%, fed by spending BP; ultimates and duos live inside Skills ----------
+var LIM_MAX = 200, LIM_PER_BP = 10;
+addLimit = function (u, n) {
+  if (!u || u.side === "foe" || u.mon || u.hp <= 0) return;
+  u.lim = Math.min(LIM_MAX, (u.lim || 0) + n * (hasPassive("inspire") ? 1.5 : 1));
+};
+var _limDo = doAction;
+doAction = function (u, x, targets, boost) {
+  var r = _limDo.apply(this, arguments);
+  if (boost > 0 && u && u.side !== "foe") addLimit(u, boost * LIM_PER_BP); // every BP poured in fills the gauge, recruits too
+  return r;
+};
+function limAllies(u) { return B.party.filter(function (p) { return p !== u && p.rid && p.hp > 0 && rec(p) && rec(p).duo; }); }
+/** The Limit button sits on the right of the BP row in Skills; it glows once something can be used. */
+function limitButton(c, u) {
+  var row = c.querySelector(":scope > .boost"); if (!row) return;
+  var pct = Math.floor(u.lim || 0), LM = JOB_LIMIT[u.job];
+  var ready = (LM && pct >= 100) || limAllies(u).some(function (a) { return pct >= 50 && a.lim >= 50; });
+  var b = btn("", function () { B.menu = "limit"; bdraw(); }); b.className = "limbtn" + (ready ? " ready" : "");
+  b.append(icoText("star", "Limit " + pct + "%")); row.append(b);
+}
+var _limCmds = cmds;
+cmds = function () {
+  _limCmds();
+  var c = $("cmds"), u = B && B.now;
+  if (!u || u.side !== "hero" || B.over) return;
+  if (B.menu === "main") [].forEach.call(c.querySelectorAll(":scope > button.limit"), function (b) { b.remove(); });
+  if (B.menu === "skills") limitButton(c, u);
+  if (B.menu !== "limit") return;
+  c.replaceChildren(); c.dataset.menu = "limit";
+  var pct = Math.floor(u.lim || 0), opts = 0;
+  var head = el("div", "boost"); head.append(el("b", "", "LIMIT"), el("span", "limpct", pct + "% / " + LIM_MAX + "%")); c.append(head);
+  var opt = function (ico, name, cost, ok, fn, tip) {
+    var lab = icoText(ico, name); lab.append(el("small", "spc", cost));
+    var b = btn("", function () { if (!ok) return toast("Not enough Limit"); fn(); }); b.append(lab);
+    b.className = "limopt" + (ok ? " ready" : " nosp"); c.append(b); opts++;
+    if (tip && typeof holdTip === "function") holdTip(b, tip);
+  };
+  var LM = JOB_LIMIT[u.job];
+  if (LM) opt("star", LM.name, "100%", pct >= 100, useLimit, function () { return Object.assign({sp: 0, limitTip: true}, LM); });
+  limAllies(u).slice(0, 3).forEach(function (a) {
+    var dt = rec(a).duo, ok = pct >= 50 && a.lim >= 50;
+    opt("friends", dt.name, "50% each", ok, function () { useDuo(a); }, function () { return Object.assign({sp: 0}, dt, {name: dt.name + " (with " + a.name + ")"}); });
+  });
+  for (; opts < 4; opts++) c.append(el("span", "skgap"));
+  var bk = btn("Back", function () { B.menu = "skills"; bdraw(); }); bk.className = "wide"; c.append(bk);
+};
+/** Top right, under Run: the current fighter's Limit; weather and ground effects will join it here. */
+var _limTop = dqTopline;
+dqTopline = function () {
+  _limTop();
+  var b = $("battle"); if (!b || !B) return;
+  var box = $("dqenv"); if (!box) { box = el("div"); box.id = "dqenv"; b.append(box); }
+  var u = B.now && B.now.side === "hero" ? B.now : B.party[0], pct = Math.floor((u && u.lim) || 0);
+  box.replaceChildren(el("span", "lim" + (pct >= 100 ? " ready" : ""), "LIMIT " + pct + "%"));
+};

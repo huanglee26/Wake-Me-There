@@ -543,7 +543,7 @@ allyAct = function (u) {
   var r = rec(u);
   if (r && !u.mon) {
     var foes = bAlive(B.foes), party = bAlive(B.party);
-    if (u.lim >= 100 && foes.length) { u.lim = 0; runEffect(u, r.ult); bdraw(); return setTimeout(nextTurn, 1000); }
+    if (u.lim >= 100 && foes.length) { u.lim -= 100; runEffect(u, r.ult); bdraw(); return setTimeout(nextTurn, 1000); }
     u.cd = (u.cd || 0) - 1;
     var hurtNow = party.some(function (p) { return p.hp < p.mhp * .5; }), ailing = party.some(function (p) { return Object.keys(stOf(p)).length; });
     var useful = r.sp.kind === "heal" || r.sp.kind === "cure" ? hurtNow || ailing : r.sp.kind === "buff" ? B.round % 3 === 1 : true;
@@ -572,7 +572,7 @@ cmds = function () {
   if (stOf(u).silence) [].forEach.call(c.querySelectorAll("button"), function (b) { if (/Skills/.test(b.textContent)) b.title = "Silenced: only skills, no spells"; });
 };
 function useLimit() {
-  var u = B.now; B.menu = null; u.lim = 0; remember();
+  var u = B.now; B.menu = null; u.lim = Math.max(0, (u.lim || 0) - 100); remember();
   var lt = $("battle"); lt.classList.add("limitflash"); setTimeout(function () { lt.classList.remove("limitflash"); }, 700);
   runEffect(u, JOB_LIMIT[u.job]); bdraw(); setTimeout(nextTurn, 1100);
 }
@@ -625,7 +625,7 @@ bdraw = function () {
     var c = pz.children[i]; if (!c) return;
     if (u.side !== "foe" && !u.mon) {
       var t = c.querySelector("span");
-      var lim = bBar("limbar" + (u.lim >= 100 ? " full" : ""), u.lim || 0, 100); lim.title = "Limit";
+      var lim = bBar("limbar" + (u.lim >= 100 ? " full" : ""), Math.min(200, u.lim || 0), 200); lim.title = "Limit";
       t.insertBefore(lim, t.querySelector(".bp"));
       if (u.rid) { var bd = el("small", "bond", "Bond " + (u.bond || 0)); t.querySelector("b").after(bd); }
     }

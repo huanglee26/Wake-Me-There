@@ -1714,3 +1714,21 @@ body .dexcard .dqfoecard h3{background:none!important;border:0!important;border-
   #battle #heroes .mini .limbar i{display:block;height:100%;background:linear-gradient(90deg,#c98a2a,#f5d36a)}
   #battle #heroes .mini .limbar.full i{background:linear-gradient(90deg,#ff7a2a,#ffe08a,#ff7a2a);background-size:200% 100%;animation:shimmer 1.2s linear infinite;box-shadow:0 0 6px #ffcf5a}
 }
+/* Limit lives in Skills now; its % shows top right under Run, where field effects will go */
+body.dqb #battle #dqenv{position:absolute;right:12px;top:40px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none;font:600 11px var(--ui-small);letter-spacing:.08em;color:#d9d3c2;text-shadow:0 1px 2px #000,0 0 4px #000}
+body.dqb #battle #dqenv .lim.ready{color:#ffd76a}
+body.dqb #battle #dqenv{display:flex}
+body #battle #cmds>.boost{justify-content:flex-start!important;padding-left:10px!important}
+body #battle #cmds>.boost .limpct{color:#f5d36a;font-weight:700}
+body #battle #cmds>button.limtile.ready,body #battle #cmds>button.limopt.ready{border-color:#d9a93a!important;color:#ffe9a8!important;box-shadow:inset 0 0 0 1px #f5d36a55}
+body #battle #cmds>button.limopt.nosp{opacity:.55}
+body #battle #cmds>button.limopt small.spc{white-space:nowrap}
+#battle .limbar{position:relative}
+#battle .limbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#000a}
+body #battle #cmds>.boost .limbtn{margin-left:auto;min-height:24px;height:24px;padding:0 10px;border-radius:6px;border:1px solid #3a4a62;background:#1a2536;color:#9aa6b8;font:600 11px var(--ui-small);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:4px}
+body #battle #cmds>.boost .limbtn .ico,body #battle #cmds>.boost .limbtn img,body #battle #cmds>.boost .limbtn svg{width:12px;height:12px}
+body #battle #cmds>.boost .limbtn.ready{color:#ffe9a8;border-color:#f5d36a;background:#3a2c10;animation:limglow 1.3s ease-in-out infinite}
+@keyframes limglow{0%,100%{box-shadow:0 0 4px #f5c04a66,inset 0 0 4px #f5c04a33}50%{box-shadow:0 0 12px #ffd76acc,inset 0 0 8px #ffd76a55}}
+body #battle #cmds>.boost>button.limbtn{margin:0 0 0 auto!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;height:24px!important;min-height:24px!important;padding:0 10px!important;white-space:nowrap!important;font-size:11px!important;line-height:1!important;grid-column:auto!important}
+body #battle #cmds>.boost>button.limbtn *{white-space:nowrap!important}
+body #battle #cmds>.boost>button.limbtn.ready{color:#ffe9a8!important;border:1px solid #f5d36a!important;background:#3a2c10!important;animation:limglow 1.3s ease-in-out infinite!important}

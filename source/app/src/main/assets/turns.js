@@ -247,3 +247,33 @@ battleEnd = function (won, ran) {
     }
   } catch (e) {}
 };
+
+// ---------- the turn order strip: who acts next this round ----------
+function turnOrder() {
+  if (!B || B.over) return [];
+  var alive = bAlive(B.party).concat(bAlive(B.foes));
+  if (B.planning) {
+    return alive.map(function (u) {
+      var p = u.side !== "foe" && u.cmd ? cmdPrio(u.cmd) : 0;
+      return {u: u, s: _bStatT(u, "spd") + p + (u.early ? 9999 : 0)};
+    }).sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.u; });
+  }
+  var list = (B.now && B.now.hp > 0 ? [B.now] : []).concat((B.queue || []).filter(function (u) { return u.hp > 0 && !(u.side !== "foe" && u.early); }));
+  return list.filter(function (u, i) { return list.indexOf(u) === i || u.side === "foe"; });
+}
+function shortName(u) { var n = String(u.name || "").replace(/^(Elite |Alpha |Rare |Ultra |Shiny )/, ""); return n.split(" ")[0].slice(0, 8); }
+var _bdrawT = bdraw;
+bdraw = function () {
+  _bdrawT.apply(this, arguments);
+  var bt = $("battle"); if (!bt || !B) return;
+  var bar = $("torder"); if (!bar) { bar = el("div"); bar.id = "torder"; bt.append(bar); }
+  if (B.over) { bar.hidden = true; return; }
+  bar.hidden = false; bar.replaceChildren();
+  var order = turnOrder().slice(0, 8);
+  bar.append(el("b", "", B.planning ? "Order" : "Next"));
+  order.forEach(function (u, i) {
+    var c = el("span", "to " + (u.side === "foe" ? "foe" : "ally") + (u === B.now && !B.planning ? " now" : "") + (u.elite ? " elite" : ""), shortName(u));
+    if (u.side !== "foe" && u.cmd && cmdPrio(u.cmd) > 0) c.classList.add("fast");
+    bar.append(c);
+  });
+};

@@ -240,13 +240,13 @@ function overworldSet(map, on) {
   owPattern(map, "owp-water", 64, (cv, g) => { g.fillStyle = "#3d8fd1"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#7fc0f0"; g.fillRect(8, 12, 12, 2); g.fillRect(40, 44, 12, 2); }, 2);
   // towns: little houses scattered on clear ground, until real buildings take over close up
   owPattern(map, "owp-village", 288, cv => { for (let y = 0; y < 288; y += 96) for (let x = 0; x < 288; x += 96) if (rnd() < .7) house(cv, x + 4 + Math.floor(rnd() * 26), y + 4 + Math.floor(rnd() * 40)); }, 4);
-  if (!map.getLayer("ow-land")) map.addLayer({id: "ow-land", type: "background", maxzoom: 12, paint: {"background-pattern": "owp-land"}}, before("town"));
+  if (false) map.addLayer({id: "ow-land", type: "background", maxzoom: 12, paint: {"background-pattern": "owp-land"}}, before("town"));
   owPattern(map, "owp-deep", 64, (cv, g) => { g.fillStyle = "#2f6b33"; g.fillRect(0, 0, 64, 64);
     for (let i = 0; i < 14; i++) { const x = rnd() * 64, y = rnd() * 64, r = 4 + rnd() * 4; g.fillStyle = "#3a7d3c"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = "#285c2c"; g.beginPath(); g.arc(x + 1, y + r * .6, r * .5, 0, 7); g.fill(); } }, 2);
-  if (!map.getLayer("ow-wood")) map.addLayer({id: "ow-wood", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "wood"), paint: {"fill-pattern": "owp-deep", "fill-antialias": true}}, before("park"));
+  if (!map.getLayer("ow-wood")) map.addLayer({id: "ow-wood", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "wood"), paint: {"fill-color": "#3d5736", "fill-opacity": .82, "fill-antialias": true}}, before("park"));
   if (!map.getLayer("ow-woodedge")) map.addLayer({id: "ow-woodedge", type: "line", source: "m", "source-layer": "landcover", filter: is("class", "wood"), paint: {"line-color": "#1f4a22", "line-width": ["interpolate", ["linear"], ["zoom"], 8, .6, 16, 2.2], "line-blur": .4}}, before("park"));
   if (!map.getLayer("ow-snow")) map.addLayer({id: "ow-snow", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "ice", "glacier", "snow"), paint: {"fill-pattern": "owp-snow", "fill-antialias": true}}, before("park"));
-  if (!map.getLayer("ow-water")) map.addLayer({id: "ow-water", type: "fill", source: "m", "source-layer": "water", paint: {"fill-pattern": "owp-water", "fill-antialias": true}}, before("river"));
+  if (!map.getLayer("ow-water")) map.addLayer({id: "ow-water", type: "fill", source: "m", "source-layer": "water", paint: {"fill-color": "#2d6070", "fill-antialias": true}}, before("river"));
   // wide view: towns and cities get a little hex landmark (village / castle / snowy town) under their name
   const hex = window.ART.sheets.hex && ART.sheets.hex.canvas;
   if (hex) {
@@ -280,7 +280,7 @@ function overworldSet(map, on) {
     try { map.setLayerZoomRange("ow-land", 0, 24); } catch (e) {}
     setPat("ow-land", "owh-grass"); setPat("ow-water", "owh-water"); setPat("ow-snow", "owh-snow");
     // towns: a soft warm tint over the town's ground, no hard border lines
-    if (!map.getLayer("ow-town")) map.addLayer({id: "ow-town", type: "fill", source: "m", "source-layer": "landuse", filter: is("class", "residential", "commercial", "retail"),
+    if (false) map.addLayer({id: "ow-town", type: "fill", source: "m", "source-layer": "landuse", filter: is("class", "residential", "commercial", "retail"),
       paint: {"fill-color": "#d9c27e", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 9, .35, 14, .28, 17, .18], "fill-antialias": false}}, before("house"));
     if (map.getLayer("ow-village")) map.removeLayer("ow-village");
     paint("green", "fill-opacity", 0); paint("park", "fill-opacity", 0); paint("town", "fill-opacity", 0);
@@ -326,11 +326,22 @@ function overworldSet(map, on) {
     layout: {"icon-image": ["match", ["get", "class"], "volcano", "owi-volcano", ["case", [">", ["coalesce", ["get", "ele"], 0], 2000], "owi-peak3", [">", ["coalesce", ["get", "ele"], 0], 1000], "owi-peak2", "owi-peak"]],
       "icon-size": ["interpolate", ["linear"], ["zoom"], 6, .55, 12, .9, 16, 1.3],
       "icon-anchor": "bottom", "icon-allow-overlap": false, "icon-padding": 4, "symbol-sort-key": ["-", 0, ["coalesce", ["get", "ele"], 0]]}}, before("poi-icon"));
+  // v0.30b muted fantasy atlas (from the Gemini patch): flat sage land, real building footprints, slate-teal water, no dot-tree or hex fills
+  paint("land", "background-color", "#5f754d");
+  paint("town", "fill-color", "#6f7d58"); paint("town", "fill-opacity", .55);
+  paint("green", "fill-color", "#4c6640"); paint("green", "fill-opacity", .85);
+  paint("park", "fill-color", "#577848"); paint("park", "fill-opacity", .85);
+  paint("water", "fill-color", "#2d6070"); paint("river", "line-color", "#3a788a");
+  paint("house", "fill-color", "#8f7e63"); paint("house", "fill-opacity", .92);
+  try {
+    if (map.getLayer("ow-woodedge")) { map.setPaintProperty("ow-woodedge", "line-color", "#2f472a"); map.setPaintProperty("ow-woodedge", "line-opacity", .55); map.setPaintProperty("ow-woodedge", "line-blur", 1.2); }
+    if (map.getLayer("ow-bld")) map.setLayerZoomRange("ow-bld", 17, 24); // the little house sprites only very close up
+  } catch (e) {}
   // v0.30 atlas look: soft roads, a light coastal halo, calmer labels
   paint("path", "line-color", "#b39a6c"); paint("path", "line-opacity", .55);
   paint("minor", "line-color", "#cdb58a"); paint("minor", "line-opacity", .6); paint("minor-edge", "line-opacity", .35);
-  paint("main", "line-color", "#d6c39a"); paint("main", "line-opacity", .85); paint("main-edge", "line-color", "#6e6250");
-  paint("big", "line-color", "#d9c28e"); paint("big-edge", "line-color", "#5e5444");
+  paint("main", "line-color", "#d6c496"); paint("main", "line-opacity", .9); paint("main-edge", "line-color", "#4f4837");
+  paint("big", "line-color", "#e0c482"); paint("big-edge", "line-color", "#473b29");
   if (!map.getLayer("ow-coast")) map.addLayer({id: "ow-coast", type: "line", source: "m", "source-layer": "water", paint: {"line-color": "#8fd3d0", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.5, 12, 4, 16, 8], "line-blur": ["interpolate", ["linear"], ["zoom"], 5, 2, 16, 6], "line-opacity": .55}}, before("river"));
   ["towns", "city", "village", "area", "country"].forEach(l => { paint(l, "text-halo-color", "#0e1622"); paint(l, "text-halo-width", 1.3); paint(l, "text-color", "#f1ead8"); });
   try { ["village", "area"].forEach(l => { const L = map.getLayer(l); if (L && !OW_SAVE[l + "|zoom"]) OW_SAVE[l + "|zoom"] = L.minzoom || 0; }); map.setLayerZoomRange("village", 13, 24); map.setLayerZoomRange("area", 15, 24); } catch (e) {}

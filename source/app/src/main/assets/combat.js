@@ -76,7 +76,6 @@ var _battleStartCB = battleStart;
 battleStart = function (fight) {
   _battleStartCB.apply(this, arguments);
   if (!B) return;
-  B.chain = 0;
   B.foes.forEach(function (f, i) {
     var src = fight.foes[i] || {};
     f.role = monRole(f.id); f.elite = src.elite || 0;
@@ -132,7 +131,7 @@ pickTarget = function (list) {
   return _pickTargetCB.apply(this, arguments);
 };
 var _foeActCB = foeAct;
-foeAct = function (f) { if (B) B.chain = 0; return _foeActCB.apply(this, arguments); }; // a foe's turn ends your chain
+foeAct = function (f) { return _foeActCB.apply(this, arguments); };
 var _monsterMoveCB = monsterMove;
 monsterMove = function (u, a, against, isFoe) {
   var kind = a[1];
@@ -162,11 +161,7 @@ hurt = function (src, t, d, o) {
   var st = stOf(t);
   if (st.exposed) d *= 1.3;
   if (src && src.side === "foe" && stOf(src).enraged) d *= 1.25;
-  if (mine && o.weak) {
-    B.chain = (B.chain || 0) + 1;
-    if (B.chain >= 2) { d *= 1 + Math.min(.5, (B.chain - 1) * .1); floatTxt(t, "Chain ×" + B.chain, "#ffd23f"); }
-    if (t.broken > 0) { d *= 1.25; floatTxt(t, "Crush!", "#ff8a3a"); }
-  }
+  if (mine && o.weak && t.broken > 0) { d *= 1.25; floatTxt(t, "Crush!", "#ff8a3a"); } // chains live in life.js
   // element reactions
   var side = t.side === "foe" ? B.foes : B.party, react = null, after = null;
   if (st.soaked && has("thunder")) { react = "Conduct!"; d *= 1.6; delete st.soaked; after = function () { addSt(t, "stun", 1); }; }
@@ -233,7 +228,6 @@ doAction = function (u, x, targets, boost) {
 var _nextRoundCB = nextRound;
 nextRound = function () {
   if (!B || B.over) return _nextRoundCB.apply(this, arguments);
-  B.chain = 0;
   bAlive(B.party).concat(bAlive(B.foes)).forEach(function (u) {
     var st = stOf(u);
     CB_ROUND_ST.forEach(function (s) { if (st[s]) { st[s]--; if (st[s] <= 0) { delete st[s]; if (s === "enraged") u.enragedBy = null; } } });

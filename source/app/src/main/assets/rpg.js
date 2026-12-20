@@ -175,7 +175,7 @@ battleStart = function (fight) {
   B.party.concat(B.bench || []).forEach(function (u) { u.st = {}; });
   $("heroes").replaceChildren(); // redrawn below with each one's top-down character
   if (hasPassive("scholar")) B.foes.forEach(function (f) { var w = f.weak[Math.floor(Math.random() * f.weak.length)]; if (w) f.known[w] = true; });
-  if (hasPassive("encore")) B.party.forEach(function (u) { u.bp = Math.min(5, u.bp + 1); });
+  if (hasPassive("encore")) B.party.forEach(function (u) { u.bp = Math.min(6, u.bp + 1); });
   var stg = $("bstage"), h0 = new Date().getHours(), night = (h0 >= 19 || h0 < 5) && fight.area !== "boss";
   stg.querySelectorAll("canvas.arena").forEach(function (x) { x.remove(); });
   stg.prepend(arenaCanvas(fight.area, fight.foes, fight.token, stg.clientWidth || innerWidth, stg.clientHeight || innerHeight, night));
@@ -272,7 +272,7 @@ nextTurn = function () {
     if (jt.length) { runEffect(u, {name: "Jump", kind: "hit", type: "spear", pow: 2.6, to: "one"}, [jt[Math.floor(Math.random() * jt.length)]]); }
     bdraw(); return setTimeout(nextTurn, 800);
   }
-  if (!u.boosted) u.bp = Math.min(5, u.bp + 1);
+  if (!u.boosted) u.bp = Math.min(6, u.bp + 1);
   u.boosted = false; u.guard = false;
   B.boost = 0;
   if (u.ai) { bdraw(); return setTimeout(function () { allyAct(u); }, 700); }
@@ -457,7 +457,7 @@ function runEffect(u, e, targets, partner) {
   }
   if (e.buff) (e.to === "self" ? [u] : party).forEach(function (t) { Object.keys(e.buff).forEach(function (k) { t.buff[k] = [e.buff[k], 3]; }); fxOn(t, "buff"); });
   if (e.provoke) { u.provoke = e.provoke; floatTxt(u, "Provoke", "#ff5a3a"); }
-  if (e.bp) party.forEach(function (t) { t.bp = Math.min(5, t.bp + e.bp); });
+  if (e.bp) party.forEach(function (t) { t.bp = Math.min(6, t.bp + e.bp); });
   if (e.jump) { blog(u.name + " leaps high into the air!"); return; }
   blog((partner ? u.name + " and " + partner.name + ": " : u.name + ": ") + e.name + "!" + (broke.length ? " · BREAK! " + broke.join(", ") : ""));
 }
@@ -558,7 +558,7 @@ var _cmds = cmds;
 cmds = function () {
   _cmds();
   var u = B && B.now, c = $("cmds");
-  if (!u || u.side !== "hero" || B.menu !== "main" || B.over) return;
+  if (!ctlUnit(u) || B.menu !== "main" || B.over) return;
   var ally = B.party.filter(function (p) { return p.rid && p.hp > 0; })[0];
   var LM = JOB_LIMIT[u.job] || {}, pct = Math.floor(u.lim || 0);
   var lb = btn("", function () { useLimit(); }); lb.append(icoText("star", (u.lim >= 100 ? "Limit ready: " : "Limit: ") + LM.name + (u.lim >= 100 ? "!" : " · " + pct + "%")));

@@ -14,7 +14,7 @@ function zoneLevel(s, zone) {
   var lv = Math.round(b[0] + (b[1] - b[0]) * Math.min(1, lo + lr * span)) + (zone === "wild" ? Math.floor(lr * 5) : 0);
   // v0.32c: monsters keep near your own level, more so close to town; the wilds stay dangerous but not hopeless
   var me = (G.st && G.st.level) || 1, room = zone === "rural" ? 2 : zone === "wild" ? 15 : 6;
-  lv = Math.max(1, Math.min(lv, me + room - (lr < .5 ? 3 : 0)));
+  if (!(zone === "wild" && t >= 5)) lv = Math.max(1, Math.min(lv, me + room - (lr < .5 ? 3 : 0))); // legendary roamers stay Lv 60+
   if (SPECIAL_IDS[s.id]) lv += 8;
   return lv + (s.v === 2 ? 10 : s.v === 1 ? 5 : 0) + (s.s ? 3 : 0);
 }

@@ -2307,3 +2307,12 @@ html body #game .teachrow button{min-height:36px;padding:0 12px!important}
 body .dexcard .gcard.teachcard .grow b{font:700 14px var(--ui-small)!important;letter-spacing:.04em;color:#ffd76a}
 body .dexcard .gcard.teachcard .grow small{color:#d8d0bc!important}
 body .dexcard .gcard.teachcard .grow button{font:600 13px var(--ui-small)!important;min-height:38px;padding:0 14px!important;text-transform:uppercase;letter-spacing:.06em}
+/* v0.34: the command phase, Auto, overcharge */
+html body #battle #cmds .plantag{margin-left:auto;color:#ffd76a;font:600 12px var(--ui-small);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #battle #cmds>button.ctlbtn{grid-column:1/-1;min-height:36px!important;font-size:12px!important;opacity:.9;background:linear-gradient(180deg,#1a2a44,#122036)!important;border-style:dashed!important}
+html body #battle #cmds>button.canover{box-shadow:inset 0 0 0 1px #ff5aff55}
+html body #battle #cmds>button.recsp{border-color:#c9a24a!important}
+html body #battle #cmds>button.recsp small{color:#ffd76a!important}
+/* v0.34: monsters fade in on the map instead of popping up */
+.thing.mon>.body{animation:monIn .9s ease-out both}
+@keyframes monIn{from{opacity:0}to{opacity:1}}

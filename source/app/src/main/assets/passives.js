@@ -54,7 +54,7 @@ battleStart = function (fight) {
   _battleStartP(fight);
   var hero = B && B.party[0]; if (!hero) return;
   hero.pas = {}; ((G.st.stats && G.st.stats.passives) || []).forEach(function (p) { hero.pas[p] = true; });
-  if (hasP(hero, "momentum")) hero.bp = Math.min(5, hero.bp + 1);
+  if (hasP(hero, "momentum")) hero.bp = Math.min(6, hero.bp + 1);
   if (hasP(hero, "nimble")) hero.dex = (hero.dex || 0) + 6;
   if (hasP(hero, "firststrike")) { hero.spd += 25; hero.fsBoost = true; }
   bdraw();

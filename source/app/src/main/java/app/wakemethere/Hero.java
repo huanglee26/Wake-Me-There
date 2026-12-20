@@ -1254,7 +1254,7 @@ final class Hero {
             JSONObject mons = catalog().getJSONObject("monsters");
             JSONArray foes = new JSONArray();
             String zone = a.optString("zone", "open"); if (!zone.matches("rural|open|wild")) zone = "open";
-            int zl = sp.getString("sid").startsWith("L") ? Math.max(1, lvl - 1 + r.nextInt(3)) : zoneLevel(sp.getString("id"), zone, spawnLr(sp.getString("sid")), sp.optInt("v"), sp.optBoolean("s"));
+            int zl = sp.getString("sid").startsWith("L") ? Math.max(1, lvl - 1 + r.nextInt(3)) : zoneLevel(sp.getString("id"), zone, spawnLr(sp.getString("sid")), sp.optInt("v"), sp.optBoolean("s"), lvl);
             JSONObject f0 = variant(foe(mons, sp.getString("id"), zl, r), sp.optInt("v"));
             if (sp.optBoolean("s")) f0.put("shiny", true);
             foes.put(f0);
@@ -1263,7 +1263,7 @@ final class Hero {
             java.util.List<String> pool = pool(ar, region(sp.getDouble("lat"), sp.getDouble("lon")));
             int more = r.nextInt(lvl >= 4 ? 3 : 2);
             for (int i = 0; i < more; i++) { String fid = pick(pool, r); int t0 = tierOf(sp.getString("id")); for (int k = 0; k < 6 && tierOf(fid) > t0; k++) fid = pick(pool, r); // friends are never stronger kinds
-                foes.put(foe(mons, fid, Math.max(1, zoneLevel(fid, zone, r.nextDouble(), 0, false)), r)); }
+                foes.put(foe(mons, fid, Math.max(1, zoneLevel(fid, zone, r.nextDouble(), 0, false, lvl)), r)); }
             return start(c, h, foes, ar, "spawn", sid, r);
         }
         if (how.equals("dungeon")) { // a fight inside a dungeon run: its monsters, its level, and the boss at the end
@@ -1386,7 +1386,7 @@ final class Hero {
             int v = f.optInt("v");
             JSONObject mm = monsAll.getJSONObject(f.getString("id"));
             int c1 = f.optBoolean("boss") ? 200 : (6 + f.getInt("lv") * 2) * (1 + v); // about three times what fights paid before
-            int x1 = (f.optBoolean("boss") ? 300 + f.getInt("lv") * 20 : 8 + f.getInt("lv") * 6) * (v == 2 ? 3 : v == 1 ? 2 : 1) * mm.optInt("xpx", 1);
+            int x1 = (f.optBoolean("boss") ? 300 + f.getInt("lv") * 20 : 5 + f.getInt("lv") * 4) * (v == 2 ? 3 : v == 1 ? 2 : 1) * mm.optInt("xpx", 1); // v0.34: about a third less
             String spc = mm.optString("special");
             if (!spc.isEmpty()) { // special enemies: a lot more of everything, most of all their own kind
                 c1 *= spc.equals("gold") ? 12 : 4; x1 *= spc.equals("xp") ? 10 : 3; f.put("special", spc); special = true;
@@ -1603,6 +1603,27 @@ final class Hero {
                 gp.put("gxp", gp.optDouble("gxp") + (big ? 5 : 1) * (h.optString("job").equals("smith") ? 1.5 : 1));
             }
             int before = level(h.optInt("xp"));
+            { // v0.34: XP is shared: the hero takes 3 parts, every recruit in the team and every card that fought 1 part each
+                int gain = fight.getInt("xp");
+                JSONArray tmX = team(h); java.util.List<JSONObject> cardsX = new java.util.ArrayList<JSONObject>();
+                for (String key : new String[]{h.optString("pet"), h.optString("job").equals("tamer") ? h.optString("pet2") : "", a.optString("called")}) {
+                    if (key.isEmpty()) continue; JSONObject cd = cardOf(h, key); if (cd != null && !cardsX.contains(cd)) cardsX.add(cd);
+                }
+                int parts = 3 + tmX.length() + cardsX.size(), one = gain / parts;
+                if (parts > 3) {
+                    JSONObject rx = h.optJSONObject("rxp");
+                    if (rx == null) { h.put("rxp", rx = new JSONObject()); JSONObject rsX = recruitsState(c, h); for (Iterator<String> i = rsX.keys(); i.hasNext(); ) rx.put(i.next(), h.optInt("xp")); }
+                    for (int i = 0; i < tmX.length(); i++) { String id = tmX.getString(i); rx.put(id, rx.optInt(id, h.optInt("xp")) + one); }
+                    JSONArray cup = new JSONArray();
+                    for (JSONObject cd : cardsX) {
+                        int lv0 = Math.max(1, cd.optInt("lv", 1)), cx = cd.optInt("cxp") + one, lvN = lv0;
+                        while (lvN < 99 && cx >= need(lvN) - need(lvN - 1)) { cx -= need(lvN) - need(lvN - 1); lvN++; }
+                        cd.put("lv", lvN).put("cxp", cx);
+                        if (lvN > lv0) cup.put(new JSONObject().put("id", cd.getString("id")).put("lv", lvN));
+                    }
+                    fight.put("xpAll", gain).put("xp", gain - one * (parts - 3)).put("share", one).put("cardUp", cup);
+                }
+            }
             h.put("xp", h.optInt("xp") + fight.getInt("xp"));
             Wallet.add(c, fight.getInt("coins") + Math.max(0, Math.min(20, a.optInt("stolen"))), fight.optString("how").equals("boss") ? "Boss defeated!" : "Battle won");
             JSONObject drops = fight.getJSONObject("drops");
@@ -1648,7 +1669,7 @@ final class Hero {
                 JSONObject ns = stats(h);
                 h.put("cur", new JSONObject().put("hp", ns.getInt("hp")).put("sp", ns.getInt("sp")).put("at", System.currentTimeMillis()));
             }
-            out.put("won", true).put("coins", fight.getInt("coins") + Math.max(0, Math.min(20, a.optInt("stolen")))).put("xp", fight.getInt("xp")).put("drops", drops)
+            out.put("won", true).put("coins", fight.getInt("coins") + Math.max(0, Math.min(20, a.optInt("stolen")))).put("xp", fight.getInt("xp")).put("share", fight.optInt("share")).put("cardUp", fight.optJSONArray("cardUp") == null ? new JSONArray() : fight.getJSONArray("cardUp")).put("drops", drops)
                     .put("levelUp", level(h.optInt("xp")) > before);
         }
         save(c, h);
@@ -1821,8 +1842,9 @@ final class Hero {
         JSONArray spawns = new JSONArray();
         for (long x = cx - 2; x <= cx + 2; x++) for (long y = cy - 2; y <= cy + 2; y++) { // v0.14: about 1.4 km across
             JSONArray l = cell(x, y, slot);
-            boolean outer = Math.abs(x - cx) == 2 || Math.abs(y - cy) == 2; // the outer ring shows one monster a cell, so the map is not crowded
-            for (int i = 0; i < (outer ? Math.min(1, l.length()) : l.length()); i++) if (!b.has(l.getJSONObject(i).getString("sid"))) spawns.put(l.getJSONObject(i));
+            // v0.34: every cell shows the same monsters wherever you stand (about 7 in 10 of them, so the map is not crowded);
+            // before, the outer ring showed only one, and monsters popped in and out as you crossed cell edges
+            for (int i = 0; i < l.length(); i++) { String sd = l.getJSONObject(i).getString("sid"); if (!b.has(sd) && (sd.hashCode() & 0x7fffffff) % 10 < 7) spawns.put(l.getJSONObject(i)); }
         }
         if (!a.optBoolean("lure")) {
             JSONArray lured = new JSONArray(s.getString("lured", "[]"));
@@ -1990,7 +2012,8 @@ final class Hero {
         if (partyS != null) for (int i = 0; i < partyS.length(); i++) {
             String id = partyS.getString(i);
             if (!rs.has(id)) continue;
-            JSONObject al = recruitStats(rs.getJSONObject(id), lv, bondS == null ? 0 : bondS.optInt(id));
+            JSONObject rxS = h.optJSONObject("rxp"); int rlv = rxS != null && rxS.has(id) ? Math.min(lv, level(rxS.getInt(id))) : lv;
+            JSONObject al = recruitStats(rs.getJSONObject(id), rlv, bondS == null ? 0 : bondS.optInt(id)); al.put("lv", rlv);
             if (rs.getJSONObject(id).has("soul")) { // a soul champion: the power of its weapon
                 for (String k : new String[]{"hp", "sp", "atk", "mag", "def", "mdef"}) al.put(k, (int) Math.round(al.getInt(k) * 1.25));
                 al.put("soul", true).put("welem", rs.getJSONObject(id).optString("welem"));
@@ -2968,10 +2991,14 @@ final class Hero {
         try { JSONObject m = catalog().getJSONObject("monsters").optJSONObject(id); if (m != null && m.has("tier")) return m.getInt("tier"); } catch (Exception e) { }
         for (String t : TIER_LIST) if ((" " + t.substring(2) + " ").contains(" " + id + " ")) return t.charAt(0) - '0'; return 2; }
     /** The level a monster has where it roams: low near towns, high in the wilds. lr (0..1) keeps it the same for everyone who sees it. */
-    static int zoneLevel(String id, String zone, double lr, int v, boolean shiny) {
+    static int zoneLevel(String id, String zone, double lr, int v, boolean shiny) { return zoneLevel(id, zone, lr, v, shiny, 9999); }
+    /** v0.34: the same, kept near your level as the map shows it: +2 near towns, +6 in open land, +15 in the wilds (legends keep theirs). */
+    static int zoneLevel(String id, String zone, double lr, int v, boolean shiny, int me) {
         int t = tierOf(id); int[] b = TIER_BAND[t - 1];
         double lo = zone.equals("rural") ? 0 : zone.equals("wild") ? .5 : .2, span = zone.equals("wild") ? .5 : zone.equals("rural") ? .25 : .35;
         int lv = (int) Math.round(b[0] + (b[1] - b[0]) * Math.min(1, lo + lr * span)) + (zone.equals("wild") ? (int) (lr * 5) : 0);
+        int room = zone.equals("rural") ? 2 : zone.equals("wild") ? 15 : 6;
+        if (!(zone.equals("wild") && t >= 5)) lv = Math.max(1, Math.min(lv, me + room - (lr < .5 ? 3 : 0)));
         if (id.equals("cait") || id.equals("goldmimic") || id.equals("sagewisp")) lv += 8;
         return lv + (v == 2 ? 10 : v == 1 ? 5 : 0) + (shiny ? 3 : 0);
     }

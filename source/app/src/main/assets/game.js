@@ -528,7 +528,7 @@ function nextTurn() {
     }
     bdraw(); return setTimeout(function () { foeAct(u); }, 600);
   }
-  if (!u.boosted) u.bp = Math.min(5, u.bp + 1);
+  if (!u.boosted) u.bp = Math.min(6, u.bp + 1);
   u.boosted = false; u.guard = false;
   B.boost = 0;
   if (u.ai) { bdraw(); return setTimeout(function () { allyAct(u); }, 700); }
@@ -668,12 +668,14 @@ function allyAct(u) {
   bdraw(); setTimeout(nextTurn, 800);
 }
 // ----- the player's turn -----
+/** v0.34: a unit you command: the hero, and recruits you have not set to Auto. */
+function ctlUnit(u) { return !!u && u.side !== "foe" && !u.ai && !u.mon; }
 function heroCmd(kind) {
-  var u = B.now; if (!u || u.side !== "hero") return;
+  var u = B.now; if (!ctlUnit(u)) return;
   if (kind === "attack") { B.pick = {kind: "attack", pow: 1, to: "one"}; B.menu = "target"; }
   else if (kind === "skills") B.menu = "skills";
   else if (kind === "items") B.menu = "items";
-  else if (kind === "defend") { u.guard = true; u.bp = Math.min(5, u.bp + 1); blog(u.name + " defends"); B.menu = null; bdraw(); return setTimeout(nextTurn, 500); }
+  else if (kind === "defend") { u.guard = true; u.bp = Math.min(6, u.bp + 1); blog(u.name + " defends"); B.menu = null; bdraw(); return setTimeout(nextTurn, 500); }
   else if (kind === "summon") B.menu = "summon";
   else if (kind === "run") {
     if (B.fight.how === "boss" && false) return;
@@ -783,7 +785,7 @@ function bdraw() {
     c.append(u.mon ? shinyIt(monsterCanvas(u.mon, u.v), u.shiny) : heroCanvas(u.look, u.job, u.wtype));
     t.append(el("b", "", u.name), bBar("hpbar", u.hp, u.mhp), bBar("spbar", u.sp, u.msp));
     var bp = el("div", "bp");
-    for (var i = 0; i < 5; i++) bp.append(el("i", i < u.bp ? (B.now === u && i >= u.bp - B.boost ? "on use" : "on") : ""));
+    for (var i = 0; i < 6; i++) bp.append(el("i", i < u.bp ? (B.now === u && i >= u.bp - B.boost ? "on use" : "on") : ""));
     t.append(bp, el("small", "", u.hp + "/" + u.mhp));
     c.append(t);
     c.onclick = function () { if (B.menu === "ally") bAct([u]); };
@@ -805,7 +807,7 @@ function bdraw() {
 function dragBoost(b, u, use) {
   b.classList.add("boostable");
   b.addEventListener("pointerdown", function (e) {
-    var y0 = e.clientY, lvl = 0, dragged = false, max = Math.min(3, u.bp);
+    var y0 = e.clientY, lvl = 0, dragged = false, over = b.dataset.over && u.bp >= 6, max = over ? 4 : Math.min(3, u.bp);
     var tag = el("i", "bstag"); b.append(tag);
     try { b.setPointerCapture(e.pointerId); } catch (x) {}
     var move = function (m) {
@@ -813,7 +815,7 @@ function dragBoost(b, u, use) {
       if (dy > 14) dragged = true;
       var n = Math.max(0, Math.min(max, Math.floor((dy - 10) / 34) + (dy > 10 ? 1 : 0)));
       if (n !== lvl) { lvl = n; try { navigator.vibrate && navigator.vibrate(15 + n * 10); } catch (x) {} }
-      tag.textContent = dragged ? (max ? "Boost " + lvl + (lvl === max ? " · max" : "") : "No BP") : "";
+      tag.textContent = dragged ? (max ? (over && lvl === 4 ? "OVERCHARGE · 6 BP" : "Boost " + lvl + (lvl === max ? " · max" : "")) : "No BP") : "";
       b.dataset.boost = lvl; b.classList.toggle("boosting", dragged); b.style.setProperty("--lift", Math.min(14, Math.max(0, dy) / 6) + "px");
     };
     var up = function () {
@@ -821,7 +823,7 @@ function dragBoost(b, u, use) {
       tag.remove(); b.classList.remove("boosting"); b.style.removeProperty("--lift");
       if (!dragged) return; // a plain tap: the button's own click does it, without a boost
       var eat = function (c) { c.stopImmediatePropagation(); c.preventDefault(); }; b.addEventListener("click", eat, {capture: true, once: true}); setTimeout(function () { b.removeEventListener("click", eat, true); }, 400);
-      B.boost = lvl; use();
+      B.boost = over && lvl === 4 ? 6 : lvl; use();
     };
     var cancel = function () { dragged = false; up(); };
     b.addEventListener("pointermove", move); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", cancel);
@@ -831,12 +833,12 @@ function cmds() {
   var c = $("cmds"), u = B.now, sk = gcat().skills, shop = gcat().shop;
   c.dataset.menu = B.menu || "main";
   c.replaceChildren();
-  if (!u || u.side !== "hero" || !B.menu || B.over) return;
+  if (!ctlUnit(u) || !B.menu || B.over) return;
   var add = function (label, fn, cls, off) { var b = btn(typeof label === "string" ? label : "", fn); if (typeof label !== "string") b.append(label); if (cls) b.className = cls; if (off) b.disabled = true; c.append(b); return b; };
   // boosting, as in Octopath Traveler: drag Attack or a skill upward; each step spends one more BP (up to 3)
   var boostRow = function () {
     var r = el("div", "boost");
-    var pips = el("span", "bpips"); for (var i = 0; i < 5; i++) pips.append(el("i", i < u.bp ? "on" : ""));
+    var pips = el("span", "bpips"); for (var i = 0; i < 6; i++) pips.append(el("i", i < u.bp ? "on" : ""));
     r.append(el("b", "", "BP"), pips, el("small", "", u.bp ? "Draw an art upward to pour in Brave Points" : "Guard or bide a turn to gather Brave Points"));
     c.append(r);
   };
@@ -862,7 +864,7 @@ function cmds() {
       // not disabled, so it can still be held to read; a tap says why it cannot be used
       var lab = icoText(skillIco(x), x.name); lab.append(el("small", "spc", x.sp + " SP")); var sb = add(lab, function () { if (cant) return toast(cant); B.boost = 0; bChoose(x); }, cant ? "nosp" : null);
       if (typeof holdTip === "function") holdTip(sb, function () { return x; });
-      if (!cant) dragBoost(sb, u, function () { bChoose(x); });
+      if (!cant) { if (window.canOver && canOver(x)) { sb.dataset.over = "1"; sb.classList.add("canover"); } dragBoost(sb, u, function () { bChoose(x); }); }
     });
     for (var pad = allSk.slice(B.skPage * 4, B.skPage * 4 + 4).length; pad < 4 && pages > 1; pad++) c.append(el("span", "skgap"));
     var pg = el("div", "skpager");
@@ -932,7 +934,7 @@ function gameBack() {
   if (!$("game").hidden) { if (G.creating && G.st && G.st.hero && G.st.hero.job) { G.creating = false; gameDraw(); } else $("game").hidden = true; return true; }
   return false;
 }
-$("bquit").onclick = function () { if (B && !B.over && B.now && B.now.side === "hero") heroCmd("run"); };
+$("bquit").onclick = function () { if (B && !B.over && ctlUnit(B.now)) heroCmd("run"); };
 
 // ---------- spirit journey: your spirit hunts in other parts of the world ----------
 var spiritPicking = false;

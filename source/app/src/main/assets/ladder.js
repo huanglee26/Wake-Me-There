@@ -61,7 +61,7 @@ var _cmdsLadder = cmds;
 cmds = function () {
   _cmdsLadder();
   var u = B && B.now, lb = document.querySelector("#cmds button.limit:not(.duo)");
-  if (!u || !lb || u.side !== "hero") return;
+  if (!u || !lb || !ctlUnit(u)) return;
   var rk = heroRank();
   if (rk === 0) { lb.disabled = true; lb.classList.remove("ready"); var t = lb.querySelector(".icot"); if (t) t.lastChild.textContent = "Limit sealed: become a full " + (gcat().jobs[u.job] || {}).name; }
   else if (rk >= 3) { var t2 = lb.querySelector(".icot"), nm = limitOf(u.job).name; if (t2 && t2.lastChild.textContent.indexOf("✦") < 0) t2.lastChild.textContent = t2.lastChild.textContent.replace(nm, nm + " ✦"); }

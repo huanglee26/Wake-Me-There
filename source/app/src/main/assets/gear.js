@@ -130,7 +130,7 @@ battleStart = function (fight) {
   var hero = B.party[0], pots = (G.st.stats && G.st.stats.pots) || [];
   hero.pots = pots;
   pots.forEach(function (e) {
-    if (e.k === "bp") hero.bp = Math.min(5, hero.bp + e.v);
+    if (e.k === "bp") hero.bp = Math.min(6, hero.bp + e.v);
     if (e.k === "regen") hero.regen = (hero.regen || 0) + e.v;
   });
   // soul champions carry their weapon's element

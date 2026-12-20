@@ -55,7 +55,7 @@ function dqStatus() {
     c.append(el("b", "", u.name));
     var hp = el("div", "dqrow"); hp.append(el("span", "", "HP"), el("em", "", u.hp + "/" + u.mhp)); c.append(hp, bBar("dqbar hp", u.hp, u.mhp));
     if (u.msp) { var mp = el("div", "dqrow"); mp.append(el("span", "", "MP"), el("em", "", u.sp + "/" + u.msp)); c.append(mp, bBar("dqbar mp", u.sp, u.msp)); }
-    if (B.now === u && u.side !== "foe" && u.bp != null) { var bp = el("div", "dqbp"); for (var k = 0; k < 5; k++) bp.append(el("i", k < u.bp ? "on" : "")); c.append(bp); }
+    if (B.now === u && u.side !== "foe" && u.bp != null) { var bp = el("div", "dqbp"); for (var k = 0; k < 6; k++) bp.append(el("i", k < u.bp ? "on" : "")); c.append(bp); }
     c.onclick = function () { if (B.menu === "ally") bAct([u]); };
     box.append(c);
   });
@@ -258,7 +258,7 @@ var _limCmds = cmds;
 cmds = function () {
   _limCmds();
   var c = $("cmds"), u = B && B.now;
-  if (!u || u.side !== "hero" || B.over) return;
+  if (!ctlUnit(u) || B.over) return;
   if (B.menu === "main") [].forEach.call(c.querySelectorAll(":scope > button.limit"), function (b) { b.remove(); });
   if (B.menu === "skills") limitButton(c, u);
   if (B.menu !== "limit") return;

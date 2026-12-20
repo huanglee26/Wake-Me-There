@@ -74,6 +74,7 @@ public class MainActivity extends Activity implements LocationListener {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        wantScene = sceneFor(getIntent());
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         tiles = new Tiles(this);
         places = new PlaceSearch(getApplicationContext());
@@ -141,6 +142,8 @@ public class MainActivity extends Activity implements LocationListener {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        String sc = sceneFor(i);
+        if (sc != null) { if (ready) js("window.shotScene&&shotScene('" + sc + "')"); else wantScene = sc; }
         String tab = tabFor(i);
         if (tab != null) {
             if (ready) js("App.openFriends&&App.openFriends('" + tab + "')");
@@ -227,6 +230,8 @@ public class MainActivity extends Activity implements LocationListener {
                 push.run();
                 if (wantTab != null) js("App.openFriends&&App.openFriends('" + wantTab + "')");
                 wantTab = null;
+                if (wantScene != null) js("window.shotScene&&shotScene('" + wantScene + "')");
+                wantScene = null;
             } });
         }
 
@@ -476,6 +481,15 @@ public class MainActivity extends Activity implements LocationListener {
 
     private void ui(Runnable r) { main.post(r); }
 
+    /** For the automatic screenshot check on GitHub: a few fixed scenes, and only on an Android emulator. */
+    private String wantScene;
+    private static String sceneFor(Intent i) {
+        if (i == null) return null;
+        String sc = i.getStringExtra("scene");
+        if (sc == null || !sc.matches("(adventure:\\d{1,2}|battle|battle2)")) return null;
+        boolean emu = Build.FINGERPRINT.startsWith("generic") || Build.FINGERPRINT.contains("emulator") || "ranchu".equals(Build.HARDWARE) || Build.PRODUCT.contains("sdk");
+        return emu ? sc : null;
+    }
     private void js(String code) { web.evaluateJavascript(code, null); }
 
     // ---------- permissions and starting ----------

@@ -1,0 +1,56 @@
+name: Emulator screenshots
+# After each successful build: installs the test app on an Android emulator, puts it at a fixed place,
+# opens a few scenes (the adventure map at several zooms, a battle) and saves screenshots to the "shots" branch.
+on:
+  workflow_run:
+    workflows: ["Build APK"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "Build run to test (empty: the latest successful one)", required: false }
+permissions:
+  contents: write
+  actions: read
+concurrency: { group: screens, cancel-in-progress: true }
+jobs:
+  shots:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: .github }
+      - name: Which build
+        id: run
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          R="${{ github.event.workflow_run.id }}"
+          [ -z "$R" ] && R="${{ github.event.inputs.run_id }}"
+          [ -z "$R" ] && R=$(gh api "repos/${{ github.repository }}/actions/workflows/build.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')
+          echo "id=$R" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: { name: WakeMeTest, path: apk, run-id: "${{ steps.run.outputs.id }}", github-token: "${{ github.token }}" }
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Run the scenes
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/screens.sh
+      - name: Save the screenshots to the shots branch
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          cd shots
+          git init -q -b shots
+          git config user.name "huanglee26"; git config user.email "huanglee26@users.noreply.github.com"
+          echo "Build run ${{ steps.run.outputs.id }} · $(date -u)" > README.md
+          git add -A && git commit -q -m "Screenshots of build ${{ steps.run.outputs.id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots

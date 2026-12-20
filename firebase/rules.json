@@ -9,7 +9,7 @@
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
         },
         "level": {
-          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200"
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999"
         },
         "icon": {
           ".validate": "newData.isString() && newData.val().length <= 20"

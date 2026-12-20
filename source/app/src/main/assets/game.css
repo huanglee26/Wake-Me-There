@@ -1115,3 +1115,24 @@ body .foe.boss .em .gsh{height:20px}
 body .foe.dead .em .gsh,body .foe.sealed .em .gsh,body .foe.sealing .em .gsh{opacity:0;transition:opacity .4s}
 /* flyers: keep the gentle hover */
 body .foe.air .em{animation:bob 2.4s ease-in-out infinite}
+/* the class ladder */
+body #game .gcard.ladder{text-align:center}
+body #game .gcard.ladder>b{font-family:KMini,monospace;font-size:16px}
+.ladder .rankline{display:block;color:#8a5a00;font-weight:700}
+.ladder .ranks{display:flex;justify-content:space-between;gap:3px;margin:10px 0 6px}
+.ladder .ranks i{flex:1;font-style:normal;font-size:10px;font-family:KMini,monospace;padding:6px 2px;background:#e6d6b4;color:#8a7458;border:2px solid #b98a4e;position:relative}
+.ladder .ranks i.done{background:#c9e8b0;color:#1d5a20;border-color:#5a9a3a}
+.ladder .ranks i.now{background:#ffd23f;color:#3a2410;border-color:#8a5a00;transform:scale(1.08);box-shadow:0 2px 6px #0004}
+.ladder .limline{font-family:KMini,monospace;font-size:12px;color:#6b1f55;margin:6px 0}
+.ladder .godline{color:#8a5a00;font-style:italic}
+/* the cut-in for Legendary Limits and the god form */
+.cutin{position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:center;pointer-events:none;animation:fadein .2s}
+.cutin.out{opacity:0;transition:opacity .3s}
+.cutband{width:100%;height:120px;background:linear-gradient(90deg,#1a0a2a,#7a2ab0 40%,#ffd23f 50%,#7a2ab0 60%,#1a0a2a);display:flex;align-items:center;gap:16px;padding:0 20px;box-sizing:border-box;transform:skewY(-6deg);animation:cutslide .5s cubic-bezier(.2,.9,.3,1.2)}
+.cutband .cutwho{width:96px;height:120px;image-rendering:pixelated;transform:skewY(6deg) scale(1.2);filter:drop-shadow(0 0 10px #fff)}
+.cutband b{font-family:KMini,monospace;font-size:24px;color:#fff6c8;transform:skewY(6deg);text-shadow:0 3px 0 #3a1240,0 0 16px #ffd23f}
+@keyframes cutslide{from{transform:skewY(-6deg) translateX(-110%)}}
+body #cmds button.limit.godform{grid-column:1/-1;border-image-source:url(art/ui/goldbtn.png);color:#4a2f0a;animation:glowb 1s ease-in-out infinite}
+.godglow canvas{filter:drop-shadow(0 0 8px #ffd23f) drop-shadow(0 0 16px #fff6b0) !important}
+.godreveal .godart{display:block;margin:10px auto;filter:drop-shadow(0 0 14px #ffd23f)}
+.godreveal .gcard{text-align:center}

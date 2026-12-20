@@ -135,7 +135,7 @@ function gameDraw() {
   var h = st.hero, s = st.stats;
   var head = el("div", "ghead"), t = el("span");
   head.append(heroCanvas(h.look, h.job, s.wtype));
-  t.append(el("b", "", (h.name || "Hero") + " · Lv " + st.level + " " + (s.clsName || gcat().jobs[h.job].name)));
+  t.append(el("b", "", (h.name || "Hero") + " · Lv " + st.level + " " + (s.rankName || s.clsName || gcat().jobs[h.job].name)));
   var xb = el("div", "xpbar"), xi = el("i"); xi.style.width = Math.min(100, Math.round((h.xp - st.xpFrom) / Math.max(1, st.xpNext - st.xpFrom) * 100)) + "%"; xb.append(xi);
   t.append(xb, el("small", "", "HP " + s.hp + " · SP " + s.sp + " · " + st.coins + " coins"));
   head.append(t); b.append(head);

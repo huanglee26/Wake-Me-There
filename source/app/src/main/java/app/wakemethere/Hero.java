@@ -631,7 +631,7 @@ final class Hero {
 
     static String week() { Calendar k = Calendar.getInstance(); k.setFirstDayOfWeek(Calendar.MONDAY); k.setMinimalDaysInFirstWeek(4); return k.get(Calendar.YEAR) + "w" + k.get(Calendar.WEEK_OF_YEAR); }
 
-    static int level(int xp) { int l = 1; while (l < 50 && xp >= need(l)) l++; return l; }
+    static int level(int xp) { int l = 1; while (l < 9999 && xp >= need(l)) l++; return l; } // no top level any more (v0.27)
 
     /** XP to reach the next level from level l. */
     static int need(int l) { return (int) Math.round(40 * Math.pow(l, 1.6)); }
@@ -655,6 +655,7 @@ final class Hero {
                 for (String k : JOB_OWN) h.remove(k);
                 h.put("xp", 0);
                 if (back != null) for (String k : JOB_OWN) if (back.has(k)) h.put(k, back.get(k));
+                if (back == null) h.put("rank", 0); // a class never played starts as an Amateur
                 JSONObject ns = null; try { h.put("job", job); ns = stats(h); } catch (JSONException e) {}
                 if (ns != null) h.put("cur", new JSONObject().put("hp", ns.getInt("hp")).put("sp", ns.getInt("sp")).put("at", System.currentTimeMillis()));
             }
@@ -662,7 +663,7 @@ final class Hero {
             if (fresh) {
                 h.put("xp", 0).put("owned", new JSONArray().put("w_bsword").put("w_wspear").put("w_rdagger").put("w_ostaff").put("a_cloth"))
                         .put("items", new JSONObject()).put("spells", new JSONArray())
-                        .put("armor", "a_cloth").put("kills", new JSONObject());
+                        .put("armor", "a_cloth").put("kills", new JSONObject()).put("rank", 0);
             }
             h.put("weapon", starter(job));
             if (!has(h.getJSONArray("owned"), starter(job))) h.getJSONArray("owned").put(starter(job)); // a new class brings its own first weapon
@@ -799,16 +800,19 @@ final class Hero {
             if (h.optJSONArray("tree") == null || h.getJSONArray("tree").length() == 0) return err("Nothing to reset");
             if (!Wallet.spend(c, 100, "Skill tree reset")) return err("A reset costs 100 coins");
             h.remove("tree"); save(c, h);
+        } else if (action.equals("rankup")) { // Amateur to full class, a Legendary trial roll, or the god's trial
+            return rankUp(c, h);
         } else if (action.equals("ascend")) { // the hero's class evolves
             JSONObject q = ascension(c, h);
             if (h.has("cls")) return err("You have ascended already");
+            if (rankOf(c, h) < 1) return err("Become a full " + catalog().getJSONObject("jobs").getJSONObject(h.getString("job")).getString("name") + " first");
             if (!q.optBoolean("done")) return err("Finish the ascension quest first");
             JSONArray cs = catalog().getJSONObject("classes").getJSONArray(h.getString("job"));
             String pick = a.optString("cls"); boolean ok = false;
             for (int i = 0; i < cs.length(); i++) ok |= cs.getJSONObject(i).getString("id").equals(pick);
             if (!ok) return err("Pick a class");
             take(h, "m_heart", 1); take(h, "m_crystal", 2);
-            h.put("cls", pick); save(c, h);
+            h.put("cls", pick).put("rank", 2); save(c, h);
         } else if (action.equals("evolve")) { // a spell grows into its stronger form
             String id = a.optString("skill");
             JSONObject m = h.optJSONObject("mastery");
@@ -1526,6 +1530,7 @@ final class Hero {
             }
             checkTitles(c, h);
             if (fight.optString("how").equals("boss")) h.put("bossWins", h.optInt("bossWins") + 1);
+            { JSONArray lf = fight.getJSONArray("foes"); for (int i = 0; i < lf.length(); i++) if (TIER5.contains(lf.getJSONObject(i).optString("id"))) { h.put("legendWins", h.optInt("legendWins") + 1); break; } }
             if (fight.optString("how").equals("dungeon")) {
                 JSONArray ff = fight.getJSONArray("foes");
                 for (int i = 0; i < ff.length(); i++) if (ff.getJSONObject(i).optBoolean("dboss")) { JSONObject run = dungeonRun(c); if (run != null) { run.put("boss", true); p(c).edit().putString("dun", run.toString()).commit(); } }
@@ -1832,7 +1837,7 @@ final class Hero {
         JSONObject sp = spiritNow(c);
         if (sp != null) out.put("spirit", sp);
         out.put("journeys", h.getJSONObject("items").optInt("i_spirit"));
-        out.put("ascension", ascension(c, h)).put("daily", !day().equals(h.optString("dailyDay")));
+        out.put("rankQuest", rankQuest(c, h)).put("ascension", ascension(c, h)).put("daily", !day().equals(h.optString("dailyDay")));
         JSONObject ro = roamNow(c);
         if (ro != null) out.put("roam", ro);
         out.put("cur", cur(h));
@@ -1869,10 +1874,11 @@ final class Hero {
     static JSONObject stats(JSONObject h) throws JSONException {
         JSONObject job = catalog().getJSONObject("jobs").getJSONObject(h.getString("job")), shop = catalog().getJSONObject("shop");
         int lv = level(h.optInt("xp"));
-        double k = 1 + .12 * (lv - 1);
+        double eff = lv <= 100 ? lv : 100 + (lv - 100) * .5; // past 100, smaller gains each level
+        double k = 1 + .12 * (eff - 1);
         JSONObject w = shop.optJSONObject(h.optString("weapon")), ar = shop.optJSONObject(h.optString("armor"));
         JSONObject s = new JSONObject().put("lv", lv)
-                .put("hp", (int) (job.getInt("hp") * (1 + .15 * (lv - 1)))).put("sp", (int) (job.getInt("sp") * (1 + .08 * (lv - 1))))
+                .put("hp", (int) (job.getInt("hp") * (1 + .15 * (eff - 1)))).put("sp", (int) (job.getInt("sp") * (1 + .08 * (eff - 1))))
                 .put("atk", (int) (job.getInt("atk") * k) + gearStat(h, "weapon", w, "atk")).put("mag", (int) (job.getInt("mag") * k) + gearStat(h, "weapon", w, "mag"))
                 .put("def", (int) (job.getInt("def") * k) + gearStat(h, "armor", ar, "def")).put("mdef", (int) (job.getInt("mdef") * k) + gearStat(h, "armor", ar, "mdef"))
                 .put("offhand", offhand(h)).put("spd", job.getInt("spd") + lv / 3).put("dex", dexOf(h.getString("job")) + lv / 2).put("wtype", w == null ? "fist" : w.getString("type")).put("welem", w == null ? "" : w.optString("elem"))
@@ -1905,6 +1911,9 @@ final class Hero {
         JSONArray pa = potActive(h); // open potentials of equipped gear
         for (int i = 0; i < pa.length(); i++) { JSONObject e = pa.getJSONObject(i); if (e.getString("k").equals("stat")) { String q = e.getString("s"); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + e.getDouble("v")); } }
         s.put("pots", pa);
+        { int rk = h.optInt("rank", h.optBoolean("god") ? 4 : h.optBoolean("legend") ? 3 : cl != null ? 2 : lv >= BASE_LEVEL ? 1 : 0); double rm = rk == 0 ? -.1 : rk == 3 ? .15 : rk >= 4 ? .3 : 0;
+          if (rm != 0) for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef"}) plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + rm);
+          s.put("rank", rk).put("rankName", rankName(h, rk, cl)); }
         for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"}) if (plus.containsKey(q)) s.put(q, (int) Math.round(s.getInt(q) * (1 + plus.get(q))));
         // accessories: flat bonuses after everything else
         for (String slot : new String[]{"acc", "acc2"}) {
@@ -2595,7 +2604,7 @@ final class Hero {
     }
 
     /** What each hero class keeps for itself: its level, skill tree, ascended class and mastery. */
-    static final String[] JOB_OWN = {"xp", "tree", "cls", "ascBase", "mastery", "evolved"};
+    static final String[] JOB_OWN = {"xp", "tree", "cls", "ascBase", "mastery", "evolved", "rank", "rankBase", "legTries", "legDay", "legend", "god"};
     /** Each class's dexterity at level 1: more of it, more often you dodge. */
     static int dexOf(String job) {
         switch (job) {
@@ -2632,7 +2641,7 @@ final class Hero {
         return null;
     }
 
-    static final int EVOLVE_USES = 20, ALLY_ASC = 30, ASC_LEVEL = 10, ASC_WINS = 15;
+    static final int EVOLVE_USES = 20, ALLY_ASC = 30, ASC_LEVEL = 30, ASC_WINS = 15, BASE_LEVEL = 10, LEG_LEVEL = 60, PINNACLE_LEVEL = 100;
 
     private static void take(JSONObject h, String id, int n) throws JSONException {
         JSONObject items = h.getJSONObject("items");
@@ -2643,18 +2652,24 @@ final class Hero {
     static JSONObject ascension(Context c, JSONObject h) throws JSONException {
         int lv = level(h.optInt("xp"));
         JSONObject q = new JSONObject().put("level", ASC_LEVEL).put("open", lv >= ASC_LEVEL).put("ascended", h.has("cls"));
-        if (lv < ASC_LEVEL || h.has("cls")) return q;
+        if (lv < ASC_LEVEL || h.has("cls") || h.optInt("rank", 1) < 1) return q;
         JSONObject base = h.optJSONObject("ascBase");
         if (base == null) { base = new JSONObject().put("wins", h.optInt("wins")).put("boss", h.optInt("bossWins")); h.put("ascBase", base); save(c, h); }
         JSONObject items = h.getJSONObject("items");
         int wins = Math.min(ASC_WINS, h.optInt("wins") - base.optInt("wins")), boss = Math.min(1, h.optInt("bossWins") - base.optInt("boss"));
         int heart = Math.min(1, items.optInt("m_heart")), crystal = Math.min(2, items.optInt("m_crystal"));
+        if (!base.has("stepsAt")) { base.put("stepsAt", measure(c, h, "steps")).put("tripsAt", measure(c, h, "trips")).put("shrinesAt", measure(c, h, "shrines")); save(c, h); }
+        long st0 = Math.min(50000, measure(c, h, "steps") - base.optLong("stepsAt")), tr0 = Math.min(10, measure(c, h, "trips") - base.optLong("tripsAt")), sh0 = Math.min(3, measure(c, h, "shrines") - base.optLong("shrinesAt"));
+        boolean irl = st0 >= 50000 && tr0 >= 10 && sh0 >= 3;
         q.put("steps", new JSONArray()
+                .put(new JSONObject().put("t", "Walk 50,000 steps").put("n", st0).put("need", 50000))
+                .put(new JSONObject().put("t", "Arrive on 10 trips with the alarm").put("n", tr0).put("need", 10))
+                .put(new JSONObject().put("t", "Pray at 3 shrines").put("n", sh0).put("need", 3))
                 .put(new JSONObject().put("t", "Win " + ASC_WINS + " battles").put("n", wins).put("need", ASC_WINS))
                 .put(new JSONObject().put("t", "Defeat a boss").put("n", boss).put("need", 1))
                 .put(new JSONObject().put("t", "Bring a Monster Heart").put("n", heart).put("need", 1))
                 .put(new JSONObject().put("t", "Bring 2 Mana Crystals").put("n", crystal).put("need", 2)));
-        return q.put("done", wins >= ASC_WINS && boss >= 1 && heart >= 1 && crystal >= 2);
+        return q.put("done", irl && wins >= ASC_WINS && boss >= 1 && heart >= 1 && crystal >= 2);
     }
 
     /** Once a day: coins (more for each day in a row, up to a week), a Potion, an Ether and 2 Spirit Elixirs. */
@@ -2705,6 +2720,87 @@ final class Hero {
             Location.distanceBetween(here.getLatitude(), here.getLongitude(), o.getDouble("lat"), o.getDouble("lon"), d);
             return d[0] <= ROAM_M + Math.min(here.getAccuracy(), 50) ? o : null;
         } catch (JSONException e) { return null; }
+    }
+
+    // ---------- v0.27: the class ladder: Amateur, class, Advanced (the ascension), Legendary, and a hidden god ----------
+    static final java.util.Set<String> TIER5 = new java.util.HashSet<String>(java.util.Arrays.asList("bakunawa", "kraken", "garuda", "koschei", "anansi", "nian", "bulgasari", "fenrir", "jormungandr"));
+    static final String[][] AMATEUR = {{"warrior", "Squire"}, {"mage", "Apprentice"}, {"thief", "Pickpocket"}, {"cleric", "Acolyte"}, {"archer", "Hunter"}, {"vampire", "Fledgling"},
+            {"tamer", "Herder"}, {"merchant", "Peddler"}, {"apothecary", "Herbalist"}, {"gunner", "Rookie"}, {"business", "Intern"}, {"smith", "Amateur Blacksmith"}};
+    static final String[][] LEGEND = {{"paladin", "Holy Crusader"}, {"dragoon", "Dragon Lord"}, {"archmage", "Arcane Sovereign"}, {"sage", "Grand Sage"}, {"ninja", "Shadow Master"}, {"sniper", "Phantom Marksman"},
+            {"saint", "Divine Oracle"}, {"monk", "Iron Fist Master"}, {"rangerlord", "Star Hunter"}, {"windwalker", "Storm Archer"}, {"nosferatu", "Elder Vampire"}, {"bloodlord", "Crimson Monarch"},
+            {"beastlord", "Wild Sovereign"}, {"dragontamer", "Dragon Emperor"}, {"tycoon", "Merchant Prince"}, {"guildmaster", "Trade Emperor"}, {"alchemist", "Philosopher"}, {"plague", "Plague Lord"},
+            {"deadeye", "Legend Gunslinger"}, {"artillery", "Siege Master"}, {"ceo", "Conglomerate Titan"}, {"mogul", "Market Baron"}, {"legendsmith", "Legendary Blacksmith"}, {"runesmith", "Rune Lord"}};
+    static String pairOf(String[][] t, String k, String dflt) { for (String[] p : t) if (p[0].equals(k)) return p[1]; return dflt; }
+    /** The hero's rank in this class: 0 Amateur, 1 class, 2 Advanced, 3 Legendary, 4 god-touched. Older heroes are placed by level. */
+    static int rankOf(Context c, JSONObject h) throws JSONException {
+        if (h.has("rank")) return h.getInt("rank");
+        int r = h.optBoolean("god") ? 4 : h.optBoolean("legend") ? 3 : h.has("cls") ? 2 : level(h.optInt("xp")) >= BASE_LEVEL ? 1 : 0;
+        h.put("rank", r); save(c, h);
+        return r;
+    }
+    static String rankName(JSONObject h, int rk, JSONObject cl) throws JSONException {
+        String job = h.getString("job"), jn = catalog().getJSONObject("jobs").getJSONObject(job).getString("name");
+        if (rk == 0) return pairOf(AMATEUR, job, "Novice " + jn);
+        if (rk == 1 || cl == null) return job.equals("smith") ? "Blacksmith" : jn;
+        String adv = job.equals("smith") && cl.getString("id").equals("legendsmith") ? "Epic Blacksmith" : cl.getString("name");
+        if (rk == 2) return adv;
+        String leg = pairOf(LEGEND, cl.getString("id"), "Legendary " + adv);
+        return rk >= 4 ? "Godtouched " + leg : leg;
+    }
+    private static JSONObject step(String t, long n, long need) throws JSONException { return new JSONObject().put("t", t).put("n", Math.max(0, Math.min(need, n))).put("need", need); }
+    /** The quest to the next rank: real-life steps that get tougher each time. The god's quest stays hidden. */
+    static JSONObject rankQuest(Context c, JSONObject h) throws JSONException {
+        int rk = rankOf(c, h), lv = level(h.optInt("xp"));
+        JSONObject q = new JSONObject().put("rank", rk);
+        if (rk == 1) return q.put("next", "ascension"); // the Advanced step is the ascension quest, on its own card
+        int need = rk == 0 ? BASE_LEVEL : rk == 2 ? LEG_LEVEL : PINNACLE_LEVEL;
+        if (rk >= 4) return q.put("next", "none");
+        q.put("level", need).put("open", lv >= need);
+        if (lv < need) return q.put("hidden", rk == 3);
+        JSONObject base = h.optJSONObject("rankBase");
+        if (base == null || base.optInt("r", -1) != rk) {
+            base = new JSONObject().put("r", rk);
+            for (String k : new String[]{"steps", "trips", "wins", "bosses", "shrines", "dungeons"}) base.put(k, measure(c, h, k));
+            base.put("legends", h.optInt("legendWins"));
+            h.put("rankBase", base); save(c, h);
+        }
+        JSONArray st = new JSONArray(); boolean done;
+        long steps = measure(c, h, "steps") - base.optLong("steps");
+        if (rk == 0) {
+            long w = measure(c, h, "wins") - base.optLong("wins");
+            st.put(step("Walk 5,000 steps", steps, 5000)).put(step("Win 5 battles", w, 5));
+            done = steps >= 5000 && w >= 5;
+        } else if (rk == 2) {
+            long sh = measure(c, h, "shrines") - base.optLong("shrines"), bo = measure(c, h, "bosses") - base.optLong("bosses"), streak = h.optInt("streak");
+            st.put(step("Walk 400,000 steps", steps, 400000)).put(step("Pray at 20 shrines", sh, 20)).put(step("Defeat 5 bosses", bo, 5)).put(step("Claim your daily reward 30 days in a row", streak, 30));
+            done = steps >= 400000 && sh >= 20 && bo >= 5 && streak >= 30;
+            int tries = h.optInt("legTries");
+            q.put("chance", Math.min(100, 15 + 10 * tries)).put("triedToday", day().equals(h.optString("legDay")));
+        } else { // rk == 3: the god's quest, shown only as riddles
+            boolean godW = false; JSONArray own = h.optJSONArray("owned");
+            if (own != null) for (int i = 0; i < own.length(); i++) godW |= own.optString(i).startsWith("g_");
+            long lg = h.optInt("legendWins") - base.optLong("legends");
+            st.put(step("Carry a weapon of the gods", godW ? 1 : 0, 1)).put(step("Walk 1,000,000 steps", steps, 1000000)).put(step("Fell three of the oldest legends", lg, 3));
+            done = godW && steps >= 1000000 && lg >= 3;
+        }
+        return q.put("steps", st).put("done", done);
+    }
+    private static JSONObject rankUp(Context c, JSONObject h) throws JSONException {
+        int rk = rankOf(c, h); JSONObject q = rankQuest(c, h);
+        if (!q.optBoolean("done")) return err("The quest is not finished yet");
+        if (rk == 0) { h.put("rank", 1); h.remove("rankBase"); save(c, h); return me(c).put("ranked", 1); }
+        if (rk == 2) { // a chance that grows with every try, once a day
+            if (day().equals(h.optString("legDay"))) return err("The legend waits until tomorrow");
+            int tries = h.optInt("legTries"), chance = Math.min(100, 15 + 10 * tries);
+            boolean won = new SecureRandom().nextInt(100) < chance;
+            h.put("legDay", day());
+            if (won) { h.put("rank", 3).put("legend", true); h.remove("rankBase"); h.remove("legTries"); }
+            else h.put("legTries", tries + 1);
+            save(c, h);
+            return me(c).put("legendTry", new JSONObject().put("won", won).put("chance", chance).put("next", Math.min(100, chance + 10)));
+        }
+        if (rk == 3) { h.put("rank", 4).put("god", true); h.remove("rankBase"); save(c, h); return me(c).put("ranked", 4); }
+        return err("Nothing to do");
     }
 
     /** The class this hero ascended to, or null. */

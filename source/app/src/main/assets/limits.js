@@ -1,4 +1,4 @@
-/* v0.26: Limits evolve. Each class's ultimate has three forms; using it unlocks the next (8 uses, then 25). */
+/* v0.26: Limit names (the class's first form). v0.27: forms now follow the class ladder (see ladder.js). */
 
 var LIMIT_EVO = {
   warrior: [{name: "Blade Tempest", pow: 1.1, hits: 7}, {name: "Thousand Blade Storm", pow: 1.3, hits: 9, buff: {atk: 1.3}}],
@@ -32,8 +32,6 @@ useLimit = function () {
   var before = limitTier(u.job), x = limitOf(u.job) || JOB_LIMIT[u.job];
   blog(u.name + " unleashes " + x.name + "!");
   runEffect(u, x);
-  try { localStorage.setItem("wmt.limit." + u.job, limitUses(u.job) + 1); } catch (e) {}
-  if (limitTier(u.job) > before) setTimeout(function () { toast("Your Limit evolved into " + limitOf(u.job).name + "!"); }, 1200);
   bdraw(); setTimeout(nextTurn, 1100);
 };
 // the Limit button shows the evolved name and its form
@@ -42,7 +40,7 @@ cmds = function () {
   _cmdsLim();
   var u = B && B.now, lb = document.querySelector("#cmds button.limit:not(.duo)");
   if (!u || !lb || !JOB_LIMIT[u.job]) return;
-  var x = limitOf(u.job), roman = ["", " II", " III"][x.tier];
+  var x = limitOf(u.job), roman = "";
   var t = lb.querySelector(".icot"); if (!t) return;
   t.lastChild.textContent = (u.lim >= 100 ? "Limit ready: " : "Limit: ") + x.name + roman + (u.lim >= 100 ? "!" : " · " + Math.floor(u.lim || 0) + "%");
 };

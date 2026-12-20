@@ -2247,3 +2247,50 @@ body .dexcard .gcard button.deckbtn{background:linear-gradient(180deg,#26406a,#1
 /* v0.32b: a knocked-out summon fades back into its card instead of tipping over */
 #heroes .hs.mon.ko{transform:none!important;opacity:0;transition:opacity .6s;pointer-events:none}
 #heroes .hs.mon.ko canvas{animation:none!important}
+/* ===================== v0.32c: the last of the old pixel ribbons and red/wood buttons, in the navy and gold theme ===================== */
+/* battle result (victory, fainted, escaped) */
+html body #bresult>div{border-image:none!important;background:radial-gradient(ellipse at 50% 0%,#22375a 0%,transparent 60%),linear-gradient(180deg,var(--th-navy),var(--th-navy2))!important;
+  border:2px solid var(--th-gold)!important;border-radius:8px!important;box-shadow:inset 0 0 0 3px var(--th-navy2),inset 0 0 0 4px #c9a24a66,0 0 0 1px #000,0 14px 40px rgba(0,0,0,.6)!important;
+  color:#e8e2d2!important;text-align:center;padding:18px 18px 16px!important}
+html body #bresult>div p,html body #bresult>div li,html body #bresult>div div{color:#e8e2d2}
+html body #bresult>div small,html body #bresult>div .sub{color:#b9b2a0!important}
+html body #bresult h3,html body #game .gcard h3,html body .dexcard h3{border-image:none!important;border:0!important;background:none!important;box-shadow:none!important;filter:none!important;
+  display:block!important;width:auto!important;min-height:0!important;padding:2px 6px 12px!important;margin:0 auto 12px!important;position:relative;text-align:center!important;
+  font:700 22px/1.25 var(--ui-head)!important;letter-spacing:.06em!important;text-transform:none!important;color:var(--th-gold2)!important;text-shadow:0 1px 0 #000,0 0 10px #f5c04a44!important}
+html body #bresult h3::before,html body #game .gcard h3::before{content:"";position:absolute;left:12%;right:12%;bottom:3px;height:1px;background:linear-gradient(90deg,transparent,#f5d36a,transparent)}
+html body #bresult h3::after,html body #game .gcard h3::after{content:"";position:absolute;left:40%;right:40%;bottom:0;height:3px;background:#f5d36a}
+/* primary buttons everywhere: gold, centred */
+html body .gbig,html body #bresult .gbig,html body #gpopin .gbig,html body #game .gbig{border-image:none!important;background:linear-gradient(180deg,#f0c968,#c9952e)!important;border:1px solid #8a5a14!important;
+  border-radius:8px!important;color:#3a2410!important;text-shadow:0 1px 0 #ffe9a866!important;font:700 15px var(--ui-small)!important;letter-spacing:.08em;text-transform:uppercase;
+  display:flex!important;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:0 18px!important;box-shadow:0 2px 0 #6a4410,0 4px 10px #0005!important}
+html body .gbig:active,html body .gbig.pressed{transform:translateY(1px);box-shadow:0 1px 0 #6a4410!important}
+html body .gbig[disabled]{background:#2a3446!important;border-color:#4a5a72!important;color:#9aa6b8!important;text-shadow:none!important;box-shadow:none!important}
+/* secondary buttons in the game panel: navy with a gold edge instead of wood */
+html body #game .plain,html body #game .seg button,html body #game .grow button,html body #game .gcard button:not(.gbig):not(.tile),html body #bquit{border-image:none!important;
+  background:linear-gradient(180deg,#26406a,#1b2e4d)!important;border:1px solid #c9a24a!important;border-radius:7px!important;color:#ffe9a8!important;text-shadow:none!important;
+  font:600 13px var(--ui-small)!important;letter-spacing:.05em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+html body #game .seg button[aria-pressed=true]{background:linear-gradient(180deg,#f0c968,#c9952e)!important;color:#3a2410!important;border-color:#8a5a14!important}
+html body #game .plain[disabled],html body #game .grow button.off,html body #game button[disabled]:not(.gbig){background:#2a3446!important;border-color:#4a5a72!important;color:#9aa6b8!important;opacity:1}
+/* names in the old blocky font read in the theme font */
+html body #game .grow b,html body #game .tile b,html body #game .gcard b{font-family:var(--ui-small)!important;font-weight:700;letter-spacing:.04em}
+/* skill tree: cards instead of wood and steel plates */
+html body #game .node{border-image:none!important;background:#2a3446!important;border:1px solid #4a5a72!important;border-radius:8px!important;color:#aab4c4!important;text-shadow:none!important;
+  font:600 11px/1.2 var(--ui-small)!important;letter-spacing:.03em;justify-content:center;padding:6px 4px!important}
+html body #game .node span{font:inherit!important;color:inherit!important;text-transform:none!important}
+html body #game .node.open{background:linear-gradient(180deg,#26406a,#1b2e4d)!important;border-color:#c9a24a!important;color:#ffe9a8!important;box-shadow:0 0 0 1px #c9a24a44,0 0 8px #f5c04a33}
+html body #game .node.have{background:linear-gradient(180deg,#f0c968,#c9952e)!important;border-color:#8a5a14!important;color:#3a2410!important}
+html body #game .node.locked canvas{opacity:.55}
+html body #game .bname{font:700 12px var(--ui-small)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--th-brown2)!important;text-align:center;display:block}
+/* folding sections (order of arts, weapon groups) */
+html body #game details.gearsec2{border-image:none!important;background:var(--th-card)!important;border:1px solid var(--th-line)!important;border-radius:8px!important}
+html body #game details.gearsec2>summary{font:700 13px var(--ui-small)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--th-brown2)!important;justify-content:center;text-align:center}
+/* item, shop and calendar tiles: cream cards with a fine gold line */
+html body #game .tile{border-image:none!important;background:var(--th-card)!important;border:1px solid var(--th-line)!important;border-radius:8px!important;box-shadow:0 1px 0 #0001}
+html body #game .tile b,html body #game .tile small{font-family:var(--ui-small)!important;text-align:center}
+html body #game .tile.equipped,html body #game .tile.pet{border-color:#3fa65a!important}
+html body #game .classpick b,html body #game .gcard.ladder>b,html body #game .shophero small,html body #game .tile .deal,html body #game .tile.shopt i.have,html body #game .tile.offclass::after{font-family:var(--ui-small)!important}
+html body #game .tiles.bag .tile::after{inset:-1px;border:2px solid var(--rc);border-radius:8px}
+/* row icons never spill over the text (monster sprites are larger now) */
+html body #game .grow .gi{flex:none;width:44px;height:44px;display:grid;place-items:center;overflow:hidden}
+html body #game .grow .gi canvas,html body #game .grow .gi img{max-width:44px!important;max-height:44px!important;width:auto;height:auto}
+html body #game .grow>span{min-width:0;flex:1}

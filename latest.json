@@ -1,7 +1,7 @@
 {
-  "version": "0.35",
-  "code": 41,
-  "apk": "builds/WakeMeThere-v0.35.apk",
-  "sha256": "bb3c2898c22ad31198b85a360a982a4bb0dcde1f0d56212b1da93369353c71c4",
-  "notes": "Command your party, class arts and kits, crossroads skill trees, weapon basic attacks"
+  "version": "0.36",
+  "code": 42,
+  "apk": "builds/WakeMeThere-v0.36.apk",
+  "sha256": "9d735fcfa050bbea49daef830c4d55489aa84cf73c04ddc70dc72f051d73c53f",
+  "notes": "New card fronts and backs, redesigned menus, turn order strip"
 }

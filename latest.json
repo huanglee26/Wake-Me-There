@@ -1,7 +1,7 @@
 {
-  "version": "0.20",
-  "code": 27,
-  "apk": "builds/WakeMeThere-v0.20.apk",
-  "sha256": "4e289e3b73985cec762fb0a0ab05bb7c8caa3d367174d6faa262c997a83a0870",
-  "notes": "Dungeons, new classes, gear potentials, god weapons, chat, real-life quests, shop safe zones and much more"
+  "version": "0.32",
+  "code": 38,
+  "apk": "builds/WakeMeThere-v0.32.apk",
+  "sha256": "2f83abc98e451a6f06d00b4b5319630a62661f219cb14e55dec8b9c5e1e9ddb4",
+  "notes": "New art for all 260 monsters, 113 new monsters, vehicles, idle battles and a new look"
 }

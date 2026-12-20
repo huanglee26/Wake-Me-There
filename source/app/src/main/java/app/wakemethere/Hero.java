@@ -694,6 +694,17 @@ final class Hero {
         } else if (action.equals("weather")) { return new JSONObject().put("weather", weather(c, a.optDouble("lat"), a.optDouble("lon")));
         } else if (action.equals("craft")) { return craft(c, h, a.optString("id"), a.optInt("times", 1));
         } else if (action.equals("evolvecard")) { return evolveCard(c, h, a.optString("key"));
+        } else if (action.equals("design")) { // seal card designs: buy one, or use one you have
+            String id = a.optString("id"); int price = designPrice(id);
+            if (price < 0) return err("No such design");
+            JSONArray own = h.optJSONArray("designs"); if (own == null) h.put("designs", own = new JSONArray().put("classic"));
+            if (a.optBoolean("buy")) {
+                if (has(own, id)) return err("You already have this design");
+                if (price > 0 && !Wallet.spend(c, price, "Card design")) return err("You need " + price + " coins");
+                own.put(id);
+            } else if (!has(own, id)) return err("Buy this design first");
+            h.put("design", id); save(c, h);
+            return me(c);
         } else if (action.equals("mount")) { // ride a mount you have, or walk (id "")
             String m = a.optString("id");
             if (!m.isEmpty() && (h.optJSONArray("mounts") == null || !has(h.getJSONArray("mounts"), m))) return err("You do not have that mount");
@@ -1082,6 +1093,9 @@ final class Hero {
 
     private static String cut(String s, int n) { s = s == null ? "" : s.trim(); return s.length() > n ? s.substring(0, n) : s; }
 
+    /** Seal card designs and their prices; -1 for an unknown one. */
+    static final String[] DESIGNS = {"classic:0", "retro:250", "forest:300", "sakura:350", "ocean:350", "celestial:450", "abyss:500", "dragon:650", "gilded:900", "phoenix:1200"};
+    static int designPrice(String id) { for (String d : DESIGNS) { String[] p = d.split(":"); if (p[0].equals(id)) return Integer.parseInt(p[1]); } return -1; }
     private static boolean has(JSONArray a, String v) {
         for (int i = 0; i < a.length(); i++) if (v.equals(a.optString(i))) return true;
         return false;
@@ -1400,6 +1414,9 @@ final class Hero {
                 JSONObject f = foes0.getJSONObject(k);
                 JSONObject card = new JSONObject().put("id", f.getString("id")).put("lv", f.getInt("lv")).put("v", f.optInt("v")).put("at", System.currentTimeMillis());
                 if (f.optBoolean("shiny")) card.put("s", true);
+                JSONObject by = a.optJSONObject("sealBy"); String sid = by == null ? "" : by.optString(String.valueOf(k));
+                if (sid.matches("i_seal[234]?")) card.put("sd", sid);
+                String dz = h.optString("design", "classic"); if (!dz.equals("classic")) card.put("dz", dz);
                 cards.put(card);
             }
             h.put("seals", h.optInt("seals") + sealed.length());
@@ -1785,6 +1802,8 @@ final class Hero {
         }
         if (!seasonBefore.equals(String.valueOf(h.opt("season"))) || !titlesBefore.equals(String.valueOf(h.opt("titles"))) || !passBefore.equals(String.valueOf(h.opt("passport")))) save(c, h);
         int xp = h.optInt("xp"), lv = level(xp);
+        { JSONArray ds = new JSONArray(); for (String d : DESIGNS) { String[] p = d.split(":"); ds.put(new JSONObject().put("id", p[0]).put("price", Integer.parseInt(p[1]))); } out.put("designList", ds);
+          out.put("designs", h.optJSONArray("designs") == null ? new JSONArray().put("classic") : h.getJSONArray("designs")).put("design", h.optString("design", "classic")); }
         out.put("pots", potState(c, h)).put("rumors", rumors(h)).put("seasonTierXp", SEASON_TIER_XP).put("seasonTiers", SEASON_TIERS);
         JSONArray sr = new JSONArray(); for (int t = 1; t <= SEASON_TIERS; t++) sr.put(seasonReward(t)); out.put("seasonRewards", sr);
         out.put("level", lv).put("xpNext", need(lv)).put("xpFrom", lv == 1 ? 0 : need(lv - 1)).put("stats", stats(h))

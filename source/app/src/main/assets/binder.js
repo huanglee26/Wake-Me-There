@@ -1,0 +1,133 @@
+/* v0.23: the card binder. Sealed monsters live in a book of 9-pocket pages, like a real trading card binder.
+   Turn pages, tap a card to read it or take it into battle, and arrange the pockets yourself. */
+
+var BINDER_KEY = "wmt.binder", BIND = {page: 0, arrange: false, pick: null};
+function cardKey(cd) { return cd.id + ":" + (cd.v || 0) + ":" + (cd.s ? 1 : 0); }
+function binderLoad() { try { return JSON.parse(localStorage.getItem(BINDER_KEY) || "[]"); } catch (e) { return []; } }
+function binderSave(list) { try { localStorage.setItem(BINDER_KEY, JSON.stringify(list)); } catch (e) {} }
+/** The pockets in order: card keys and nulls for empty pockets. New cards fill the first empty pocket. */
+function binderSlots(cards) {
+  var keys = {}; cards.forEach(function (c) { keys[cardKey(c)] = 1; });
+  var list = binderLoad().map(function (k) { return k && keys[k] ? k : null; }), seen = {};
+  list = list.map(function (k) { if (k && seen[k]) return null; if (k) seen[k] = 1; return k; });
+  Object.keys(keys).forEach(function (k) {
+    if (seen[k]) return;
+    var e = list.indexOf(null); if (e >= 0) list[e] = k; else list.push(k);
+  });
+  while (list.length && list[list.length - 1] === null && list.length > 9) list.pop();
+  var pages = Math.max(1, Math.ceil(list.length / 9) + (BIND.arrange ? 1 : 0)); // a spare page while arranging
+  while (list.length < pages * 9) list.push(null);
+  binderSave(list);
+  return list;
+}
+
+var _partyTabBinder = partyTab;
+partyTab = function (b, st) {
+  var r = _partyTabBinder(b, st);
+  try { binderInto(b); } catch (e) {}
+  return r;
+};
+function binderInto(b) {
+  var h2 = [].filter.call(b.querySelectorAll("h2"), function (x) { return x.textContent === "Pet"; })[0];
+  if (!h2) return;
+  h2.textContent = "Cards";
+  var n = h2.nextSibling, kill = [];
+  while (n && !(n.tagName === "H2")) { if (!(n.classList && n.classList.contains("designbtn"))) kill.push(n); n = n.nextSibling; }
+  kill.forEach(function (x) { x.remove(); });
+  var host = el("div", "binderhost"); h2.after(host);
+  binderDraw(host);
+}
+function binderDraw(host) {
+  var h = G.st.hero, cards = h.cards || [], tamer = h.job === "tamer";
+  host.replaceChildren();
+  host.append(el("p", "sub hint", cards.length
+    ? "Your grimoire of bound beasts. Touch a card to read its tale or call it to your side" + (tamer ? " (a Tamer may call two)" : "") + "."
+    : "Weaken a beast in battle and cast a seal upon it. Bound beasts rest in these pages."));
+  if (!cards.length) return;
+  var list = binderSlots(cards), pages = list.length / 9;
+  BIND.page = Math.max(0, Math.min(BIND.page, pages - 1));
+  var group = {}; cards.forEach(function (c) { var k = cardKey(c); (group[k] = group[k] || []).push(c); });
+  // the toolbar
+  var bar = el("div", "bindbar");
+  var ar = btn(BIND.arrange ? "Done" : "Arrange", function () { BIND.arrange = !BIND.arrange; BIND.pick = null; binderDraw(host); });
+  ar.className = BIND.arrange ? "gbig on" : "plain";
+  var so = btn("Sort", function () { binderSort(cards); binderDraw(host); }); so.className = "plain";
+  bar.append(ar, so, el("span", "bcount", cards.length + " cards · " + Object.keys(group).length + " kinds"));
+  host.append(bar);
+  if (BIND.arrange) host.append(el("p", "bhint", BIND.pick ? "Now choose the pocket where it shall rest. Turn the page to carry it further." : "Choose a card, then the pocket where it shall rest."));
+  // the page
+  var book = el("div", "binder"), pageEl = el("div", "bpage");
+  for (var i = 0; i < 9; i++) (function (slot) {
+    var k = list[slot], pocket = el("div", "pocket" + (k ? "" : " empty") + (BIND.pick === slot ? " picked" : ""));
+    if (k) {
+      var g = group[k].slice().sort(function (a, b) { return (b.lv || 1) - (a.lv || 1) || (b.evo || 0) - (a.evo || 0); }), best = g[0];
+      pocket.append(tcgCard(best, .46));
+      if (g.length > 1) pocket.append(el("i", "pcount", "×" + g.length));
+      if (h.pet === k || h.pet2 === k) pocket.append(el("i", "pparty", h.pet2 === k ? "Battle 2" : "Battle"));
+    }
+    pocket.onclick = function () {
+      if (BIND.arrange) return binderTap(host, list, slot);
+      if (k) binderOpen(host, group[k], k);
+    };
+    pageEl.append(pocket);
+  })(BIND.page * 9 + i);
+  book.append(pageEl); host.append(book);
+  // turning pages
+  var nav = el("div", "bnav");
+  var prev = btn("◀", function () { binderTurn(host, -1); }), next = btn("▶", function () { binderTurn(host, 1); });
+  prev.disabled = BIND.page === 0; next.disabled = BIND.page >= pages - 1;
+  nav.append(prev, el("span", "", "Page " + (BIND.page + 1) + " of " + pages), next);
+  host.append(nav);
+  binderSwipe(book, host);
+}
+function binderTurn(host, d) {
+  var pg = host.querySelector(".bpage"); if (!pg) return;
+  pg.classList.add(d > 0 ? "turnL" : "turnR");
+  setTimeout(function () { BIND.page += d; binderDraw(host); var np = host.querySelector(".bpage"); if (np) np.classList.add(d > 0 ? "inR" : "inL"); }, 220);
+}
+function binderSwipe(book, host) {
+  var x0 = null;
+  book.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
+  book.addEventListener("pointerup", function (e) {
+    if (x0 == null) return; var dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) < 60) return;
+    var pages = binderLoad().length / 9, d = dx < 0 ? 1 : -1;
+    if (BIND.page + d < 0 || BIND.page + d >= pages) return;
+    book._swiped = Date.now(); binderTurn(host, d);
+  });
+  book.addEventListener("click", function (e) { if (book._swiped && Date.now() - book._swiped < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+function binderTap(host, list, slot) {
+  if (BIND.pick == null) { if (!list[slot]) return; BIND.pick = slot; }
+  else if (BIND.pick === slot) BIND.pick = null;
+  else { var t = list[slot]; list[slot] = list[BIND.pick]; list[BIND.pick] = t; binderSave(list); BIND.pick = null; try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
+  binderDraw(host);
+}
+/** Sort: rarest first, then by element, then by name. */
+function binderSort(cards) {
+  var by = {}; cards.forEach(function (c) { var k = cardKey(c); if (!by[k] || (c.lv || 1) > (by[k].lv || 1)) by[k] = c; });
+  var keys = Object.keys(by).sort(function (a, b) {
+    var A = by[a], Bc = by[b];
+    return (Bc.v || 0) - (A.v || 0) || (Bc.s ? 1 : 0) - (A.s ? 1 : 0) || tcgElem(A.id).localeCompare(tcgElem(Bc.id)) || (gcat().monsters[A.id].name || "").localeCompare(gcat().monsters[Bc.id].name || "");
+  });
+  binderSave(keys); BIND.page = 0;
+}
+/** A card's popup, with taking it into battle. */
+function binderOpen(host, group, key) {
+  var h = G.st.hero, best = group.slice().sort(function (a, b) { return (b.lv || 1) - (a.lv || 1); })[0];
+  cardInfo(best, group.length);
+  var inner = document.querySelector(".dexcard:last-of-type .cardinfo"); if (!inner) return;
+  var tamer = h.job === "tamer", inParty = h.pet === key || h.pet2 === key;
+  var act = btn(inParty ? "Rest in the binder" : "Call to my side", function () {
+    var r;
+    if (h.pet === key) r = gcall("pet", {key: ""});
+    else if (tamer && h.pet2 === key) r = gcall("pet", {key: "", slot: 2});
+    else if (tamer && h.pet && !h.pet2) r = gcall("pet", {key: key, slot: 2});
+    else r = gcall("pet", {key: key});
+    if (r && r.error) return toast(r.error);
+    inner.parentNode.remove(); gameDraw();
+  });
+  act.className = "gbig";
+  var close = inner.querySelector("button.plain"); inner.insertBefore(act, close);
+  inner.insertBefore(el("p", "sub hint", inParty ? "This beast fights beside you in every battle." : tamer ? "A Tamer may call two beasts to battle." : "One bound beast may fight beside you."), close);
+}

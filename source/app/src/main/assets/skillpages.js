@@ -38,8 +38,8 @@ function skArrange(b) {
   var box = el("details", "gearsec2 skarr"); box.open = !!window.SK_OPEN;
   box.addEventListener("toggle", function () { window.SK_OPEN = box.open; });
   var list = skOrdered(me), key = skKey(me);
-  box.append(el("summary", "", "Battle menu order · " + list.length + " skills, " + Math.ceil(list.length / 4) + " page" + (list.length > 4 ? "s" : "")));
-  box.append(el("p", "sub", "Battle shows 4 skills a page. Move your favorites to page 1."));
+  box.append(el("summary", "", "Order of arts · " + list.length + " skills, " + Math.ceil(list.length / 4) + " page" + (list.length > 4 ? "s" : "")));
+  box.append(el("p", "sub hint", "Four arts to a page in battle. Set your favorites first."));
   var redraw = function () { skSave(key, list); window.SK_OPEN = true; gameDraw(); };
   list.forEach(function (id, i) {
     if (i % 4 === 0) box.append(el("h4", "skpage", "Page " + (i / 4 + 1)));

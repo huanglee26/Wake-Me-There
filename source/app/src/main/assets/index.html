@@ -488,6 +488,7 @@ body{flex-direction:row-reverse}
   <button class="opt" data-turn="autoUpdate" role="switch"><span>Install updates by itself<small>Downloads new versions and installs them when you are not using the app. Never during a trip</small></span><span class="tog"></span></button>
   </details>
   <details class="sec" open><summary>Mode</summary>
+  <button class="opt" data-turn="hints" role="switch"><span>Guide's whispers<small>Show tips and how-to lines in the adventure. Off keeps the tale free of them</small></span><span class="tog"></span></button>
   <button class="opt" data-turn="simple" role="switch"><span>Simple mode<small>Just the travel alarm: no adventure, monsters or battles. Your hero waits until you turn this off</small></span><span class="tog"></span></button>
   </details>
   <details class="sec" open><summary>You</summary>
@@ -947,6 +948,7 @@ function settings() {
   $("vol").style.setProperty("--p", ($("vol").value - 10) / 90 * 100 + "%");
   document.querySelectorAll("[data-turn]").forEach(function (b) { b.setAttribute("aria-checked", !!st[b.dataset.turn]); });
   simpleMode(!!st.simple);
+  document.body.classList.toggle("nohints", !st.hints);
   $("talk").hidden = !st.voice;
   $("lang").lastChild.textContent = st.lang === "fil" ? "Filipino" : "English";
   ["name", "line"].forEach(function (k) { if (document.activeElement !== $(k)) $(k).value = st[k] || ""; });
@@ -1997,6 +1999,9 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
 <script src="cards.js"></script>
 <script src="skillpages.js"></script>
 <script src="sealfx.js"></script>
+<script src="tcg.js"></script>
+<script src="lore.js"></script>
+<script src="binder.js"></script>
 <script>
 // the adventure button, with how many encounters are waiting
 function gameBadge() {

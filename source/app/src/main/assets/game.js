@@ -720,7 +720,7 @@ function defeat() {
 }
 function battleEnd(won, ran) {
   var hero = B.party[0];
-  var r = gcall("end", {token: B.fight.token, won: !!won, ran: !!ran, used: B.used, stolen: B.stolen, sealed: B.sealed, hp: hero.hp, sp: hero.sp});
+  var r = gcall("end", {token: B.fight.token, won: !!won, ran: !!ran, used: B.used, stolen: B.stolen, sealed: B.sealed, sealBy: B.sealBy || {}, hp: hero.hp, sp: hero.sp});
   var box = $("bresult").firstElementChild; box.replaceChildren();
   var res = r.result || {};
   if (won) {
@@ -827,7 +827,7 @@ function cmds() {
   var boostRow = function () {
     var r = el("div", "boost");
     var pips = el("span", "bpips"); for (var i = 0; i < 5; i++) pips.append(el("i", i < u.bp ? "on" : ""));
-    r.append(el("b", "", "BP"), pips, el("small", "", u.bp ? "Drag Attack or a skill up to boost" : "Defend or wait a turn to gain BP"));
+    r.append(el("b", "", "BP"), pips, el("small", "", u.bp ? "Draw an art upward to pour in Brave Points" : "Guard or bide a turn to gather Brave Points"));
     c.append(r);
   };
   if (B.menu === "main") {

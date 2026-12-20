@@ -34,7 +34,8 @@ function sealCardArt(sid, monId, v) {
   return cv;
 }
 
-function sealLayer() { var L = el("div", "sealfx"); $("battle").append(L); return L; }
+function sealLayer() { var L = el("div", "sealfx"); document.body.append(L); return L; }
+function biggestIn(n) { var best = null, ba = 0; [].forEach.call(n.querySelectorAll("canvas,img"), function (c) { var r = c.getBoundingClientRect(), a = r.width * r.height; if (a > ba) { ba = a; best = c; } }); return best || n; }
 function centreOf(node) { var r = node.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height}; }
 function sfx(L, cls, x, y, css) { var d = el("div", "sfx " + cls); d.style.left = x + "px"; d.style.top = y + "px"; if (css) d.style.cssText += css; L.append(d); return d; }
 function sparkTrail(L, x, y, col, n, spread, ms) {
@@ -48,6 +49,7 @@ sealTry = function (f) {
   B.menu = null;
   var sid = B.sealWith || "i_seal", pow = +gcat().shop[sid].seal || 1; B.sealWith = null;
   B.used[sid] = (B.used[sid] || 0) + 1;
+  B.lastSeal = sid;
   var T = SEAL_TIER[sid] || SEAL_TIER.i_seal, chance = sealChance(f, pow), ok = Math.random() < chance;
   var shakes = ok ? 3 : chance > .6 ? 2 : chance > .3 ? 1 : 0; // a near miss shakes longer
   var foe = spriteOf(f), hero = spriteOf(B.now);
@@ -56,8 +58,8 @@ sealTry = function (f) {
   if (!foe) { // no sprite to animate: fall back to the plain result
     setTimeout(function () { sealResult(f, ok); }, 600); return;
   }
-  var L = sealLayer(), to = centreOf(foe.querySelector(".em canvas") || foe.querySelector(".em") || foe), from = hero ? centreOf(hero.querySelector("canvas") || hero) : {x: innerWidth / 2, y: innerHeight * .7};
-  var cardY = Math.max(70, to.y - to.h * .5 - 40), card = el("div", "sfx sealthrow"); card.append(sealCardArt(sid));
+  var L = sealLayer(), to = centreOf(biggestIn(foe.querySelector(".em") || foe) || foe), from = hero ? centreOf(hero.querySelector("canvas") || hero) : {x: innerWidth / 2, y: innerHeight * .7};
+  var cardY = Math.max(70, to.y - to.h * .5 - 40), card = el("div", "sfx sealthrow"); card.append(typeof tcgBack === "function" ? tcgBack(sid, (G.st && G.st.design) || "classic") : sealCardArt(sid));
   card.style.left = to.x + "px"; card.style.top = cardY + "px";
   card.style.setProperty("--fx", (from.x - to.x) + "px"); card.style.setProperty("--fy", (from.y - cardY) + "px"); card.style.setProperty("--glow", T.glow);
   card.style.animationDuration = 650 / FF + "ms"; L.append(card);
@@ -73,16 +75,21 @@ sealTry = function (f) {
   });
   // 2. the monster turns to light and is drawn into the card
   at(1100, function () {
-    foe.classList.add("sealpull"); foe.style.setProperty("--py", (cardY - to.y) + "px"); foe.style.animationDuration = 700 / FF + "ms";
+    var vx = sfx(L, "vortex", to.x, cardY); vx.style.setProperty("--c", T.glow); vx.style.animationDuration = 900 / FF + "ms";
+    var vx2 = sfx(L, "vortex two", to.x, cardY); vx2.style.setProperty("--c", T.b); vx2.style.animationDuration = 900 / FF + "ms";
+    foe.style.setProperty("--px", "0px");
+    foe.classList.add("sealpull"); foe.style.setProperty("--py", (cardY - to.y) + "px"); foe.style.animationDuration = 760 / FF + "ms";
     for (var i = 0; i < 18; i++) {
       var s = sfx(L, "stream", to.x + (Math.random() - .5) * to.w * .7, to.y + (Math.random() - .3) * to.h * .6);
       s.style.setProperty("--tx", "0px"); s.style.background = i % 3 ? T.glow : "#fff";
       s.style.setProperty("--ty", (cardY - parseFloat(s.style.top)) + "px"); s.style.setProperty("--tx", (to.x - parseFloat(s.style.left)) + "px");
-      s.style.animationDelay = (i * 25) / FF + "ms"; s.style.animationDuration = 520 / FF + "ms";
+      s.style.animationDelay = (i * 25) / FF + "ms"; s.style.animationDuration = 620 / FF + "ms"; s.classList.add(i % 2 ? "cw" : "ccw");
     }
   });
   // 3. the card closes and shakes
   var t = 1850;
+  var emEl = foe.querySelector(".em") || foe;
+  at(t - 20, function () { emEl.style.visibility = "hidden"; }); // stays inside the card even if the field redraws
   at(t, function () { card.classList.remove("hover"); card.classList.add("closed"); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} });
   for (var n = 0; n < shakes; n++) (function (n) {
     at(t + 250 + n * 520, function () {
@@ -100,7 +107,7 @@ sealTry = function (f) {
       var wave = sfx(L, "sealwave", to.x, cardY); wave.style.setProperty("--c", T.glow); wave.style.animationDuration = 800 / FF + "ms";
       var rays = sfx(L, "sealrays" + (f.v || f.shiny || T.rainbow ? " gold" : ""), to.x, cardY); rays.style.animationDuration = 1600 / FF + "ms";
       sparkTrail(L, to.x, cardY, "#fff", 26, 140, 900); sparkTrail(L, to.x, cardY, T.glow, 20, 110, 900);
-      card.replaceChildren(sealCardArt(sid, f.id, f.v)); card.classList.remove("closed", "wobble"); card.classList.add("sealed");
+      card.replaceChildren(typeof tcgCard === "function" ? tcgCard({id: f.id, lv: f.lv, v: f.v, s: f.shiny, sd: sid, dz: (G.st && G.st.design) || "classic"}, .42) : sealCardArt(sid, f.id, f.v)); card.classList.remove("closed", "wobble"); card.classList.add("sealed");
       var tag = sfx(L, "sealtag", to.x, cardY + 70); tag.textContent = f.shiny ? "SHINY SEALED!" : f.v === 2 ? "ULTRA SEALED!" : f.v === 1 ? "RARE SEALED!" : "SEALED!";
       tag.style.animationDuration = 1500 / FF + "ms";
       $("battle").classList.add("shake"); setTimeout(function () { $("battle").classList.remove("shake"); }, 320);
@@ -115,7 +122,7 @@ sealTry = function (f) {
           sh.style.background = i % 2 ? T.a : T.b; sh.style.setProperty("--dx", Math.cos(a) * (60 + Math.random() * 50) + "px"); sh.style.setProperty("--dy", Math.sin(a) * (60 + Math.random() * 50) + 40 + "px");
           sh.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg"); sh.style.animationDuration = 800 / FF + "ms";
         }
-        foe.classList.remove("sealpull"); foe.classList.add("sealpop"); foe.style.animationDuration = 450 / FF + "ms";
+        emEl.style.visibility = ""; foe.classList.remove("sealpull"); foe.classList.add("sealpop"); foe.style.animationDuration = 450 / FF + "ms";
         setTimeout(function () { foe.classList.remove("sealpop"); }, 500);
         var tag = sfx(L, "sealtag fail", to.x, to.y - to.h * .6); tag.textContent = "BROKE FREE!"; tag.style.animationDuration = 1300 / FF + "ms";
         $("battle").classList.add("shake"); setTimeout(function () { $("battle").classList.remove("shake"); }, 320);
@@ -123,13 +130,13 @@ sealTry = function (f) {
     }
   });
   at(end + (ok ? 1500 : 1100), function () {
-    L.remove(); foe.classList.remove("sealpull", "sealpop"); foe.style.removeProperty("--py");
+    L.remove(); emEl.style.visibility = ""; foe.classList.remove("sealpull", "sealpop"); foe.style.removeProperty("--py");
     sealResult(f, ok);
   });
 };
 function sealResult(f, ok) {
   if (!B) return;
-  if (ok) { f.sealed = true; f.hp = 0; B.sealed.push(f.i); blog(f.name + " was sealed into a card!"); }
+  if (ok) { f.sealed = true; f.hp = 0; B.sealed.push(f.i); B.sealBy = B.sealBy || {}; B.sealBy[f.i] = B.lastSeal || "i_seal"; blog(f.name + " was sealed into a card!"); }
   else blog(f.name + " broke free!");
   bdraw(); setTimeout(nextTurn, 700);
 }

@@ -842,3 +842,32 @@ body #game .shophero{display:flex;flex-direction:column;align-items:center;margi
 body #game .shophero img.dio{width:min(55vw,210px);height:auto}
 body #game .shophero small{color:#2f6b3a;font-family:KMini,monospace;font-size:12px}
 body #game .gprow img.dio,#gpop .gprow img.dio,.gprow img.dio{width:72px;height:auto;flex:none}
+/* v0.21: the battle panel keeps one height in every menu, so the field never jumps; skills are compact */
+@media (orientation:portrait){
+  body #cmds{height:300px;min-height:300px;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+  body #cmds[data-menu="skills"]{gap:6px}
+  body #cmds[data-menu="skills"] button:not(.wide){min-height:46px;padding:2px 4px;font-size:11px;line-height:1.15;border-width:7px}
+  body #cmds[data-menu="skills"] button .icot{display:flex;flex-direction:column;align-items:center;gap:1px}
+  body #cmds[data-menu="skills"] button .icot .ico{width:14px;height:14px}
+  body #cmds[data-menu="skills"] button.wide{min-height:40px}
+  body #cmds[data-menu="skills"] .hold-hint{display:none}
+}
+body #cmds .spc{display:block;font-family:system-ui,Roboto,sans-serif;font-size:10px;font-weight:600;opacity:.85;letter-spacing:0}
+/* the boost label sits inside the button, so nothing is cut off at the top of the panel */
+.bstag{top:-2px;transform:translateX(-50%);z-index:5;font-size:10px;padding:0 5px;border-width:1px}
+body #cmds button.boosting{z-index:4}
+body #cmds{padding-top:16px}
+/* card details */
+.tile.card{position:relative}
+.tile.card .cinfo{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#3a2410;color:#fff2c4;font:700 13px/24px Georgia,serif;text-align:center;font-style:italic;box-shadow:0 1px 0 #0006}
+.cardinfo{text-align:center}
+.cardinfo .cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.cardinfo .cstats div{background:#f3e2bd;border:2px solid #b98a4e;padding:4px 2px}
+.cardinfo .cstats small{display:block;font-size:11px;color:#6b4a2a}
+.cardinfo .cstats b{font-family:KMini,monospace;font-size:16px;color:#3a2410}
+.cardinfo h4{margin:8px 0 4px;font-family:KMini,monospace;color:#3a2410;text-align:left}
+.cardinfo .cmove{text-align:left;padding:6px 8px;border-bottom:1px dashed #c9a46a}
+.cardinfo .cmove b{display:block;font-family:KMini,monospace;font-size:13px;color:#3a2410}
+.cardinfo .cmove small{font-size:12px;color:#4a3420}
+.cardinfo .cweak{color:#a02b20;font-weight:600;margin-top:8px}
+.dexcard .cardinfo{max-height:86vh;overflow-y:auto}

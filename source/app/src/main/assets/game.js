@@ -804,7 +804,7 @@ function dragBoost(b, u, use) {
       var n = Math.max(0, Math.min(max, Math.floor((dy - 10) / 34) + (dy > 10 ? 1 : 0)));
       if (n !== lvl) { lvl = n; try { navigator.vibrate && navigator.vibrate(15 + n * 10); } catch (x) {} }
       tag.textContent = dragged ? (max ? "Boost " + lvl + (lvl === max ? " · max" : "") : "No BP") : "";
-      b.dataset.boost = lvl; b.classList.toggle("boosting", dragged); b.style.setProperty("--lift", Math.min(40, Math.max(0, dy) / 3) + "px");
+      b.dataset.boost = lvl; b.classList.toggle("boosting", dragged); b.style.setProperty("--lift", Math.min(14, Math.max(0, dy) / 6) + "px");
     };
     var up = function () {
       b.removeEventListener("pointermove", move); b.removeEventListener("pointerup", up); b.removeEventListener("pointercancel", cancel);
@@ -819,6 +819,7 @@ function dragBoost(b, u, use) {
 }
 function cmds() {
   var c = $("cmds"), u = B.now, sk = gcat().skills, shop = gcat().shop;
+  c.dataset.menu = B.menu || "main";
   c.replaceChildren();
   if (!u || u.side !== "hero" || !B.menu || B.over) return;
   var add = function (label, fn, cls, off) { var b = btn(typeof label === "string" ? label : "", fn); if (typeof label !== "string") b.append(label); if (cls) b.className = cls; if (off) b.disabled = true; c.append(b); return b; };
@@ -848,7 +849,7 @@ function cmds() {
       var x = skillOf(id);
       var cant = x.sp > u.sp ? "Not enough SP (" + u.sp + " / " + x.sp + ")" : x.kind === "revive" && !B.party.some(function (p) { return p.hp <= 0; }) ? "No one has fallen" : "";
       // not disabled, so it can still be held to read; a tap says why it cannot be used
-      var sb = add(icoText(skillIco(x), x.name + " · " + x.sp), function () { if (cant) return toast(cant); B.boost = 0; bChoose(x); }, cant ? "nosp" : null);
+      var lab = icoText(skillIco(x), x.name); lab.append(el("small", "spc", x.sp + " SP")); var sb = add(lab, function () { if (cant) return toast(cant); B.boost = 0; bChoose(x); }, cant ? "nosp" : null);
       if (typeof holdTip === "function") holdTip(sb, function () { return x; });
       if (!cant) dragBoost(sb, u, function () { bChoose(x); });
     });

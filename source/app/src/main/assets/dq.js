@@ -64,7 +64,7 @@ function dqStatus() {
 function dqEnemyStrip() {
   var s = $("dqenemy");
   if (!s) { s = el("div"); s.id = "dqenemy"; var c = $("cmds"); c.parentNode.insertBefore(s, c); }
-  var show = DQ.info || B.menu === "target";
+  var show = false; // details now open when you tap a monster
   s.hidden = !show; if (!show) return;
   s.replaceChildren();
   B.foes.forEach(function (f, i) {
@@ -88,7 +88,7 @@ function dqCmds() {
   var mark = function (b) { bs.forEach(function (x) { x.classList.toggle("sel", x === b); }); };
   bs.forEach(function (b) { b.addEventListener("pointerenter", function () { mark(b); }); b.addEventListener("focus", function () { mark(b); }); });
   mark(bs.filter(function (b) { return !b.disabled; })[0] || bs[0]);
-  if ((c.dataset.menu || "main") === "main" && !c.querySelector(".dqinfo")) {
+  if (false) {
     var ib = btn(DQ.info ? "Enemy info: on" : "Enemy info", function () { DQ.info = !DQ.info; try { localStorage.setItem("wmt.einfo", DQ.info ? "1" : "0"); } catch (e) {} bdraw(); });
     ib.className = "dqinfo wide"; c.append(ib);
   }
@@ -183,3 +183,30 @@ function dqDepth() {
   var tops = fs.map(function (d) { return d.offsetTop; }), min = Math.min.apply(null, tops), max = Math.max.apply(null, tops);
   fs.forEach(function (d, i) { var back = max - min > 20 && tops[i] - min < 20; d.classList.toggle("far", back); d.classList.toggle("near", max - min > 20 && !back); });
 }
+
+/** Tap a monster (when not picking a target) to see what it is: HP, shields, weaknesses and its next move. */
+function dqFoeCard(f, i) {
+  var old = document.querySelector(".dexcard"); if (old) old.remove();
+  var box = el("div", "dexcard"), inner = el("div", "gcard dqfoecard");
+  var cv = typeof monsterCanvas === "function" ? monsterCanvas(f.id, f.v) : null; if (cv) { cv.style.cssText = "width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto 4px"; inner.append(cv); }
+  inner.append(el("h3", "", f.name + " · Lv " + f.lv));
+  var hp = el("p", "", "HP " + Math.max(0, f.hp) + " / " + f.mhp); inner.append(hp, bBar("dqbar hp", f.hp, f.mhp));
+  inner.append(el("p", "", "Shields: " + (f.broken > 0 ? "broken" : f.sh)));
+  var wk = el("p", "dqwkrow", "Weak to: ");
+  (f.weak || []).forEach(function (w) { if (f.known[w]) wk.append(ico(w, 18)); else wk.append(el("b", "", " ? ")); });
+  inner.append(wk);
+  var d = $("foes").children[i], it = d && d.querySelector(".intent:not(.off)");
+  if (it && it.textContent) inner.append(el("p", "", "Next: " + it.textContent));
+  var c = btn("Close", function () { box.remove(); }); c.className = "plain"; inner.append(c);
+  box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
+  document.body.append(box);
+}
+var _bdrawFoeTap = bdraw;
+bdraw = function () {
+  _bdrawFoeTap.apply(this, arguments);
+  if (!B) return;
+  [].forEach.call($("foes").children, function (d, i) {
+    if (d.dataset.tap) return; d.dataset.tap = 1;
+    d.addEventListener("click", function () { var f = B && B.foes[i]; if (f && B.menu !== "target" && f.hp > 0) dqFoeCard(f, i); });
+  });
+};

@@ -1414,3 +1414,268 @@ body .dexcard .gcard .gbig{border-color:var(--ui-gold)!important;color:var(--ui-
   .dqfoe,.dqfoe b{font-size:11px!important}
 }
 @media(max-aspect-ratio:1/1){body.dqb #battle #cmds{height:214px!important;overflow-y:auto!important;align-content:start}}
+
+/* =====================================================================
+ * Clean Dragon Quest HD-2D Command Menu Fix (on top of v0.30c)
+ * Fixes: BP overlap, wood/red/steel border-image leaks, 3-col orphan RUN,
+ * icon/text collisions, and cramped button heights.
+ * ===================================================================== */
+@media(max-aspect-ratio:1/1){
+  /* Ground enemies comfortably on the forest/town floor */
+  #battle #foes{
+    padding:30vh 8px 6px!important;
+    align-items:flex-end!important;
+    align-content:flex-end!important;
+    justify-content:center!important;
+  }
+
+  /* Keep the #cmds box compact, cleanly framed, auto-sized (no cut-offs) */
+  body.dqb #battle #cmds,
+  body #battle #cmds{
+    height:auto!important;
+    min-height:0!important;
+    max-height:46vh!important;
+    overflow-y:auto!important;
+    margin:0 10px 12px!important;
+    padding:10px!important;
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:6px 8px!important;
+    align-content:start!important;
+    background:rgba(12,18,30,0.88)!important;
+    border:2px solid #dce5f2!important;
+    border-image:none!important;
+    border-radius:6px!important;
+    box-shadow:0 0 0 1px #070b12, 0 8px 24px rgba(0,0,0,0.55)!important;
+  }
+
+  /* Fix Limit & Duo header bars (remove flat brown wood look) */
+  body #battle #cmds>button.limit,
+  body #battle #cmds>button.limit.duo{
+    grid-column:1 / -1!important;
+    min-height:28px!important;
+    padding:4px 10px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:6px!important;
+    background:rgba(255,255,255,0.04)!important;
+    border:1px solid rgba(220,229,242,0.16)!important;
+    border-image:none!important;
+    border-radius:4px!important;
+    color:#b8c7db!important;
+    font-family:"Rajdhani",system-ui,sans-serif!important;
+    font-size:12px!important;
+    font-weight:700!important;
+    letter-spacing:.3px!important;
+    text-shadow:0 1px 2px #000!important;
+    box-shadow:none!important;
+    opacity:1!important;
+  }
+  body #battle #cmds>button.limit.ready{
+    border-color:#e6c268!important;
+    background:rgba(230,194,104,0.16)!important;
+    color:#ffe28a!important;
+    box-shadow:0 0 8px rgba(230,194,104,0.35)!important;
+  }
+  body #battle #cmds>button.limit.duo.ready{
+    border-color:#7fbfff!important;
+    background:rgba(79,168,255,0.18)!important;
+    color:#d8ecff!important;
+  }
+
+  /* Fix BP row so it NEVER overlaps Duo or ATTACK */
+  body #battle #cmds>.boost,
+  body #battle #cmds>.bprow,
+  body #battle #cmds>.bp{
+    grid-column:1 / -1!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:6px!important;
+    min-height:26px!important;
+    margin:2px 0 4px!important;
+    padding:3px 6px!important;
+    background:rgba(0,0,0,0.22)!important;
+    border:none!important;
+    border-image:none!important;
+    border-radius:4px!important;
+    font-family:"Rajdhani",system-ui,sans-serif!important;
+    font-size:12px!important;
+    font-weight:700!important;
+    color:#dce5f2!important;
+    line-height:1!important;
+    position:relative!important;
+    z-index:2!important;
+  }
+
+  /* Strip ALL wood/red/steel border-image skins off every command button */
+  body.dqb #battle #cmds[data-menu=main]{
+    grid-template-columns:1fr 1fr!important;
+  }
+  body #battle #cmds button,
+  body #battle #cmds button.go,
+  body #battle #cmds button.plain,
+  body #battle #cmds button[disabled],
+  body #battle #cmds button.pressed{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:6px!important;
+    min-height:40px!important;
+    padding:4px 10px!important;
+    margin:0!important;
+    background:rgba(255,255,255,0.05)!important;
+    border:1.5px solid rgba(220,229,242,0.24)!important;
+    border-image:none!important;
+    border-image-source:none!important;
+    border-radius:4px!important;
+    box-shadow:none!important;
+    color:#f4f6fa!important;
+    font-family:"Rajdhani",system-ui,sans-serif!important;
+    font-size:14px!important;
+    font-weight:700!important;
+    letter-spacing:.5px!important;
+    text-transform:uppercase!important;
+    text-shadow:0 1px 2px #000!important;
+    line-height:1!important;
+  }
+  body #battle #cmds button.go{
+    border-color:#e6c268!important;
+    background:rgba(230,194,104,0.18)!important;
+    color:#fff!important;
+    box-shadow:inset 0 0 0 1px rgba(230,194,104,0.28)!important;
+  }
+  body #battle #cmds button:active,
+  body #battle #cmds button.pressed{
+    background:rgba(230,194,104,0.26)!important;
+    border-color:#fff!important;
+    transform:none!important;
+  }
+  body #battle #cmds button[disabled]{
+    opacity:.4!important;
+    color:#9eb0c7!important;
+    background:rgba(255,255,255,0.02)!important;
+    border-color:rgba(220,229,242,0.12)!important;
+  }
+
+  /* Stop tiny icons from overlapping button labels */
+  body #battle #cmds button .ico,
+  body #battle #cmds button svg,
+  body #battle #cmds button img{
+    position:static!important;
+    flex:none!important;
+    width:15px!important;
+    height:15px!important;
+    margin:0!important;
+  }
+  body #battle #cmds button .icot{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:6px!important;
+    width:100%!important;
+  }
+
+  /* Make RUN span cleanly or sit paired neatly at the bottom with Enemy Info */
+  body #battle #cmds button.dqinfo{
+    grid-column:1 / -1!important;
+    min-height:28px!important;
+    font-size:12px!important;
+    color:#9eb0c7!important;
+    background:rgba(255,255,255,0.03)!important;
+    border:1px solid rgba(220,229,242,0.16)!important;
+    margin-top:2px!important;
+  }
+}
+
+/* =====================================================================
+ * Remove heart/diamond HP bar icons & center enemy shield/weakness badges
+ * ===================================================================== */
+body .hpbar::before,
+body .spbar::before,
+body #battle .hpbar::before,
+body #battle .spbar::before{
+  display:none!important;
+  content:none!important;
+}
+body #battle #foes .foe .hpbar{
+  height:6px!important;
+  width:72px!important;
+  margin:4px auto 0!important;
+  border:1px solid #090d14!important;
+  border-radius:2px!important;
+  background:rgba(7,11,18,0.85)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,0.65)!important;
+  overflow:hidden!important;
+}
+body #battle #foes .foe .hpbar::after{display:none!important}
+body #battle #foes .foe .sh{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:28px!important;
+  height:30px!important;
+  margin:4px auto 0!important;
+  line-height:1!important;
+  text-align:center!important;
+  font-family:"Rajdhani",system-ui,sans-serif!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  color:#0f1724!important;
+  text-shadow:0 1px 0 rgba(255,255,255,0.75)!important;
+  transform:scale(.85)!important;
+}
+body #battle #foes .foe .wk{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:6px!important;
+  margin:4px auto 0!important;
+  transform:none!important;
+  width:auto!important;
+}
+body #battle #foes .foe .wk i{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:20px!important;
+  height:20px!important;
+  border:1.5px solid #e6c268!important;
+  background:rgba(12,18,30,0.9)!important;
+  box-shadow:0 0 0 1px #070b12!important;
+  transform:rotate(45deg)!important;
+  position:relative!important;
+  margin:0!important;
+}
+body #battle #foes .foe .wk i span,
+body #battle #foes .foe .wk i canvas{
+  transform:rotate(-45deg)!important;
+  display:block!important;
+  font-family:"Rajdhani",system-ui,sans-serif!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1!important;
+  color:#f4f6fa!important;
+}
+body #battle #foes{
+  padding-top:34vh!important;
+}
+
+/* ---- MapLibre enemy zoom anchor fix ---- */
+.maplibregl-marker.thing,
+body.adventure .maplibregl-marker.thing.mon,
+body.adventure .maplibregl-marker.thing.lair,
+body.adventure .maplibregl-marker.thing.hero,
+body.adventure .maplibregl-marker.thing.shopm{
+  position:absolute!important;
+}
+body.adventure .thing.mon .body,
+body.adventure .thing.lair .body,
+body.adventure .thing.hero .body,
+body.adventure .thing.pal .body,
+body.adventure .thing.shopm .body{
+  transform-origin:50% 100%!important;
+}
+.dqfoecard p{margin:4px 0;font:600 13px/1.3 var(--ui-small)}.dqfoecard .dqbar{height:6px}.dqwkrow{display:flex;align-items:center;gap:4px}
+body .dexcard .dqfoecard h3{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;padding:0!important;margin:2px 0 6px!important;font:700 16px/1.2 var(--ui-head)!important;color:var(--ui-text)!important;text-shadow:0 1px 0 #000!important;min-height:0!important}

@@ -701,14 +701,15 @@ function itemsLeft() {
   return out;
 }
 function bSummon(uid) {
-  B.menu = null; blog("Calling for help…"); bdraw();
-  friends("summon", {uid: uid}, function (r) {
-    if (!B) return;
-    if (r.error || !r.summoned) { B.menu = "main"; bdraw(); return; }
-    var a = unitFromCard(r.summoned); B.party.push(a); B.queue.push(a);
-    blog(a.name + " answers the call!"); bdraw();
-    setTimeout(nextTurn, 700);
-  });
+  // a friend's hero joins: their latest hero card is already on the phone, so it works even with a weak signal
+  var f = (window.FR && FR.friends || []).filter(function (x) { return x.uid === uid && x.hero; })[0];
+  if (!f) { toast("That friend has no hero yet"); B.called = false; return; }
+  var r = gcall("usesummon");
+  if (r && r.error) { toast(r.error); B.called = false; B.menu = "main"; bdraw(); return; }
+  B.menu = null;
+  var a = unitFromCard(f.hero); a.friend = true; B.party.push(a); B.queue.push(a);
+  blog(a.name + " answers the call!"); bdraw();
+  setTimeout(nextTurn, 700);
 }
 // ----- the end -----
 function victory() {

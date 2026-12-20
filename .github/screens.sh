@@ -19,11 +19,12 @@ shot() { # scene, file, wait
 }
 adb shell am start -n $PKG/app.wakemethere.MainActivity; sleep 25; fix; sleep 5
 adb exec-out screencap -p > shots/00-start.png
-shot adventure:17 10-adventure-z17 40
-shot adventure:15 11-adventure-z15 30
-shot adventure:13 12-adventure-z13 30
-shot adventure:9 13-adventure-z9 25
-shot adventure:6 14-adventure-z6 25
+shot adventure:18 10-adventure-z18 40
+shot adventure:17 11-adventure-z17 25
+shot adventure:15 12-adventure-z15 30
+shot adventure:13 13-adventure-z13 30
+shot adventure:9 14-adventure-z9 25
+shot adventure:6 15-adventure-z6 25
 shot battle 20-battle 12
 adb logcat -d -s chromium:I | grep -i "error\|uncaught" | tail -40 > shots/console.txt || true
 ls -la shots

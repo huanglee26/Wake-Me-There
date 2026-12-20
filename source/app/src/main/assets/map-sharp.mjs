@@ -334,7 +334,7 @@ function overworldSet(map, on) {
           ["==", ["%", hid, 31], 0], ["concat", "owb-m", ["to-string", ["%", hid, 3]]],
           ["==", ["%", hid, 37], 0], "owb-tower",
           ["concat", "owb-", ["to-string", ["%", hid, 10]]]],
-        "icon-size": ["interpolate", ["exponential", 2], ["zoom"], 14.5, .8, 17, 1.7, 19, 3.2], "icon-allow-overlap": false, "icon-padding": 12, "icon-anchor": "bottom",
+        "icon-size": ["interpolate", ["exponential", 2], ["zoom"], 14.5, 1.5, 17, 3.2, 19, 6], "icon-allow-overlap": false, "icon-padding": 14, "icon-anchor": "bottom",
         "symbol-sort-key": ["-", 0, ["coalesce", ["get", "render_height"], 0]]}}, before("poi-icon"));
   }
 }

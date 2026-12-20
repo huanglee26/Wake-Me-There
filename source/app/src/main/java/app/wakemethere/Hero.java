@@ -822,6 +822,7 @@ final class Hero {
             save(c, h);
         }
         else if (action.equals("guild")) return guild(c, h, a);
+        else if (action.equals("usesummon")) { if (!summon(c)) return err("No summons left today"); return state(c); }
         else if (action.equals("learn")) { // a node of the skill tree
             JSONObject n = node(h.getString("job"), a.optString("node"));
             JSONArray tree = h.optJSONArray("tree");

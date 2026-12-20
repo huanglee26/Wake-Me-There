@@ -53,7 +53,17 @@ function worldLoad(force) {
   try { r = JSON.parse(Phone.game("world", JSON.stringify({lat: o.lat, lon: o.lon})) || "{}"); } catch (e) { return; }
   if (r.error) return;
   G.st = r; WD.data = r.world; WD.at = o; WD.last = Date.now();
-  WD.shops = findShops(o);
+  // shops are remembered once seen, so zooming (which changes what the map shows) never moves them or the monsters around them
+  WD.shopMemo = WD.shopMemo || {};
+  findShops(o).forEach(function (sh) { if (!WD.shopMemo[sh.id]) WD.shopMemo[sh.id] = sh; });
+  var keepS = Object.keys(WD.shopMemo).map(function (k) { return WD.shopMemo[k]; }).filter(function (sh) { return metresApart(o, sh) <= 1500; });
+  keepS.forEach(function (sh) { sh.d = metresApart(o, sh); });
+  var pickS = [], perS = {};
+  keepS.sort(function (a, b) { return a.d - b.d; }).forEach(function (sh) {
+    if ((perS[sh.sells] || 0) >= 2 || pickS.some(function (q) { return metresApart(q, sh) < 220; })) return;
+    perS[sh.sells] = (perS[sh.sells] || 0) + 1; pickS.push(sh);
+  });
+  WD.shops = pickS;
   WD.duns = typeof findDungeons === "function" ? findDungeons(o) : [];
   hudDraw();
 }

@@ -1237,3 +1237,32 @@ body.nohints #cmds .boost small,#battle #cmds .boost small{display:none}
   #battle #heroes .hs{flex:none}
   #battle #foes{align-items:center;justify-content:center;padding-top:70px;padding-bottom:0;gap:14px}
 }
+@media(max-aspect-ratio:1/1){
+  #battle #party{display:none!important}
+  #battle #heroes{gap:10px;align-items:flex-end}
+  #battle #heroes .hs{display:flex;flex-direction:column;align-items:center;pointer-events:auto}
+  #battle #heroes .hs::after{order:1}
+  #battle #heroes .mini{order:2;width:66px;margin-top:2px;display:flex;flex-direction:column;gap:2px;align-items:stretch}
+  #battle #heroes .mini b{font:400 8px/1 KMini,monospace;color:#fff;text-align:center;text-shadow:0 1px 0 #000,0 0 3px #000;white-space:nowrap;overflow:hidden}
+  #battle #heroes .mini .hpbar,#battle #heroes .mini .spbar{height:5px!important;margin:0!important;border-radius:2px;background:#0008;border:1px solid #000a}
+  #battle #heroes .mini .bp{display:flex;justify-content:center;gap:2px}
+  #battle #heroes .mini .bp i{width:6px;height:6px;transform:rotate(45deg);background:#0006;border:1px solid #ffd23f88}
+  #battle #heroes .mini .bp i.on{background:#ffd23f}
+  #battle #heroes .hs.ko .mini{opacity:.6}
+  #battle #heroes .hs.target canvas{filter:drop-shadow(0 0 6px #7fe07f)}
+}
+/* v0.29c: HD-2D style camera: the arena floor tilts away into the distance, foes stand farther off, your party close in front */
+@media(max-aspect-ratio:1/1){
+  #bstage canvas.arena{transform-origin:50% 80%;transform:perspective(560px) rotateX(30deg) scale(2.3,2.9);filter:saturate(1.05)}
+  #bstage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0008 0%,#0003 22%,transparent 45%,transparent 75%,#0004 100%)}
+  #battle #foes .foe{scale:.86}
+  #battle #heroes .hs canvas{scale:1.25;transform-origin:50% 100%}
+}
+@media(max-aspect-ratio:1/1){
+  /* the distance beyond the arena: sky and far hills, darker for spirit and boss fights */
+  #battle #bstage{background:linear-gradient(#6fa8dc 0%,#a9d2ec 14%,#d8ecf2 20%,#6f9f58 21%,#4f8442 26%,#3d6b36 32%)}
+  #battle.spirit #bstage{background:linear-gradient(#1a1030,#3b2357 20%,#2c2540 21%,#1a1426 32%)}
+  #battle.boss #bstage{background:linear-gradient(#2a0606,#5a1414 20%,#3a1410 21%,#1c0806 32%)}
+  #battle.sea #bstage{background:linear-gradient(#7fbfe8,#cfeaf6 20%,#2f7fae 21%,#1c5d86 32%)}
+  #battle #bstage::after{background:linear-gradient(transparent 0%,transparent 60%,#0004 100%)}
+}

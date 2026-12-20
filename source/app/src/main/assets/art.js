@@ -375,9 +375,10 @@ function artHeroTD(cv, look, job) {
 // ---------- the top-down battlefield, laid with Kenney's Tiny Town and Tiny Dungeon tiles ----------
 /** Draws the field for an area onto a canvas of w x h CSS pixels (tiles drawn 3x). */
 function arenaCanvas(area, foes, seed, w, h, night) {
-  var T = 16, Z = 3, cols = Math.ceil(w / (T * Z)) + 1, rows = Math.ceil(h / (T * Z)) + 1;
+  var T = 16, Z = 3, cols = Math.max(7, Math.ceil(w / (T * Z))), rows = Math.ceil(h / (T * Z)) + 1;
   var cv = document.createElement("canvas"); cv.width = cols * T; cv.height = rows * T; cv.className = "arena";
   cv.style.width = cols * T * Z + "px"; cv.style.height = rows * T * Z + "px";
+  cv.style.left = Math.round((w - cols * T * Z) / 2) + "px"; // centred, so both edges show the same amount
   var r = 0; String(seed || "x").split("").forEach(function (ch) { r = (r * 31 + ch.charCodeAt(0)) >>> 0; });
   var rnd = function () { r = (r * 1664525 + 1013904223) >>> 0; return r / 4294967296; };
   var mons = (window.G && G.cat && G.cat.monsters) || {}, rg = "";
@@ -395,13 +396,29 @@ function arenaCanvas(area, foes, seed, w, h, night) {
     for (y = 0; y < rows; y++) for (x = 0; x < cols; x++) {
       if (kind === "boss") put(dun, pick([0, 0, 0, 12, 24, 13]), x, y);
       else if (kind === "desert") put(dun, pick([48, 48, 49, 50, 51, 53]), x, y);
-      else if (kind === "town") put(town, y > 1 && y < rows - 1 && x > 0 && x < cols - 1 ? 25 : pick([0, 1, 0, 2]), x, y);
+      else if (kind === "town") { // grass all round, and a dirt square with proper grassy borders inside the fence
+        var L0 = 2, R0 = cols - 3, T0 = 2;
+        if (x < L0 || x > R0 || y < T0) put(town, pick([0, 0, 1, 2]), x, y);
+        else put(town, y === T0 ? (x === L0 ? 12 : x === R0 ? 14 : 13) : (x === L0 ? 24 : x === R0 ? 26 : 25), x, y);
+      }
       else if (kind === "sea") { if (y < rows * .45) { g.fillStyle = (x + y) % 2 ? "#3d8fd1" : "#3a8acb"; g.fillRect(x * T, y * T, T, T); } else put(dun, pick([48, 49, 50, 51]), x, y); }
       else put(town, pick([0, 0, 1, 1, 2]), x, y);
     }
     // what stands on it, along the edges, leaving the middle clear for the fight
     var edge = function (x, y) { return y === 0 || x === 0 || x === cols - 2 || x === cols - 1; };
+    if (kind === "town") { // houses along the top, a fence that joins up, trees outside it
+      var hx = 0;
+      while (hx < cols) { // houses of 3 tiles (wall, door, wall) with a tree between
+        if (hx + 2 < cols) { put(town, 72, hx, 0); put(town, 74, hx + 1, 0); put(town, 75, hx + 2, 0); hx += 3; }
+        if (hx < cols) { put(town, pick([4, 5, 16]), hx, 0); hx += 1; }
+      }
+      for (x = 1; x <= cols - 2; x++) put(town, x === 1 ? 44 : x === cols - 2 ? 46 : 45, x, 1);
+      for (y = 2; y < rows; y++) { put(town, 59, 1, y); put(town, 59, cols - 2, y); }
+      for (y = 1; y < rows; y++) { if (rnd() < .75) put(town, pick([4, 5, 16, 28]), 0, y); if (rnd() < .75) put(town, pick([4, 5, 16, 28]), cols - 1, y); }
+      for (var q = 0; q < 3; q++) { var bx = 3 + Math.floor(rnd() * Math.max(1, cols - 6)), by = 3 + Math.floor(rnd() * 2); if (rnd() < .5) put(town, pick([57, 104, 106]), bx, by); }
+    }
     for (y = 0; y < rows; y++) for (x = 0; x < cols; x++) {
+      if (kind === "town") break;
       if (!edge(x, y)) { if (rnd() < .05 && kind !== "sea" && kind !== "boss") put(kind === "desert" ? dun : town, kind === "desert" ? 52 : pick([6, 7, 8, 29]), x, y); continue; }
       if (kind === "wild" || kind === "snow") { if (rnd() < .8) put(town, pick(trees), x, y); }
       else if (kind === "spirit") put(dun, rnd() < .5 ? pick([64, 65]) : 40, x, y);

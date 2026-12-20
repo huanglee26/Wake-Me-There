@@ -464,92 +464,104 @@ final class Hero {
             + "e\",\"name\":\"Armor Box\",\"price\":0,\"rar\":2,\"box\":\"armor\",\"d\":\"Opens into a random new armor: Uncommon to Unique\"},\"w_lhammer\":{\"kind\":\"weapon\",\"type\":\"ha"
             + "mmer\",\"name\":\"Light Hammer\",\"atk\":11,\"price\":100,\"rar\":0,\"cat\":\"gear\"},\"w_fhammer\":{\"kind\":\"weapon\",\"type\":\"hammer\",\"name\":\"Forge Hammer\",\"atk\":18,\"pr"
             + "ice\":320,\"rar\":1,\"cat\":\"gear\"},\"w_runehammer\":{\"kind\":\"weapon\",\"type\":\"hammer\",\"name\":\"Rune Hammer\",\"atk\":25,\"price\":680,\"rar\":2,\"cat\":\"gear\",\"elem\":\""
-            + "fire\"},\"w_starhammer\":{\"kind\":\"weapon\",\"type\":\"hammer\",\"name\":\"Starforged Hammer\",\"atk\":38,\"price\":0,\"rar\":4,\"cat\":\"gear\",\"elem\":\"light\"}},\"monsters\":"
-            + "{\"nightmare\":{\"name\":\"Nightmare\",\"e\":\"\",\"area\":\"spirit\",\"hp\":120,\"atk\":15,\"mag\":15,\"def\":10,\"spd\":15,\"weak\":[\"light\",\"spear\"],\"sh\":3,\"night\":true},\"wr"
-            + "aithlord\":{\"name\":\"Wraith Lord\",\"e\":\"\",\"area\":\"spirit\",\"hp\":160,\"atk\":12,\"mag\":19,\"def\":10,\"spd\":12,\"weak\":[\"light\",\"fire\"],\"sh\":4,\"night\":true},\"sunb"
-            + "ird\":{\"name\":\"Sun Bird\",\"e\":\"\",\"area\":\"wild\",\"hp\":90,\"atk\":14,\"mag\":14,\"def\":8,\"spd\":17,\"weak\":[\"ice\",\"bow\"],\"sh\":3,\"day\":true},\"golemite\":{\"name\":\"Ro"
-            + "ck Golem\",\"e\":\"\",\"area\":\"town\",\"hp\":170,\"atk\":18,\"mag\":0,\"def\":24,\"spd\":5,\"weak\":[\"axe\",\"ice\"],\"sh\":4},\"sandworm\":{\"name\":\"Sand Worm\",\"e\":\"\",\"area\":\"w"
-            + "ild\",\"hp\":140,\"atk\":17,\"mag\":4,\"def\":14,\"spd\":8,\"weak\":[\"ice\",\"spear\"],\"sh\":3},\"seahorse\":{\"name\":\"Storm Seahorse\",\"e\":\"\",\"area\":\"sea\",\"hp\":90,\"atk\":1"
-            + "2,\"mag\":14,\"def\":9,\"spd\":16,\"weak\":[\"fire\",\"bow\"],\"sh\":2},\"mushroom\":{\"name\":\"Spore Cap\",\"e\":\"\",\"area\":\"wild\",\"hp\":70,\"atk\":10,\"mag\":10,\"def\":8,\"spd\":"
-            + "9,\"weak\":[\"fire\",\"axe\"],\"sh\":2},\"vampbat\":{\"name\":\"Vampire Bat\",\"e\":\"\",\"area\":\"spirit\",\"hp\":60,\"atk\":12,\"mag\":6,\"def\":6,\"spd\":18,\"weak\":[\"light\",\"bow\""
-            + "],\"sh\":2,\"night\":true},\"bandking\":{\"name\":\"Bandit King\",\"e\":\"\",\"area\":\"town\",\"hp\":150,\"atk\":18,\"mag\":6,\"def\":13,\"spd\":13,\"weak\":[\"sword\",\"gun\"],\"sh\":4"
-            + "},\"icewolf\":{\"name\":\"Frost Wolf\",\"e\":\"\",\"area\":\"wild\",\"hp\":100,\"atk\":15,\"mag\":8,\"def\":10,\"spd\":15,\"weak\":[\"fire\",\"gun\"],\"sh\":3},\"cait\":{\"name\":\"Cait\","
-            + "\"e\":\"\",\"area\":\"town\",\"hp\":60,\"atk\":8,\"mag\":8,\"def\":30,\"spd\":24,\"weak\":[\"light\",\"bow\"],\"sh\":1,\"special\":\"gold\",\"about\":\"A lucky golden cat. Flees fast,"
-            + " but drops a fortune in coins\"},\"goldmimic\":{\"name\":\"Gilded Mimic\",\"e\":\"\",\"area\":\"spirit\",\"hp\":110,\"atk\":16,\"mag\":6,\"def\":22,\"spd\":10,\"weak\":[\"thunder"
-            + "\",\"axe\"],\"sh\":3,\"special\":\"loot\",\"about\":\"A treasure chest with teeth. Packed with rare items\"},\"sagewisp\":{\"name\":\"Sage Wisp\",\"e\":\"\",\"area\":\"wild\",\"h"
-            + "p\":50,\"atk\":6,\"mag\":14,\"def\":12,\"spd\":26,\"weak\":[\"dark\",\"gun\"],\"sh\":1,\"special\":\"xp\",\"about\":\"A wisp of old wisdom. Beat it before it fades for a burs"
-            + "t of experience\"},\"bigbadwolf\":{\"name\":\"Big Bad Wolf\",\"e\":\"\",\"area\":\"wild\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"axe\",\"fire\"],\"sh\":4},\""
-            + "candywitch\":{\"name\":\"Candy Witch\",\"e\":\"\",\"area\":\"town\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"light\"],\"sh\":4},\"beanstalk\":{\"name\""
-            + ":\"Beanstalk Giant\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"axe\",\"bow\"],\"sh\":5},\"thornbriar\":{\"name\":\"Thorn Briar\",\""
-            + "e\":\"\",\"area\":\"wild\",\"hp\":85,\"atk\":13,\"mag\":7,\"def\":9,\"spd\":11,\"weak\":[\"fire\",\"axe\"],\"sh\":3,\"day\":true},\"frogprince\":{\"name\":\"Cursed Frog Prince\",\"e\":\""
-            + "\",\"area\":\"sea\",\"hp\":85,\"atk\":13,\"mag\":7,\"def\":9,\"spd\":11,\"weak\":[\"light\",\"spear\"],\"sh\":3,\"day\":true},\"redcap\":{\"name\":\"Redcap\",\"e\":\"\",\"area\":\"town\",\"h"
-            + "p\":85,\"atk\":13,\"mag\":7,\"def\":9,\"spd\":11,\"weak\":[\"light\",\"sword\"],\"sh\":3},\"snowguard\":{\"name\":\"Snow Queen's Guard\",\"e\":\"\",\"area\":\"spirit\",\"hp\":115,\"atk"
-            + "\":16,\"mag\":19,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"axe\"],\"sh\":4},\"sigbin\":{\"name\":\"Sigbin\",\"e\":\"\",\"area\":\"spirit\",\"hp\":85,\"atk\":13,\"mag\":15,\"def\":9,\"spd\""
-            + ":11,\"weak\":[\"light\",\"fire\"],\"sh\":3,\"region\":\"PH\",\"night\":true},\"jorogumo\":{\"name\":\"Jorogumo\",\"e\":\"\",\"area\":\"spirit\",\"hp\":115,\"atk\":16,\"mag\":19,\"def\":1"
-            + "2,\"spd\":13,\"weak\":[\"fire\",\"light\"],\"sh\":4,\"region\":\"JP\"},\"bulgasari\":{\"name\":\"Bulgasari\",\"e\":\"\",\"area\":\"town\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd"
-            + "\":15,\"weak\":[\"ice\",\"thunder\"],\"sh\":5,\"region\":\"KR\"},\"vetala\":{\"name\":\"Vetala\",\"e\":\"\",\"area\":\"spirit\",\"hp\":115,\"atk\":16,\"mag\":19,\"def\":12,\"spd\":13,\"wea"
-            + "k\":[\"light\",\"fire\"],\"sh\":4,\"region\":\"IN\",\"night\":true},\"blackshuck\":{\"name\":\"Black Shuck\",\"e\":\"\",\"area\":\"spirit\",\"hp\":115,\"atk\":16,\"mag\":19,\"def\":12,\""
-            + "spd\":13,\"weak\":[\"light\",\"spear\"],\"sh\":4,\"region\":\"GB\",\"night\":true},\"erlking\":{\"name\":\"Erlking\",\"e\":\"\",\"area\":\"spirit\",\"hp\":150,\"atk\":19,\"mag\":22,\"def"
-            + "\":15,\"spd\":15,\"weak\":[\"light\",\"fire\"],\"sh\":5,\"region\":\"DE\",\"night\":true},\"jackalope\":{\"name\":\"Jackalope\",\"e\":\"\",\"area\":\"wild\",\"hp\":60,\"atk\":10,\"mag\":6"
-            + ",\"def\":6,\"spd\":9,\"weak\":[\"bow\",\"fire\"],\"sh\":2,\"region\":\"US\",\"day\":true},\"nahual\":{\"name\":\"Nahual\",\"e\":\"\",\"area\":\"wild\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\""
-            + ":12,\"spd\":13,\"weak\":[\"light\",\"sword\"],\"sh\":4,\"region\":\"MX\"},\"koschei\":{\"name\":\"Koschei the Deathless\",\"e\":\"\",\"area\":\"spirit\",\"hp\":150,\"atk\":19,\"mag\":2"
-            + "2,\"def\":15,\"spd\":15,\"weak\":[\"light\",\"fire\"],\"sh\":5,\"region\":\"RU\",\"night\":true},\"saci\":{\"name\":\"Saci\",\"e\":\"\",\"area\":\"wild\",\"hp\":85,\"atk\":13,\"mag\":7,\"de"
-            + "f\":9,\"spd\":11,\"weak\":[\"ice\",\"dagger\"],\"sh\":3,\"region\":\"BR\",\"day\":true},\"dropbear\":{\"name\":\"Drop Bear\",\"e\":\"\",\"area\":\"wild\",\"hp\":85,\"atk\":13,\"mag\":7,\"d"
-            + "ef\":9,\"spd\":11,\"weak\":[\"fire\",\"bow\"],\"sh\":3,\"region\":\"AU\"},\"gevaudan\":{\"name\":\"Beast of Gevaudan\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":19,\"mag\":11,\"def"
-            + "\":15,\"spd\":15,\"weak\":[\"spear\",\"light\"],\"sh\":5,\"region\":\"FR\"},\"mada\":{\"name\":\"Ma Da\",\"e\":\"\",\"area\":\"sea\",\"hp\":85,\"atk\":13,\"mag\":7,\"def\":9,\"spd\":11,\"wea"
-            + "k\":[\"light\",\"thunder\"],\"sh\":3,\"region\":\"VN\",\"night\":true},\"thuongluong\":{\"name\":\"Thuong Luong\",\"e\":\"\",\"area\":\"sea\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15"
-            + ",\"spd\":15,\"weak\":[\"thunder\",\"spear\"],\"sh\":5,\"region\":\"VN\"},\"orangminyak\":{\"name\":\"Orang Minyak\",\"e\":\"\",\"area\":\"town\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":1"
-            + "2,\"spd\":13,\"weak\":[\"fire\",\"light\"],\"sh\":4,\"region\":\"MY\"},\"toyol\":{\"name\":\"Toyol\",\"e\":\"\",\"area\":\"spirit\",\"hp\":60,\"atk\":10,\"mag\":12,\"def\":6,\"spd\":9,\"wea"
-            + "k\":[\"light\",\"dagger\"],\"sh\":2,\"region\":\"MY\"},\"taniwha\":{\"name\":\"Taniwha\",\"e\":\"\",\"area\":\"sea\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"thun"
-            + "der\",\"spear\"],\"sh\":5,\"region\":\"NZ\"},\"patupaiarehe\":{\"name\":\"Patupaiarehe\",\"e\":\"\",\"area\":\"wild\",\"hp\":85,\"atk\":13,\"mag\":7,\"def\":9,\"spd\":11,\"weak\":[\"fire"
-            + "\",\"light\"],\"sh\":3,\"region\":\"NZ\"},\"tokoloshe\":{\"name\":\"Tokoloshe\",\"e\":\"\",\"area\":\"spirit\",\"hp\":85,\"atk\":13,\"mag\":15,\"def\":9,\"spd\":11,\"weak\":[\"light\",\"fi"
-            + "re\"],\"sh\":3,\"region\":\"ZA\"},\"inkanyamba\":{\"name\":\"Inkanyamba\",\"e\":\"\",\"area\":\"sea\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"thunder\",\"ice\"]"
-            + ",\"sh\":5,\"region\":\"ZA\"},\"anansi\":{\"name\":\"Anansi the Trickster\",\"e\":\"\",\"area\":\"wild\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"light\""
-            + "],\"sh\":4,\"region\":\"GH\"},\"sasabonsam\":{\"name\":\"Sasabonsam\",\"e\":\"\",\"area\":\"spirit\",\"hp\":115,\"atk\":16,\"mag\":19,\"def\":12,\"spd\":13,\"weak\":[\"light\",\"fire\"],"
-            + "\"sh\":4,\"region\":\"GH\"},\"amaru\":{\"name\":\"Amaru\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"ice\",\"spear\"],\"sh\":5,\"region\""
-            + ":\"PE\"},\"leshy\":{\"name\":\"Leshy\",\"e\":\"\",\"area\":\"wild\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"axe\"],\"sh\":4,\"region\":\"PL\"},\"bazylisze"
-            + "k\":{\"name\":\"Bazyliszek\",\"e\":\"\",\"area\":\"town\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"light\",\"bow\"],\"sh\":4,\"region\":\"PL\"},\"monaciello\":{\"n"
-            + "ame\":\"Monaciello\",\"e\":\"\",\"area\":\"town\",\"hp\":60,\"atk\":10,\"mag\":6,\"def\":6,\"spd\":9,\"weak\":[\"light\",\"dagger\"],\"sh\":2,\"region\":\"IT\",\"day\":true},\"orco\":{\"na"
-            + "me\":\"Orco\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"light\",\"spear\"],\"sh\":5,\"region\":\"IT\"},\"elcoco\":{\"name\":\"El Coco\""
-            + ",\"e\":\"\",\"area\":\"spirit\",\"hp\":85,\"atk\":13,\"mag\":15,\"def\":9,\"spd\":11,\"weak\":[\"light\",\"fire\"],\"sh\":3,\"region\":\"ES\",\"night\":true},\"cuelebre\":{\"name\":\"Cuel"
-            + "ebre\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"ice\",\"spear\"],\"sh\":5,\"region\":\"ES\"},\"yulecat\":{\"name\":\"Yule Cat\",\"e\":"
-            + "\"\",\"area\":\"town\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"light\"],\"sh\":4,\"region\":\"IS\"},\"nykur\":{\"name\":\"Nykur\",\"e\":\"\",\"area\":\"sea\""
-            + ",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"thunder\",\"spear\"],\"sh\":4,\"region\":\"IS\"},\"ogopogo\":{\"name\":\"Ogopogo\",\"e\":\"\",\"area\":\"sea\",\"hp\":150"
-            + ",\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"thunder\",\"bow\"],\"sh\":5,\"region\":\"CA\"}},\"recipes\":{\"r_hipotion\":{\"name\":\"Hi-Potion\",\"makes\":\"i_hipotion\","
-            + "\"n\":1,\"needs\":{\"m_gel\":2,\"m_feather\":1},\"coins\":0},\"r_ether\":{\"name\":\"Ether\",\"makes\":\"i_ether\",\"n\":2,\"needs\":{\"m_ecto\":1,\"m_gel\":1},\"coins\":0},\"r_reme"
-            + "dy\":{\"name\":\"Remedy\",\"makes\":\"i_remedy\",\"n\":2,\"needs\":{\"m_gel\":1,\"m_silk\":1},\"coins\":0},\"r_phoenix\":{\"name\":\"Phoenix Down\",\"makes\":\"i_phoenix\",\"n\":1,\""
-            + "needs\":{\"m_feather\":3,\"m_crystal\":1},\"coins\":0},\"r_seal\":{\"name\":\"Seal Cards\",\"makes\":\"i_seal\",\"n\":3,\"needs\":{\"m_silk\":2,\"m_bone\":1},\"coins\":0},\"r_sea"
-            + "l2\":{\"name\":\"Great Seal Card\",\"makes\":\"i_seal2\",\"n\":1,\"needs\":{\"m_silk\":3,\"m_crystal\":1},\"coins\":0},\"r_seal3\":{\"name\":\"Ultra Seal Card\",\"makes\":\"i_sea"
-            + "l3\",\"n\":1,\"needs\":{\"m_silk\":4,\"m_dust\":2,\"m_crystal\":1},\"coins\":100},\"r_bomb\":{\"name\":\"Fire Bombs\",\"makes\":\"i_bomb\",\"n\":2,\"needs\":{\"m_ore\":1,\"m_dust\":"
-            + "1},\"coins\":0},\"r_ice\":{\"name\":\"Ice Crystal\",\"makes\":\"i_icecrystal\",\"n\":1,\"needs\":{\"m_scale\":2,\"m_crystal\":1},\"coins\":0},\"r_lure\":{\"name\":\"Monster Lure"
-            + "s\",\"makes\":\"i_lure\",\"n\":2,\"needs\":{\"m_fang\":1,\"m_gel\":1},\"coins\":0},\"r_dkey\":{\"name\":\"Dungeon Key\",\"makes\":\"i_dkey\",\"n\":1,\"needs\":{\"m_bone\":3,\"m_ore\":"
-            + "2},\"coins\":0},\"r_qstone\":{\"name\":\"Quest Change Stone\",\"makes\":\"i_qstone\",\"n\":1,\"needs\":{\"m_crystal\":2,\"m_dust\":2},\"coins\":100},\"r_wforge\":{\"name\":\"For"
-            + "ge a weapon\",\"makes\":\"forge:weapon\",\"n\":1,\"needs\":{\"m_ore\":6,\"m_fang\":2},\"coins\":150,\"about\":\"A new random weapon. Blacksmiths forge better ones\"},\"r_"
-            + "aforge\":{\"name\":\"Forge armor\",\"makes\":\"forge:armor\",\"n\":1,\"needs\":{\"m_ore\":6,\"m_scale\":2},\"coins\":150,\"about\":\"A new random armor. Blacksmiths forge b"
-            + "etter ones\"},\"r_horse\":{\"name\":\"Horse and saddle\",\"makes\":\"mount:horse\",\"n\":1,\"needs\":{\"m_fang\":4,\"m_ore\":3},\"coins\":300},\"r_wolf\":{\"name\":\"Dire Wolf\""
-            + ",\"makes\":\"mount:wolf\",\"n\":1,\"needs\":{\"m_fang\":6,\"m_bone\":3},\"coins\":400},\"r_turtle\":{\"name\":\"Sea Turtle\",\"makes\":\"mount:turtle\",\"n\":1,\"needs\":{\"m_scal"
-            + "e\":6,\"m_gel\":3},\"coins\":400},\"r_griffin\":{\"name\":\"Griffin\",\"makes\":\"mount:griffin\",\"n\":1,\"needs\":{\"m_feather2\":2,\"m_feather\":6,\"m_heart\":1},\"coins\":12"
-            + "00}},\"mounts\":{\"horse\":{\"name\":\"Horse\",\"d\":\"Fast on roads and open ground. Will not swim\",\"speed\":{\"road\":2.2,\"open\":1.8,\"forest\":1.1,\"water\":0},\"rang"
-            + "e\":1500},\"wolf\":{\"name\":\"Dire Wolf\",\"d\":\"Runs through forests and parks like no other\",\"speed\":{\"road\":1.5,\"open\":1.6,\"forest\":2.0,\"water\":0.4},\"range"
-            + "\":1500},\"turtle\":{\"name\":\"Sea Turtle\",\"d\":\"Swims fast; slow on land\",\"speed\":{\"road\":0.9,\"open\":0.9,\"forest\":0.8,\"water\":2.5},\"range\":1500},\"griffin\":"
-            + "{\"name\":\"Griffin\",\"d\":\"Flies over everything\",\"speed\":{\"road\":2.0,\"open\":2.0,\"forest\":2.0,\"water\":2.0},\"range\":2500,\"fly\":true}},\"treeplus\":{\"warrior\""
-            + ":[[0,\"Riposte\",\"counter\"],[0,\"Executioner\",\"executioner\"],[1,\"Guardian\",\"guardian\"],[1,\"Second Wind\",\"secondwind\"],[2,\"Momentum\",\"momentum\"],[2,\"Thorn"
-            + "s\",\"thorns\"]],\"mage\":[[0,\"Spell Echo\",\"echo\"],[0,\"Elementalist\",\"elemental\"],[1,\"Mana Flow\",\"manaflow\"],[1,\"Iron Resolve\",\"resolve\"],[2,\"Keen Eye\",\"ke"
-            + "en\"],[2,\"First Strike\",\"firststrike\"]],\"thief\":[[0,\"Keen Eye\",\"keen\"],[0,\"Executioner\",\"executioner\"],[1,\"Nimble Feet\",\"nimble\"],[1,\"First Strike\",\"fi"
-            + "rststrike\"],[2,\"Life Leech\",\"leech\"],[2,\"Momentum\",\"momentum\"]],\"cleric\":[[0,\"Guardian\",\"guardian\"],[0,\"Iron Resolve\",\"resolve\"],[1,\"Mana Flow\",\"manaf"
-            + "low\"],[1,\"Second Wind\",\"secondwind\"],[2,\"Elementalist\",\"elemental\"],[2,\"Thorns\",\"thorns\"]],\"archer\":[[0,\"Keen Eye\",\"keen\"],[0,\"Executioner\",\"execution"
-            + "er\"],[1,\"First Strike\",\"firststrike\"],[1,\"Nimble Feet\",\"nimble\"],[2,\"Elementalist\",\"elemental\"],[2,\"Momentum\",\"momentum\"]],\"vampire\":[[0,\"Life Leech\","
-            + "\"leech\"],[0,\"Second Wind\",\"secondwind\"],[1,\"Executioner\",\"executioner\"],[1,\"Nimble Feet\",\"nimble\"],[2,\"Spell Echo\",\"echo\"],[2,\"Iron Resolve\",\"resolve\""
-            + "]],\"tamer\":[[0,\"Guardian\",\"guardian\"],[0,\"Momentum\",\"momentum\"],[1,\"Riposte\",\"counter\"],[1,\"Thorns\",\"thorns\"],[2,\"Iron Resolve\",\"resolve\"],[2,\"Second "
-            + "Wind\",\"secondwind\"]],\"merchant\":[[0,\"Keen Eye\",\"keen\"],[0,\"Momentum\",\"momentum\"],[1,\"Guardian\",\"guardian\"],[1,\"Thorns\",\"thorns\"],[2,\"Life Leech\",\"leec"
-            + "h\"],[2,\"Executioner\",\"executioner\"]],\"apothecary\":[[0,\"Mana Flow\",\"manaflow\"],[0,\"Iron Resolve\",\"resolve\"],[1,\"Spell Echo\",\"echo\"],[1,\"Elementalist\",\""
-            + "elemental\"],[2,\"Guardian\",\"guardian\"],[2,\"Second Wind\",\"secondwind\"]],\"gunner\":[[0,\"Keen Eye\",\"keen\"],[0,\"Executioner\",\"executioner\"],[1,\"First Strike"
-            + "\",\"firststrike\"],[1,\"Momentum\",\"momentum\"],[2,\"Elementalist\",\"elemental\"],[2,\"Nimble Feet\",\"nimble\"]],\"business\":[[0,\"Momentum\",\"momentum\"],[0,\"Keen E"
-            + "ye\",\"keen\"],[1,\"Guardian\",\"guardian\"],[1,\"Iron Resolve\",\"resolve\"],[2,\"Life Leech\",\"leech\"],[2,\"Riposte\",\"counter\"]],\"smith\":[[0,\"Thorns\",\"thorns\"],[0"
-            + ",\"Riposte\",\"counter\"],[1,\"Guardian\",\"guardian\"],[1,\"Second Wind\",\"secondwind\"],[2,\"Elementalist\",\"elemental\"],[2,\"Executioner\",\"executioner\"]]},\"passi"
-            + "ves\":{\"secondwind\":\"Second Wind\",\"counter\":\"Riposte\",\"firststrike\":\"First Strike\",\"keen\":\"Keen Eye\",\"echo\":\"Spell Echo\",\"leech\":\"Life Leech\",\"thorns\":"
-            + "\"Thorns\",\"nimble\":\"Nimble Feet\",\"momentum\":\"Momentum\",\"resolve\":\"Iron Resolve\",\"executioner\":\"Executioner\",\"guardian\":\"Guardian\",\"manaflow\":\"Mana Flow"
-            + "\",\"elemental\":\"Elementalist\"}}";
+            + "fire\"},\"w_starhammer\":{\"kind\":\"weapon\",\"type\":\"hammer\",\"name\":\"Starforged Hammer\",\"atk\":38,\"price\":0,\"rar\":4,\"cat\":\"gear\",\"elem\":\"light\"},\"x_copper\":{"
+            + "\"name\":\"Copper Ring\",\"atk\":3,\"price\":120,\"rar\":0,\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_charm\":{\"name\":\"Lucky Charm\",\"dex\":4,\"spd\":1,\"price\":150,\"rar\":0,"
+            + "\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_beads\":{\"name\":\"Prayer Beads\",\"mdef\":5,\"sp\":10,\"price\":160,\"rar\":0,\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_band\":{\"nam"
+            + "e\":\"Iron Band\",\"def\":5,\"price\":140,\"rar\":0,\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_feather\":{\"name\":\"Swift Feather\",\"spd\":4,\"price\":260,\"rar\":1,\"kind\":\"ac"
+            + "cessory\",\"cat\":\"gear\"},\"x_amulet\":{\"name\":\"Sage's Amulet\",\"mag\":7,\"sp\":15,\"price\":380,\"rar\":1,\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_bracer\":{\"name\":\"War"
+            + "rior's Bracer\",\"atk\":7,\"def\":3,\"price\":400,\"rar\":1,\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_heart\":{\"name\":\"Heart Pendant\",\"hp\":60,\"price\":420,\"rar\":1,\"kin"
+            + "d\":\"accessory\",\"cat\":\"gear\"},\"x_anting\":{\"name\":\"Anting-anting\",\"def\":6,\"mdef\":6,\"hp\":40,\"price\":0,\"rar\":2,\"d\":\"A Filipino amulet said to make its wea"
+            + "rer hard to wound\",\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_magatama\":{\"name\":\"Magatama\",\"mag\":10,\"mdef\":6,\"price\":0,\"rar\":2,\"d\":\"A curved jewel of Japan, "
+            + "one of the three imperial treasures\",\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_evileye\":{\"name\":\"Nazar Charm\",\"mdef\":12,\"dex\":4,\"price\":0,\"rar\":2,\"d\":\"The b"
+            + "lue eye charm that turns away the evil eye\",\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_brisingamen\":{\"name\":\"Brisingamen\",\"atk\":10,\"mag\":10,\"hp\":80,\"price\":0"
+            + ",\"rar\":3,\"d\":\"The shining necklace of the Norse goddess Freyja\",\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_draupnir\":{\"name\":\"Draupnir\",\"atk\":14,\"spd\":3,\"pri"
+            + "ce\":0,\"rar\":4,\"d\":\"Odin's gold ring, which drips eight new rings every ninth night\",\"kind\":\"accessory\",\"cat\":\"gear\"},\"x_lens\":{\"name\":\"Seer's Lens\",\"m"
+            + "ag\":3,\"dex\":3,\"price\":0,\"rar\":3,\"d\":\"A monocle of clear quartz. While you carry it, you see the exact chance of every seal you cast\",\"kind\":\"accessory"
+            + "\",\"cat\":\"gear\"}},\"monsters\":{\"nightmare\":{\"name\":\"Nightmare\",\"e\":\"\",\"area\":\"spirit\",\"hp\":120,\"atk\":15,\"mag\":15,\"def\":10,\"spd\":15,\"weak\":[\"light\",\"spea"
+            + "r\"],\"sh\":3,\"night\":true},\"wraithlord\":{\"name\":\"Wraith Lord\",\"e\":\"\",\"area\":\"spirit\",\"hp\":160,\"atk\":12,\"mag\":19,\"def\":10,\"spd\":12,\"weak\":[\"light\",\"fire\""
+            + "],\"sh\":4,\"night\":true},\"sunbird\":{\"name\":\"Sun Bird\",\"e\":\"\",\"area\":\"wild\",\"hp\":90,\"atk\":14,\"mag\":14,\"def\":8,\"spd\":17,\"weak\":[\"ice\",\"bow\"],\"sh\":3,\"day\":"
+            + "true},\"golemite\":{\"name\":\"Rock Golem\",\"e\":\"\",\"area\":\"town\",\"hp\":170,\"atk\":18,\"mag\":0,\"def\":24,\"spd\":5,\"weak\":[\"axe\",\"ice\"],\"sh\":4},\"sandworm\":{\"name\":"
+            + "\"Sand Worm\",\"e\":\"\",\"area\":\"wild\",\"hp\":140,\"atk\":17,\"mag\":4,\"def\":14,\"spd\":8,\"weak\":[\"ice\",\"spear\"],\"sh\":3},\"seahorse\":{\"name\":\"Storm Seahorse\",\"e\":\"\","
+            + "\"area\":\"sea\",\"hp\":90,\"atk\":12,\"mag\":14,\"def\":9,\"spd\":16,\"weak\":[\"fire\",\"bow\"],\"sh\":2},\"mushroom\":{\"name\":\"Spore Cap\",\"e\":\"\",\"area\":\"wild\",\"hp\":70,\"atk"
+            + "\":10,\"mag\":10,\"def\":8,\"spd\":9,\"weak\":[\"fire\",\"axe\"],\"sh\":2},\"vampbat\":{\"name\":\"Vampire Bat\",\"e\":\"\",\"area\":\"spirit\",\"hp\":60,\"atk\":12,\"mag\":6,\"def\":6,\"s"
+            + "pd\":18,\"weak\":[\"light\",\"bow\"],\"sh\":2,\"night\":true},\"bandking\":{\"name\":\"Bandit King\",\"e\":\"\",\"area\":\"town\",\"hp\":150,\"atk\":18,\"mag\":6,\"def\":13,\"spd\":13,\""
+            + "weak\":[\"sword\",\"gun\"],\"sh\":4},\"icewolf\":{\"name\":\"Frost Wolf\",\"e\":\"\",\"area\":\"wild\",\"hp\":100,\"atk\":15,\"mag\":8,\"def\":10,\"spd\":15,\"weak\":[\"fire\",\"gun\"],\"s"
+            + "h\":3},\"cait\":{\"name\":\"Cait\",\"e\":\"\",\"area\":\"town\",\"hp\":60,\"atk\":8,\"mag\":8,\"def\":30,\"spd\":24,\"weak\":[\"light\",\"bow\"],\"sh\":1,\"special\":\"gold\",\"about\":\"A l"
+            + "ucky golden cat. Flees fast, but drops a fortune in coins\"},\"goldmimic\":{\"name\":\"Gilded Mimic\",\"e\":\"\",\"area\":\"spirit\",\"hp\":110,\"atk\":16,\"mag\":6,\"def\":"
+            + "22,\"spd\":10,\"weak\":[\"thunder\",\"axe\"],\"sh\":3,\"special\":\"loot\",\"about\":\"A treasure chest with teeth. Packed with rare items\"},\"sagewisp\":{\"name\":\"Sage W"
+            + "isp\",\"e\":\"\",\"area\":\"wild\",\"hp\":50,\"atk\":6,\"mag\":14,\"def\":12,\"spd\":26,\"weak\":[\"dark\",\"gun\"],\"sh\":1,\"special\":\"xp\",\"about\":\"A wisp of old wisdom. Beat i"
+            + "t before it fades for a burst of experience\"},\"bigbadwolf\":{\"name\":\"Big Bad Wolf\",\"e\":\"\",\"area\":\"wild\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"we"
+            + "ak\":[\"axe\",\"fire\"],\"sh\":4},\"candywitch\":{\"name\":\"Candy Witch\",\"e\":\"\",\"area\":\"town\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"light\"]"
+            + ",\"sh\":4},\"beanstalk\":{\"name\":\"Beanstalk Giant\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"axe\",\"bow\"],\"sh\":5},\"thornbr"
+            + "iar\":{\"name\":\"Thorn Briar\",\"e\":\"\",\"area\":\"wild\",\"hp\":85,\"atk\":13,\"mag\":7,\"def\":9,\"spd\":11,\"weak\":[\"fire\",\"axe\"],\"sh\":3,\"day\":true},\"frogprince\":{\"name"
+            + "\":\"Cursed Frog Prince\",\"e\":\"\",\"area\":\"sea\",\"hp\":85,\"atk\":13,\"mag\":7,\"def\":9,\"spd\":11,\"weak\":[\"light\",\"spear\"],\"sh\":3,\"day\":true},\"redcap\":{\"name\":\"Red"
+            + "cap\",\"e\":\"\",\"area\":\"town\",\"hp\":85,\"atk\":13,\"mag\":7,\"def\":9,\"spd\":11,\"weak\":[\"light\",\"sword\"],\"sh\":3},\"snowguard\":{\"name\":\"Snow Queen's Guard\",\"e\":\"\",\""
+            + "area\":\"spirit\",\"hp\":115,\"atk\":16,\"mag\":19,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"axe\"],\"sh\":4},\"sigbin\":{\"name\":\"Sigbin\",\"e\":\"\",\"area\":\"spirit\",\"hp\":85,\"at"
+            + "k\":13,\"mag\":15,\"def\":9,\"spd\":11,\"weak\":[\"light\",\"fire\"],\"sh\":3,\"region\":\"PH\",\"night\":true},\"jorogumo\":{\"name\":\"Jorogumo\",\"e\":\"\",\"area\":\"spirit\",\"hp\":1"
+            + "15,\"atk\":16,\"mag\":19,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"light\"],\"sh\":4,\"region\":\"JP\"},\"bulgasari\":{\"name\":\"Bulgasari\",\"e\":\"\",\"area\":\"town\",\"hp\":150,\"at"
+            + "k\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"ice\",\"thunder\"],\"sh\":5,\"region\":\"KR\"},\"vetala\":{\"name\":\"Vetala\",\"e\":\"\",\"area\":\"spirit\",\"hp\":115,\"atk\":16,\"ma"
+            + "g\":19,\"def\":12,\"spd\":13,\"weak\":[\"light\",\"fire\"],\"sh\":4,\"region\":\"IN\",\"night\":true},\"blackshuck\":{\"name\":\"Black Shuck\",\"e\":\"\",\"area\":\"spirit\",\"hp\":115,"
+            + "\"atk\":16,\"mag\":19,\"def\":12,\"spd\":13,\"weak\":[\"light\",\"spear\"],\"sh\":4,\"region\":\"GB\",\"night\":true},\"erlking\":{\"name\":\"Erlking\",\"e\":\"\",\"area\":\"spirit\",\"hp"
+            + "\":150,\"atk\":19,\"mag\":22,\"def\":15,\"spd\":15,\"weak\":[\"light\",\"fire\"],\"sh\":5,\"region\":\"DE\",\"night\":true},\"jackalope\":{\"name\":\"Jackalope\",\"e\":\"\",\"area\":\"wi"
+            + "ld\",\"hp\":60,\"atk\":10,\"mag\":6,\"def\":6,\"spd\":9,\"weak\":[\"bow\",\"fire\"],\"sh\":2,\"region\":\"US\",\"day\":true},\"nahual\":{\"name\":\"Nahual\",\"e\":\"\",\"area\":\"wild\",\"hp"
+            + "\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"light\",\"sword\"],\"sh\":4,\"region\":\"MX\"},\"koschei\":{\"name\":\"Koschei the Deathless\",\"e\":\"\",\"area\":\"spiri"
+            + "t\",\"hp\":150,\"atk\":19,\"mag\":22,\"def\":15,\"spd\":15,\"weak\":[\"light\",\"fire\"],\"sh\":5,\"region\":\"RU\",\"night\":true},\"saci\":{\"name\":\"Saci\",\"e\":\"\",\"area\":\"wild\","
+            + "\"hp\":85,\"atk\":13,\"mag\":7,\"def\":9,\"spd\":11,\"weak\":[\"ice\",\"dagger\"],\"sh\":3,\"region\":\"BR\",\"day\":true},\"dropbear\":{\"name\":\"Drop Bear\",\"e\":\"\",\"area\":\"wild\""
+            + ",\"hp\":85,\"atk\":13,\"mag\":7,\"def\":9,\"spd\":11,\"weak\":[\"fire\",\"bow\"],\"sh\":3,\"region\":\"AU\"},\"gevaudan\":{\"name\":\"Beast of Gevaudan\",\"e\":\"\",\"area\":\"wild\",\"hp"
+            + "\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"spear\",\"light\"],\"sh\":5,\"region\":\"FR\"},\"mada\":{\"name\":\"Ma Da\",\"e\":\"\",\"area\":\"sea\",\"hp\":85,\"atk\":13,\""
+            + "mag\":7,\"def\":9,\"spd\":11,\"weak\":[\"light\",\"thunder\"],\"sh\":3,\"region\":\"VN\",\"night\":true},\"thuongluong\":{\"name\":\"Thuong Luong\",\"e\":\"\",\"area\":\"sea\",\"hp\":15"
+            + "0,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"thunder\",\"spear\"],\"sh\":5,\"region\":\"VN\"},\"orangminyak\":{\"name\":\"Orang Minyak\",\"e\":\"\",\"area\":\"town\",\"hp\":"
+            + "115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"light\"],\"sh\":4,\"region\":\"MY\"},\"toyol\":{\"name\":\"Toyol\",\"e\":\"\",\"area\":\"spirit\",\"hp\":60,\"atk\":10,\""
+            + "mag\":12,\"def\":6,\"spd\":9,\"weak\":[\"light\",\"dagger\"],\"sh\":2,\"region\":\"MY\"},\"taniwha\":{\"name\":\"Taniwha\",\"e\":\"\",\"area\":\"sea\",\"hp\":150,\"atk\":19,\"mag\":11,\"de"
+            + "f\":15,\"spd\":15,\"weak\":[\"thunder\",\"spear\"],\"sh\":5,\"region\":\"NZ\"},\"patupaiarehe\":{\"name\":\"Patupaiarehe\",\"e\":\"\",\"area\":\"wild\",\"hp\":85,\"atk\":13,\"mag\":7,\"d"
+            + "ef\":9,\"spd\":11,\"weak\":[\"fire\",\"light\"],\"sh\":3,\"region\":\"NZ\"},\"tokoloshe\":{\"name\":\"Tokoloshe\",\"e\":\"\",\"area\":\"spirit\",\"hp\":85,\"atk\":13,\"mag\":15,\"def\":9,"
+            + "\"spd\":11,\"weak\":[\"light\",\"fire\"],\"sh\":3,\"region\":\"ZA\"},\"inkanyamba\":{\"name\":\"Inkanyamba\",\"e\":\"\",\"area\":\"sea\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\""
+            + ":15,\"weak\":[\"thunder\",\"ice\"],\"sh\":5,\"region\":\"ZA\"},\"anansi\":{\"name\":\"Anansi the Trickster\",\"e\":\"\",\"area\":\"wild\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"sp"
+            + "d\":13,\"weak\":[\"fire\",\"light\"],\"sh\":4,\"region\":\"GH\"},\"sasabonsam\":{\"name\":\"Sasabonsam\",\"e\":\"\",\"area\":\"spirit\",\"hp\":115,\"atk\":16,\"mag\":19,\"def\":12,\"spd\""
+            + ":13,\"weak\":[\"light\",\"fire\"],\"sh\":4,\"region\":\"GH\"},\"amaru\":{\"name\":\"Amaru\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"i"
+            + "ce\",\"spear\"],\"sh\":5,\"region\":\"PE\"},\"leshy\":{\"name\":\"Leshy\",\"e\":\"\",\"area\":\"wild\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"axe\"],\"sh\""
+            + ":4,\"region\":\"PL\"},\"bazyliszek\":{\"name\":\"Bazyliszek\",\"e\":\"\",\"area\":\"town\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"light\",\"bow\"],\"sh\":4,\"re"
+            + "gion\":\"PL\"},\"monaciello\":{\"name\":\"Monaciello\",\"e\":\"\",\"area\":\"town\",\"hp\":60,\"atk\":10,\"mag\":6,\"def\":6,\"spd\":9,\"weak\":[\"light\",\"dagger\"],\"sh\":2,\"region\":"
+            + "\"IT\",\"day\":true},\"orco\":{\"name\":\"Orco\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"light\",\"spear\"],\"sh\":5,\"region\":\"IT\""
+            + "},\"elcoco\":{\"name\":\"El Coco\",\"e\":\"\",\"area\":\"spirit\",\"hp\":85,\"atk\":13,\"mag\":15,\"def\":9,\"spd\":11,\"weak\":[\"light\",\"fire\"],\"sh\":3,\"region\":\"ES\",\"night\":tr"
+            + "ue},\"cuelebre\":{\"name\":\"Cuelebre\",\"e\":\"\",\"area\":\"wild\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"ice\",\"spear\"],\"sh\":5,\"region\":\"ES\"},\"yule"
+            + "cat\":{\"name\":\"Yule Cat\",\"e\":\"\",\"area\":\"town\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"fire\",\"light\"],\"sh\":4,\"region\":\"IS\"},\"nykur\":{\"name\""
+            + ":\"Nykur\",\"e\":\"\",\"area\":\"sea\",\"hp\":115,\"atk\":16,\"mag\":9,\"def\":12,\"spd\":13,\"weak\":[\"thunder\",\"spear\"],\"sh\":4,\"region\":\"IS\"},\"ogopogo\":{\"name\":\"Ogopogo\","
+            + "\"e\":\"\",\"area\":\"sea\",\"hp\":150,\"atk\":19,\"mag\":11,\"def\":15,\"spd\":15,\"weak\":[\"thunder\",\"bow\"],\"sh\":5,\"region\":\"CA\"}},\"recipes\":{\"r_hipotion\":{\"name\":\"Hi-P"
+            + "otion\",\"makes\":\"i_hipotion\",\"n\":1,\"needs\":{\"m_gel\":2,\"m_feather\":1},\"coins\":0},\"r_ether\":{\"name\":\"Ether\",\"makes\":\"i_ether\",\"n\":2,\"needs\":{\"m_ecto\":1,\""
+            + "m_gel\":1},\"coins\":0},\"r_remedy\":{\"name\":\"Remedy\",\"makes\":\"i_remedy\",\"n\":2,\"needs\":{\"m_gel\":1,\"m_silk\":1},\"coins\":0},\"r_phoenix\":{\"name\":\"Phoenix Down\""
+            + ",\"makes\":\"i_phoenix\",\"n\":1,\"needs\":{\"m_feather\":3,\"m_crystal\":1},\"coins\":0},\"r_seal\":{\"name\":\"Seal Cards\",\"makes\":\"i_seal\",\"n\":3,\"needs\":{\"m_silk\":2,\""
+            + "m_bone\":1},\"coins\":0},\"r_seal2\":{\"name\":\"Great Seal Card\",\"makes\":\"i_seal2\",\"n\":1,\"needs\":{\"m_silk\":3,\"m_crystal\":1},\"coins\":0},\"r_seal3\":{\"name\":\"Ult"
+            + "ra Seal Card\",\"makes\":\"i_seal3\",\"n\":1,\"needs\":{\"m_silk\":4,\"m_dust\":2,\"m_crystal\":1},\"coins\":100},\"r_bomb\":{\"name\":\"Fire Bombs\",\"makes\":\"i_bomb\",\"n\":2,"
+            + "\"needs\":{\"m_ore\":1,\"m_dust\":1},\"coins\":0},\"r_ice\":{\"name\":\"Ice Crystal\",\"makes\":\"i_icecrystal\",\"n\":1,\"needs\":{\"m_scale\":2,\"m_crystal\":1},\"coins\":0},\"r"
+            + "_lure\":{\"name\":\"Monster Lures\",\"makes\":\"i_lure\",\"n\":2,\"needs\":{\"m_fang\":1,\"m_gel\":1},\"coins\":0},\"r_dkey\":{\"name\":\"Dungeon Key\",\"makes\":\"i_dkey\",\"n\":1,"
+            + "\"needs\":{\"m_bone\":3,\"m_ore\":2},\"coins\":0},\"r_qstone\":{\"name\":\"Quest Change Stone\",\"makes\":\"i_qstone\",\"n\":1,\"needs\":{\"m_crystal\":2,\"m_dust\":2},\"coins\":"
+            + "100},\"r_wforge\":{\"name\":\"Forge a weapon\",\"makes\":\"forge:weapon\",\"n\":1,\"needs\":{\"m_ore\":6,\"m_fang\":2},\"coins\":150,\"about\":\"A new random weapon. Blacksm"
+            + "iths forge better ones\"},\"r_aforge\":{\"name\":\"Forge armor\",\"makes\":\"forge:armor\",\"n\":1,\"needs\":{\"m_ore\":6,\"m_scale\":2},\"coins\":150,\"about\":\"A new rando"
+            + "m armor. Blacksmiths forge better ones\"},\"r_horse\":{\"name\":\"Horse and saddle\",\"makes\":\"mount:horse\",\"n\":1,\"needs\":{\"m_fang\":4,\"m_ore\":3},\"coins\":300},"
+            + "\"r_wolf\":{\"name\":\"Dire Wolf\",\"makes\":\"mount:wolf\",\"n\":1,\"needs\":{\"m_fang\":6,\"m_bone\":3},\"coins\":400},\"r_turtle\":{\"name\":\"Sea Turtle\",\"makes\":\"mount:tu"
+            + "rtle\",\"n\":1,\"needs\":{\"m_scale\":6,\"m_gel\":3},\"coins\":400},\"r_griffin\":{\"name\":\"Griffin\",\"makes\":\"mount:griffin\",\"n\":1,\"needs\":{\"m_feather2\":2,\"m_feathe"
+            + "r\":6,\"m_heart\":1},\"coins\":1200}},\"mounts\":{\"horse\":{\"name\":\"Horse\",\"d\":\"Fast on roads and open ground. Will not swim\",\"speed\":{\"road\":2.2,\"open\":1.8,\""
+            + "forest\":1.1,\"water\":0},\"range\":1500},\"wolf\":{\"name\":\"Dire Wolf\",\"d\":\"Runs through forests and parks like no other\",\"speed\":{\"road\":1.5,\"open\":1.6,\"for"
+            + "est\":2.0,\"water\":0.4},\"range\":1500},\"turtle\":{\"name\":\"Sea Turtle\",\"d\":\"Swims fast; slow on land\",\"speed\":{\"road\":0.9,\"open\":0.9,\"forest\":0.8,\"water\":2"
+            + ".5},\"range\":1500},\"griffin\":{\"name\":\"Griffin\",\"d\":\"Flies over everything\",\"speed\":{\"road\":2.0,\"open\":2.0,\"forest\":2.0,\"water\":2.0},\"range\":2500,\"fly\":"
+            + "true}},\"treeplus\":{\"warrior\":[[0,\"Riposte\",\"counter\"],[0,\"Executioner\",\"executioner\"],[1,\"Guardian\",\"guardian\"],[1,\"Second Wind\",\"secondwind\"],[2,\"Mom"
+            + "entum\",\"momentum\"],[2,\"Thorns\",\"thorns\"]],\"mage\":[[0,\"Spell Echo\",\"echo\"],[0,\"Elementalist\",\"elemental\"],[1,\"Mana Flow\",\"manaflow\"],[1,\"Iron Resolve\","
+            + "\"resolve\"],[2,\"Keen Eye\",\"keen\"],[2,\"First Strike\",\"firststrike\"]],\"thief\":[[0,\"Keen Eye\",\"keen\"],[0,\"Executioner\",\"executioner\"],[1,\"Nimble Feet\",\"ni"
+            + "mble\"],[1,\"First Strike\",\"firststrike\"],[2,\"Life Leech\",\"leech\"],[2,\"Momentum\",\"momentum\"]],\"cleric\":[[0,\"Guardian\",\"guardian\"],[0,\"Iron Resolve\",\"res"
+            + "olve\"],[1,\"Mana Flow\",\"manaflow\"],[1,\"Second Wind\",\"secondwind\"],[2,\"Elementalist\",\"elemental\"],[2,\"Thorns\",\"thorns\"]],\"archer\":[[0,\"Keen Eye\",\"keen\"]"
+            + ",[0,\"Executioner\",\"executioner\"],[1,\"First Strike\",\"firststrike\"],[1,\"Nimble Feet\",\"nimble\"],[2,\"Elementalist\",\"elemental\"],[2,\"Momentum\",\"momentum\"]]"
+            + ",\"vampire\":[[0,\"Life Leech\",\"leech\"],[0,\"Second Wind\",\"secondwind\"],[1,\"Executioner\",\"executioner\"],[1,\"Nimble Feet\",\"nimble\"],[2,\"Spell Echo\",\"echo\"]"
+            + ",[2,\"Iron Resolve\",\"resolve\"]],\"tamer\":[[0,\"Guardian\",\"guardian\"],[0,\"Momentum\",\"momentum\"],[1,\"Riposte\",\"counter\"],[1,\"Thorns\",\"thorns\"],[2,\"Iron Res"
+            + "olve\",\"resolve\"],[2,\"Second Wind\",\"secondwind\"]],\"merchant\":[[0,\"Keen Eye\",\"keen\"],[0,\"Momentum\",\"momentum\"],[1,\"Guardian\",\"guardian\"],[1,\"Thorns\",\"th"
+            + "orns\"],[2,\"Life Leech\",\"leech\"],[2,\"Executioner\",\"executioner\"]],\"apothecary\":[[0,\"Mana Flow\",\"manaflow\"],[0,\"Iron Resolve\",\"resolve\"],[1,\"Spell Echo\""
+            + ",\"echo\"],[1,\"Elementalist\",\"elemental\"],[2,\"Guardian\",\"guardian\"],[2,\"Second Wind\",\"secondwind\"]],\"gunner\":[[0,\"Keen Eye\",\"keen\"],[0,\"Executioner\",\"ex"
+            + "ecutioner\"],[1,\"First Strike\",\"firststrike\"],[1,\"Momentum\",\"momentum\"],[2,\"Elementalist\",\"elemental\"],[2,\"Nimble Feet\",\"nimble\"]],\"business\":[[0,\"Mome"
+            + "ntum\",\"momentum\"],[0,\"Keen Eye\",\"keen\"],[1,\"Guardian\",\"guardian\"],[1,\"Iron Resolve\",\"resolve\"],[2,\"Life Leech\",\"leech\"],[2,\"Riposte\",\"counter\"]],\"smit"
+            + "h\":[[0,\"Thorns\",\"thorns\"],[0,\"Riposte\",\"counter\"],[1,\"Guardian\",\"guardian\"],[1,\"Second Wind\",\"secondwind\"],[2,\"Elementalist\",\"elemental\"],[2,\"Executio"
+            + "ner\",\"executioner\"]]},\"passives\":{\"secondwind\":\"Second Wind\",\"counter\":\"Riposte\",\"firststrike\":\"First Strike\",\"keen\":\"Keen Eye\",\"echo\":\"Spell Echo\",\"l"
+            + "eech\":\"Life Leech\",\"thorns\":\"Thorns\",\"nimble\":\"Nimble Feet\",\"momentum\":\"Momentum\",\"resolve\":\"Iron Resolve\",\"executioner\":\"Executioner\",\"guardian\":\"Gua"
+            + "rdian\",\"manaflow\":\"Mana Flow\",\"elemental\":\"Elementalist\"}}";
 
     private static JSONObject cat;
 
@@ -668,6 +680,13 @@ final class Hero {
             if (it.getString("kind").equals("weapon")) {
                 h.put("weapon", id); // any weapon goes in your hand; one not made for your class is weaker there (see offhand)
             } else if (it.getString("kind").equals("armor")) h.put("armor", id);
+            else if (it.getString("kind").equals("accessory")) { // two accessory slots: tap again to take it off
+                if (id.equals(h.optString("acc"))) h.put("acc", "");
+                else if (id.equals(h.optString("acc2"))) h.put("acc2", "");
+                else if (h.optString("acc").isEmpty()) h.put("acc", id);
+                else if (h.optString("acc2").isEmpty()) h.put("acc2", id);
+                else { h.put("acc2", h.optString("acc")); h.put("acc", id); }
+            }
             save(c, h);
         } else if (action.equals("buy")) {
             String id = a.optString("id");
@@ -1013,7 +1032,7 @@ final class Hero {
     }
 
     static boolean sells(String sells, String kind) {
-        return sells.equals("all") || (sells.equals("arms") ? kind.equals("weapon") || kind.equals("armor") : sells.equals("tomes") ? kind.equals("tome") : kind.equals("item"));
+        return sells.equals("all") || (sells.equals("arms") ? kind.equals("weapon") || kind.equals("armor") || kind.equals("accessory") : sells.equals("tomes") ? kind.equals("tome") : kind.equals("item"));
     }
 
     /** This week's deals at one shop: each shop has its own few items 20 to 50% off, so the same thing is cheaper somewhere. */
@@ -1354,7 +1373,7 @@ final class Hero {
         for (Iterator<String> i = shop.keys(); i.hasNext(); ) {
             String id = i.next(); JSONObject it = shop.getJSONObject(id);
             if (it.optInt("rar") != rar || it.getString("kind").equals("tome") || id.equals("i_lure") || id.equals("i_seal")) continue;
-            if ((it.getString("kind").equals("weapon") || it.getString("kind").equals("armor")) && has(h.getJSONArray("owned"), id)) continue;
+            if ((it.getString("kind").equals("weapon") || it.getString("kind").equals("armor") || it.getString("kind").equals("accessory")) && has(h.getJSONArray("owned"), id)) continue;
             pool.add(id);
         }
         java.util.Collections.sort(pool);
@@ -1887,6 +1906,13 @@ final class Hero {
         for (int i = 0; i < pa.length(); i++) { JSONObject e = pa.getJSONObject(i); if (e.getString("k").equals("stat")) { String q = e.getString("s"); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + e.getDouble("v")); } }
         s.put("pots", pa);
         for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"}) if (plus.containsKey(q)) s.put(q, (int) Math.round(s.getInt(q) * (1 + plus.get(q))));
+        // accessories: flat bonuses after everything else
+        for (String slot : new String[]{"acc", "acc2"}) {
+            JSONObject ac = shop.optJSONObject(h.optString(slot));
+            if (ac == null || !"accessory".equals(ac.optString("kind"))) continue;
+            for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"}) if (ac.has(q)) s.put(q, s.getInt(q) + ac.getInt(q));
+        }
+        { boolean lens = h.optJSONArray("owned") != null && has(h.getJSONArray("owned"), "x_lens"); s.put("lens", lens); }
         s.put("points", Math.max(0, lv - 1 + (cl != null ? 3 : 0) - (tree == null ? 0 : tree.length())));
         return s.put("skills", skills).put("passives", passives);
     }
@@ -2314,7 +2340,7 @@ final class Hero {
     static JSONObject scrap(Context c, JSONObject h, String id) throws JSONException {
         JSONObject it = catalog().getJSONObject("shop").optJSONObject(id);
         if (it == null || !has(h.getJSONArray("owned"), id) || !it.getString("kind").matches("weapon|armor")) return err("You do not have that");
-        if (id.equals(h.optString("weapon")) || id.equals(h.optString("armor"))) return err("Unequip it first");
+        if (id.equals(h.optString("weapon")) || id.equals(h.optString("armor")) || id.equals(h.optString("acc")) || id.equals(h.optString("acc2"))) return err("Unequip it first");
         if (it.optInt("rar") >= 6) return err("A god weapon cannot be broken");
         if (it.optInt("price") == 0 && !it.optBoolean("gen") && it.optInt("rar") == 0) return err("Keep your starting gear");
         int rar = it.optInt("rar"), ore = 1 + rar, coins = 10 + rar * rar * 15 + refineOf(h, id) * 10;

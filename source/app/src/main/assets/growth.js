@@ -95,13 +95,13 @@ function bagTab(b, st) {
   list = list.filter(function (x) { return BAG.cat === "all" || (x.it.cat || "gear") === BAG.cat; });
   if (BAG.cat === "gear") { // gear by kind: each weapon type, armor, and what your class can use
     var kinds = {}, TN = {sword: "Swords", axe: "Axes", spear: "Spears", dagger: "Daggers", bow: "Bows", staff: "Staves", gun: "Guns", whip: "Whips", fist: "Fists", hammer: "Hammers"};
-    list.forEach(function (x) { var k = x.it.kind === "armor" ? "armor" : x.it.type; kinds[k] = (kinds[k] || 0) + 1; });
+    list.forEach(function (x) { var k = x.it.kind === "armor" ? "armor" : x.it.kind === "accessory" ? "accessory" : x.it.type; kinds[k] = (kinds[k] || 0) + 1; });
     var ks = el("div", "seg kinds"), add = function (k, label) { var x = btn(label, function () { BAG.kind = k; gameDraw(); }); x.setAttribute("aria-pressed", (BAG.kind || "all") === k); ks.append(x); };
     add("all", "All"); add("mine", "My class");
-    Object.keys(kinds).sort().forEach(function (k) { add(k, (k === "armor" ? "Armor" : TN[k] || k) + " " + kinds[k]); });
+    Object.keys(kinds).sort().forEach(function (k) { add(k, (k === "armor" ? "Armor" : k === "accessory" ? "Trinkets" : TN[k] || k) + " " + kinds[k]); });
     b.append(ks);
     var arms = gcat().jobs[h.job].arms;
-    list = list.filter(function (x) { var k = x.it.kind === "armor" ? "armor" : x.it.type, kd = BAG.kind || "all"; return kd === "all" || (kd === "mine" ? k === "armor" || arms.indexOf(k) >= 0 : k === kd); });
+    list = list.filter(function (x) { var k = x.it.kind === "armor" ? "armor" : x.it.kind === "accessory" ? "accessory" : x.it.type, kd = BAG.kind || "all"; return kd === "all" || (kd === "mine" ? k === "armor" || k === "accessory" || arms.indexOf(k) >= 0 : k === kd); });
   }
   var pw = function (it) { return (it.atk || 0) + (it.mag || 0) + (it.def || 0) + (it.mdef || 0); };
   list.sort(function (a, c) { return BAG.sort === "name" ? a.it.name.localeCompare(c.it.name) : BAG.sort === "n" ? c.n - a.n : BAG.sort === "power" ? pw(c.it) - pw(a.it) || (c.it.rar || 0) - (a.it.rar || 0) : (c.it.rar || 0) - (a.it.rar || 0) || a.it.name.localeCompare(c.it.name); });
@@ -111,7 +111,7 @@ function bagTab(b, st) {
   list.forEach(function (x) {
     var t = el("div", "tile " + RAR_CLS[x.it.rar || 0]), ti = el("div", "ti");
     ti.append(gearIco(x.id, x.it.kind === "weapon" ? x.it.type : x.it.kind === "armor" ? "shield" : x.it.kind === "mat" ? "gem" : "potion", 34));
-    var eq = x.gear && (h.weapon === x.id || h.armor === x.id);
+    var eq = x.gear && (h.weapon === x.id || h.armor === x.id || h.acc === x.id || h.acc2 === x.id);
     var ref = x.gear && G.st.pots && G.st.pots[x.id] && G.st.pots[x.id].ref ? " +" + G.st.pots[x.id].ref : "";
     var stat = x.gear ? (x.it.kind === "armor" ? "DEF " + ((x.it.def || 0) + (x.it.mdef || 0)) : "ATK " + ((x.it.atk || 0) + (x.it.mag || 0))) : "";
     t.append(ti, el("b", "", x.it.name + ref), el("span", "pr", x.gear ? (eq ? "Equipped" : rarName(x.it.rar)) + " · " + stat : "× " + x.n));

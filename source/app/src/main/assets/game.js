@@ -761,7 +761,7 @@ function bdraw() {
   B.foes.forEach(function (f, i) {
     var d = fz.children[i];
     var keep = ["lunge", "flash", "hit", "sealing"].filter(function (k) { return d.classList.contains(k); }).map(function (k) { return " " + k; }).join("");
-    d.className = "foe" + (f.boss ? " boss" : "") + (f.v === 2 ? " ultra" : f.v === 1 ? " rare" : "") + (f.shiny ? " shiny" : "") + (f.special ? " special" : "") + (f.sealed ? " sealed" : f.hp <= 0 ? " dead" : "") + (f.broken > 0 ? " broken" : "") + (B.menu === "target" && f.hp > 0 ? " target" : "") + keep;
+    d.className = "foe" + (f.boss ? " boss" : "") + (f.v === 2 ? " ultra" : f.v === 1 ? " rare" : "") + (f.shiny ? " shiny" : "") + (f.special ? " special" : "") + (f.sealed ? " sealed" : f.hp <= 0 ? " dead" : "") + (f.broken > 0 ? " broken" : "") + (B.menu === "target" && f.hp > 0 ? " target" : "") + (B.menu === "seal" && B.sealWith && f.hp > 0 && !f.boss ? " target sealpick" : "") + keep;
     d.children[3].replaceWith(bBar("hpbar", f.hp, f.mhp));
     d.children[4].textContent = f.broken > 0 ? "0" : f.sh;
     var wk = d.children[5]; wk.replaceChildren();
@@ -879,13 +879,16 @@ function cmds() {
     });
     add("Back (" + (G.st.summons || 0) + " summons left today)", function () { heroCmd("back"); }, "wide");
   } else if (B.menu === "seal" && !B.sealWith) {
-    var w1 = el("p", "", "Which seal card? Stronger ones catch more easily"); w1.style.cssText = "grid-column:span 3;text-align:center;margin:4px 0"; c.append(w1);
+    var w1 = el("p", "hint", "Which seal shall you cast?"); w1.style.cssText = "grid-column:span 6;text-align:center;margin:4px 0"; c.append(w1);
     sealKinds().forEach(function (k) { add(shop[k[0]].name + " × " + k[1], function () { B.sealWith = k[0]; bdraw(); }); });
     add("Back", function () { heroCmd("back"); }, "wide");
   } else if (B.menu === "seal") {
-    var w0 = el("p", "", shop[B.sealWith].name + ": tap a monster. Weaker ones are easier"); w0.style.cssText = "grid-column:span 3;text-align:center;margin:4px 0"; c.append(w0);
+    var w0 = el("p", "hint", "Cast the " + shop[B.sealWith].name + " upon…"); w0.style.cssText = "grid-column:span 6;text-align:center;margin:4px 0"; c.append(w0);
     bAlive(B.foes).filter(function (f) { return !f.boss; }).forEach(function (f) {
-      add(f.name, function () { sealTry(f); }); // the chance stays a surprise
+      var ch = sealChance(f, +shop[B.sealWith].seal || 1), lens = G.st && G.st.stats && G.st.stats.lens;
+      var word = ch >= .6 ? "High chance" : ch >= .3 ? "Moderate chance" : "Low chance", lab = el("span", "tgname");
+      lab.append(el("b", "", f.name), el("small", "chance " + (ch >= .6 ? "hi" : ch >= .3 ? "mid" : "lo"), lens ? Math.round(ch * 100) + "% chance" : word));
+      add(lab, function () { sealTry(f); }, "tgbtn");
     });
     add("Back", function () { if (sealKinds().length > 1) { B.sealWith = null; bdraw(); } else heroCmd("back"); }, "wide");
   } else if (B.menu === "swap") {
@@ -894,8 +897,18 @@ function cmds() {
     else B.bench.forEach(function (p) { add(p.name + " · " + Math.max(0, p.hp) + " HP", function () { swapIn(B.swapOut, p); }, null, p.hp <= 0); });
     add("Back", function () { if (B.swapOut) { B.swapOut = null; bdraw(); } else heroCmd("back"); }, "wide");
   } else if (B.menu === "target" || B.menu === "ally") {
-    var w = el("p", "", B.menu === "target" ? "Tap a monster" : "Tap an ally"); w.style.cssText = "grid-column:span 3;text-align:center;margin:4px 0";
+    var w = el("p", "hint", B.menu === "target" ? "Choose your foe" : "Choose an ally"); w.style.cssText = "grid-column:span 6;text-align:center;margin:4px 0";
     c.append(w);
+    if (B.menu === "target") {
+      if (B.pick && (B.pick.to === "all" || B.pick.to === "rnd")) add(icoText("skull", "All foes"), function () { bAct(bAlive(B.foes)); }, "tgbtn wide");
+      else bAlive(B.foes).forEach(function (f) {
+        var lab = el("span", "tgname"); lab.append(el("b", "", f.name), el("small", "", "Lv " + f.lv + " · " + Math.max(0, Math.round(f.hp / f.mhp * 100)) + "% HP"));
+        add(lab, function () { bAct([f]); }, "tgbtn");
+      });
+    } else B.party.forEach(function (u) {
+      var lab = el("span", "tgname"); lab.append(el("b", "", u.name), el("small", "", Math.max(0, u.hp) + "/" + u.mhp + " HP"));
+      add(lab, function () { bAct([u]); }, "tgbtn", B.pick && (B.pick.kind === "revive" || B.pick.revive ? u.hp > 0 : u.hp <= 0));
+    });
     add("Back", function () { heroCmd("back"); }, "wide");
   }
 }

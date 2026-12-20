@@ -11,3 +11,4 @@ app/src/main/assets/art/gear.png
 app/src/main/assets/art/guns.png
 app/src/main/assets/art/shops
 app/src/main/assets/art/cards
+app/src/main/assets/art/acc.png

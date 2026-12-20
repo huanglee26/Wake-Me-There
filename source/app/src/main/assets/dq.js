@@ -279,12 +279,17 @@ cmds = function () {
   for (; opts < 4; opts++) c.append(el("span", "skgap"));
   var bk = btn("Back", function () { B.menu = "skills"; bdraw(); }); bk.className = "wide"; c.append(bk);
 };
-/** Top right, under Run: the current fighter's Limit; weather and ground effects will join it here. */
+/** Top right, under Run: the field effects in play (today's weather), buffs in green and debuffs in red. */
 var _limTop = dqTopline;
 dqTopline = function () {
   _limTop();
   var b = $("battle"); if (!b || !B) return;
   var box = $("dqenv"); if (!box) { box = el("div"); box.id = "dqenv"; b.append(box); }
-  var u = B.now && B.now.side === "hero" ? B.now : B.party[0], pct = Math.floor((u && u.lim) || 0);
-  box.replaceChildren(el("span", "lim" + (pct >= 100 ? " ready" : ""), "LIMIT " + pct + "%"));
+  box.replaceChildren();
+  var f = window.WX && window.WX_FX && WX_FX[WX.kind]; if (!f) return;
+  box.append(el("b", "", f.name.toUpperCase() + (WX.temp != null ? " " + Math.round(WX.temp) + "°" : "")));
+  var pc = function (k) { return Math.round(Math.abs(k - 1) * 100) + "%"; }, cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+  Object.keys(f.el || {}).forEach(function (t) { var k = f.el[t]; box.append(el("span", k >= 1 ? "up" : "down", cap(t) + (k >= 1 ? " +" : " −") + pc(k))); });
+  if (f.dodge) box.append(el("span", "up", "Dodge +" + Math.round(f.dodge * 100) + "%"));
+  if (WX.kind === "clear") box.append(el("span", "up", (WX.day ? "Light" : "Dark") + " +15%"));
 };

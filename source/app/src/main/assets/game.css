@@ -1732,3 +1732,7 @@ body #battle #cmds>.boost .limbtn.ready{color:#ffe9a8;border-color:#f5d36a;backg
 body #battle #cmds>.boost>button.limbtn{margin:0 0 0 auto!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;height:24px!important;min-height:24px!important;padding:0 10px!important;white-space:nowrap!important;font-size:11px!important;line-height:1!important;grid-column:auto!important}
 body #battle #cmds>.boost>button.limbtn *{white-space:nowrap!important}
 body #battle #cmds>.boost>button.limbtn.ready{color:#ffe9a8!important;border:1px solid #f5d36a!important;background:#3a2c10!important;animation:limglow 1.3s ease-in-out infinite!important}
+body #battle #cmds>.boost>button.limbtn{flex:1 1 auto!important;margin-left:12px!important;justify-content:center!important}
+body.dqb #battle #dqenv b{font-weight:700;color:#f1ead8;letter-spacing:.1em}
+body.dqb #battle #dqenv .up{color:#8fe08a}
+body.dqb #battle #dqenv .down{color:#ff8a7a}

@@ -58,8 +58,13 @@ function worldLoad(force) {
   findShops(o).forEach(function (sh) { if (!WD.shopMemo[sh.id]) WD.shopMemo[sh.id] = sh; });
   var keepS = Object.keys(WD.shopMemo).map(function (k) { return WD.shopMemo[k]; }).filter(function (sh) { return metresApart(o, sh) <= 1500; });
   keepS.forEach(function (sh) { sh.d = metresApart(o, sh); });
-  var pickS = [], perS = {};
+  // v0.32b: shops already chosen stay chosen while they are in reach, so their safe circles (and the monsters at the
+  // edges) do not blink on and off as you walk and a nearer shop of the same kind comes into view
+  var was = {}; (WD.shops || []).forEach(function (sh) { was[sh.id] = 1; });
+  var pickS = keepS.filter(function (sh) { return was[sh.id]; }), perS = {};
+  pickS.forEach(function (sh) { perS[sh.sells] = (perS[sh.sells] || 0) + 1; });
   keepS.sort(function (a, b) { return a.d - b.d; }).forEach(function (sh) {
+    if (was[sh.id]) return;
     if ((perS[sh.sells] || 0) >= 2 || pickS.some(function (q) { return metresApart(q, sh) < 220; })) return;
     perS[sh.sells] = (perS[sh.sells] || 0) + 1; pickS.push(sh);
   });

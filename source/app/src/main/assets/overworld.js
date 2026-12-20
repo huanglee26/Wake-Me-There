@@ -29,6 +29,18 @@ function spawnZone(s) {
   if (z) { if (z === "water") { OW_WET[s.sid] = 1; z = s.w ? "wild" : "open"; } else if (s.w) z = "open"; OW_ZONES[s.sid] = z; }
   return z || "";
 }
+/** v0.32b: whether a monster's home ground is inside a shop's safe circle. Judged from where it was born, not where it has
+ *  wandered, and kept, so monsters do not blink in and out as they drift across the edge. Checked again only when the
+ *  list of shops changes; once safe it stays hidden. */
+var OW_SAFE = {};
+function owSafe(s) {
+  var shops = safeShops(), key = shops.length + ":" + (shops[0] ? shops[0].lat : 0);
+  var m = OW_SAFE[s.sid]; if (m && (m.v || m.k === key)) return m.v;
+  var home = {lat: s.lat0 != null ? s.lat0 : s.lat, lon: s.lon0 != null ? s.lon0 : s.lon};
+  var v = shops.some(function (sh) { return metresApart(sh, home) < SAFE_M + 40; });
+  OW_SAFE[s.sid] = {v: v, k: key};
+  return v;
+}
 var _worldTick2OW = worldTick2;
 worldTick2 = function () {
   var w = WD.data;
@@ -37,7 +49,7 @@ worldTick2 = function () {
   w.spawns = all.filter(function (s) {
     var z = spawnZone(s);
     if (z === "town") return false; // towns are safe
-    if (!s.lured && typeof inSafeZone === "function" && safeShops().some(function (sh) { return metresApart(sh, s) < SAFE_M + 25; })) return false; // shops are safe too
+    if (!s.lured && typeof inSafeZone === "function" && owSafe(s)) return false; // shops are safe too
     if (!z) return false; // not looked at yet: wait until the map knows where it is
     if (!s.lured && (s.w ? !OW_WET[s.sid] : OW_WET[s.sid])) return false;
     if (!s.lured && s.d && !OW_DRY[s.sid]) return false; // desert and volcano monsters keep to their ground // v0.31: water monsters only on water, land ones only on land

@@ -39,7 +39,7 @@ import org.json.JSONObject;
 
 /** The map screen. The page itself is in assets/index.html; this class gives it the phone's abilities. */
 public class MainActivity extends Activity implements LocationListener {
-    static final String VERSION = "0.35";
+    static final String VERSION = "0.36";
     private static final int ASK_ALL = 1, PICK_SOUND = 2, ASK_CAMERA = 3;
     private android.webkit.PermissionRequest camAsk;
     private android.webkit.ValueCallback<Uri[]> pick;

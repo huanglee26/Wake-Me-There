@@ -633,6 +633,17 @@ final class Hero {
                         for (int q = 0; q < more.length(); q++) list.put(more.get(q));
                     }
                 }
+                { // v0.35: class kits and crossroads in every skill tree
+                    JSONObject c8 = new JSONObject(Catalog8.JSON), sk8 = c8.getJSONObject("skills"), skTo = c.getJSONObject("skills");
+                    for (Iterator<String> i = sk8.keys(); i.hasNext(); ) { String k = i.next(); skTo.put(k, sk8.get(k)); }
+                    c.put("kits", c8.getJSONObject("kits"));
+                    JSONObject ta = c8.getJSONObject("treeadd"), trs = c.getJSONObject("trees");
+                    for (Iterator<String> i = ta.keys(); i.hasNext(); ) {
+                        String j = i.next(); JSONObject t = trs.optJSONObject(j); if (t == null) continue;
+                        JSONArray more = ta.getJSONArray(j), nodes = t.getJSONArray("nodes");
+                        for (int q = 0; q < more.length(); q++) nodes.put(more.get(q));
+                    }
+                }
                 { // v0.32: sixty-three more monsters
                     JSONObject m6 = new JSONObject(Catalog6.JSON).getJSONObject("monsters"), mTo = c.getJSONObject("monsters");
                     for (Iterator<String> i = m6.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, m6.get(k)); }
@@ -854,6 +865,10 @@ final class Hero {
             if (tree == null) h.put("tree", tree = new JSONArray());
             if (n == null || has(tree, n.getString("id"))) return err("?");
             if (n.has("need") && !has(tree, n.getString("need"))) return err("Learn the one before it first");
+            if (n.has("needAny")) { // v0.35: crossroads open from either side (or from enough of them)
+                JSONArray na = n.getJSONArray("needAny"); int got = 0; for (int q = 0; q < na.length(); q++) if (has(tree, na.getString(q))) got++;
+                if (got < n.optInt("needN", 1)) return err(n.optInt("needN", 1) > 1 ? "Learn " + n.getInt("needN") + " of the skills before it first" : "Learn one of the nodes it joins first");
+            }
             if (stats(h).getInt("points") <= 0) return err("No skill points left. You get one each level");
             tree.put(n.getString("id"));
             save(c, h);
@@ -902,7 +917,11 @@ final class Hero {
             if (bond == null || bond.optInt(id) < ALLY_ASC) return err("Win " + ALLY_ASC + " battles together first");
             if (h.getJSONObject("items").optInt("m_heart") < 1) return err("You need a Monster Heart. Strong monsters drop them");
             take(h, "m_heart", 1);
-            asc.put(id); save(c, h);
+            asc.put(id);
+            { JSONObject rsA = recruitsState(c, h).optJSONObject(id); String job = rsA == null ? "" : rsA.optString("job"); JSONArray cs = catalog().getJSONObject("classes").optJSONArray(job);
+              if (cs != null && cs.length() > 0) { String pick = cs.getJSONObject(0).getString("id"); for (int i = 0; i < cs.length(); i++) if (cs.getJSONObject(i).getString("id").equals(a.optString("cls"))) pick = a.optString("cls");
+                JSONObject ac = h.optJSONObject("allyCls"); if (ac == null) h.put("allyCls", ac = new JSONObject()); ac.put(id, pick); } }
+            save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
         else if (action.equals("dungeon")) return dungeon(c, h, a);
         else if (action.equals("trade")) return trade(c, h, a);
@@ -1624,6 +1643,7 @@ final class Hero {
                     fight.put("xpAll", gain).put("xp", gain - one * (parts - 3)).put("share", one).put("cardUp", cup);
                 }
             }
+            if (xpHalved(c, h)) fight.put("xp", fight.getInt("xp") / 2).put("halved", true);
             h.put("xp", h.optInt("xp") + fight.getInt("xp"));
             Wallet.add(c, fight.getInt("coins") + Math.max(0, Math.min(20, a.optInt("stolen"))), fight.optString("how").equals("boss") ? "Boss defeated!" : "Battle won");
             JSONObject drops = fight.getJSONObject("drops");
@@ -1669,7 +1689,7 @@ final class Hero {
                 JSONObject ns = stats(h);
                 h.put("cur", new JSONObject().put("hp", ns.getInt("hp")).put("sp", ns.getInt("sp")).put("at", System.currentTimeMillis()));
             }
-            out.put("won", true).put("coins", fight.getInt("coins") + Math.max(0, Math.min(20, a.optInt("stolen")))).put("xp", fight.getInt("xp")).put("share", fight.optInt("share")).put("cardUp", fight.optJSONArray("cardUp") == null ? new JSONArray() : fight.getJSONArray("cardUp")).put("drops", drops)
+            out.put("won", true).put("coins", fight.getInt("coins") + Math.max(0, Math.min(20, a.optInt("stolen")))).put("xp", fight.getInt("xp")).put("share", fight.optInt("share")).put("halved", fight.optBoolean("halved")).put("cardUp", fight.optJSONArray("cardUp") == null ? new JSONArray() : fight.getJSONArray("cardUp")).put("drops", drops)
                     .put("levelUp", level(h.optInt("xp")) > before);
         }
         save(c, h);
@@ -2021,12 +2041,25 @@ final class Hero {
             if (h.optJSONArray("allyAsc") != null && has(h.getJSONArray("allyAsc"), id)) {
                 for (String k : new String[]{"hp", "sp", "atk", "mag", "def", "mdef"}) al.put(k, (int) Math.round(al.getInt(k) * 1.2));
                 al.put("asc", true);
+                { // v0.35: an ascended adventurer takes a class: its bonus, its skill, its art and its kit by level
+                  JSONArray cs = catalog().getJSONObject("classes").optJSONArray(rs.getJSONObject(id).optString("job")); JSONObject acl = h.optJSONObject("allyCls");
+                  String cid = acl != null && acl.has(id) ? acl.getString(id) : cs != null && cs.length() > 0 ? cs.getJSONObject(0).getString("id") : "";
+                  JSONObject cl = null; if (cs != null) for (int q = 0; q < cs.length(); q++) if (cs.getJSONObject(q).getString("id").equals(cid)) cl = cs.getJSONObject(q);
+                  if (cl != null) {
+                    JSONObject bo = cl.getJSONObject("bonus"); for (Iterator<String> it = bo.keys(); it.hasNext(); ) { String q = it.next(); if (al.has(q)) al.put(q, (int) Math.round(al.getInt(q) * (1 + bo.getDouble(q)))); }
+                    StringBuilder sbk = new StringBuilder(al.optString("skills")); sbk.append(sbk.length() > 0 ? "," : "").append(cl.getString("skill"));
+                    JSONObject kit = catalog().optJSONObject("kits") == null ? null : catalog().getJSONObject("kits").optJSONObject(cid);
+                    if (kit != null) { sbk.append(",").append(kit.getString("art")); JSONArray ks = kit.getJSONArray("skills"); for (int q = 0; q < ks.length(); q++) if (al.optInt("lv", lv) >= ks.getJSONArray(q).getInt(0)) sbk.append(",").append(ks.getJSONArray(q).getString(1)); }
+                    al.put("skills", sbk.toString()).put("cls", cid).put("clsName", cl.getString("name"));
+                  }
+                }
             }
             { JSONObject tg = h.optJSONObject("taught"); JSONArray tl = tg == null ? null : tg.optJSONArray(id); // v0.33: skills taught from your books
               if (tl != null && tl.length() > 0) { StringBuilder sb2 = new StringBuilder(al.optString("skills")); for (int q = 0; q < tl.length(); q++) { if (sb2.length() > 0) sb2.append(","); sb2.append(tl.getString(q)); } al.put("skills", sb2.toString()); al.put("taught", tl); } }
             (has(tmS, id) ? teamOut : benchOut).put(al);
         }
         out.put("team", teamOut).put("bench", benchOut);
+        out.put("xpHalved", xpHalved(c, h));
         if (teamOut.length() > 0) out.put("ally", teamOut.get(0)); // older pages
         JSONObject pet = h.has("pet") ? cardOf(h, h.getString("pet")) : null;
         if (pet != null) out.put("pet", pet);
@@ -2069,6 +2102,13 @@ final class Hero {
         if (cl != null) {
             skills.put(cl.getString("skill"));
             if (cl.has("passive")) passives.put(cl.getString("passive"));
+            JSONObject kit = catalog().optJSONObject("kits") == null ? null : catalog().getJSONObject("kits").optJSONObject(cl.getString("id"));
+            if (kit != null) { // v0.35: a class art at once, two more skills as you level, a legend skill at Legendary rank
+                int klv = level(h.optInt("xp"));
+                skills.put(kit.getString("art"));
+                JSONArray ks = kit.getJSONArray("skills"); for (int q = 0; q < ks.length(); q++) if (klv >= ks.getJSONArray(q).getInt(0)) skills.put(ks.getJSONArray(q).getString(1));
+                if (h.optInt("rank") >= 3) skills.put(kit.getString("legend"));
+            }
             JSONObject b = cl.getJSONObject("bonus");
             for (Iterator<String> it = b.keys(); it.hasNext(); ) { String q = it.next(); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + b.getDouble(q)); }
             s.put("cls", cl.getString("id")).put("clsName", cl.getString("name"));
@@ -2898,7 +2938,7 @@ final class Hero {
             long gap = Math.min(IDLE_MAX, now - seen);
             int fights = (int) (gap / IDLE_FIGHT), lv = level(h.optInt("xp"));
             if (fights > 0) {
-                int xp = fights * (8 + lv * 6); // a two-monster fight pays about 2 × (8 + 6 × level); half of that
+                int xp = fights * (8 + lv * 6); if (xpHalved(c, h)) xp /= 2; // a two-monster fight pays about 2 × (8 + 6 × level); half of that
                 double px = potSum(h, "xp"); if (px > 0) xp = (int) Math.round(xp * (1 + px));
                 h.put("xp", h.optInt("xp") + xp).put("idleWins", h.optInt("idleWins") + fights);
                 int lv2 = level(h.optInt("xp"));
@@ -3012,6 +3052,11 @@ final class Hero {
             {"deadeye", "Legend Gunslinger"}, {"artillery", "Siege Master"}, {"ceo", "Conglomerate Titan"}, {"mogul", "Market Baron"}, {"legendsmith", "Legendary Blacksmith"}, {"runesmith", "Rune Lord"}};
     static String pairOf(String[][] t, String k, String dflt) { for (String[] p : t) if (p[0].equals(k)) return p[1]; return dflt; }
     /** The hero's rank in this class: 0 Amateur, 1 class, 2 Advanced, 3 Legendary, 4 god-touched. Older heroes are placed by level. */
+    /** v0.35: past the level where your next class waits, XP is halved until you take it (no cap: you keep levelling, slower). */
+    static boolean xpHalved(Context c, JSONObject h) throws JSONException {
+        int lv = level(h.optInt("xp")), rk = rankOf(c, h);
+        return (rk < 1 && lv >= BASE_LEVEL) || (rk < 2 && lv >= ASC_LEVEL) || (rk < 3 && lv >= LEG_LEVEL) || (rk < 4 && lv >= PINNACLE_LEVEL);
+    }
     static int rankOf(Context c, JSONObject h) throws JSONException {
         if (h.has("rank")) return h.getInt("rank");
         int r = h.optBoolean("god") ? 4 : h.optBoolean("legend") ? 3 : h.has("cls") ? 2 : level(h.optInt("xp")) >= BASE_LEVEL ? 1 : 0;

@@ -181,7 +181,7 @@ hurt = function (src, t, d, o) {
 // ---------- your skills: affinity, implant, pierce, execute, conduct, catalyst ----------
 function cbNative(u, x) {
   if (!x.cls || !x.cls.length || u.side === "foe" || u.mon) return true;
-  if (x.cls.indexOf(u.job) >= 0) return true;
+  if (x.cls.indexOf(u.job) >= 0 || (u.cls && x.cls.indexOf(u.cls) >= 0)) return true;
   if (u === B.party[0] && G.st && G.st.stats && x.cls.indexOf(G.st.stats.cls) >= 0) return true;
   var js = (gcat().jobs[u.job] || {}).skills || [];
   return js.some(function (p) { return p[1] === x.id; });
@@ -294,7 +294,10 @@ skillLong = function (x) {
   if (x.catalyst) d.lines.push("Sets off every status on the foe: +60% damage for each, then clears them.");
   if (x.enrage) d.lines.push("Enrages the foes: they target you, hit harder and cannot flee.");
   if (x.d && !d.lines.length) d.lines.push(x.d);
-  if (x.cls && x.cls.length) d.lines.push("Best for: " + x.cls.map(function (j) { return (gcat().jobs[j] || {}).name || j; }).join(", ") + ". Others use it at 60%.");
+  if (x.cls && x.cls.length) d.lines.push("Best for: " + x.cls.map(function (j) {
+    if (gcat().jobs[j]) return gcat().jobs[j].name;
+    var cs = gcat().classes || {}, hit = null; Object.keys(cs).forEach(function (k) { (cs[k] || []).forEach(function (c) { if (c.id === j) hit = c.name; }); }); return hit || j;
+  }).join(", ") + ". Others use it at 60%.");
   return d;
 };
 

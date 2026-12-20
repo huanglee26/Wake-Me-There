@@ -14,7 +14,8 @@ battleStart = function (fight) {
   _battleStartT.apply(this, arguments);
   if (!B) return;
   var manual = allyCtlMode() === "manual";
-  B.party.concat(B.bench || []).forEach(function (u) { if (isRecruit(u)) { u.ctlable = true; u.ai = !manual; } });
+  var src = {}; (G.st.team || []).concat(G.st.bench || []).forEach(function (a) { src[a.id] = a; });
+  B.party.concat(B.bench || []).forEach(function (u) { if (isRecruit(u)) { u.ctlable = true; u.ai = !manual; if (src[u.rid] && src[u.rid].cls) u.cls = src[u.rid].cls; } });
 };
 
 // ---------- overcharge ----------

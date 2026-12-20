@@ -73,7 +73,7 @@ function skillsTab(b, st) {
     party.forEach(function (k) {
       var r = (st.recruits || {})[k], wins = (h.bond || {})[k] || 0, done = (h.allyAsc || []).indexOf(k) >= 0; if (!r) return;
       var row = gearRow(srwCanvas(RECRUIT[k] ? RECRUIT[k].srw : 1, "down", 32), done ? ASC_TITLE[k] || r.name : r.name, done ? "Ascended" : "Battles together " + Math.min(wins, 30) + " / 30",
-        done ? "" : "Ascend", function () { var x = gcall("allyAscend", {id: k}); if (!x.error) { toast(r.name + " is now " + (ASC_TITLE[k] || r.name) + "!"); gameDraw(); } },
+        done ? "" : "Ascend", function () { if (window.allyAscPick) return allyAscPick(k, r); var x = gcall("allyAscend", {id: k}); if (!x.error) { toast(r.name + " is now " + (ASC_TITLE[k] || r.name) + "!"); gameDraw(); } },
         wins < 30 || !items.m_heart);
       b.append(row);
     });

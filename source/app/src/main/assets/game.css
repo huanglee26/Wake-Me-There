@@ -2316,3 +2316,9 @@ html body #battle #cmds>button.recsp small{color:#ffd76a!important}
 /* v0.34: monsters fade in on the map instead of popping up */
 .thing.mon>.body{animation:monIn .9s ease-out both}
 @keyframes monIn{from{opacity:0}to{opacity:1}}
+/* v0.35: crossroads and class notes */
+html body #game .crossgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+html body #game .node.cross small.req{display:block;font:500 9px/1.2 var(--ui-small);color:inherit;opacity:.8;text-align:center;margin-top:2px}
+html body #game .gcard.xphalf{border-color:#e0703a!important}
+html body #game .gcard.xphalf b{color:#ffb07a!important}
+#bresult p.sharexp{font-size:13px;color:#cfe8ff!important;margin:6px 0}

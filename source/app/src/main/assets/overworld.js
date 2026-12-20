@@ -219,7 +219,13 @@ setInterval(function () {
   if (!document.body.classList.contains("adventure")) return;
   var joy = ovRect("joy"), loc = ovRect("locate");
   // dash: left of the locate button, else above the pad's right edge, else above the pad
+  // the top of the lower right-hand column of buttons (scroll + locate)
+  var colTop = loc && Array.prototype.reduce.call(document.querySelectorAll("button"), function (t, b) {
+    if (b.id === "dashbtn") return t; var r = b.getBoundingClientRect();
+    return r.width && Math.abs(r.left - loc.left) < 30 && r.top > innerHeight * .45 && r.top < t ? r.top : t;
+  }, loc.top);
   ovFree($("dashbtn"), [
+    function (m) { return loc && [loc.left + (loc.width - m.width) / 2, colTop - m.height - 16]; },
     function (m) { return loc && [loc.left - m.width - 12, loc.top + (loc.height - m.height) / 2]; },
     function (m) { return loc && [loc.left + (loc.width - m.width) / 2, loc.top - m.height - 12]; },
     function (m) { return joy && [joy.right - m.width, joy.top - m.height - 12]; },

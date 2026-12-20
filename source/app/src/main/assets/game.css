@@ -1176,3 +1176,5 @@ body.adventure #warn{position:absolute;left:14px;right:auto;bottom:250px;top:aut
 body.adventure #warn svg{width:16px;height:16px;flex:none}
 /* the hero shrinks with the map too, and sits at a house-like size up close */
 body.adventure .thing.hero .body{scale:calc(var(--tz,1) * .8)}
+body.adventure #warn,body.adventure #warn span{font-size:13px!important;line-height:1.2}
+body.adventure #warn{padding:4px 10px!important;min-height:0!important;border-radius:12px}

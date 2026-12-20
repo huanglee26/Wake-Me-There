@@ -32,7 +32,7 @@
 - v0.37: 30 more trinkets (44) with battle effects, 8 trinket recipes; gear from chests/rewards can be worn; card evolution at
   Lv 20 and 40; ride a grown pet; day and night damage; land monsters show at once.
 - v0.38: welcome gift of 2 trinkets; bigger Limit button and ultimate glow; whole paintings on cards; holographic foil; halo fixes.
-- v0.39 (built, not yet published): smooth walking (hero and view move every frame); mounts 15 km (Griffin 25 km), car and boat 30 km, train 60 km, plane 80 km; riding never reaches less than walking (10 km).
+- v0.39: smooth walking (hero and view move every frame); mounts 15 km (Griffin 25 km), car and boat 30 km, train 60 km, plane 80 km; riding never reaches less than walking (10 km).
 
 ## Plans still open
 - Polish: better crossroads node names, a new look per class, rare weapons for recruits, phone checks of class arts,

@@ -1178,3 +1178,17 @@ body.adventure #warn svg{width:16px;height:16px;flex:none}
 body.adventure .thing.hero .body{scale:calc(var(--tz,1) * .8)}
 body.adventure #warn,body.adventure #warn span{font-size:13px!important;line-height:1.2}
 body.adventure #warn{padding:4px 10px!important;min-height:0!important;border-radius:12px}
+/* battle sprites were oversized for the arena */
+.foe .em canvas{width:80px;height:80px}
+.foe.boss .em canvas{width:160px;height:160px}
+#heroes .hs canvas{width:58px;height:58px}
+#heroes{min-height:68px}
+/* overworld: smaller monsters and shops, no level circle */
+body.adventure .thing.mon .body,body.adventure .thing.lair .body{scale:calc(var(--tz,1) * .72)}
+body.adventure .thing.shopm canvas.shopbld{width:30px!important;height:32px!important}
+body.adventure .thing.shopm .body{scale:calc(var(--tz,1) * .85);transform-origin:50% 100%}
+body.adventure .thing.shopm b{font-size:8px;padding:1px 4px;border-width:2px}
+.thing.mon .lvtag{display:none!important}
+#battle #heroes .hs canvas.srw{width:52px!important;height:54px!important}
+#battle .foe .em canvas{width:72px!important;height:72px!important}
+#battle .foe.boss .em canvas{width:150px!important;height:150px!important}

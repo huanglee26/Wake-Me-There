@@ -390,7 +390,13 @@ function arenaCanvas(area, foes, seed, w, h, night) {
     g.imageSmoothingEnabled = false;
     var put = function (sheet, i, x, y) { g.drawImage(sheet, (i % 12) * T, Math.floor(i / 12) * T, T, T, x * T, y * T, T, T); };
     var pick = function (a) { return a[Math.floor(rnd() * a.length)]; };
-    var trees = autumn || kind === "spirit" ? [3, 15, 27, 4] : [4, 5, 16, 28];
+    // whole trees only: a tall tree is two tiles (top over trunk), the rest fit in one
+    var gold = autumn || kind === "spirit";
+    var tree = function (x, y) {
+      var r = rnd();
+      if (r < .3 && y + 1 < rows) { put(town, gold ? 3 : 4, x, y); put(town, gold ? 15 : 16, x, y + 1); }
+      else put(town, r < .65 ? (gold ? 27 : 28) : r < .9 ? 5 : (gold ? 28 : 27), x, y);
+    };
     var x, y;
     // the ground
     for (y = 0; y < rows; y++) for (x = 0; x < cols; x++) {
@@ -407,20 +413,20 @@ function arenaCanvas(area, foes, seed, w, h, night) {
     // what stands on it, along the edges, leaving the middle clear for the fight
     var edge = function (x, y) { return y === 0 || x === 0 || x === cols - 2 || x === cols - 1; };
     if (kind === "town") { // houses along the top, a fence that joins up, trees outside it
+      // proper little houses along the top (two roof rows over a wall with a door), whole trees between them
       var hx = 0;
-      while (hx < cols) { // houses of 3 tiles (wall, door, wall) with a tree between
-        if (hx + 2 < cols) { put(town, 72, hx, 0); put(town, 74, hx + 1, 0); put(town, 75, hx + 2, 0); hx += 3; }
-        if (hx < cols) { put(town, pick([4, 5, 16]), hx, 0); hx += 1; }
+      while (hx < cols) {
+        if (hx + 4 <= cols && rnd() < .8) { g.drawImage(town, rnd() < .6 ? 64 : 0, 64, 64, 48, hx * T, -T, 4 * T, 3 * T); hx += 4; }
+        else { tree(hx, 0); hx += 1; }
       }
       for (x = 1; x <= cols - 2; x++) put(town, x === 1 ? 44 : x === cols - 2 ? 46 : 45, x, 1);
       for (y = 2; y < rows; y++) { put(town, 59, 1, y); put(town, 59, cols - 2, y); }
-      for (y = 1; y < rows; y++) { if (rnd() < .75) put(town, pick([4, 5, 16, 28]), 0, y); if (rnd() < .75) put(town, pick([4, 5, 16, 28]), cols - 1, y); }
-      for (var q = 0; q < 3; q++) { var bx = 3 + Math.floor(rnd() * Math.max(1, cols - 6)), by = 3 + Math.floor(rnd() * 2); if (rnd() < .5) put(town, pick([57, 104, 106]), bx, by); }
+      for (y = 2; y < rows; y += 2) { if (rnd() < .75) tree(0, y); if (rnd() < .75) tree(cols - 1, y); }
     }
     for (y = 0; y < rows; y++) for (x = 0; x < cols; x++) {
       if (kind === "town") break;
       if (!edge(x, y)) { if (rnd() < .05 && kind !== "sea" && kind !== "boss") put(kind === "desert" ? dun : town, kind === "desert" ? 52 : pick([6, 7, 8, 29]), x, y); continue; }
-      if (kind === "wild" || kind === "snow") { if (rnd() < .8) put(town, pick(trees), x, y); }
+      if (kind === "wild" || kind === "snow") { if (rnd() < .8 && !(y > 0 && ((x + y) % 2))) tree(x, y); }
       else if (kind === "spirit") put(dun, rnd() < .5 ? pick([64, 65]) : 40, x, y);
       else if (kind === "town") { if (y === 0) put(town, x % 4 === 1 ? 85 : pick([72, 73, 75]), x, y); else put(town, pick([45, 57, 69]), x, y); }
       else if (kind === "boss") put(dun, y === 0 && x % 3 === 1 ? 29 : 40, x, y);

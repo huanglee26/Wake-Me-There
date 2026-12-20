@@ -278,8 +278,9 @@ function overworldSet(map, on) {
         const setPat = (l, img) => { try { if (map.getLayer(l)) map.setPaintProperty(l, l === "ow-land" ? "background-pattern" : "fill-pattern", img); } catch (e) {} };
     try { map.setLayerZoomRange("ow-land", 0, 24); } catch (e) {}
     setPat("ow-land", "owh-grass"); setPat("ow-water", "owh-water"); setPat("ow-snow", "owh-snow");
-    if (!map.getLayer("ow-town")) map.addLayer({id: "ow-town", type: "line", source: "m", "source-layer": "landuse", filter: is("class", "residential", "commercial", "retail"),
-      paint: {"line-color": "#8a5a2b", "line-width": ["interpolate", ["linear"], ["zoom"], 9, .8, 15, 2], "line-dasharray": [3, 2], "line-opacity": ["interpolate", ["linear"], ["zoom"], 14, .9, 16, .35]}}, before("house"));
+    // towns: a soft warm tint over the town's ground, no hard border lines
+    if (!map.getLayer("ow-town")) map.addLayer({id: "ow-town", type: "fill", source: "m", "source-layer": "landuse", filter: is("class", "residential", "commercial", "retail"),
+      paint: {"fill-color": "#d9c27e", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 9, .35, 14, .28, 17, .18], "fill-antialias": false}}, before("house"));
     if (map.getLayer("ow-village")) map.removeLayer("ow-village");
     paint("green", "fill-opacity", 0); paint("park", "fill-opacity", 0); paint("town", "fill-opacity", 0);
   }
@@ -292,7 +293,7 @@ function overworldSet(map, on) {
     if (!map.getLayer("ow-bld")) map.addLayer({id: "ow-bld", type: "symbol", source: "m", "source-layer": "building", minzoom: 15,
       layout: {"icon-image": ["case", [">", ["coalesce", ["get", "render_height"], 0], 9], ["concat", "owb-", ["to-string", ["+", 6, ["%", ["to-number", ["id"], 0], 2]]]],
           ["concat", "owb-", ["to-string", ["%", ["to-number", ["id"], 0], 6]]]],
-        "icon-size": ["interpolate", ["exponential", 2], ["zoom"], 15, .55, 17, 1.1, 19, 2.6], "icon-allow-overlap": false, "icon-padding": 0, "icon-anchor": "bottom"}}, before("poi-icon"));
+        "icon-size": ["interpolate", ["exponential", 2], ["zoom"], 15, 1, 17, 2, 19, 4], "icon-allow-overlap": false, "icon-padding": 1, "icon-anchor": "bottom"}}, before("poi-icon"));
   }
 }
 
@@ -437,20 +438,23 @@ export function sharpMap(box, start, on, opt = {}) {
     /** v0.28: what kind of place a point is, for monsters: town (no monsters), rural (houses nearby: weak ones),
         open, wild (woods, or no houses at all around: strong ones), water, or "" when it is off screen. */
     zoneAt: (lat, lon) => {
+      // Only decided when zoomed in enough for houses to be drawn, so a place never flips between kinds.
       if (!ready) return "open";
       try {
+        if (map.getZoom() < 14.5) return "";
         const p = map.project([lon, lat]), c = map.getCanvas(), w = c.clientWidth, h = c.clientHeight;
         if (p.x < -20 || p.y < -20 || p.x > w + 20 || p.y > h + 20) return "";
-        if (!map.queryRenderedFeatures({layers: ["town", "green", "water", "house", "minor", "main"].filter(id => map.getLayer(id))}).length) return "open"; // no map data here yet
+        if (!map.queryRenderedFeatures({layers: ["town", "green", "water", "house", "minor", "main"].filter(id => map.getLayer(id))}).length) return ""; // map not drawn here yet
         const here = map.queryRenderedFeatures(p).map(f => f.layer.id);
         if (here.some(i => /^(ow-)?water/.test(i) || i === "river")) return "water";
         const greenHere = here.some(i => /^(ow-)?(green|park|wood)/.test(i));
-        if (!greenHere && here.some(i => /^(town|house|ow-house)/.test(i))) return "town";
-        const r = Math.max(30, 140 * Math.pow(2, map.getZoom() - 16)); // about 140 m around
-        const near = map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], {layers: ["house", "town"].filter(id => map.getLayer(id))});
-        if (near.length >= 4) return "rural";
-        if (greenHere || near.length === 0) return "wild";
-        return "open";
+        const m = 1 / (156543 * Math.cos(lat * Math.PI / 180) / Math.pow(2, map.getZoom())); // pixels per metre
+        const count = metres => { const r = metres * m; return map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], {layers: ["house", "town"].filter(id => map.getLayer(id))}).length; };
+        if (!greenHere && here.some(i => /^(town|house)/.test(i))) return "town";
+        if (count(60) >= 3) return "town";       // right among the houses
+        if (count(300) >= 3) return "rural";     // a village nearby: weak monsters only
+        if (count(700) >= 1) return "open";      // houses within reach: no mighty ones
+        return "wild";                           // forest or far from anyone
       } catch (e) { return ""; }
     },
     /** v0.28: the adventure overworld: grass with trees in the countryside, thick woods, paved towns with roofs, rippling water, dirt trails. */

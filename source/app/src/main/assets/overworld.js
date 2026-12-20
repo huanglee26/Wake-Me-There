@@ -4,6 +4,7 @@
 
 var TIER_BAND = [[1, 15], [5, 30], [20, 50], [40, 70], [60, 90]];
 // which kinds of monster each kind of place holds: near towns only minor and common ones, the legends only in the wilds
+var OW_ZONES = {};
 var ZONE_MAX_TIER = {rural: 2, open: 3, wild: 5};
 var SPECIAL_IDS = {cait: 1, goldmimic: 1, sagewisp: 1};
 /** Same sums as the server (Hero.zoneLevel), so the level you see is the level you fight. */
@@ -21,10 +22,11 @@ var ZONE_NAME = {rural: "Near town", open: "Open land", wild: "The wilds", water
 /** Each spawn's place, looked up once it is on screen (towns hide it). */
 function spawnZone(s) {
   if (s.lured) return s.zone || "open";
-  if (s.zone && s.zoneAt && Date.now() - s.zoneAt < 60000) return s.zone;
+  // decided once per monster and kept, so monsters do not pop in and out as the map redraws
+  var memo = OW_ZONES[s.sid]; if (memo) return memo;
   var z = map && map.zoneAt ? map.zoneAt(s.lat0 != null ? s.lat0 : s.lat, s.lon0 != null ? s.lon0 : s.lon) : "open";
-  if (z) { s.zone = z === "water" ? "open" : z; s.zoneAt = Date.now(); }
-  return s.zone || "";
+  if (z) { z = z === "water" ? "open" : z; OW_ZONES[s.sid] = z; }
+  return z || "";
 }
 var _worldTick2OW = worldTick2;
 worldTick2 = function () {

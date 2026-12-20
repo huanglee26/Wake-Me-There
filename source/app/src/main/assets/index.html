@@ -1319,7 +1319,7 @@ on.poi = function (p) {
   c.querySelector(".e").replaceChildren(g ? placeIco(POI[g].classes[p.cls], POI[g].color, 30) : ico("pin", 30));
   c.querySelector("b").textContent = p.name;
   c.querySelector("small").textContent = (g ? POI[g].name : "Place") + (st.here ? ", " + metres(metresApart(st.here, p)) + " away" : "");
-  c.querySelector(".go2").hidden = !!st.trip;
+  c.querySelector(".hunt").hidden = !!st.trip || !(window.WD && WD.on); // Hunt only in Adventure mode, never in the plain alarm map
   c.querySelector(".go2:not(.hunt)").hidden = !!st.trip || !!(window.WD && WD.on); // no stop picking while exploring
   c.querySelector(".go2:not(.hunt)").onclick = function () { c.hidden = true; choose({name: p.name, lat: p.lat, lon: p.lon}); };
   c.querySelector(".hunt").onclick = function () {

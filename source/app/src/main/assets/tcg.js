@@ -47,7 +47,7 @@ function tcgFront(cd) {
   var m = gcat().monsters[cd.id] || {}, u = petUnit(cd), el0 = tcgElem(cd.id), E = TCG_ELEM[el0], fancy = cd.v || cd.s;
   var card = el("div", "tcg front" + (cd.v === 2 ? " ultra" : cd.v === 1 ? " rare" : "") + (cd.s ? " shiny" : ""));
   card.style.setProperty("--ink", E.ink);
-  var art = el("div", "tart"); art.style.background = "radial-gradient(circle at 50% 70%," + E.bg[0] + "," + E.bg[1] + ")";
+  var art = el("div", "tart"); art.style.background = window.cardBgCss ? "linear-gradient(" + E.bg[0] + "33," + E.bg[1] + "44)," + cardBgCss(cd.id) : "radial-gradient(circle at 50% 70%," + E.bg[0] + "," + E.bg[1] + ")";
   var mc = (window.monsterHD || monsterCanvas)(cd.id, cd.v || 0); mc.className = "tmon" + (mc.classList.contains("monhd") ? " hd" : ""); if (typeof shinyIt === "function") shinyIt(mc, !!cd.s); art.append(mc);
   var box = el("div", "tbox");
   var moves = (abilities(cd.id) || []).slice(0, 2);

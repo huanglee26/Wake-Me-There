@@ -712,7 +712,7 @@ function bestiary(b, st) {
   var grid = el("div", "tiles dex");
   ids.forEach(function (k) {
     var m = mons[k], d = dex[k], t = el("div", "tile" + (d ? "" : " unseen"));
-    var cv = (window.monsterHD || monsterCanvas)(k, 0); cv.style.cssText += ";width:56px;height:56px;object-fit:contain" + (cv.classList.contains("monhd") ? "" : ";image-rendering:pixelated") + (d ? "" : ";filter:brightness(0) opacity(.5)");
+    var cv = window.monsterCard ? monsterCard(k, 0, 64) : monsterCanvas(k, 0); if (!window.monsterCard) cv.style.cssText = "width:56px;height:56px;image-rendering:pixelated"; if (!d) cv.style.filter = "brightness(0) opacity(.5)";
     t.append(cv, el("b", "", d ? m.name : "???"), el("span", "pr", d ? (d.won || 0) + " beaten" : m.region ? "Legend" : m.area));
     if (d) t.onclick = function () { dexCard(k, m, d); };
     grid.append(t);
@@ -721,7 +721,7 @@ function bestiary(b, st) {
 }
 function dexCard(k, m, d) {
   var box = el("div", "dexcard"), inner = el("div", "gcard");
-  var cv = (window.monsterHD || monsterLive)(k, 0, 44); if (cv.classList.contains("monhd")) cv.style.cssText = "width:140px;height:140px;object-fit:contain;display:block;margin:0 auto"; else cv.style.imageRendering = "pixelated";
+  var cv = window.monsterCard ? monsterCard(k, 0, 150) : monsterLive(k, 0, 44); cv.style.margin = "0 auto"; if (!window.monsterCard) cv.style.imageRendering = "pixelated";
   var tr = TRAITS[k] || {}, abil = (abilities(k) || []).map(function (a) { return a[0]; });
   inner.append(cv, el("h3", "", m.name), el("small", "", ({wild: "Wild lands", town: "Towns", spirit: "Spirit places", sea: "By the sea", boss: "Boss"})[m.area] + (m.region ? " · only in its homeland" : "")),
     el("p", "", "Moves: " + (abil.join(", ") || "Attack")),

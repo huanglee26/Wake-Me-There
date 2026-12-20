@@ -66,3 +66,51 @@ shinyIt = function (cv, on) {
 };
 // load the sprites early, so the first battle and the map never show an empty frame
 setTimeout(function () { Object.keys(MON_PIX).forEach(function (k) { monImg("art/mon/" + k + ".png"); }); }, 1500);
+
+// ---------- v0.31f: half-body portraits on cards, small chunky sprites on the map, card backgrounds by origin ----------
+/** The card portrait is now the half body, showing the face. */
+monsterHD = function (id, v) { return MON_HD[id] ? artCanvas(id, v, "art/bust/" + id + ".webp", 192, "monhd") : monsterCanvas(id, v); };
+/** The overworld uses the small 32 x 32 sprites: they read well at map size. */
+function mapSprite(id, v) { return MON_PIX[id] ? artCanvas(id, v, "art/map/" + id + ".png", 32, "monpix monmap") : monsterCanvas(id, v); }
+var CARD_BG = {
+  desert: ["duneskink", "sandreaper", "sandworm", "sunlion", "chupacabra", "amaru"],
+  boss_lair: ["lavapup", "dragon", "bomb", "imp", "chimera", "hydra", "minotaur", "lich", "titan", "koschei", "wraithlord"],
+  snow: ["frostfang", "icewolf", "yukionna", "snowguard", "frostjelly", "wendigo", "krampus", "yulecat"]};
+var CARD_REGION = {desert: ["EG", "MX", "AU", "ZA"], snow: ["IS", "NO", "RU", "CA"], autumn: ["GB", "IE", "DE", "FR", "PL", "IT", "ES", "GR"]};
+/** Which painted backdrop sits behind a monster's card: its home ground. */
+function cardBiome(id) {
+  var m = (gcat().monsters || {})[id] || {}, k;
+  for (k in CARD_BG) if (CARD_BG[k].indexOf(id) >= 0) return k;
+  if (m.area === "sea" || m.area === "water") return "sea";
+  if (m.area === "boss") return "boss_lair";
+  if (m.area === "spirit") return "spirit_journey";
+  if (m.area === "town") return "town";
+  for (k in CARD_REGION) if (m.region && CARD_REGION[k].indexOf(m.region) >= 0) return k;
+  return "grass";
+}
+function cardBgCss(id) { return "radial-gradient(ellipse at 50% 60%,transparent 35%,rgba(8,12,20,.55) 100%),url(art/cardbg/" + cardBiome(id) + ".jpg) center/cover"; }
+/** A framed portrait: the half body over the monster's home ground. size in CSS pixels. */
+function monsterCard(id, v, size) {
+  var f = el("div", "monframe"), cv = monsterHD(id, v); f.style.width = f.style.height = (size || 120) + "px"; f.style.background = cardBgCss(id);
+  cv.style.width = cv.style.height = "100%"; f.append(cv); f._art = cv; return f;
+}
+/** Tap a big card portrait to see the whole painting. */
+function showArt(id, v, shiny) {
+  var m = (gcat().monsters || {})[id] || {}, box = el("div", "dexcard artview"), inner = el("div", "gcard");
+  var f = el("div", "monframe big"); f.style.background = cardBgCss(id);
+  var cv = MON_HD[id] ? artCanvas(id, v, "art/hd/" + id + ".webp", 256, "monhd") : monsterCanvas(id, v);
+  if (shiny) shinyIt(cv, true);
+  f.append(cv); inner.append(el("h3", "", m.name || id), f);
+  var c = btn("Close", function () { box.remove(); }); inner.append(c);
+  box.append(inner); box.onclick = function (e) { if (e.target === box || e.target === f || e.target === cv) box.remove(); };
+  document.body.append(box);
+}
+var _monsterCardView = monsterCard;
+monsterCard = function (id, v, size) {
+  var f = _monsterCardView(id, v, size);
+  if ((size || 120) >= 100 && MON_HD[id]) {
+    f.classList.add("canview"); f.title = "Tap to see the whole art";
+    f.onclick = function (e) { e.stopPropagation(); showArt(id, v, f._art && f._art.dataset.shiny === "1"); };
+  }
+  return f;
+};

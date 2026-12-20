@@ -201,7 +201,7 @@ function dqDepth() {
 function dqFoeCard(f, i) {
   var old = document.querySelector(".dexcard"); if (old) old.remove();
   var box = el("div", "dexcard"), inner = el("div", "gcard dqfoecard");
-  var cv = typeof monsterCanvas === "function" ? (window.monsterHD || monsterCanvas)(f.id, f.v) : null; if (cv) { cv.style.cssText += ";width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 4px" + (cv.classList.contains("monhd") ? "" : ";image-rendering:pixelated"); inner.append(cv); }
+  var cv = window.monsterCard ? monsterCard(f.id, f.v, 120) : monsterCanvas(f.id, f.v); cv.style.margin = "0 auto 6px"; if (!window.monsterCard) cv.style.cssText += ";width:72px;height:72px;image-rendering:pixelated;display:block"; inner.append(cv); if (f.shiny) shinyIt(cv._art || cv, true);
   inner.append(el("h3", "", f.name + " · Lv " + f.lv));
   var hp = el("p", "", "HP " + Math.max(0, f.hp) + " / " + f.mhp); inner.append(hp, bBar("dqbar hp", f.hp, f.mhp));
   inner.append(el("p", "", "Shields: " + (f.broken > 0 ? "broken" : f.sh)));

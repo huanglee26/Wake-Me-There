@@ -128,7 +128,7 @@ function worldTick2() {
   if (far) { map.things(list, worldTap); return; }
   (w.spawns || []).forEach(function (s) {
     var p = wander(s, t);
-    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.s ? " shiny" : "") + (gcat().monsters[s.id] && gcat().monsters[s.id].special ? " special" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), shinyIt(monsterCanvas(s.id, s.v), s.s)); }});
+    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.s ? " shiny" : "") + (gcat().monsters[s.id] && gcat().monsters[s.id].special ? " special" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), shinyIt((window.mapSprite || monsterCanvas)(s.id, s.v), s.s)); }});
   });
   friendsExploring().forEach(function (f) {
     list.push({id: "fr:" + f.uid, lat: f.adv.lat, lon: f.adv.lon, make: function () {
@@ -137,7 +137,7 @@ function worldTick2() {
       return thingEl("pal" + (f.adv.spirit ? " spirit" : ""), cv, (f.name || "Friend") + (f.hero && f.hero.lv ? " · Lv " + f.hero.lv : ""));
     }});
   });
-  if (w.lair && w.lair.lat) list.push({id: "lair", lat: w.lair.lat, lon: w.lair.lon, make: function () { return thingEl("lair", monsterCanvas(w.lair.boss), "Boss lair"); }});
+  if (w.lair && w.lair.lat) list.push({id: "lair", lat: w.lair.lat, lon: w.lair.lon, make: function () { return thingEl("lair", (window.mapSprite || monsterCanvas)(w.lair.boss), "Boss lair"); }});
   if (w.merchant && w.merchant.lat) list.push({id: "merchant", lat: w.merchant.lat, lon: w.merchant.lon, make: function () {
     return thingEl("merchant", srwCanvas(28, "down", 40, false), "Merchant"); }});
   WD.shops.forEach(function (s) { list.push({id: s.id, lat: s.lat, lon: s.lon, make: function () { return thingEl("shopm " + s.sells, shopCanvas(s.sells), s.title); }}); });
@@ -214,7 +214,7 @@ function openShop2(sh) { G.shop = sh; G.tab = "shop"; gameOpen("shop"); }
 // ---------- a fuller look at a monster before you fight it ----------
 function monsterPreview(box, s, m, d) {
   var lv = G.st.level || 1, dex = (G.st.hero.dex || {})[s.id] || {}, known = (dex.won || 0) >= 3;
-  var head = el("div", "mprev"), art = shinyIt((window.monsterHD || monsterLive)(s.id, s.v, 64), s.s), t = el("span");
+  var head = el("div", "mprev"), art = window.monsterCard ? monsterCard(s.id, s.v, 72) : shinyIt(monsterLive(s.id, s.v, 64), s.s); if (window.monsterCard && s.s) shinyIt(art._art, true), t = el("span");
   art.classList.add("big");
   var rar = (s.s ? "Shiny " : "") + (s.v === 2 ? "Ultra rare" : s.v === 1 ? "Rare" : "");
   t.append(el("b", "", (rar ? rar.trim() + " " : "") + s.name), el("small", "", "Lv " + Math.max(1, lv - 1) + " to " + (lv + 1) + " · " + d + " m away" + (s.lured ? " · lured" : "")),

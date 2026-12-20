@@ -1278,3 +1278,5 @@ body.nohints #cmds .boost small,#battle #cmds .boost small{display:none}
   #battle #foes{align-items:flex-start!important;padding-top:118px!important}
   #battle #heroes{transform:translateY(-70px)}
 }
+.props3d{position:absolute;inset:0;pointer-events:none;z-index:0}
+.props3d canvas{position:absolute;image-rendering:pixelated;filter:drop-shadow(0 4px 2px #0005)}

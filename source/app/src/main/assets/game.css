@@ -1708,3 +1708,9 @@ body .dexcard .dqfoecard h3{background:none!important;border:0!important;border-
   body.dqb #battle #foes.arc{display:block!important;position:relative;padding:0!important}
   body.dqb #battle #foes.arc>.foe{position:absolute!important;transform:translateX(-50%);transform-origin:50% 0;margin:0;width:110px;max-width:30%}
 }
+@media(max-aspect-ratio:1/1){
+  #battle #heroes .mini .bp{display:none!important}
+  #battle #heroes .mini .limbar{display:block!important;height:3px!important;margin:1px 0 0!important;border-radius:2px;background:#ffffff1a!important;border:0!important;overflow:hidden}
+  #battle #heroes .mini .limbar i{display:block;height:100%;background:linear-gradient(90deg,#c98a2a,#f5d36a)}
+  #battle #heroes .mini .limbar.full i{background:linear-gradient(90deg,#ff7a2a,#ffe08a,#ff7a2a);background-size:200% 100%;animation:shimmer 1.2s linear infinite;box-shadow:0 0 6px #ffcf5a}
+}

@@ -1,0 +1,43 @@
+# Wake Me There: handover notes (Dec 2026, v0.32 to v0.38)
+
+## How the project is run
+- Android WebView app. `source/app/src/main/assets/index.html` loads the game scripts in order; later files wrap earlier
+  functions (`var _x = fn; fn = function () { ... _x.apply(this, arguments) ... }`). Give every wrapper variable a unique name.
+- The game "server" is `Hero.java` (`act(c, action, args)` returns `state(c)`). Extra data lives in `Catalog5.java` to `Catalog9.java`
+  (JSON strings merged in `catalog()`); generators for them were Python scripts (monsters, skills, kits, trinkets).
+- Builds: GitHub Actions `build.yml` (artifacts WakeMeTest and WakeMeThere); release with `publish-build.yml`
+  (workflow_dispatch: run_id, version, code, summary). Release notes go in `notes/vX.YY.md`; versions in `app/build.gradle`
+  and `MainActivity.VERSION`.
+- Secrets stay in GitHub secrets: SIGNING_KEY, SIGNING_PASSWORD, ART_KEY. Never commit `signing.jks` or keys.
+  Licence-restricted art is only in `source/app/private-art.enc` (paths in `tools/private-art.txt`), packed with `tools/art.sh`.
+  The owner's AI-generated monster art (art/mon, map, hd, bust, wide, cardbg, card2) is public.
+- Keep god weapon and god class details out of the UI and release notes.
+
+## What was added (v0.32 to v0.38)
+- v0.32: Limit gauge to 200% filled by BP; Limit menu; weather buffs top right; vehicles and travel mode; idle auto-battler;
+  113 new monsters (260 in all) with water and desert/volcano spawns; navy, gold and parchment theme; the owner's pixel and HD
+  monster art with real shiny/rare/ultra recolours and card backgrounds; pedometer fixes; Excel enemy list.
+- v0.33: combat variety: monster roles (guardian, healer, hunter, hexer, trickster, skirmisher, charger) with kind-based moves
+  plus 1 to 2 random ones; 5% flee stopped by Enrage/Taunt/Taunt Bell; element reactions (Conduct, Flash Freeze, Steam, Melt,
+  Wildfire, Toxic Blast, Nightmare, Judged); weather and ground events; elites and Alphas (server-side, more XP);
+  50 new skills, tomes/scrolls/manuals with class affinity (60% off-class), teaching recruits; card data for a future TCG
+  (`cardMonster`, `cardMove`, `cardSkill` in combat.js; schema in notes/tcg-schema.md); summon deck; idle monster animations.
+- v0.34/v0.35: command phase each round (orders first, then speed order; support skills +15 to +50 speed by BP; quick +25);
+  control your recruits or set Auto (Auto uses support skills); BP up to 6 and overcharge; shared XP (hero 3 parts, each
+  recruit and card 1); recruits have their own level; map and fight levels near your level (legends Lv 60+ in the wilds);
+  XP halved while a class change waits; class kits for all 24 classes (art with cooldown, Lv 38 and 46 skills, legend skill);
+  recruits pick a class on ascension; Crossroads in every skill tree; basic attacks by weapon type and special weapons.
+- v0.36: menu redesign (turns.js turn order strip, ui2.js for all six tabs); new card front on the antique-gold template with
+  element recolours; ten painted card backs.
+- v0.37: 30 more trinkets (44) with battle effects, 8 trinket recipes; gear from chests/rewards can be worn; card evolution at
+  Lv 20 and 40; ride a grown pet; day and night damage; land monsters show at once.
+- v0.38: welcome gift of 2 trinkets; bigger Limit button and ultimate glow; whole paintings on cards; holographic foil; halo fixes.
+
+## Plans still open
+- Polish: better crossroads node names, a new look per class, rare weapons for recruits, phone checks of class arts,
+  crossroads purchases and new status icons.
+- Real-life gameplay: more walking, place and streak quests; tougher trials for the two Legendary versions per class;
+  the hidden god per class (companion and god form), kept hidden in the UI.
+- Monster pop-in: water and desert monsters still wait for the map to draw their ground.
+- Trading card game: assets in `tcg/` (CC0 component pack; fantasy dice pack encrypted with ART_KEY until its licence is checked).
+- Seasons and long-term rewards.

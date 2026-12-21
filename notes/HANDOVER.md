@@ -60,6 +60,12 @@
    - Voicelines per character (hero and each recruit, maybe summoned cards): triggers battle start, skill, ultimate,
      hurt, knocked out, victory, level up, class change, seal success. Several clips per trigger, one picked at random.
      Add clips from files or record them in the app (needs the microphone permission, asked only when recording).
+   - Recruit personalities (owner's request): each recruit gets a personality that shapes their voicelines. Ideas: Brave,
+     Cheerful, Stoic, Grumpy, Shy, Cocky, Wise, Mischievous, Gentle, Hot-headed. Rolled when recruited (or fitted to the recruit's
+     story), shown on their Party card. Each personality has its own written lines for every trigger, shown as a speech
+     bubble in battle even when no audio is set; player clips play over that. Possible extras (not decided): Android
+     text-to-speech with a pitch and speed per personality as a free default voice; a rare item to change a personality;
+     small flavour effects (e.g. Cocky taunts, Shy cheers allies), kept tiny or cosmetic until the owner decides.
    - Settings screen: "Music & Voices" with the slots, a test play button, and a reset per slot. Silence when a slot is empty.
 
 ## Plans still open

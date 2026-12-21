@@ -2979,7 +2979,7 @@ final class Hero {
     // ---------- v0.31: the idle auto-battler ----------
     static final long IDLE_GAP = 5 * 60000L, IDLE_MAX = 8 * 3600000L, IDLE_FIGHT = 5 * 60000L;
     /** The page says "I am here" every minute while you play. A gap of 5 minutes or more (away, idle, or the app closed)
-        was spent auto-battling: one fight every 5 minutes, up to 8 hours, at half the experience of a two-monster fight. */
+        was spent auto-battling: one fight every 5 minutes, up to 8 hours (v0.41: small XP, plus coins and materials). */
     static JSONObject idle(Context c, JSONObject h) throws JSONException {
         long now = System.currentTimeMillis(), seen = h.optLong("seen", 0);
         JSONObject got = new JSONObject();
@@ -2988,11 +2988,25 @@ final class Hero {
             long gap = Math.min(IDLE_MAX, now - seen);
             int fights = (int) (gap / IDLE_FIGHT), lv = level(h.optInt("xp"));
             if (fights > 0) {
-                int xp = fights * (8 + lv * 6); if (xpHalved(c, h)) xp /= 2; // a two-monster fight pays about 2 × (8 + 6 × level); half of that
+                // v0.41: much less XP (a third of one foe per fight, half after the first 2 hours), none while a class change waits; plus coins, materials and potions
+                int full = Math.min(fights, 24), per = Math.max(1, (5 + lv * 4) / 3);
+                int xp = full * per + (fights - full) * per / 2;
+                boolean capped = xpHalved(c, h); if (capped) xp = 0;
                 double px = potSum(h, "xp"); if (px > 0) xp = (int) Math.round(xp * (1 + px));
+                java.util.Random rnd = new java.util.Random();
+                int coins = 0; JSONObject loot = new JSONObject(), items = h.getJSONObject("items");
+                String[] mats = {"m_ore", "m_gel", "m_fang", "m_feather", "m_dust", "m_bone", "m_silk", "m_scale"};
+                for (int i = 0; i < fights; i++) {
+                    coins += 1 + lv / 6 + rnd.nextInt(2);
+                    String g = null; double r = rnd.nextDouble();
+                    if (r < .03) g = "m_crystal"; else if (r < .08) g = "i_potion"; else if (r < .28) g = mats[rnd.nextInt(mats.length)];
+                    if (g != null) { loot.put(g, loot.optInt(g) + 1); items.put(g, items.optInt(g) + 1); }
+                }
+                if (coins > 0) Wallet.add(c, coins, "Auto-battles");
                 h.put("xp", h.optInt("xp") + xp).put("idleWins", h.optInt("idleWins") + fights);
                 int lv2 = level(h.optInt("xp"));
                 if (lv2 > lv) { JSONObject ns = stats(h); h.put("cur", new JSONObject().put("hp", ns.getInt("hp")).put("sp", ns.getInt("sp")).put("at", now)); }
+                got.put("coins", coins).put("loot", loot).put("capped", capped);
                 got.put("fights", fights).put("xp", xp).put("mins", gap / 60000).put("lvFrom", lv).put("lvTo", lv2);
             }
         }

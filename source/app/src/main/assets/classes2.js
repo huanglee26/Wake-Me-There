@@ -33,7 +33,7 @@ skillsTab = function (b, st) {
     if (s.cls && ascSm) ascSm.textContent = "Your class has evolved: a stat boost, 3 more skill points, a class skill, a passive and a class art. " + kitText(s.cls) + ".";
     if (st.xpHalved) {
       var warn = el("div", "gcard xphalf");
-      warn.append(el("b", "", "XP halved"), el("small", "", "You have reached the level for your next class. Until you take it, battles give half XP."));
+      warn.append(el("b", "", "XP halved"), el("small", "", "You have reached the level for your next class. Until you take it, battles give half XP and auto-battles give none."));
       var asc = b.querySelector(".gcard.asc"); if (asc) asc.after(warn); else b.prepend(warn);
     }
     // the crossroads

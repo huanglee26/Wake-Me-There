@@ -166,7 +166,7 @@ function travelSense() {
   if (!chip) { chip = el("div"); chip.id = "travelchip"; document.body.append(chip); }
   chip.hidden = !(window.WD && WD.on);
   chip.replaceChildren(vehCanvas(kind, 1.5), el("b", "", "Travel mode · " + {car: "By road", boat: "By sea", train: "By train", plane: "In the air"}[kind] + " · " + Math.round(kmh) + " km/h"),
-    el("small", "", "Your party auto-battles on the way (half XP)"));
+    el("small", "", "Your party auto-battles on the way (small XP, coins, materials)"));
 }
 /** The vehicle on the map in place of the hero: the one you ride, or the one travel mode sees. */
 function vehShow() {
@@ -252,7 +252,7 @@ warpMenu = function () {
   document.body.append(box);
 };
 
-// ---------- the idle auto-battler: away, resting or travelling, your party keeps fighting at half XP ----------
+// ---------- the idle auto-battler: away, resting or travelling, your party keeps fighting for small XP, coins and materials ----------
 var IDLE = {input: Date.now(), last: 0, shown: false};
 ["pointerdown", "keydown", "wheel"].forEach(function (t) { document.addEventListener(t, function () { var was = Date.now() - IDLE.input; IDLE.input = Date.now(); if (was > 4 * 60000) idlePing(true); idleBar(false); }, true); });
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { IDLE.input = Date.now(); setTimeout(function () { idlePing(true); }, 800); } });
@@ -278,14 +278,17 @@ setTimeout(function () { idlePing(true); }, 3000);
 function idleBar(on) {
   var b = $("idlebar");
   if (!on) { if (b) b.hidden = true; return; }
-  if (!b) { b = el("div"); b.id = "idlebar"; b.append(el("i", "spin"), el("b", "", "Auto-battling while you rest"), el("small", "", "Half XP · tap anywhere to take over")); document.body.append(b); }
+  if (!b) { b = el("div"); b.id = "idlebar"; b.append(el("i", "spin"), el("b", "", "Auto-battling while you rest"), el("small", "", "Small XP, coins and materials · tap anywhere to take over")); document.body.append(b); }
   b.hidden = false;
 }
 function idleCard(got) {
   var box = el("div", "dexcard"), inner = el("div", "gcard idlecard"), h = Math.floor(got.mins / 60), m = got.mins % 60;
   inner.append(el("h3", "", "While you were away"),
     el("p", "", "Your party auto-battled " + got.fights + " time" + (got.fights === 1 ? "" : "s") + " in " + (h ? h + " h " : "") + m + " min."),
-    el("p", "idlexp", "+" + got.xp.toLocaleString() + " XP"), el("p", "sub", "Half the XP of fighting yourself. Up to 8 hours count."));
+    el("p", "idlexp", got.capped ? "No XP: take your class change first" : "+" + got.xp.toLocaleString() + " XP"));
+  var shop = (typeof gcat === "function" && gcat().shop) || {}, loot = got.loot || {};
+  var parts = ["+" + (got.coins || 0).toLocaleString() + " coins"].concat(Object.keys(loot).map(function (k) { return loot[k] + "× " + ((shop[k] || {}).name || k); }));
+  inner.append(el("p", "idleloot", parts.join(" · ")), el("p", "sub", "Auto-battles give a little XP, coins and materials. Up to 8 hours count; the first 2 hours pay best."));
   if (got.lvTo > got.lvFrom) inner.append(el("p", "idlelv", "Level " + got.lvFrom + " → " + got.lvTo + "!"));
   var ok = btn("Nice", function () { box.remove(); }); inner.append(ok);
   box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };

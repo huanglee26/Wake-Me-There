@@ -33,6 +33,7 @@
   Lv 20 and 40; ride a grown pet; day and night damage; land monsters show at once.
 - v0.38: welcome gift of 2 trinkets; bigger Limit button and ultimate glow; whole paintings on cards; holographic foil; halo fixes.
 - v0.39: smooth walking (hero and view move every frame); mounts 15 km (Griffin 25 km), car and boat 30 km, train 60 km, plane 80 km; riding never reaches less than walking (10 km).
+- v0.41: idle auto-battle XP cut (a third of a foe per fight, half after 2 h, none when a class change waits); idle also gives coins, materials, potions.
 - v0.40: refining fix (Hero.gearStat: each level adds 10% of base, at least +2; was 6% and rounded away); Bag card shows refined stats.
 
 ## Next up (agreed with the owner, Dec 2026). Full details in `notes/tcg-design.md`

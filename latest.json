@@ -1,7 +1,7 @@
 {
-  "version": "0.39",
-  "code": 45,
-  "apk": "builds/WakeMeThere-v0.39.apk",
-  "sha256": "98f4bafe8bb9d74583a3a4706ca7dc8b5f85c83b90c13d2950f9d846fba09dce",
-  "notes": "Smoother walking, mounts and vehicles reach farther"
+  "version": "0.40",
+  "code": 46,
+  "apk": "builds/WakeMeThere-v0.40.apk",
+  "sha256": "5d06b7d32f80efcf94f233c5ff219ad8b16c65e8946a02ff400e3de39681f2f6",
+  "notes": "Refining fixed"
 }

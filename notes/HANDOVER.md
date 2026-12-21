@@ -1,4 +1,4 @@
-# Wake Me There: handover notes (Dec 2026, v0.32 to v0.38)
+# Wake Me There: handover notes (Dec 2026, v0.32 to v0.40)
 
 ## How the project is run
 - Android WebView app. `source/app/src/main/assets/index.html` loads the game scripts in order; later files wrap earlier
@@ -33,6 +33,23 @@
   Lv 20 and 40; ride a grown pet; day and night damage; land monsters show at once.
 - v0.38: welcome gift of 2 trinkets; bigger Limit button and ultimate glow; whole paintings on cards; holographic foil; halo fixes.
 - v0.39: smooth walking (hero and view move every frame); mounts 15 km (Griffin 25 km), car and boat 30 km, train 60 km, plane 80 km; riding never reaches less than walking (10 km).
+- v0.40: refining fix (Hero.gearStat: each level adds 10% of base, at least +2; was 6% and rounded away); Bag card shows refined stats.
+
+## Next up (agreed with the owner, Dec 2026). Full details in `notes/tcg-design.md`
+1. Hidden passives on every monster (decided; build next):
+   - Rolled when a monster appears; wild foes use theirs; kept by the sealed card for life (RPG fights and TCG).
+   - Kinds: self buff, party buff, environment, foe debuff, double-edged. Tiers Basic to Legendary; tier chances by monster tier
+     are in the doc (low rates; roamers/bosses 63.5% Rare, 30% Epic, 5% Legendary, 1.5% Basic/Uncommon).
+   - Extra slots: 25% for a 2nd, then 30%, 20%, 10% (up to 5). Extra slots roll one tier lower (bosses exempt). No duplicates.
+   - Active limit: 3 in RPG fights (picked in the party menu), 2 in the TCG (picked in preparation).
+   - Proposed defaults, owner has not objected: hidden "???" until it first triggers, card Lv 10, or a Seer's Lens /
+     Appraisal Scroll; rare Rune of Change reroll (may land lower); cards owned before the update roll once.
+   - Suggested storage: on each card entry in h.cards as `pas: [{id, t}]`, `pasSeen`; catalog of passives as a new Catalog10;
+     client effects alongside acc2.js trinket fx (same hooks: battle start, nextRound, doAction, hurt).
+2. Trading card game, phase 1 (decided): both modes (Quick 20-card / 6 KOs, Full 40-card / 10 KOs); monster cards plus item
+   and gear cards at launch; AI opponents only (town card masters, map duelists, guild challenges). Dice still undecided.
+3. Support cards later: battle drops (very low), the Card Parlour shop, rarities Common to Legendary, classes weapon,
+   special summon (one round), trap, spell, field, player trinket, combo. First set about 60 cards.
 
 ## Plans still open
 - Polish: better crossroads node names, a new look per class, rare weapons for recruits, phone checks of class arts,

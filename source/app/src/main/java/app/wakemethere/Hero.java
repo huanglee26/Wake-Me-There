@@ -2047,7 +2047,7 @@ final class Hero {
         if (ro != null) out.put("roam", ro);
         // steps: whether the phone lets us count, and today's count (read again at most once a minute while you play)
         try {
-            out.put("steps", Steps.has(c) ? Steps.allowed(c) ? "on" : "ask" : "none").put("stepsToday", Steps.today(c));
+            out.put("steps", Steps.has(c) ? Steps.allowed(c) ? "on" : "ask" : "none").put("stepsToday", Steps.today(c)).put("stepsAt", Steps.lastAt(c));
             long now = System.currentTimeMillis();
             if (now - lastStepSample > 60_000 && Steps.allowed(c)) { lastStepSample = now; Steps.sample(c); }
         } catch (RuntimeException e) { }

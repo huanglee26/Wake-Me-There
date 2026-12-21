@@ -52,8 +52,12 @@ final class Steps {
             @Override public void onAccuracyChanged(Sensor s, int a) {}
         };
         try {
-            sm.registerListener(l, sm.getDefaultSensor(TYPE_STEP_COUNTER), SensorManager.SENSOR_DELAY_NORMAL);
-            h.postDelayed(new Runnable() { @Override public void run() { sm.unregisterListener(l); } }, 10_000);
+            // v0.42: ask for the reading at once (no batching), and flush, so phones that only report new steps still answer now
+            Sensor sn = sm.getDefaultSensor(TYPE_STEP_COUNTER);
+            sm.registerListener(l, sn, SensorManager.SENSOR_DELAY_NORMAL, 0);
+            try { sm.flush(l); } catch (RuntimeException ignored) {}
+            p(c).edit().putLong("askedAt", System.currentTimeMillis()).apply();
+            h.postDelayed(new Runnable() { @Override public void run() { sm.unregisterListener(l); } }, 20_000);
         } catch (RuntimeException ignored) {
         }
     }
@@ -95,6 +99,9 @@ final class Steps {
     static long total(Context c) { return p(c).getLong("all", 0); }
 
     static int today(Context c) { String d = day(System.currentTimeMillis()); return between(c, d, d); }
+
+    /** When the counter last answered (0 = never). */
+    static long lastAt(Context c) { return p(c).getLong("lastAt", 0); }
 
     static String perm() { return "android.permission.ACTIVITY_RECOGNITION"; }
 

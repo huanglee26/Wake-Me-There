@@ -309,8 +309,10 @@ gameDraw = function () {
       box.append(el("b", "", "Your steps are not being counted"), el("small", "", "Walking quests, recruits and more need them. Allow Physical activity."));
       var b = btn("Let the app count my steps", function () { if (window.Phone && Phone.askSteps) Phone.askSteps(); });
       box.append(b); tabs.after(box);
-    } else if (s === "on" && G.tab === "hero") {
-      tabs.after(el("p", "sub stepline", "Steps today: " + (G.st.stepsToday || 0).toLocaleString()));
+    } else if (s === "on" && (G.tab === "hero" || G.tab === "party")) {
+      var at = G.st.stepsAt || 0, ago = at ? Math.round((Date.now() - at) / 60000) : -1;
+      var when = ago < 0 ? "not read yet" : ago < 2 ? "just now" : ago < 120 ? ago + " min ago" : Math.round(ago / 60) + " h ago";
+      tabs.after(el("p", "sub stepline", "Steps today: " + (G.st.stepsToday || 0).toLocaleString() + " · read " + when));
     }
   } catch (e) {}
 };

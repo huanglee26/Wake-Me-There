@@ -55,6 +55,27 @@ Classes and examples:
 Extras: support cards usable in normal RPG battles (up to 2 equipped, one use per battle); an origin stamp (where and when it dropped);
 shiny support cards; card dust crafting from duplicates. First set: about 60 cards (25 C, 15 U, 10 R, 7 E, 3 L).
 
+## Hidden passives (decided, Dec 2026)
+Every monster rolls passives when it appears (wild enemies use theirs against you); they stay with the card for life, in RPG fights and the TCG.
+Kinds: self buffs, party buffs, environment, debuffs on foes, and double-edged ones (a strong buff with a drawback).
+Tiers: Basic, Uncommon, Rare, Epic, Legendary. Chance for the first passive, by monster tier:
+
+| Monster tier | Basic | Uncommon | Rare | Epic | Legendary |
+|---|---|---|---|---|---|
+| 1 (town edge) | 85% | 13% | 1.8% | 0.2% | 0 |
+| 2 | 78% | 18% | 3.5% | 0.5% | 0 |
+| 3 | 68% | 24% | 6.5% | 1.3% | 0.2% |
+| 4 | 58% | 28% | 10% | 3.4% | 0.6% |
+| 5 (wild, Alpha) | 45% | 32% | 15% | 6.5% | 1.5% |
+| Legendary roamer / roaming boss | 0.5% | 1% | 63.5% | 30% | 5% |
+
+- Shinies and elites: 25% chance of one tier step up. Evolution: 5% chance to raise a passive one tier.
+- Extra passives: 25% chance of a 2nd; then 30% of a 3rd; then 20% of a 4th; then 10% of a 5th (about 1 in 670 get five).
+- Extra slots roll one tier lower (roamers and bosses exempt). No duplicate passives on one card (reroll the slot).
+- Active limits: at most 3 in RPG fights (chosen in the party menu), at most 2 in the TCG (chosen in preparation).
+- Proposed, not yet confirmed: hidden ("???") until it first triggers, the card reaches Lv 10, or a Seer's Lens / Appraisal Scroll is used;
+  a rare Rune of Change rerolls passives (may land lower); cards owned before the update roll theirs once.
+
 ## Rewards back into the RPG
 Duel wins give coins, seal cards and duel-only card backs; duels give card XP to the same card levels; a Card Master side path could unlock a hidden trinket or title.
 

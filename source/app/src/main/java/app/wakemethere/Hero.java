@@ -2469,14 +2469,15 @@ final class Hero {
         return out;
     }
 
-    /** A weapon's or armor's stat for you: a god weapon's grows with it, and each refine level adds 6%. */
+    /** A weapon's or armor's stat for you: a god weapon's grows with it, and each refine level adds 10% of base (at least +2). */
     static int gearStat(JSONObject h, String slot, JSONObject it, String stat) throws JSONException {
         if (it == null) return 0;
         String id = h.optString(slot);
         int v = it.optInt(stat);
         if (it.optInt("rar") >= 6 && stat.equals("atk")) { JSONObject p = h.optJSONObject("pot") == null ? null : h.getJSONObject("pot").optJSONObject(id); v = godAtk(it, p == null ? 0 : godStage(null, p) ); }
         double off = slot.equals("weapon") ? offhand(h) : 1;
-        return (int) Math.round(v * (1 + .06 * refineOf(h, id)) * off);
+        int ref = refineOf(h, id), bonus = v > 0 && ref > 0 ? ref * Math.max(2, (int) Math.round(v * .10)) : 0; // v0.40: each refine level adds 10% of base, at least +2
+        return (int) Math.round((v + bonus) * off);
     }
 
     // ---------- v0.17: generated gear. Every drop can be a new weapon or armor: a maker, a base, rolled stats and random special effects ----------

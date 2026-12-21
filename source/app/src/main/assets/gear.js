@@ -93,6 +93,12 @@ bagCard = function (x, eq) {
       box.remove(); gameDraw(); bagCard({id: x.id, it: gcat().shop[x.id], gear: true}, eq);
     }); rb.className = "plain"; sec.append(rb);
   } else sec.append(el("p", "fxline", "Refined to +10, the most it can take"));
+  // v0.40: show what refining adds
+  var refAdd = function (v, r) { return v > 0 && r > 0 ? r * Math.max(2, Math.round(v * .10)) : 0; };
+  var stats = it.kind === "weapon" ? [["Attack", it.atk], ["Magic", it.mag]] : [["Defense", it.def], ["Magic defense", it.mdef]];
+  var now = stats.filter(function (q) { return q[1] > 0; }).map(function (q) { return q[0] + " " + (q[1] + refAdd(q[1], ref)) + (ref ? " (+" + refAdd(q[1], ref) + ")" : ""); }).join(" · ");
+  var nxt = ref < 10 ? stats.filter(function (q) { return q[1] > 0; }).map(function (q) { return q[0] + " +" + (refAdd(q[1], ref + 1) - refAdd(q[1], ref)); }).join(" · ") : "";
+  if (now) sec.insertBefore(el("p", "fxline", "Refined stats: " + now + (nxt ? ". Next level: " + nxt : "")), sec.lastChild);
   if (ref) inner.querySelector("h3").textContent = it.name + " +" + ref;
   if (!eq && it.rar < 6) {
     var sc = btn("Scrap for Iron Ore and coins", function () {

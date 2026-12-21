@@ -1,7 +1,7 @@
 {
-  "version": "0.41",
-  "code": 47,
-  "apk": "builds/WakeMeThere-v0.41.apk",
-  "sha256": "fa5fa6a8f6029813bd2300968cdc9c1e9ad7dcb8a91a959fce85f55cde1ab4a5",
-  "notes": "Auto-battles rebalanced"
+  "version": "0.42",
+  "code": 48,
+  "apk": "builds/WakeMeThere-v0.42.apk",
+  "sha256": "93b71252b765d7db373f646d0e463bb64c18615535116b26d2b34b13b8635e6c",
+  "notes": "Step counting fix"
 }

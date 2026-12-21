@@ -50,6 +50,17 @@
    and gear cards at launch; AI opponents only (town card masters, map duelists, guild challenges). Dice still undecided.
 3. Support cards later: battle drops (very low), the Card Parlour shop, rarities Common to Legendary, classes weapon,
    special summon (one round), trap, spell, field, player trinket, combo. First set about 60 cards.
+4. Music and voicelines from the player's own files (owner's request, Dec 2026; the game has no music now):
+   - Music slots per situation: title/menu, overworld day, overworld night, town, dungeon, travel/vehicle, battle, elite/Alpha
+     battle, boss, legendary roamer, victory, defeat, card duel. Each slot takes one track or a small playlist (shuffle, loop).
+   - Pick files with Android's file picker (ACTION_OPEN_DOCUMENT, audio/*), keep access with takePersistableUriPermission,
+     store only the URIs; files stay on the phone and are never uploaded or shared with friends.
+   - Volume sliders for music, sound effects and voices; crossfade between slots; the real wake-up alarm always wins
+     (music stops or ducks when an alarm rings or the destination is near).
+   - Voicelines per character (hero and each recruit, maybe summoned cards): triggers battle start, skill, ultimate,
+     hurt, knocked out, victory, level up, class change, seal success. Several clips per trigger, one picked at random.
+     Add clips from files or record them in the app (needs the microphone permission, asked only when recording).
+   - Settings screen: "Music & Voices" with the slots, a test play button, and a reset per slot. Silence when a slot is empty.
 
 ## Plans still open
 - Polish: better crossroads node names, a new look per class, rare weapons for recruits, phone checks of class arts,

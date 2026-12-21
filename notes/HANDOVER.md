@@ -65,7 +65,12 @@
      story), shown on their Party card. Each personality has its own written lines for every trigger, shown as a speech
      bubble in battle even when no audio is set; player clips play over that. Possible extras (not decided): Android
      text-to-speech with a pitch and speed per personality as a free default voice; a rare item to change a personality;
-     small flavour effects (e.g. Cocky taunts, Shy cheers allies), kept tiny or cosmetic until the owner decides.
+     small flavour effects (e.g. Cocky taunts, Shy cheers allies).
+     DECIDED: personalities have a small battle effect (keep each about 3 to 5%). Suggested set: Brave +5% attack when
+     below half HP; Cheerful allies +3% speed; Stoic -5% damage taken from crits; Grumpy +5% counter chance when hit;
+     Shy +5% dodge, -3% threat (foes target them less); Cocky draws foes' attacks a little more, +5% crit; Wise +5% skill
+     power; Mischievous small chance to steal a coin or item on hit; Gentle heals 2% more; Hot-headed +5% fire damage,
+     -3% defense. Personality lines trigger with the effect so players can tell it happened.
    - Settings screen: "Music & Voices" with the slots, a test play button, and a reset per slot. Silence when a slot is empty.
 
 ## Plans still open

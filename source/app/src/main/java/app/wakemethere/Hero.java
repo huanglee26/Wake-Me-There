@@ -948,7 +948,7 @@ final class Hero {
               if (cs != null && cs.length() > 0) { String pick = cs.getJSONObject(0).getString("id"); for (int i = 0; i < cs.length(); i++) if (cs.getJSONObject(i).getString("id").equals(a.optString("cls"))) pick = a.optString("cls");
                 JSONObject ac = h.optJSONObject("allyCls"); if (ac == null) h.put("allyCls", ac = new JSONObject()); ac.put(id, pick); } }
             save(c, h);
-        } else if (action.equals("cs2")) { // v0.45 preview: the new class tree's own save (no effect on battles yet)
+        } else if (action.equals("classtree")) { // v0.45 preview: the new class tree's own save (no effect on battles yet)
             JSONObject s2 = a.optJSONObject("set");
             if (s2 == null || s2.toString().length() > 20000) return err("?");
             h.put("cs2", s2); save(c, h);

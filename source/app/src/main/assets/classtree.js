@@ -10,7 +10,7 @@ var CT_COL = {w: ["Main node", "#8a7a68", "#ffffff"], t: ["Misc", "#2f8f86", "#d
 var CT_MASTER = 30, CT_LEGEND = 60, CT_CAP = 300;
 
 function ctSave() { var h = (G.st || {}).hero || {}; return h.cs2 || {}; }
-function ctStore(s) { var r = gcall("cs2", {set: s}); if (!r.error) ctDraw(); }
+function ctStore(s) { var r = gcall("classtree", {set: s}); if (!r.error) ctDraw(); }
 function ctLevel() { return (G.st || {}).level || 1; }
 function ctPoints() { return CT.test ? CT_CAP : Math.min(CT_CAP, Math.min(ctLevel(), 100) * 2); }
 function ctPair(a, b) { var D = CT_DATA.classes; return D[a].ring < D[b].ring ? a + "|" + b : b + "|" + a; }

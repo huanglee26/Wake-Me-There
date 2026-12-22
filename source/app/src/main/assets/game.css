@@ -2594,3 +2594,17 @@ html body #battle #foes > .foe.gone *{visibility:hidden!important}
 #torder .tsts .stn{font:600 9px/14px var(--ui-small);color:#dfe7f6;margin:0 4px 0 1px;font-style:normal}
 /* the party, a size up in portrait */
 @media(max-aspect-ratio:1/1){html body.dqb #battle #heroes canvas.srw{width:53px!important;height:66px!important}}
+/* compact weakness row: unknown = small dot, found = small icon, one line, never wraps */
+html body #battle #foes .foe .wk.wkc{flex-wrap:nowrap!important;gap:3px!important;margin-top:3px!important}
+html body #battle #foes .foe .wk.wkc i{width:8px!important;height:8px!important;border-width:1px!important;box-shadow:none!important}
+html body #battle #foes .foe .wk.wkc i span{display:none!important}
+html body #battle #foes .foe .wk.wkc i.known{width:13px!important;height:13px!important}
+html body #battle #foes .foe .wk.wkc i.known canvas{width:10px!important;height:10px!important}
+html body #battle #foes .foe .wk .wkmore{font:700 9px/1 var(--ui-small);color:#ffe2a0;margin-left:2px;text-shadow:0 1px 1px #000}
+html body #battle #foes .foe .wk:not(.wkc){flex-wrap:nowrap!important}
+html body #battle #foes .foe .wk > *{flex-shrink:0!important}
+html body #battle #foes .foe .wk:not(.wkc){gap:4px!important}
+html body #battle #foes .foe .wk:not(.wkc) i{width:15px!important;height:15px!important}
+html body #battle #foes .foe .wk:not(.wkc) i span{font-size:10px!important}
+html body #battle #foes .foe .wk:not(.wkc) i canvas{width:12px!important;height:12px!important}
+html body #battle #foes .foe .wk > .wkhide{display:none!important}

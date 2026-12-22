@@ -240,3 +240,39 @@ dqDepth = function () {
   DQ_SPOTS = conf.s; DQ_PICK = {}; DQ_PICK[n] = conf.s.map(function (s, i) { return i; });
   try { return _dqDepth43.apply(this, arguments); } finally { DQ_SPOTS = spots; DQ_PICK = pick; }
 };
+
+// ---------- weaknesses that do not crowd the field ----------
+// Every foe shows a compact row: unknown weaknesses as small dots, found ones as small icons, at most 5 and then "+N".
+// The foe in focus (the one you last aimed at, the one you hold, or the only one left) shows the full row.
+var WK_MAX = 5;
+function wkFocus() {
+  if (!B) return null;
+  var alive = bAlive(B.foes);
+  if (alive.length === 1) return alive[0];
+  return B.focusFoe && B.focusFoe.hp > 0 ? B.focusFoe : null;
+}
+var _bActWk43 = bAct;
+bAct = function (targets) {
+  if (B && targets && targets.length === 1 && targets[0] && targets[0].side === "foe") B.focusFoe = targets[0];
+  return _bActWk43.apply(this, arguments);
+};
+var _dqFoeCardWk43 = typeof dqFoeCard === "function" ? dqFoeCard : null;
+if (_dqFoeCardWk43) dqFoeCard = function (f) { if (B) { B.focusFoe = f; bdraw(); } return _dqFoeCardWk43.apply(this, arguments); };
+var _bdrawWk43 = bdraw;
+bdraw = function () {
+  _bdrawWk43.apply(this, arguments);
+  if (!B) return;
+  var box = $("foes"); if (!box) return;
+  var foc = wkFocus(), many = bAlive(B.foes).length > 1;
+  B.foes.forEach(function (f, i) {
+    var d = box.children[i], wk = d && d.querySelector(".wk"); if (!wk) return;
+    var full = !many || f === foc;
+    wk.classList.toggle("wkc", !full);
+    var kids = [].slice.call(wk.children).filter(function (c) { return !c.classList.contains("wkmore"); });
+    var old = wk.querySelector(".wkmore"); if (old) old.remove();
+    // found weaknesses first, so the ones you know are never hidden behind "+N"
+    kids.sort(function (a, b) { return (b.classList.contains("known") ? 1 : 0) - (a.classList.contains("known") ? 1 : 0); }).forEach(function (c) { wk.append(c); });
+    kids.forEach(function (c, k) { c.classList.toggle("wkhide", k >= WK_MAX); });
+    if (kids.length > WK_MAX) wk.append(el("b", "wkmore", "+" + (kids.length - WK_MAX)));
+  });
+};

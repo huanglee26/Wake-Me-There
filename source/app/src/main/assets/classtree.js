@@ -1,10 +1,10 @@
-/* v0.45: the new class tree (the 11 current classes and their 55 hybrids).
+/* v0.45: the new class tree (all 20 classes and their 190 hybrids).
  *  A test of how the tree feels on a phone. It has its own save (hero.cs2) and changes nothing in battles yet.
  *  Lines: main node (white), Misc (teal), Main skills (yellow), Subclass-related (red) with the Spirit Anchor,
  *  the bound subclass's kit (violet) and the hybrid line (blue). Waystones are straight roads between two lines.
- *  Buy any node connected to one you own, in any direction. Opened from the Skills tab. */
+ *  Allocate points to any node connected to one you have, in any direction. Opened from the Skills tab. */
 var CT = {open: false, sel: null, guide: false, test: false, zoom: 1};
-// the 11 current classes in wheel order; Businessman joins Merchant (v0.45 stage 2)
+// all 20 classes in wheel order; Businessman joins Merchant (v0.45 stage 2)
 var CT_KEYS = Object.keys(CT_DATA.classes).sort(function (a, b) { return CT_DATA.classes[a].ring - CT_DATA.classes[b].ring; });
 var CT_JOB = {warrior: "W", mage: "M", thief: "T", cleric: "C", archer: "AR", vampire: "VA", tamer: "TA", merchant: "ME", business: "ME", apothecary: "AP", gunner: "GU", smith: "BS"};
 var CT_COL = {w: ["Main node", "#8a7a68", "#ffffff"], t: ["Misc", "#2f8f86", "#d4efea"], y: ["Main skills", "#c9962c", "#f8ebc6"],
@@ -53,7 +53,7 @@ function ctNodes(main, sub) {
   if (sub) {
     var B = CT_DATA.classes[sub], pk = ctPair(main, sub), H = CT_DATA.hybrids[pk], sp = "s:" + sub + ":", hp = "h:" + pk + ":";
     // the bound class's own tree, beside yours: its Misc and Main skills at half price, its subclass line saved for a 2nd subclass
-    add(sp + "w", "v", X.sy, 3, B.name, "Your bound subclass. Its whole tree opens here, every node at half price.", 0, ["r3"], "sub");
+    add(sp + "w", "v", X.sy, 3, B.name, "Your bound subclass. Its whole tree opens here, every node at half the points.", 0, ["r3"], "sub");
     lines(B, sp, X.st, X.sy, 3, sp + "w", "v", true);
     ["Adaptable", "Quick Study", "Spirit Anchor", "Twin Arms", "Kindred Spirit", "Bonded Path"].map(function (x) { return [x]; }).forEach(function (m, i) { add(sp + "r" + (i + 1), "g", X.sr, i + 4, m[0], "Saved for a 2nd subclass, coming in a later update.", 0, [i ? sp + "r" + i : sp + "w"], "grey"); });
     var A1 = CT_DATA.classes[pk.split("|")[0]].stats, A2 = CT_DATA.classes[pk.split("|")[1]].stats, s1 = A1[0], s2 = A2[0] !== s1 ? A2[0] : A2[1];
@@ -116,22 +116,21 @@ function ctDraw() {
   var subSel = el("select", "ctsel"); var o0 = el("option", "", "Subclass: none"); o0.value = ""; subSel.append(o0);
   CT_KEYS.forEach(function (k) { if (k === main) return; var op = el("option", "", "Subclass: " + CT_DATA.classes[k].name + ""); op.value = k; if (k === sub) op.selected = true; subSel.append(op); });
   subSel.onchange = function () {
-    if (subSel.value && !own("r3")) { toast("Buy the Spirit Anchor first"); subSel.value = sub || ""; return; }
+    if (subSel.value && !own("r3")) { toast("Allocate the Spirit Anchor first"); subSel.value = sub || ""; return; }
     var n = Object.assign({}, s); if (subSel.value) n.sub = subSel.value; else delete n.sub; CT.sel = null; ctStore(n);
   };
   t2.append(mainSel, subSel); hd.append(t2);
   var t3 = el("div", "ctrow");
   t3.append(btn(CT.guide ? "Close guide" : "Guide", function () { CT.guide = !CT.guide; ctDraw(); }),
-    btn(CT.test ? "Test points: on" : "Test points: off", function () { CT.test = !CT.test; ctDraw(); }),
     btn("Close", ctClose));
   hd.append(t3); o.append(hd);
   // guide
   if (CT.guide) {
     var gd = el("div", "ctguide");
-    [["Lines", "w", "Buy any node connected to one you own, in any direction: up, down or across. The first node of each line is free."],
-     ["Spirit Anchor", "r", "Binds a second class to your own. Bind one subclass at a guild; its tree opens from here. Three Waystones lead into your hybrid line: Bonded Path, from the subclass's Misc line, opens the hybrid; Twin Arms and Kindred Spirit join it further down. Nodes you buy stay yours if you unbind."],
-     ["Waystones", "x", "Marker stones where two lines meet. Own one to step onto either line without buying the nodes between. 1 point each, and your first stat +2%."],
-     ["Subclass tree", "v", "Your bound class's own tree opens beside yours: its Misc and Main skills, every node at half price. Its subclass line is saved for a 2nd subclass in a later update."],
+    [["Lines", "w", "Allocate points to any node connected to one you have, in any direction: up, down or across. The first node of each line is free."],
+     ["Spirit Anchor", "r", "Binds a second class to your own. Bind one subclass at a guild; its tree opens from here. Three Waystones lead into your hybrid line: Bonded Path, from the subclass's Misc line, opens the hybrid; Twin Arms and Kindred Spirit join it further down. Points you allocate stay yours if you unbind."],
+     ["Waystones", "x", "Marker stones where two lines meet. Allocate one to step onto either line without allocating the nodes between. 1 point each, and your first stat +2%."],
+     ["Subclass tree", "v", "Your bound class's own tree opens beside yours: its Misc and Main skills, every node at half the points. Its subclass line is saved for a 2nd subclass in a later update."],
      ["Main class", "y", "Your main class stays yours. A Main Class Change Scroll, sold by Merchants for 10,000 Lumens, lets you pick another (coming in the full version)."]
     ].forEach(function (g) { var r = el("div", "ctgi"); var dot = el("i", "ctdot " + g[1]); r.append(dot); var tx = el("div", ""); tx.append(el("b", "", g[0]), el("span", "", g[2])); r.append(tx); gd.append(r); });
     gd.append(el("p", "ctnote", "Preview: the tree is saved, but it does not change battles yet. Points are 2 per level up to 300."));
@@ -159,8 +158,9 @@ function ctDraw() {
   }); });
   // labels
   var labs = [["Misc", 62, "#2f8f86"], ["Main", 142, "#8a6414"], ["Subclass", 222, "#c25b4a"]];
-  if (sub) { var bn = CT_DATA.classes[sub].name; labs.push([bn + " Misc", 302, "#8a5bb0"], [bn + " skills", 382, "#8a5bb0"], ["2nd sub", 462, "#a39a8e"]); }
-  labs.forEach(function (l) { var s0 = el("span", "ctlab", l[0]); s0.style.cssText = "left:" + l[1] + "px;top:6px;color:" + l[2] + ";transform:translateX(-50%)"; area.append(s0); });
+  // a subclass's columns: its name above "Misc" / "Skills", so long names never run into each other
+  if (sub) { var bn = CT_DATA.classes[sub].name; labs.push([bn + "\nMisc", 302, "#8a5bb0"], [bn + "\nSkills", 382, "#8a5bb0"], ["2nd sub", 462, "#a39a8e"]); }
+  labs.forEach(function (l) { var two = l[0].indexOf("\n") >= 0, s0 = el("span", "ctlab" + (two ? " two" : ""), l[0]); s0.style.cssText = "left:" + l[1] + "px;top:" + (two ? 3 : 6) + "px;color:" + l[2] + ";transform:translateX(-50%)"; area.append(s0); });
   if (sub) { var sl = el("span", "ctlab", CT_DATA.hybrids[ctPair(main, sub)].name); sl.style.cssText = "left:222px;transform:translateX(-50%);top:" + (top + 16 * rowH + 26) + "px;color:#3f6fb8"; area.append(sl); }
   // nodes
   var dots = {};
@@ -173,7 +173,7 @@ function ctDraw() {
       ";border:3px solid " + c[1] + ";background:" + (o2 ? (n.line === "w" ? "#fff" : c[1]) : open ? "#fffdf7" : "#f1e7d4") + ";color:" + (o2 ? (n.line === "w" ? "#3b2a1c" : "#fff") : c[1]) +
       ";opacity:" + (o2 || open ? 1 : .45) + ";box-shadow:" + (CT.sel === n.id ? "0 0 0 4px #f5d08a" : "none");
     dots[n.id] = d;
-    b.append(d); b.setAttribute("aria-label", n.name + (o2 ? ", owned" : open ? ", open" : ", locked"));
+    b.append(d); b.setAttribute("aria-label", n.name + (o2 ? ", allocated" : open ? ", open" : ", locked"));
     b.onclick = function () {
       if (dots[CT.sel]) dots[CT.sel].style.boxShadow = "none";
       CT.sel = n.id; d.style.boxShadow = "0 0 0 4px #f5d08a";
@@ -205,9 +205,9 @@ function ctDraw() {
   // the selected node
   var mkCard = function () {
     var cur = at[CT.sel] || at.r3, card = el("div", "ctcard"), o3 = own(cur.id), w3 = why(cur);
-    var r1 = el("div", "ctrow"); r1.append(el("b", "", cur.name), el("span", "ctchip " + (o3 ? "own" : w3 ? "lock" : "open"), o3 ? "Owned" : w3 ? "Locked" : "Open")); card.append(r1);
+    var r1 = el("div", "ctrow"); r1.append(el("b", "", cur.name), el("span", "ctchip " + (o3 ? "own" : w3 ? "lock" : "open"), o3 ? "Allocated" : w3 ? "Locked" : "Open")); card.append(r1);
     card.append(el("small", "", CT_COL[cur.line][0] + (cur.cost ? " · " + cur.cost + (cur.cost > 1 ? " points" : " point") : " · free")), el("p", "", cur.fx));
-    var act = btn(o3 ? "Owned" : w3 || "Buy (" + cur.cost + ")", function () {
+    var act = btn(o3 ? "Allocated" : w3 || "Allocate (" + cur.cost + ")", function () {
       if (o3 || w3) return;
       var n = Object.assign({}, s), ow = Object.assign({}, n.own || {}); ow[main] = owned.concat([cur.id]); n.own = ow; if (!n.main) n.main = main; ctStore(n);
     });
@@ -228,7 +228,7 @@ ui2Skills = function (b, st) {
   _ui2SkillsCT.apply(this, arguments);
   if (b.querySelector(".ctentry")) return;
   var cd = el("div", "gcard ctentry");
-  cd.append(el("b", "", "New class tree · preview"), el("p", "sub", "Try the coming class system: all 11 classes, the Spirit Anchor, Waystones and 55 hybrids. It has its own save and does not change battles yet."),
+  cd.append(el("b", "", "New class tree · preview"), el("p", "sub", "Try the coming class system: all 20 classes, the Spirit Anchor, Waystones and 190 hybrids. It has its own save and does not change battles yet."),
     btn("Open the class tree", ctOpen));
   var h2 = b.querySelector(":scope > h2"); if (h2) h2.before(cd); else b.prepend(cd);
 };
@@ -251,6 +251,7 @@ ui2Skills = function (b, st) {
     "#ctree .ctwrap{flex:1;position:relative;min-height:0;display:flex}#ctree .ctscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#ctree .ctzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#ctree .ctzoom button{width:40px;height:40px;padding:0;border-radius:50%;background:#6b4528;color:#fff3dc;border:2px solid #d99a3a;font-size:22px;font-weight:800;line-height:1;text-align:center;box-shadow:0 2px 0 #4e311c}#ctree .ctarea{position:relative;width:390px;margin:0 auto}" +
     "#ctree .ctband{position:absolute;width:38px;border-radius:18px}#ctree .ctseg{position:absolute;height:5px;border-radius:3px;transform-origin:0 50%}" +
     "#ctree .ctlab{position:absolute;font-size:11px;font-weight:800;background:#f3e6cc;padding:0 5px;border-radius:99px;white-space:nowrap}" +
+    "#ctree .ctlab.two{white-space:pre;text-align:center;line-height:1.1;border-radius:8px;padding:1px 5px;max-width:76px;overflow:hidden;text-overflow:ellipsis}" +
     "#ctree .ctnode{position:absolute;width:36px;height:36px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}" +
     "#ctree .ctdot2{box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}" +
     "#ctree .ctcard{background:#fff8ea;border-top:2px solid #d8b98a;padding:10px 14px 14px;display:flex;flex-direction:column;gap:4px}" +

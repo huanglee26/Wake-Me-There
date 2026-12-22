@@ -147,6 +147,40 @@ These match the effect names in the card data (pierce, brk, drain, multi, charge
 Roles always on (guardian covers neighbours, healer heals at end of turn, hunter targets the weakest, and so on).
 Up to 2 passives chosen in preparation. Card layout: moves in the middle, role and passive icons at the bottom.
 
+## Tabletop (owner approved Dec 2026)
+Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
+- Each side: 3 active monsters (middle rows, large: HP, shield pips, charge dots, Ailment and mark tags, small gear icon)
+  and 3 bench slots behind them (max 6 monsters on the table; more stay in hand or deck until a slot frees up).
+- Trap slots: 2 per side in Quick, 3 in Full, face-down (the opponent sees that traps are set, not which).
+- Relic slots (trinket cards, always on): 1 per player in Quick, 2 in Full. A new relic can replace an old one.
+- Deck: your bottom-right (opponent top-left), card back with a cards-left counter, red under 5. Empty deck loses.
+- Grave: your bottom-left (opponent top-right), top card face up, tap to browse; revive cards pull from it.
+- Centre strip: the one shared Field slot, the d20 tray, the End turn button.
+- Hand: fanned at the bottom. Tap to play, hold to read, drag gear onto a monster.
+- Where support cards go: one-use (spells, items, summons, combos) play in the centre, then go to the Grave; gear tucks
+  under its monster and goes to the Grave when it falls; traps sit in trap slots until triggered; Field in the centre slot;
+  trinkets in relic slots.
+- Swapping active and bench costs 1 energy unless a card makes it free.
+- Look: wooden table and cloth playmat in the card-front gold and parchment style; each Duelist Leader has a playmat
+  themed on their region (the 10 lore regions), unlocked as a cosmetic by beating them. Reactions and Breaks flash
+  across the table; knocked-out monsters break into pixels like in RPG battles; Epic/Legendary cards keep their holo.
+- Playmats change the music (owner decided): each region playmat sets the duel track; with the player-music feature,
+  the "card duel" slot can be set per playmat, otherwise a default per region.
+- MAIN VIEW: full-screen landscape, first-person feel, no table drawn (owner approved after mockups). Portrait stays as an
+  option in Settings.
+  - Three columns: left 62 px, centre flexible, right 62 px (scale with screen density). Side columns are fixed; the
+    centre shrinks or grows. Leave a clear gap so centre cards never slide under the side columns; long text ends in "...".
+  - Left column, opponent half (top): portrait and name; deck (cards-left count) and Grave (skull icon) side by side;
+    relic slots side by side. Your half (bottom): relic slots; Grave and deck side by side; Fate count.
+  - Right column, top: opponent's energy and hand size; their traps side by side as small face-down cards (lock icon).
+    Bottom: your traps side by side; End turn under your right thumb.
+  - Centre, top to bottom (depth by size: far = small, near = big): opponent bench (smallest), opponent's 3 monsters,
+    centre strip (Field, d20, KO count), your 3 monsters (bigger, full width), your bench, your hand.
+  - Hand: fanned like a poker hand in its own bottom row (cards tilt and dip toward the edges, overlap only each other,
+    never the board). Tap lifts and enlarges a card; drag up to play. More than 5 cards: the fan tightens, it does not widen.
+  - Tapping any card on the board zooms it to full size to read.
+  - Mockups were drawn in chat (Dec 2026); this text is the spec.
+
 ## AI opponents and progression (all approved by the owner, Dec 2026)
 - Roaming NPC duelists (decided): wander the map with a fixed, pre-made Quick deck each.
   decks themed by area (coast = water, mountains = earth, cities = mixed), deck strength near the player's
@@ -182,93 +216,135 @@ Classes and examples:
 - Player trinket: Seer's Lens (see your top card), Sand Hourglass (+1 energy every third turn), Cintamani Stone (reuse a spell).
 - Combo (needs two monsters or elements): Twin Strike, Elemental Convergence, Bond of the Party.
 Extras: support cards usable in normal RPG battles (up to 2 equipped, one use per battle); an origin stamp (where and when it dropped);
-shiny support cards; card dust crafting from duplicates. First set: about 60 cards (25 C, 15 U, 10 R, 7 E, 3 L).
+shiny support cards; card dust crafting from duplicates. Full set: 100 cards (40 C, 25 U, 17 R, 12 E, 6 L), 10 from each of 10 world regions.
 
-## Support cards: first set (60 cards; lore edition, owner's request 22 Dec 2026)
-Every support card is drawn from a story, myth or folk tale from somewhere in the world (all public-domain traditions).
-Effects are unchanged from the first draft; names, origins and wording are new. Card text follows the wording rules.
+## Support cards: full set (100 cards; lore edition, owner's request 22 Dec 2026)
+Every support card comes from a story, myth or folk tale (public-domain traditions), spread evenly: 10 cards from each of
+10 regions: Southeast Asia, East Asia, South Asia, Middle East and Central Asia, Africa, Northern and Eastern Europe,
+Western Europe, Mediterranean, The Americas, Oceania and the Pacific.
+Rarity: 40 Common, 25 Uncommon, 17 Rare, 12 Epic, 6 Legendary. Card text follows the wording rules.
 Saved for later sets: Kusanagi (attack twice), Cintamani Stone (return a used spell to hand), Fellowship of the Argonauts
 (three different roles: +20% to everything).
 
-### Common (bronze), 25
-| Card | Origin | Type | Effect |
-|---|---|---|---|
-| Hoplite's Xiphos | Greece | Weapon | Equip: ATK +10. |
-| Druid's Oak Staff | Celtic lands | Weapon | Equip: MAG +10. |
-| Robin's Longbow | England | Weapon | Equip: the first attack each turn deals +10. |
-| Viking Round Shield | Scandinavia | Weapon | Equip: DEF +10. |
-| Hound of Annwn | Wales | Summon | Deals light damage to one foe. |
-| Brownie | Scotland | Summon | Restores 15 HP to an Ally. |
-| Bakeneko | Japan | Summon | Deals light damage to one foe. Inflicts Flinch 17+. |
-| Will-o'-the-Wisp Lure | England | Trap | The next attacker loses its turn. |
-| Thorns of Briar Rose | Germany | Trap | The next foe placed takes 15 damage. |
-| Anansi's Web | West Africa (Akan) | Trap | The next attack on your side deals 30% less. |
-| Rain of Tlaloc | Aztec Mexico | Spell | Inflicts Soaked on a foe. |
-| Spark of Perun | Slavic lands | Spell | Deals light thunder damage. Inflicts Shock 14+. |
-| Agni's Ember | India | Spell | Deals light fire damage. Inflicts Burn 14+. |
-| Breath of Yuki-onna | Japan | Spell | Deals light ice damage. Inflicts Slow. |
-| Coyote's Taunt | Native North America | Spell | One foe must target the Ally you choose. |
-| Albularyo's Salve | Philippines | Item | Restores 30 HP. |
-| Soma Draught | India | Item | Grants +2 energy this turn. |
-| Unicorn Horn Powder | Medieval Europe | Item | Dispels all Ailments from one Ally. |
-| Mugwort Bundle | Korea | Item | Restores 10 HP to all Allies. |
-| Rapunzel's Braid | Germany | Item | Swap an Ally out at no cost. |
-| Amaterasu Leaves the Cave | Japan | Field | Dispels the current field. |
-| Winds of Aeolus | Greece | Field | Wind +10%. All SPD +5. |
-| Four-Leaf Clover | Ireland | Trinket | Crit number -1 for your side. |
-| Sack of Daikoku | Japan | Trinket | Draw 1 extra card on your first turn. |
-| Romulus and Remus | Rome | Combo | Two beasts on your side: both ATK +10 this turn. |
+### Common (bronze), 40
+| Card | Origin | Region | Type | Effect |
+|---|---|---|---|---|
+| Druid's Oak Staff | Celtic lands | Western Europe | Weapon | Equip: MAG +10. |
+| Hoplite's Xiphos | Greece | Mediterranean | Weapon | Equip: ATK +10. |
+| Ogun's Iron | Yoruba (West Africa) | Africa | Weapon | Equip: ATK +5, DEF +5. |
+| Robin's Longbow | England | Western Europe | Weapon | Equip: the first attack each turn deals +10. |
+| Viking Round Shield | Scandinavia | Northern and Eastern Europe | Weapon | Equip: DEF +10. |
+| Baba Yaga's Mortar | Slavic lands | Northern and Eastern Europe | Summon | Deals light damage to one foe. Inflicts Slow. |
+| Bakeneko | Japan | East Asia | Summon | Deals light damage to one foe. Inflicts Flinch 17+. |
+| Brownie | Scotland | Western Europe | Summon | Restores 15 HP to an Ally. |
+| Hound of Annwn | Wales | Western Europe | Summon | Deals light damage to one foe. |
+| Yaksha Guardian | India and Sri Lanka | South Asia | Summon | Guards one Ally for one round. |
+| Anansi's Web | West Africa (Akan) | Africa | Trap | The next attack on your side deals 30% less. |
+| Curupira's Tracks | Brazil | The Americas | Trap | The next attacker misses and becomes Exposed. |
+| Manananggal's Flight | Philippines | Southeast Asia | Trap | The next foe that attacks takes 10 damage. |
+| Patupaiarehe Mist | Aotearoa (Maori) | Oceania and the Pacific | Trap | The next foe placed is inflicted with Blind for 1 turn. |
+| Thorns of Briar Rose | Germany | Western Europe | Trap | The next foe placed takes 15 damage. |
+| Will-o'-the-Wisp Lure | England | Western Europe | Trap | The next attacker loses its turn. |
+| Agni's Ember | India | South Asia | Spell | Deals light fire damage. Inflicts Burn 14+. |
+| Breath of Yuki-onna | Japan | East Asia | Spell | Deals light ice damage. Inflicts Slow. |
+| Coyote's Taunt | Native North America | The Americas | Spell | One foe must target the Ally you choose. |
+| Humbaba's Roar | Mesopotamia | Middle East and Central Asia | Spell | Inflicts Blind 14+ on one foe. |
+| Rain of Tlaloc | Aztec Mexico | The Americas | Spell | Inflicts Soaked on a foe. |
+| Spark of Perun | Slavic lands | Northern and Eastern Europe | Spell | Deals light thunder damage. Inflicts Shock 14+. |
+| Albularyo's Salve | Philippines | Southeast Asia | Item | Restores 30 HP. |
+| Gold of El Dorado | Colombia (Muisca) | The Americas | Item | Grants +1 energy. Draw 1 card. |
+| Kava Bowl | Polynesia | Oceania and the Pacific | Item | Dispels all Ailments from one Ally. |
+| Menehune's Craft | Hawaii | Oceania and the Pacific | Item | Restores 1 Shredded shield on an Ally. |
+| Mugwort Bundle | Korea | East Asia | Item | Restores 10 HP to all Allies. |
+| Rapunzel's Braid | Germany | Western Europe | Item | Swap an Ally out at no cost. |
+| Soma Draught | India | South Asia | Item | Grants +2 energy this turn. |
+| Tortoise's Shell | Igbo and Yoruba tales | Africa | Item | The next attack on an Ally deals 50% less. |
+| Amaterasu Leaves the Cave | Japan | East Asia | Field | Dispels the current field. |
+| Baobab of Life | Africa | Africa | Field | All monsters Restore 5 HP at the end of each turn. |
+| Bunyip's Swamp | Aboriginal Australia | Oceania and the Pacific | Field | Water monsters stronger. All monsters SPD -5. |
+| Sedna's Depths | Inuit (Arctic) | The Americas | Field | Water stronger, fire weaker. |
+| Winds of Aeolus | Greece | Mediterranean | Field | Wind +10%. All SPD +5. |
+| Hamsa Hand | Middle East and North Africa | Middle East and Central Asia | Trinket | Crit number -1 for your side. |
+| Hei-tiki Pendant | Aotearoa (Maori) | Oceania and the Pacific | Trinket | Ailment number -1 for your side. |
+| Sack of Daikoku | Japan | East Asia | Trinket | Draw 1 extra card on your first turn. |
+| Rama Setu | India (Ramayana) | South Asia | Combo | Two Allies of different elements: draw 1 card. |
+| Romulus and Remus | Rome | Mediterranean | Combo | Two beasts on your side: both ATK +10 this turn. |
 
-### Uncommon (silver), 15
-| Card | Origin | Type | Effect |
-|---|---|---|---|
-| Skadi's Spear | Scandinavia | Weapon | Equip: attacks inflict Soaked. |
-| Salamander Blade | European alchemy | Weapon | Equip: attacks inflict Burn 14+. |
-| Staff of Shango | Yoruba (West Africa) | Weapon | Equip: MAG +15. Thunder moves cost 1 less. |
-| Wild Hunt Rider | Northern Europe | Summon | Deals light damage to all foes. |
-| Tikbalang Runner | Philippines | Summon | Your side SPD +10 this round. |
-| Perseus's Mirror Shield | Greece | Trap | Returns half of the next magic attack. |
-| Sandman's Dust | Northern Europe | Trap | The next attacker is inflicted with Sleep for 1 turn. |
-| Firebird Feather | Russia | Spell | Deals fire damage to one foe. Inflicts Burn 11+. |
-| Achilles' Heel | Greece | Spell | Reveals a foe's weaknesses and Traits. |
-| Sandals of Hermes | Greece | Spell | Grants an extra turn. (costs 1 more energy; never overcharged) |
-| Foxfire Veil | Japan | Item | Swap an Ally out at no cost; the next attack on it misses. |
-| Mandrake Draught | Medieval Europe | Item | Restores 60 HP. |
-| Monsoon of Indra | India | Field | Thunder +20%, fire -20%. All monsters start Soaked. |
-| Pele's Tear | Hawaii | Trinket | Your fire moves +10%. |
-| Yin and Yang | China | Combo | Your next element reaction deals +50%. |
+### Uncommon (silver), 25
+| Card | Origin | Region | Type | Effect |
+|---|---|---|---|---|
+| Axe of Gilgamesh | Mesopotamia | Middle East and Central Asia | Weapon | Equip: ATK +15 against foes of a higher tier. |
+| Skadi's Spear | Scandinavia | Northern and Eastern Europe | Weapon | Equip: attacks inflict Soaked. |
+| Staff of Shango | Yoruba (West Africa) | Africa | Weapon | Equip: MAG +15. Thunder moves cost 1 less. |
+| Xiuhcoatl Blade | Aztec Mexico | The Americas | Weapon | Equip: attacks inflict Burn 14+. |
+| Naga of the Mekong | Laos and Thailand | Southeast Asia | Summon | Inflicts Soaked on all foes. |
+| Rakhsh, Steed of Rostam | Persia (Shahnameh) | Middle East and Central Asia | Summon | Deals medium damage to one foe. Your next monster costs 1 less energy to place. |
+| Taniwha Guardian | Aotearoa (Maori) | Oceania and the Pacific | Summon | Guards one Ally for 2 rounds. |
+| Tikbalang Runner | Philippines | Southeast Asia | Summon | Your side SPD +10 this round. |
+| Wild Hunt Rider | Northern Europe | Western Europe | Summon | Deals light damage to all foes. |
+| Kumbhakarna's Slumber | India (Ramayana) | South Asia | Trap | The next attacker is inflicted with Sleep for 1 turn. |
+| Lakshmana Rekha | India (Ramayana) | South Asia | Trap | Cancels the first attack on your weakest Ally. |
+| Perseus's Mirror Shield | Greece | Mediterranean | Trap | Returns half of the next magic attack. |
+| Achilles' Heel | Greece | Mediterranean | Spell | Reveals a foe's weaknesses and Traits. |
+| Eshu's Crossroads | Yoruba (West Africa) | Africa | Spell | Swaps two foes' places. The one moved forward is Exposed. |
+| Firebird Feather | Russia | Northern and Eastern Europe | Spell | Deals fire damage to one foe. Inflicts Burn 11+. |
+| Raven Steals the Light | Pacific Northwest | The Americas | Spell | Dispels the current field. Draw 1 card. |
+| Sandals of Hermes | Greece | Mediterranean | Spell | Grants an extra turn. (costs 1 more energy; never overcharged) |
+| Flying Carpet | Arabian Nights | Middle East and Central Asia | Item | Swap an Ally out at no cost. The Ally brought in may act this turn. |
+| Foxfire Veil | Japan | East Asia | Item | Swap an Ally out at no cost; the next attack on it misses. |
+| Haoma Elixir | Persia | Middle East and Central Asia | Item | Restores 60 HP. |
+| Monsoon of Indra | India | South Asia | Field | Thunder +20%, fire -20%. All monsters start Soaked. |
+| Mana Stone | Polynesia | Oceania and the Pacific | Trinket | Your monsters start the match with 1 Ultimate charge. |
+| Pele's Tear | Hawaii | Oceania and the Pacific | Trinket | Your fire moves +10%. |
+| Sinbad's Compass | Arabian Nights | Middle East and Central Asia | Trinket | Once per match: look at your top 3 cards and put them back in any order. |
+| Yin and Yang | China | East Asia | Combo | Your next element reaction deals +50%. |
 
-### Rare (gold), 10
-| Card | Origin | Type | Effect |
-|---|---|---|---|
-| Gae Bolg | Ireland | Weapon | Equip: attacks Shred 1 shield even without a weakness. |
-| Knight of the Round Table | Britain | Summon | Guards your whole side for one round. |
-| Kapre's Smoke | Philippines | Summon | Inflicts Blind on all foes for one round. |
-| Gleipnir's Thread | Scandinavia | Trap | When a foe is placed, inflicts Slow for 2 turns. |
-| Curse of the Evil Eye | Mediterranean | Spell | Implants a new weakness on a foe. |
-| Moly Herb | Greece (Odyssey) | Spell | Dispels a foe's gear, buffs or the field. |
-| Feather of the Simurgh | Persia | Item | Revives a fallen Ally with 25% HP. |
-| Night of the Aswang | Philippines | Field | Dark and ghost monsters stronger; light weaker. |
-| Eye of the Oracle | Greece (Delphi) | Trinket | Reveals the top card of your deck. |
-| Hero Twins of Xibalba | Maya | Combo | Two Allies of one element: both attack together. |
+### Rare (gold), 17
+| Card | Origin | Region | Type | Effect |
+|---|---|---|---|---|
+| Gada of Hanuman | India (Ramayana) | South Asia | Weapon | Equip: ATK +15. Break moves Shred 1 more shield. |
+| Gae Bolg | Ireland | Western Europe | Weapon | Equip: attacks Shred 1 shield even without a weakness. |
+| Kris of Mpu Gandring | Java, Indonesia | Southeast Asia | Weapon | Equip: attacks deal x2 to foes under 25% HP (Execute). |
+| Kapre's Smoke | Philippines | Southeast Asia | Summon | Inflicts Blind on all foes for one round. |
+| Knight of the Round Table | Britain | Western Europe | Summon | Guards your whole side for one round. |
+| Mokele-mbembe | Congo Basin | Africa | Summon | Deals heavy water damage to one foe. Inflicts Soaked. |
+| Thunderbird | Native North America | The Americas | Summon | Deals thunder damage to all foes. Inflicts Shock 14+. |
+| Gleipnir's Thread | Scandinavia | Northern and Eastern Europe | Trap | When a foe is placed, inflicts Slow for 2 turns. |
+| Mirror of Mami Wata | West and Central Africa | Africa | Trap | When a foe inflicts an Ailment, it is returned to that foe. |
+| Curse of the Evil Eye | Mediterranean | Mediterranean | Spell | Implants a new weakness on a foe. |
+| Kantele of Vainamoinen | Finland (Kalevala) | Northern and Eastern Europe | Spell | Inflicts Sleep 11+ on all foes. |
+| Moly Herb | Greece (Odyssey) | Mediterranean | Spell | Dispels a foe's gear, buffs or the field. |
+| Feather of the Simurgh | Persia | Middle East and Central Asia | Item | Revives a fallen Ally with 25% HP. |
+| Milk of Kamadhenu | India | South Asia | Item | Restores 40 HP to all Allies. |
+| Night of the Aswang | Philippines | Southeast Asia | Field | Dark and ghost monsters stronger; light weaker. |
+| Eye of the Oracle | Greece (Delphi) | Mediterranean | Trinket | Reveals the top card of your deck. |
+| Hero Twins of Xibalba | Maya | The Americas | Combo | Two Allies of one element: both attack together. |
 
-### Epic (purple holo), 7
-| Card | Origin | Type | Effect |
-|---|---|---|---|
-| Fang of the Strigoi | Romania | Weapon | Equip: Absorbs 25% of damage dealt as HP. |
-| Cry of the Bennu | Egypt | Summon | Revives a fallen Ally with 50% HP, then departs. |
-| Seal of Solomon | Middle East | Trap | Cancels the opponent's next support card. |
-| Wrath of Susanoo | Japan | Spell | Deals wind and thunder damage to all foes. |
-| Forge of Hephaestus | Greece | Field | Fire stronger; non-fire monsters take light burn damage each turn. |
-| Spindle of the Norns | Scandinavia | Trinket | Grants +1 energy every third turn. |
-| Wu Xing Convergence | China | Combo | Fire, ice and thunder Allies in play: deals massive damage to all foes. |
+### Epic (purple holo), 12
+| Card | Origin | Region | Type | Effect |
+|---|---|---|---|---|
+| Bow of Sundiata | Mali (Epic of Sundiata) | Africa | Weapon | Equip: Keen. Attacks Shred 1 shield. |
+| Fang of the Strigoi | Romania | Northern and Eastern Europe | Weapon | Equip: Absorbs 25% of damage dealt as HP. |
+| Cry of the Bennu | Egypt | Africa | Summon | Revives a fallen Ally with 50% HP, then departs. |
+| Garuda's Descent | Indonesia and Thailand | Southeast Asia | Summon | Deals heavy wind damage to one foe. Shreds 2 shields. |
+| Seal of Solomon | Middle East | Middle East and Central Asia | Trap | Cancels the opponent's next support card. |
+| Sudarshana Chakra | India | South Asia | Spell | Deals heavy damage to one foe and half to its neighbours. |
+| Wave of Namaka | Hawaii | Oceania and the Pacific | Spell | Deals heavy water damage to all foes. Inflicts Soaked. |
+| Wrath of Susanoo | Japan | East Asia | Spell | Deals wind and thunder damage to all foes. |
+| Forge of Hephaestus | Greece | Mediterranean | Field | Fire stronger; non-fire monsters take light burn damage each turn. |
+| Sky of Quetzalcoatl | Aztec Mexico | The Americas | Field | Wind and light stronger. Your Allies Restore 5 HP each turn. |
+| Spindle of the Norns | Scandinavia | Northern and Eastern Europe | Trinket | Grants +1 energy every third turn. |
+| Wu Xing Convergence | China | East Asia | Combo | Fire, ice and thunder Allies in play: deals massive damage to all foes. |
 
-### Legendary (rainbow holo), 3
-| Card | Origin | Type | Effect |
-|---|---|---|---|
-| Diwata's Blessing | Philippines | Summon | Restores all HP and Dispels all Ailments on your side. |
-| Fires of Ragnarok | Scandinavia | Spell | Deals heavy fire damage to all. Inflicts Burn. The field becomes Forge of Hephaestus. |
-| Fury of Bakunawa | Philippines | Trap | When an Ally falls, deals heavy damage to every foe. |
+### Legendary (rainbow holo), 6
+| Card | Origin | Region | Type | Effect |
+|---|---|---|---|---|
+| Ruyi Jingu Bang | China (Journey to the West) | East Asia | Weapon | Equip: ATK +20. Attacks also deal half damage to every other foe. |
+| Diwata's Blessing | Philippines | Southeast Asia | Summon | Restores all HP and Dispels all Ailments on your side. |
+| Fury of Bakunawa | Philippines | Southeast Asia | Trap | When an Ally falls, deals heavy damage to every foe. |
+| Fires of Ragnarok | Scandinavia | Northern and Eastern Europe | Spell | Deals heavy fire damage to all. Inflicts Burn. The field becomes Forge of Hephaestus. |
+| Maui's Fishhook | Polynesia | Oceania and the Pacific | Spell | Returns up to 2 fallen Allies to the bench with 30% HP. |
+| Lamp of the Djinn | Arabian Nights | Middle East and Central Asia | Trinket | Three wishes per match. Each: Restores 30 HP, Grants +2 energy, or draws 1 card. |
 
 ## Hidden passives (decided, Dec 2026)
 Every monster rolls passives when it appears (wild enemies use theirs against you); they stay with the card for life, in RPG fights and the TCG.

@@ -52,8 +52,8 @@
      client effects alongside acc2.js trinket fx (same hooks: battle start, nextRound, doAction, hurt).
 2. [PARTLY DONE: card data, card fronts/backs, binder, summon deck and assets exist; no duel screen or rules yet] Trading card game, phase 1 (decided): both modes (Quick 20-card / 6 KOs, Full 40-card / 10 KOs); monster cards plus item
    and gear cards at launch; AI opponents only (town card masters, map duelists, guild challenges). Dice still undecided.
-3. [NOT STARTED; full 60-card list is in tcg-design.md] Support cards later: battle drops (very low), the Card Parlour shop, rarities Common to Legendary, classes weapon,
-   special summon (one round), trap, spell, field, player trinket, combo. First set about 60 cards.
+3. [NOT STARTED; full 100-card list (10 per world region) is in tcg-design.md] Support cards later: battle drops (very low), the Card Parlour shop, rarities Common to Legendary, classes weapon,
+   special summon (one round), trap, spell, field, player trinket, combo. Full set: 100 lore cards, 10 per world region.
 4. [NOT STARTED] Music and voicelines from the player's own files (owner's request, Dec 2026; the game has no music now):
    - Music slots per situation: title/menu, overworld day, overworld night, town, dungeon, travel/vehicle, battle, elite/Alpha
      battle, boss, legendary roamer, victory, defeat, card duel. Each slot takes one track or a small playlist (shuffle, loop).
@@ -149,7 +149,7 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
    dark 1-px outline, muted earthy palette, three-quarter view facing right, flat magenta background, plus a matching HD
    waist-up portrait). Cut the background, shrink to 64x64 and snap to the pixel grid like the monster art. One sprite per
    class for the hero first; looks from character creation can become recolours later.
-6. [NOT STARTED] Play Protect warnings when installing: raise targetSdk from 34 to 36; drop permissions the app does not need
+6. [NOT STARTED; full steps in "Play Protect warning when installing" below] Play Protect warnings when installing: raise targetSdk from 34 to 36; drop permissions the app does not need
    (UPDATE_PACKAGES_WITHOUT_USER_ACTION first, then check SYSTEM_ALERT_WINDOW, camera, full-screen intent); appeal if still
    flagged. Google requires developer verification for sideloaded apps everywhere from 2027: the owner must verify in the
    Android Developer Console (free hobbyist account exists) and register the package name and signing key. Only the owner
@@ -178,12 +178,47 @@ Planned order: character depth, then world and economy, then action battles (bal
 12. [NOT STARTED] Action battles, full (was "v0.24"): tag team with a party member; monsters that swim or fly with the terrain; bosses with
     attack zones to run out of; a third-person tilted map for exploration.
 
+## Branch v0.44-popin (Dec 2026, by the TCG-planning chat; not merged)
+Small, separate from the class overhaul (touches only overworld.js, map-sharp.mjs, map-simple.js and the end of game.css):
+- Water monsters: map.waterSrc(lat, lon) reads the loaded vector tiles (querySourceFeatures, point-in-polygon on the
+  "water" layer), so a water monster is placed before it scrolls into view. It only answers "water" when sure; otherwise
+  the old on-screen zoneAt check still decides. Checked at most once a second per monster.
+- Desert and volcano monsters: if the adventure ground layers (ow-sand) are not drawn yet, the check is retried up to 12
+  times instead of deciding "not desert" for good (map.owGround()).
+- Every monster marker fades in over 0.7 s instead of popping in.
+- Tested in the harness (s74, s86: no page errors); the harness has no real map, so check on a phone.
+- To ship: merge into main after the overhaul, bump the version, release.
+
+## Branch v0.44-cards (Dec 2026, by the TCG-planning chat; not merged)
+- support-data.js: the 100 support cards (from tcg-design.md) with id, name, origin, region, type, rarity, text, cost.
+- support.js: supportFront / supportCard draw a support card on the same gold template as monster cards (art window =
+  the owner's painting, top slot = card type, gem = rarity colour with a type icon, LV tag = deck cost, parchment = effect
+  text, pill = origin). Frame tint by rarity: bronze, silver, gold, violet, animated rainbow for Legendary (holo on Epic+).
+  A "Support card set (100)" button under the binder opens a gallery; tap a card to see it large.
+- c2fit: shrinks a text box until it fits (re-measures after fonts load, uses !important to beat the Cinzel/Rajdhani
+  rules). Applied to monster card names, move names, the stat line and the Weak pill, so long names no longer get cut.
+- Art: assets/art/support/<id>.webp, 432x576 (3.2 MB total); full-size originals in tcg/art/support/.
+- Harness: s121 (cards) and s122 (gallery) clean. s112 shows an old error that is also on main (test out of date).
+- Merge after the class overhaul; it touches only support*.js, index.html (2 script tags after card2.js), game.css (end).
+
+## Play Protect warning when installing (owner asked to note it, Dec 2026) [NOT STARTED]
+Phones warn when installing the APK. To do, in this order:
+1. Raise targetSdk from 34 to 36 in source/app/build.gradle (Play Protect warns when the target is more than 2 versions
+   behind the phone's Android). Check behaviour changes for 35/36 (edge-to-edge, foreground service types).
+2. Remove permissions the app does not need. First UPDATE_PACKAGES_WITHOUT_USER_ACTION (silent self-update looks like
+   malware); then check SYSTEM_ALERT_WINDOW, CAMERA, USE_FULL_SCREEN_INTENT. Keep only what the alarm, GPS, steps and
+   updater truly use.
+3. If still flagged: Google's Play Protect appeal form.
+4. Owner only: Android developer verification (required for sideloaded apps on certified phones from 2027). Create an
+   Android Developer Console account (free hobbyist type exists), verify identity, register package app.wakemethere
+   and the signing key's fingerprint.
+
 ## Plans still open
 - [PARTLY DONE: crossroads, class kits and recruit classes are in] Polish: better crossroads node names, a new look per class, rare weapons for recruits, phone checks of class arts,
   crossroads purchases and new status icons.
 - [PARTLY DONE: daily/weekly/monthly quests, roads and road bosses, trip streaks, shrines, titles, achievement recruits, the Legendary trial roll and the god's trial (rankUp) are in; god companion and god form not yet] Real-life gameplay: more walking, place and streak quests; tougher trials for the two Legendary versions per class;
   the hidden god per class (companion and god form), kept hidden in the UI.
-- [PARTLY DONE: land monsters fixed in v0.37] Monster pop-in: water and desert monsters still wait for the map to draw their ground.
+- [FIX READY on branch `v0.44-popin`, not merged or released; merge after the class overhaul] Monster pop-in: water and desert monsters still wait for the map to draw their ground.
 - [DONE: assets kept] Trading card game: assets in `tcg/` (CC0 component pack; fantasy dice pack encrypted with ART_KEY until its licence is checked).
 - [PARTLY DONE: season track and the tower exist (v0.20); seasonal TCG ladder and long-term rewards not yet] Seasons and long-term rewards.
 - [DONE, phone check owed] Round 3 leftovers worth checking on a phone: crafting, monster evolution, element combos, day and night, mounts and terrain

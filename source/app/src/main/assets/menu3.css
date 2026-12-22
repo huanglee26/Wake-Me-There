@@ -218,3 +218,18 @@ html body #game.m3.m3 #gbody .gcard.xphalf{background:#fbe6cc!important;border:1
 html body #game.m3.m3 #gbody .gcard.xphalf b{color:#6b3a0c!important;font-size:14px!important;font-weight:800!important}
 html body #game.m3.m3 #gbody .gcard.xphalf small{display:block!important;color:#6b3a0c!important;font-size:12.5px!important;line-height:1.4;margin-top:3px}
 html body #game.m3.m3 #gbody .limline{color:#6f5a44!important}
+
+/* readable on parchment: the dark skin painted small card text a light grey (#cfc6b2) */
+html body #game.m3.m3 #gbody .gcard small,html body #game.m3.m3 #gbody .gcard .rankline,html body #game.m3.m3 #gbody .gcard p.sub,html body #game.m3.m3 #gbody .gcard p{color:#5f4b37!important;opacity:1!important}
+html body #game.m3.m3 #gbody .gcard.rumor small{color:#3e2f22!important;font-style:italic}
+html body #game.m3.m3 #gbody .gcard.xphalf small{color:#6b3a0c!important}
+html body .dexcard.m3sheet .gcard .sub,html body .dexcard.m3sheet .gcard p.sub{color:#5f4b37!important}
+/* the class picks in Trials: their whole text wraps inside the button */
+html body #game.m3.m3 #gbody .gcard button.classpick{display:block!important;width:100%!important;height:auto!important;min-height:56px!important;white-space:normal!important;text-align:left!important;padding:10px 12px!important;line-height:1.35!important;overflow:visible!important}
+html body #game.m3.m3 #gbody .classpick b{display:block;color:#2f2218!important;font:800 14px Nunito,system-ui,sans-serif!important}
+html body #game.m3.m3 #gbody .classpick small{display:block;white-space:normal!important;color:#5f4b37!important;font-size:12px!important;overflow-wrap:anywhere}
+html body #game.m3.m3 #gbody .classpick:disabled{opacity:.7}
+/* toasts sit above the bottom tabs */
+body:has(#game.m3:not([hidden])) #toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+/* the class tree's buttons: words centred */
+html body #ctree .cthead button,html body #ctree .ctcard button{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:0 10px!important;font-family:Nunito,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:normal!important;line-height:1.2!important}

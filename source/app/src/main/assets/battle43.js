@@ -218,12 +218,26 @@ bdraw = function () {
 };
 
 // ---------- a larger field: bigger foes that use the empty space at the top, spread wider when there are few ----------
+// v0.45: smaller foes again, standing in the inverse V (middle farther back and higher, sides closer and lower)
 var FIELD_P = {
-  1: {f: 1.65, s: [{x: 50, y: .285, s: 1}]},
-  2: {f: 1.55, s: [{x: 30, y: .285, s: .95}, {x: 70, y: .285, s: .95}]},
-  3: {f: 1.45, s: [{x: 18, y: .29, s: .95}, {x: 50, y: .265, s: .86}, {x: 82, y: .29, s: .95}]},
-  4: {f: 1.25, s: [{x: 13, y: .31, s: .95}, {x: 37, y: .285, s: .86}, {x: 63, y: .285, s: .86}, {x: 87, y: .31, s: .95}]},
-  5: {f: 1.1, s: [{x: 12, y: .345, s: .95}, {x: 31, y: .315, s: .86}, {x: 50, y: .29, s: .78}, {x: 69, y: .315, s: .86}, {x: 88, y: .345, s: .95}]}};
+  1: {f: 1.45, s: [{x: 50, y: .29, s: 1}]},
+  2: {f: 1.3, s: [{x: 29, y: .3, s: .95}, {x: 71, y: .3, s: .95}]},
+  3: {f: 1.15, s: [{x: 17, y: .315, s: .95}, {x: 50, y: .265, s: .86}, {x: 83, y: .315, s: .95}]},
+  4: {f: 1, s: [{x: 12, y: .33, s: .95}, {x: 36, y: .285, s: .86}, {x: 64, y: .285, s: .86}, {x: 88, y: .33, s: .95}]},
+  5: {f: .92, s: [{x: 11, y: .355, s: .95}, {x: 30, y: .315, s: .86}, {x: 50, y: .28, s: .78}, {x: 70, y: .315, s: .86}, {x: 89, y: .355, s: .95}]}};
+// a boss stands a bit larger than the others (about a third), however big its own art is
+var BOSS_X = 1.35;
+function foeZoom(fs, f) {
+  var w = function (d) { var c = d.querySelector(".em canvas, .em img"); return c ? (c.offsetWidth || c.width || 0) : 0; };
+  var norm = fs.filter(function (d) { return !d.classList.contains("boss"); }).map(w).filter(Boolean).sort(function (a, b) { return a - b; });
+  var mid = norm.length ? norm[norm.length >> 1] : 72;
+  fs.forEach(function (d) {
+    var em = d.querySelector(".em"); if (!em) return;
+    var k = 1;
+    if (d.classList.contains("boss")) { var bw = w(d); if (bw) k = Math.min(BOSS_X, BOSS_X * mid / bw); }
+    em.style.zoom = f * k;
+  });
+}
 // landscape: the same V as before, a little higher, so the bigger foes keep clear of the party
 var FIELD_L = function (n) {
   var base = DQ_PICK[n] ? DQ_PICK[n].map(function (k) { return DQ_SPOTS[k]; }) : null;
@@ -234,11 +248,25 @@ dqDepth = function () {
   var fz = $("foes"); if (!fz || !B) return _dqDepth43.apply(this, arguments);
   var fs = [].slice.call(fz.children), n = fs.length, land = innerWidth > innerHeight;
   var conf = land ? FIELD_L(n) : (FIELD_P[n] || {f: 1, s: null});
-  fs.forEach(function (d) { var em = d.querySelector(".em"); if (em) em.style.zoom = conf.f; });
+  foeZoom(fs, conf.f);
   if (!conf.s) return _dqDepth43.apply(this, arguments);
-  var spots = DQ_SPOTS, pick = DQ_PICK;
-  DQ_SPOTS = conf.s; DQ_PICK = {}; DQ_PICK[n] = conf.s.map(function (s, i) { return i; });
-  try { return _dqDepth43.apply(this, arguments); } finally { DQ_SPOTS = spots; DQ_PICK = pick; }
+  var spots = DQ_SPOTS, pick = DQ_PICK, order = conf.s.map(function (s, i) { return i; });
+  // a boss takes the middle of the V, the back of the formation
+  var bi = fs.findIndex(function (d) { return d.classList.contains("boss"); }), mid = n % 2 ? (n - 1) / 2 : n / 2 - 1;
+  if (bi >= 0 && n > 2 && bi !== mid) { order[bi] = mid; order[mid] = bi; }
+  DQ_SPOTS = conf.s; DQ_PICK = {}; DQ_PICK[n] = order;
+  try { _dqDepth43.apply(this, arguments); } finally { DQ_SPOTS = spots; DQ_PICK = pick; }
+  // feet on their spot, measured on screen (a zoomed sprite reports its size before the zoom)
+  try {
+    var bt = $("battle"), Hs = bt.clientHeight, fr = fz.getBoundingClientRect(), top = fr.top - bt.getBoundingClientRect().top;
+    fs.forEach(function (d) { d.style.transition = "none"; });
+    fs.forEach(function (d, i) {
+      var em = d.querySelector(".em"), sp = conf.s[order[i]]; if (!em || !sp) return;
+      var foot = Hs * sp.y - top, now = em.getBoundingClientRect().bottom - fr.top;
+      d.style.top = Math.round((parseFloat(d.style.top) || 0) + foot - now) + "px";
+    });
+    void fz.offsetWidth; fs.forEach(function (d) { d.style.transition = ""; });
+  } catch (e) {}
 };
 
 // ---------- weaknesses that do not crowd the field ----------

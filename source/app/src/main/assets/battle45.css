@@ -1,0 +1,23 @@
+/* v0.45: battle layout fixes */
+/* the prompt over the command panel ("Choose an ally", "Which seal shall you cast?") was dark ink on navy */
+html body #battle #cmds p.hint{color:#f2e6c8!important;opacity:1!important;font-size:15px!important;font-weight:700!important;line-height:1.3}
+/* the Special: its own full-width row, name and tag on one line, so a page reads Special, then 2 × 2 skills */
+html body #battle #cmds>button.recsp{grid-column:1/-1!important;min-height:0!important;height:40px!important}
+html body #battle #cmds>button.recsp .icot{display:flex!important;align-items:center;gap:8px;width:100%;white-space:nowrap;overflow:hidden}
+html body #battle #cmds>button.recsp .icot small{margin-left:auto!important;flex:none}
+/* every weakness of the foe in focus: wrap onto a second line, centred under its bar */
+/* weaknesses take turns in one row: page dots after them, a soft fade as each set comes in */
+html body #battle #foes .foe .wk{flex-wrap:nowrap!important;align-items:center}
+html body #battle #foes .foe .wk .wkpg{display:inline-flex;flex-direction:column;gap:2px;margin-left:3px}
+html body #battle #foes .foe .wk .wkpg u{display:block;width:3px;height:3px;border-radius:50%;background:#ffffff55;text-decoration:none}
+html body #battle #foes .foe .wk .wkpg u.on{background:#ffe2a0}
+html body #battle #foes .foe .wk i.wkin{animation:wkin .35s ease-out}
+@keyframes wkin{from{opacity:0;transform:translateY(3px) scale(.8)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html body #battle #foes .foe .wk i.wkin{animation:none}}
+/* the skill card: the frame art is 18px wide, so the words sit inside it rather than under it */
+html body .skilltip{padding:8px 10px 10px!important;box-sizing:border-box}
+html body .skilltip>div{overflow-wrap:anywhere}
+
+/* a sprite wider than its slot stands centred on it (it used to hang off to the right) */
+html body #battle #foes .foe>.em{display:flex!important;justify-content:center!important}
+html body #battle #foes .foe>.em>canvas,html body #battle #foes .foe>.em>img{flex:none}

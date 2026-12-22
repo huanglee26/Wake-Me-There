@@ -15,20 +15,25 @@ function skillLong(x) {
   var kind = {hit: "Physical", magic: "Magic", heal: "Healing", buff: "Support", status: "Status", steal: "Steal", revive: "Revive", cure: "Cure"}[x.kind] || "Skill";
   tags.push({t: kind});
   String(x.type || "").split(",").forEach(function (t) { if (t && EL_NAME[t]) tags.push({t: EL_NAME[t], c: EL_COL[t]}); });
-  tags.push({t: x.sp + " SP"});
+  tags.push({t: x.sp ? x.sp + " SP" : "Special"}); // a recruit's Special costs no SP
   var pct = function (p) { return Math.round(p * 100) + "%"; };
+  // v0.45: a buff can name one stat (stat + pow) or several at once (buff: {atk: 1.3, mag: 1.3})
+  var buffs = function (o) { return Object.keys(o).map(function (k) { return (STAT_TAG[k] || STAT_NAME[k] || k.toUpperCase()) + " +" + pct((o[k] || 1) - 1); }).join(", "); };
   var boosted = function (p) { return [1, 2, 3].map(function (b) { return Math.round(p * (1 + b * .7) * 100) + "%"; }).join(" / "); };
   if (x.kind === "hit" || x.kind === "magic") {
     lines.push("Deals " + pct(x.pow || 1) + " " + (x.kind === "magic" ? "MAG" : "ATK") + " damage to " + to + (x.hits ? ", " + x.hits + " hits" : "") + ".");
     lines.push("Boost (1 / 2 / 3 BP): " + boosted(x.pow || 1) + (x.hits ? " per hit" : "") + ".");
     if (x.kind === "magic" && x.type && EL_NAME[x.type.split(",")[0]]) lines.push("Strikes " + x.type.split(",").map(function (t) { return EL_NAME[t]; }).join(" and ") + " weaknesses.");
-  } else if (x.kind === "heal") { lines.push("Restores HP to " + to + ": " + pct((x.pow || 1) * 2.2) + " MAG + 10."); lines.push("Boost (1 / 2 / 3 BP): " + boosted((x.pow || 1) * 2.2) + " MAG."); }
-  else if (x.kind === "buff") { lines.push("Grants " + to + " " + (STAT_TAG[x.stat] || STAT_NAME[x.stat] || x.stat) + " +" + pct((x.pow || 1) - 1) + " for 3 turns."); lines.push("Boost (1 / 2 / 3 BP): lasts 4 / 5 / 6 turns."); }
+  } else if (x.kind === "heal" && x.full) lines.push("Restores all HP to " + to + ".");
+  else if (x.kind === "heal") { lines.push("Restores HP to " + to + ": " + pct((x.pow || 1) * 2.2) + " MAG + 10."); lines.push("Boost (1 / 2 / 3 BP): " + boosted((x.pow || 1) * 2.2) + " MAG."); }
+  else if (x.kind === "buff") { lines.push("Grants " + to + " " + (x.buff && typeof x.buff === "object" ? buffs(x.buff) : (STAT_TAG[x.stat] || STAT_NAME[x.stat] || x.stat) + " +" + pct((x.pow || 1) - 1)) + " for 3 turns."); lines.push("Boost (1 / 2 / 3 BP): lasts 4 / 5 / 6 turns."); }
   else if (x.kind === "steal") lines.push("A light strike on " + to + " that steals Lumens.");
   else if (x.kind === "revive") lines.push("Revives a fallen ally with partial HP.");
   else if (x.kind === "cure") lines.push("Dispels ailments from " + to + ".");
   else if (x.kind === "status") { lines.push("No damage. Targets " + to + "."); lines.push("Boost (1 / 2 / 3 BP): effect ×1.7 / ×2.4 / ×3.1."); }
   if (x.st) lines.push("Inflicts " + (STATUS[x.st] ? STATUS[x.st].name : x.st) + " (" + (x.ch >= 1 ? "100%" : pct(x.ch || .3)) + ", " + ((window.STATUS_TURNS || {})[x.st] || 2) + " turn" + (((window.STATUS_TURNS || {})[x.st] || 2) > 1 ? "s" : "") + "): target " + (ST_DO[x.st] || "is afflicted") + ".");
+  if (x.buff && typeof x.buff === "object" && x.kind !== "buff") lines.push("Also grants " + buffs(x.buff) + " for 3 turns.");
+  if (x.provoke) lines.push("Draws foes' attacks for " + x.provoke + " turns.");
   if (x.drain) lines.push("Absorbs 50% of damage dealt as HP.");
   if (x.poison) lines.push("Inflicts Poison on hit.");
   if (x.brk) lines.push("Shreds " + x.brk + " shield" + (x.brk > 1 ? "s" : "") + ". Broken foes take more damage.");

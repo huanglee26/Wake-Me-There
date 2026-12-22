@@ -320,7 +320,8 @@ function heroTab(b, st) {
 function skillText(x) {
   var to = {one: "one foe", all: "all foes", self: "self", ally: "one ally", party: "all allies"}[x.to];
   if (x.kind === "heal") return "Restores HP · " + to + " · " + x.sp + " SP";
-  if (x.kind === "buff") return "Grants " + ({atk: "ATK", def: "DEF", mag: "MAG", mdef: "MDEF", spd: "SPD"})[x.stat] + " up · " + to + " · " + x.sp + " SP";
+  var TAGS = {atk: "ATK", def: "DEF", mag: "MAG", mdef: "MDEF", spd: "SPD"};
+  if (x.kind === "buff") return "Grants " + (x.buff && typeof x.buff === "object" ? Object.keys(x.buff).map(function (k) { return TAGS[k] || k.toUpperCase(); }).join(" and ") : TAGS[x.stat]) + " up · " + to + " · " + x.sp + " SP";
   if (x.kind === "revive") return "Revives an ally · " + x.sp + " SP";
   if (x.kind === "steal") return "Steals Lumens · " + x.sp + " SP";
   return (x.kind === "magic" ? "MAG" : "ATK") + " · " + x.type + " · " + to + (x.hits ? " · " + x.hits + " hits" : "") + " · " + x.sp + " SP";

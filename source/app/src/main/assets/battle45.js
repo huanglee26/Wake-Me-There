@@ -18,7 +18,7 @@ function b45() {
   // foes never stand on each other: spread them apart, and shrink them a little only when the row is too narrow.
   // Measured only when the field changes (a foe falls, the screen turns); otherwise the same places are put back.
   var sig = innerWidth + "x" + innerHeight + ":" + B.foes.map(function (f) { return f.id + (f.hp > 0 ? "" : "x"); }).join(",");
-  if (box.dataset.b45 !== sig) { b45Spread(box); box.dataset.b45 = sig; b45Keep(box, true); } else b45Keep(box, false);
+  if (box.dataset.b45 !== sig) { b45Spread(box); box.dataset.b45 = sig; b45Keep(box, true); b45Again(box, sig); } else b45Keep(box, false);
   // party cards: one height for all, so their tops line up (measured when the party changes)
   var psig = B.party.map(function (u) { return u.name; }).join(",");
   if (heroes && heroes.dataset.b45 !== psig) {
@@ -80,6 +80,19 @@ setInterval(function () {
   try { wkCycle(true); } catch (e) {}
 }, 400);
 
+// foes slide in when a battle starts: measured mid-slide they land in the wrong spots, so spread them again once the slide ends
+function b45Again(box, sig) {
+  var an = [];
+  try { [].forEach.call(box.querySelectorAll(":scope > .foe"), function (d) { d.getAnimations({subtree: true}).forEach(function (x) { var t = x.effect && x.effect.getComputedTiming(); if (x.playState === "running" && t && isFinite(t.endTime)) an.push(x.finished.catch(function () {})); }); }); } catch (e) { return; }
+  var again = function () {
+    if (!B || box.dataset.b45 !== sig) return;
+    [].forEach.call(box.querySelectorAll(":scope > .foe"), function (d) { if (d.dataset.l0) d.style.left = d.dataset.l0; });
+    b45Spread(box); b45Keep(box, true);
+  };
+  // the first draw can come before the field has its final size: look again a moment later, and once any entry slide ends
+  setTimeout(again, 450); setTimeout(again, 1400);
+  if (an.length) Promise.all(an).then(again);
+}
 function b45Spread(box) {
   var fs = [].slice.call(box.querySelectorAll(":scope > .foe"));
   fs.forEach(function (d) {

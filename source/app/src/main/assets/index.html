@@ -684,7 +684,7 @@ function toast(s) {
   clearTimeout(tt); tt = setTimeout(function () { $("toast").hidden = true; }, 4000);
 }
 
-var st = {ok: {}}, dest = null, places = read("places", []), job = 0, nameJob = 0, centred = false, wasTrip = false, mapWas = "";
+var st = {ok: {}}, dest = null, places = (function (p) { return Array.isArray(p) ? p : []; })(read("places", [])), job = 0, nameJob = 0, centred = false, wasTrip = false, mapWas = "";
 var radius = read("radius", 2000);
 var view = read("view", {lat: 12.6, lon: 122.6, z: 5});
 
@@ -1600,7 +1600,7 @@ function initial(n) { return (n || "?").trim().charAt(0).toUpperCase() || "?"; }
 function nameOf(uid) { var f = (FR.friends || []).filter(function (x) { return x.uid === uid; })[0]; return f ? f.name || "Friend" : "Friend"; }
 
 function drawPals() {
-  if (!map || !map.friends) return;
+  if (!map || !map.friends || typeof FR === "undefined" || !FR) return; // the simple map can start before friends are read
   var list = (window.WD && WD.on ? [] : FR.friends || []).filter(function (f) { return f.loc && f.loc.lat != null; }).map(function (f) {
     var old = Date.now() - (f.loc.at || 0) > 30 * 60000;
     return {uid: f.uid, lat: f.loc.lat, lon: f.loc.lon, html: '<div class="pal' + (old ? " old" : "") + '"><i class="' + (f.loc.trip ? "trip" : "") + '">'

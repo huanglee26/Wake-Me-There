@@ -323,3 +323,5 @@ html body #game.m3.m3 .m3head .m3bars>.m3bar{flex:1 1 0!important;height:4px!imp
 
 /* v0.45: a hybrid passive still waiting for its part of the game */
 #ctree .ctcard .ctsoon{display:block;margin:-2px 0 8px;color:#8a6a3a;font-style:italic}
+/* v0.45: the two class pickers share the row on small phones (a select is as wide as its longest option otherwise) */
+html body #ctree .ctsel{flex:1 1 0!important;min-width:0!important;width:0;text-overflow:ellipsis}

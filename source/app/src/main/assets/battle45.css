@@ -86,3 +86,5 @@ html body #battle #heroes .hs.rise>canvas{animation:b45rise .6s cubic-bezier(.34
 html body #battle #heroes .hs.ko .mini{filter:grayscale(1);opacity:.75;position:relative}
 html body #battle #heroes .hs.ko .mini::after{content:"KO";position:absolute;top:-8px;right:-6px;padding:1px 6px;border-radius:8px;background:#b83a2e;color:#fff;font:800 10px/1.4 var(--ui-small,system-ui);letter-spacing:.06em;box-shadow:0 1px 0 #0008}
 @media (prefers-reduced-motion:reduce){html body #battle #heroes .hs.ko>canvas{animation:none!important;transform:translateY(-3%) rotate(-90deg)}html body #battle #heroes .hs.rise>canvas{animation:none!important}}
+/* v0.45: on narrow phones the recruit Special keeps its full name; the gold edge marks it */
+@media (max-width:400px){html body #battle #cmds#cmds>.b45body>button.recsp .icot small{display:none!important}}

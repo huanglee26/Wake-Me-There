@@ -62,14 +62,17 @@ One shared pool, like most digital TCGs: +1 a turn, max 6; unused energy carries
 Damage = move power + attack stat - target defence (minimum 10, rounded to 5). Weakness x1.5, resistance x0.5.
 Card stats stay small (ATK about 10 to 40) so the move matters most.
 
-### Shields, Break, Momentum
+### Shields, Break, extra turns
 - Shield pips from the card data (usually 1 to 4). A weakness hit removes 1; Break X removes X.
 - At 0 the monster is Broken: it skips its next action and takes x1.5 damage until the end of its owner's next turn,
   then its shields refill.
-- Momentum: the first weakness hit or Break each turn gives one of your monsters a free extra action. Once per turn.
+- Extra turns (replaces Momentum, to match the RPG rule of 22 Dec 2026): some support moves and item cards say
+  "Grants an extra turn." in their text. The monster that used it acts once more. Once per turn (the extra action cannot
+  grant another); never from damage moves; such moves cost at least 1 energy more than usual and cannot be overcharged.
+  Some Leader or elite AI monsters may have one too.
 
-### Statuses and marks
-- One status per monster, lasting 2 turns: burn, poison, sleep, freeze, stun, blind, silence, slow, charm.
+### Ailments and marks
+- One Ailment per monster, lasting 2 turns: burn, poison, sleep, freeze, stun, blind, silence, slow, charm.
 - Marks are separate and last until used: Soaked, Exposed, Enraged. Reactions use up the mark (Conduct, Flash Freeze,
   Steam, Melt, Wildfire, Toxic Blast, Nightmare, Judged, as in the RPG).
 
@@ -82,9 +85,16 @@ Card stats stay small (ATK about 10 to 40) so the move matters most.
 No Quick moves (keeps mobile matches fast, like Hearthstone). Interaction on the opponent's turn comes from face-down
 trap cards (support cards), like secrets and traps in other TCGs.
 
+### Moves are fixed at sealing
+A monster card keeps the moves it had when it was sealed (matches the Tamer rule in the class overhaul). Only evolution
+adds a move (third move, or the Ultimate on Ultra/evolved cards).
+
 ### Skill cards
 Later set: class skills from tomes become attachable cards that add a move, like tools / technical machines in other
-TCGs. Full strength on monsters whose role or element fits the skill, reduced (power -20) otherwise.
+TCGs. They use the 20 classes of the class overhaul (Warrior, Guardian, Blacksmith, Gunner, Archer, Cartographer,
+Wayfarer, Thief, Vampire, Stargazer, Mage, Geomancer, Chronomancer, Hermit, Cleric, Pilgrim, Apothecary, Tamer, Bard,
+Merchant). Full strength when the skill is on that class's own skill list and the monster's element or role fits it;
+otherwise power -20 (like the RPG's off-class skill penalty).
 
 ### Dice (core rule, only for chance effects)
 Everything else is fixed, so luck only touches crits and statuses. Both use a d20, so items can lower the number needed
@@ -112,6 +122,11 @@ in small steps (owner's request).
 - Fate: each player may reroll one die per match; the Master Seal badge gives a second reroll.
 - Dice art: the CC0 Ultimate Game Component Pack d20 now; the Fantasy Dice pack only after its licence is checked.
   Rolls take under 1 second, with a "skip animation" setting.
+
+### Card wording (owner's text rule, 22 Dec 2026)
+Crisp classic fantasy RPG style, short. Statuses are "Ailments" and monster passives are "Traits" on cards. Use the
+standard verbs (Deals, Restores, Revives, Dispels, Inflicts, Grants, Absorbs, Reveals, Shreds) and stat tags (ATK, MAG,
+DEF, MDEF, SPD, HP). Example: "Deals 50 fire damage. Inflicts Burn 11+." Keep the numbers.
 
 ### Keywords printed on cards
 Pierce (ignores defence) · Break X · Drain (heals 50% of damage) · Multi X (hits X times, each can break and each rolls) ·

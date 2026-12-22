@@ -184,88 +184,91 @@ Classes and examples:
 Extras: support cards usable in normal RPG battles (up to 2 equipped, one use per battle); an origin stamp (where and when it dropped);
 shiny support cards; card dust crafting from duplicates. First set: about 60 cards (25 C, 15 U, 10 R, 7 E, 3 L).
 
-## Support cards: first set (60 cards, agreed Dec 2026)
-Format: Card | Type | Effect. Saved for later sets: a Masamune-style blade (attack twice), Cintamani Stone (reuse a spell), Bond of the Party (+20% to everything with three different roles).
+## Support cards: first set (60 cards; lore edition, owner's request 22 Dec 2026)
+Every support card is drawn from a story, myth or folk tale from somewhere in the world (all public-domain traditions).
+Effects are unchanged from the first draft; names, origins and wording are new. Card text follows the wording rules.
+Saved for later sets: Kusanagi (attack twice), Cintamani Stone (return a used spell to hand), Fellowship of the Argonauts
+(three different roles: +20% to everything).
 
 ### Common (bronze), 25
-| Card | Type | Effect |
-|---|---|---|
-| Bronze Blade | Weapon | +10 attack |
-| Oak Staff | Weapon | +10 magic |
-| Hunter's Bow | Weapon | First attack each turn +10 damage |
-| Iron Buckler | Weapon | +10 defense |
-| Stray Wolf | Summon | Bites one foe for small damage |
-| Field Sprite | Summon | Heals one ally 15 |
-| Alley Cat | Summon | Swipes a foe; 20% chance it flinches |
-| Pitfall | Trap | The next attacker loses its turn |
-| Caltrops | Trap | The next foe summoned takes 15 damage |
-| Tripwire | Trap | The next attack on you deals 30% less |
-| Douse | Spell | Soaks a foe (sets up thunder) |
-| Spark | Spell | Small thunder hit, may shock |
-| Ember | Spell | Small fire hit, may burn |
-| Frost Breath | Spell | Small ice hit, slows |
-| Taunt Bell | Spell | One foe must attack the monster you choose |
-| Potion | Item | Heals 30 |
-| Ether | Item | +2 energy this turn |
-| Antidote | Item | Clears statuses from one monster |
-| Herb Bundle | Item | Heals 10 to your whole side |
-| Rope | Item | Swap a monster out for free |
-| Clear Skies | Field | Removes the current field |
-| Breezy Day | Field | Wind moves +10%, everyone +5 speed |
-| Lucky Charm | Trinket | +5% crit for your side |
-| Traveler's Pouch | Trinket | Draw 1 extra card on your first turn |
-| Pack Tactics | Combo | Two beasts out: both +10 attack this turn |
+| Card | Origin | Type | Effect |
+|---|---|---|---|
+| Hoplite's Xiphos | Greece | Weapon | Equip: ATK +10. |
+| Druid's Oak Staff | Celtic lands | Weapon | Equip: MAG +10. |
+| Robin's Longbow | England | Weapon | Equip: the first attack each turn deals +10. |
+| Viking Round Shield | Scandinavia | Weapon | Equip: DEF +10. |
+| Hound of Annwn | Wales | Summon | Deals light damage to one foe. |
+| Brownie | Scotland | Summon | Restores 15 HP to an Ally. |
+| Bakeneko | Japan | Summon | Deals light damage to one foe. Inflicts Flinch 17+. |
+| Will-o'-the-Wisp Lure | England | Trap | The next attacker loses its turn. |
+| Thorns of Briar Rose | Germany | Trap | The next foe placed takes 15 damage. |
+| Anansi's Web | West Africa (Akan) | Trap | The next attack on your side deals 30% less. |
+| Rain of Tlaloc | Aztec Mexico | Spell | Inflicts Soaked on a foe. |
+| Spark of Perun | Slavic lands | Spell | Deals light thunder damage. Inflicts Shock 14+. |
+| Agni's Ember | India | Spell | Deals light fire damage. Inflicts Burn 14+. |
+| Breath of Yuki-onna | Japan | Spell | Deals light ice damage. Inflicts Slow. |
+| Coyote's Taunt | Native North America | Spell | One foe must target the Ally you choose. |
+| Albularyo's Salve | Philippines | Item | Restores 30 HP. |
+| Soma Draught | India | Item | Grants +2 energy this turn. |
+| Unicorn Horn Powder | Medieval Europe | Item | Dispels all Ailments from one Ally. |
+| Mugwort Bundle | Korea | Item | Restores 10 HP to all Allies. |
+| Rapunzel's Braid | Germany | Item | Swap an Ally out at no cost. |
+| Amaterasu Leaves the Cave | Japan | Field | Dispels the current field. |
+| Winds of Aeolus | Greece | Field | Wind +10%. All SPD +5. |
+| Four-Leaf Clover | Ireland | Trinket | Crit number -1 for your side. |
+| Sack of Daikoku | Japan | Trinket | Draw 1 extra card on your first turn. |
+| Romulus and Remus | Rome | Combo | Two beasts on your side: both ATK +10 this turn. |
 
 ### Uncommon (silver), 15
-| Card | Type | Effect |
-|---|---|---|
-| Frost Brand | Weapon | Attacks also soak the target |
-| Flame Saber | Weapon | Attacks may burn |
-| Thunder Rod | Weapon | +15 magic; thunder moves cost 1 less |
-| Spirit Archer | Summon | Small hit on every foe |
-| Tikbalang Runner | Summon | Your side +10 speed this round |
-| Mirror Ward | Trap | Returns half of the next magic attack |
-| Sleep Mist | Trap | The next attacker falls asleep for 1 turn |
-| Fireball | Spell | Fire damage to one foe, may burn |
-| Weak Point | Spell | Reveals a foe's weak spots and hidden passive |
-| Quicken | Spell | One ally +20 speed and moves first this turn |
-| Smoke Bomb | Item | Free swap; cancels the next attack on that monster |
-| Hi-Potion | Item | Heals 60 |
-| Rainy Day | Field | Thunder +20%, fire -20%, everyone starts soaked |
-| Ember Charm | Trinket | Your fire moves +10% |
-| Elemental Pair | Combo | Your next element reaction deals +50% |
+| Card | Origin | Type | Effect |
+|---|---|---|---|
+| Skadi's Spear | Scandinavia | Weapon | Equip: attacks inflict Soaked. |
+| Salamander Blade | European alchemy | Weapon | Equip: attacks inflict Burn 14+. |
+| Staff of Shango | Yoruba (West Africa) | Weapon | Equip: MAG +15. Thunder moves cost 1 less. |
+| Wild Hunt Rider | Northern Europe | Summon | Deals light damage to all foes. |
+| Tikbalang Runner | Philippines | Summon | Your side SPD +10 this round. |
+| Perseus's Mirror Shield | Greece | Trap | Returns half of the next magic attack. |
+| Sandman's Dust | Northern Europe | Trap | The next attacker is inflicted with Sleep for 1 turn. |
+| Firebird Feather | Russia | Spell | Deals fire damage to one foe. Inflicts Burn 11+. |
+| Achilles' Heel | Greece | Spell | Reveals a foe's weaknesses and Traits. |
+| Sandals of Hermes | Greece | Spell | Grants an extra turn. (costs 1 more energy; never overcharged) |
+| Foxfire Veil | Japan | Item | Swap an Ally out at no cost; the next attack on it misses. |
+| Mandrake Draught | Medieval Europe | Item | Restores 60 HP. |
+| Monsoon of Indra | India | Field | Thunder +20%, fire -20%. All monsters start Soaked. |
+| Pele's Tear | Hawaii | Trinket | Your fire moves +10%. |
+| Yin and Yang | China | Combo | Your next element reaction deals +50%. |
 
 ### Rare (gold), 10
-| Card | Type | Effect |
-|---|---|---|
-| Piercing Spear | Weapon | Breaks a shield even without a weakness |
-| Wandering Paladin | Summon | Guards your whole side for one round |
-| Kapre's Smoke | Summon | All foes -20% accuracy for one round |
-| Bramble Snare | Trap | When a foe is summoned, it is slowed for 2 turns |
-| Weaken | Spell | Gives a foe a new weakness |
-| Dispel | Spell | Removes a foe's gear, buffs or the field |
-| Phoenix Down | Item | Revives a fallen monster at a quarter HP |
-| Moonlit Night | Field | Dark and ghost monsters stronger, light weaker |
-| Seer's Lens | Trinket | See the top card of your deck |
-| Twin Strike | Combo | Two of your monsters share an element: both attack together |
+| Card | Origin | Type | Effect |
+|---|---|---|---|
+| Gae Bolg | Ireland | Weapon | Equip: attacks Shred 1 shield even without a weakness. |
+| Knight of the Round Table | Britain | Summon | Guards your whole side for one round. |
+| Kapre's Smoke | Philippines | Summon | Inflicts Blind on all foes for one round. |
+| Gleipnir's Thread | Scandinavia | Trap | When a foe is placed, inflicts Slow for 2 turns. |
+| Curse of the Evil Eye | Mediterranean | Spell | Implants a new weakness on a foe. |
+| Moly Herb | Greece (Odyssey) | Spell | Dispels a foe's gear, buffs or the field. |
+| Feather of the Simurgh | Persia | Item | Revives a fallen Ally with 25% HP. |
+| Night of the Aswang | Philippines | Field | Dark and ghost monsters stronger; light weaker. |
+| Eye of the Oracle | Greece (Delphi) | Trinket | Reveals the top card of your deck. |
+| Hero Twins of Xibalba | Maya | Combo | Two Allies of one element: both attack together. |
 
 ### Epic (purple holo), 7
-| Card | Type | Effect |
-|---|---|---|
-| Vampire Edge | Weapon | Heals the holder for 25% of damage dealt |
-| Phoenix Echo | Summon | Revives one fallen monster at half HP, then flies off |
-| Counter Seal | Trap | Cancels the opponent's next support card |
-| Tempest | Spell | Wind and thunder damage to all foes |
-| Volcano | Field | Fire stronger; non-fire monsters take small burn damage each turn |
-| Sand Hourglass | Trinket | +1 energy every third turn |
-| Elemental Convergence | Combo | Fire, ice and thunder monsters out: massive damage to all foes |
+| Card | Origin | Type | Effect |
+|---|---|---|---|
+| Fang of the Strigoi | Romania | Weapon | Equip: Absorbs 25% of damage dealt as HP. |
+| Cry of the Bennu | Egypt | Summon | Revives a fallen Ally with 50% HP, then departs. |
+| Seal of Solomon | Middle East | Trap | Cancels the opponent's next support card. |
+| Wrath of Susanoo | Japan | Spell | Deals wind and thunder damage to all foes. |
+| Forge of Hephaestus | Greece | Field | Fire stronger; non-fire monsters take light burn damage each turn. |
+| Spindle of the Norns | Scandinavia | Trinket | Grants +1 energy every third turn. |
+| Wu Xing Convergence | China | Combo | Fire, ice and thunder Allies in play: deals massive damage to all foes. |
 
 ### Legendary (rainbow holo), 3
-| Card | Type | Effect |
-|---|---|---|
-| Diwata's Blessing | Summon | Full heal and cleanse for your whole side |
-| Meteor | Spell | Huge fire damage to all, burns, and the field becomes Volcano |
-| Wrath of the Wilds | Trap | When your monster falls, every foe takes heavy damage |
+| Card | Origin | Type | Effect |
+|---|---|---|---|
+| Diwata's Blessing | Philippines | Summon | Restores all HP and Dispels all Ailments on your side. |
+| Fires of Ragnarok | Scandinavia | Spell | Deals heavy fire damage to all. Inflicts Burn. The field becomes Forge of Hephaestus. |
+| Fury of Bakunawa | Philippines | Trap | When an Ally falls, deals heavy damage to every foe. |
 
 ## Hidden passives (decided, Dec 2026)
 Every monster rolls passives when it appears (wild enemies use theirs against you); they stay with the card for life, in RPG fights and the TCG.

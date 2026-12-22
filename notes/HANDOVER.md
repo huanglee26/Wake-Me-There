@@ -45,8 +45,9 @@
      are in the doc (low rates; roamers/bosses 63.5% Rare, 30% Epic, 5% Legendary, 1.5% Basic/Uncommon).
    - Extra slots: 25% for a 2nd, then 30%, 20%, 10% (up to 5). Extra slots roll one tier lower (bosses exempt). No duplicates.
    - Active limit: 3 in RPG fights (picked in the party menu), 2 in the TCG (picked in preparation).
-   - Proposed defaults, owner has not objected: hidden "???" until it first triggers, card Lv 10, or a Seer's Lens /
-     Appraisal Scroll; rare Rune of Change reroll (may land lower); cards owned before the update roll once.
+   - Approved defaults: hidden "???" until it first triggers, card Lv 10, or a Seer's Lens /
+     Appraisal Scroll; cards owned before the update roll once (approved). Rune of Change rerolls passives, max 3 uses per card,
+     dropped only by Mimics (higher tier = higher chance; rates in tcg-design.md).
    - Suggested storage: on each card entry in h.cards as `pas: [{id, t}]`, `pasSeen`; catalog of passives as a new Catalog10;
      client effects alongside acc2.js trinket fx (same hooks: battle start, nextRound, doAction, hurt).
 2. [PARTLY DONE: card data, card fronts/backs, binder, summon deck and assets exist; no duel screen or rules yet] Trading card game, phase 1 (decided): both modes (Quick 20-card / 6 KOs, Full 40-card / 10 KOs); monster cards plus item
@@ -76,7 +77,49 @@
      -3% defense. Personality lines trigger with the effect so players can tell it happened.
    - Settings screen: "Music & Voices" with the slots, a test play button, and a reset per slot. Silence when a slot is empty.
 
+## Class system overhaul (planned with the owner, 22 Dec 2026). [NOT STARTED in code; plan approved]
+The full plan lives outside the repo: Claude Docs "Wake Me There class network plan"
+(https://claude.ai/artifact/6Qtx1EBE9MVeaq2MkM4S4n; tabs Plan, Skill trees, Hybrid trees) and the mockups in the Design
+canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN). The owner can share both. Summary:
+- 20 base classes in this wheel order: Warrior, Guardian, Blacksmith, Gunner, Archer, Cartographer, Wayfarer, Thief, Vampire,
+  Stargazer, Mage, Geomancer, Chronomancer, Hermit, Cleric, Pilgrim, Apothecary, Tamer, Bard, Merchant. Businessman merges into
+  Merchant; CEO heroes become Tycoons. 9 new classes arrive together (wave 2). 190 hybrids (every pair), each with a signature.
+- Main class is kept for good. One subclass at a time is bound to the Spirit Anchor (attached at a guild); every class tree can
+  be built and bought nodes stay owned after unbinding. A pair's hybrid comes with the subclass.
+- Points cap 300 (2 per level to Lv 100, milestones up to +100, then 1 per 2 levels). Main tree about 102 points; a subclass
+  kit plus hybrid line about 29, so about 7 full subclasses.
+- Tree lines (colours in the mockup): main node (white, free); Misc 12 nodes (teal: stats plus class specials and real-world
+  nodes); Main skills 22 nodes (yellow: 6 skills, ranks, Master forks, Legend ultimate upgrades); Subclass-related 6 nodes
+  (red; 3rd is the Spirit Anchor, 5th is Bonded Path); the bound subclass's kit (violet); the hybrid line (blue, straight down
+  from the red line). Every class's nodes, skills and specials are listed on the Skill trees tab.
+- Hybrid line, 18 points: hybrid node + signature (2), hybrid stats I (1), skill I (2), passive I (2), hybrid stats II (1),
+  skill II at Master (2), passive II (1), Signature II (2), passive III at Legend (2), Legend ultimate (3). Hybrid stats raise
+  both parents' lead stats (+4%, then +6%) and are always on; hybrid skills, passives, signature and ultimate work only while
+  that hybrid is selected. All 190 hybrids' skills, passives and ultimates are on the Hybrid trees tab.
+- Buying: any node connected to an owned node, in any direction. Waystones (1 point, first stat +2%) are straight roads
+  between two lines: First (Skill 2 to Special 1), Special (Skill 4 to Special 2), Anchor (Skill 3 II to the Spirit Anchor),
+  Bond (subclass skill 2 to Bonded Path), Legend (Misc capstone to Skill 6).
+- Kinship sets a subclass kit's cost by wheel distance: Kin 1 to 3 steps 9 points, Kith 4 to 7 steps 11, Stranger 8 to 10 13.
+- Off-class penalties: weapons 60/80/100% (Blacksmith 80/90/100), skills 75/88/100%, lifted by Jack of All Trades -> Weapons
+  Master and Skill Generalist -> Skill Mastery. While a hybrid is selected, both parents' weapons and skills have no penalty.
+- Loadout of 12 skills; ultimate slots for main class, selected hybrid and one skill book; 1 ultimate use per battle, 2 at
+  Legend. Duo skills with recruits take no slot. Ranks: Novice, Class, Master, Legend.
+- Tamer fights with monsters (all monsters or 2 monsters + 1 recruit), +10% seal chance, monsters evolve (in the card game a
+  monster keeps the skills it had when sealed). 18 new recruits with names from cultures worldwide.
+- Real-world class limits: 5 saved places, 8 hours a day, 500 m trips.
+- This replaces the job-change ladder and the old subclass idea (item 9) once built. The skill tree screen has a Guide panel
+  (Lines, Spirit Anchor, Waystones, Kinship) that follows the Guide's whispers setting.
+
+## In progress
+- Branch `v0.44-text` (test APK on test-builds, not released): classic RPG wording for the server catalog (skill books,
+  Crossroads and class arts, trinkets, food, mounts in Catalog7-9 and Hero.java) plus gear effect text and class blurbs.
+  Text only; every catalog JSON still parses.
+
 ## The owner's design rules (follow these in every change)
+- Player-facing text (owner's rule, 22 Dec 2026): crisp classic fantasy RPG style, cozy and never wordy. Standard verbs (Deals,
+  Restores, Revives, Dispels, Inflicts, Grants, Absorbs, Reveals, Shreds, Equip, Unequip) and terms (Ailment, Trait, Reagent,
+  Priority, Ally, Contract, Bounty); keep numbers; stat tags ATK, MAG, DEF, MDEF, SPD, DEX, SP, BP, HP. Leave lore.js's folklore
+  voice and the plain GPS, alarm and sharing instructions as they are.
 - Core rule: "you be what you want to be". Hard work should be properly rewarded, in the game and in real life.
 - Class ladder: Amateur -> Base -> Advanced -> Legendary (two versions, one per path, reached by chance after tougher
   real-life quests) -> a hidden god per class (both a god companion and a god form). Ultimates evolve with class changes,
@@ -113,13 +156,12 @@
    can do this.
 7. [NOT STARTED] Support cards in normal RPG battles too (up to 2 equipped, one use per battle), an origin stamp on each card (where and
    when it dropped), shiny support cards, card dust from duplicates. Idea stage.
-8. [UNDECIDED] TCG dice: core rule or an optional "Dice Duel" mode is still undecided.
+8. [DECIDED] TCG dice: core rule, d20 for crits and status chances, threshold-lowering items by rarity; see tcg-design.md "Refined battle rules".
 
 ## Older roadmap from v0.20 (agreed with the owner, then the work went to other features; none of it is built yet)
 Planned order: character depth, then world and economy, then action battles (balance action fights after the other systems exist).
 9. [NOT STARTED] Character depth (was "v0.21"):
-   - Subclass: pick a second class at level 20; use one of its skills and half of its passives (combos like Knight with Thief
-     skills). Must fit the current ladder (Amateur/Base/Advanced/Legendary/god) and class kits in Catalog8.
+   - Subclass: REPLACED by the class system overhaul above (Spirit Anchor, one subclass at a time, hybrids).
    - Habit talents: perks that grow from real life. Walking a lot raises stamina, many trips raise travel luck, night play
      builds night vision.
    - Personality bonds with recruits: a friendship level, a short story per character, and a duo tech at max bond.

@@ -75,6 +75,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hc .ht{position:absolute;top:3px;right:3px;background:#0b131bd9;border-radius:4px;font-size:9px;padding:0 4px}
 .hc.sel{transform:translateY(-10px) scale(1.08)!important;z-index:5;border-color:#fff}
 .hc.no{filter:grayscale(.7) brightness(.7)}
+.ghost{position:fixed;left:0;top:0;width:66px;height:96px;border-radius:8px;border:2px solid #fff;background:#1b2836 center/cover;pointer-events:none;z-index:40;box-shadow:0 10px 24px #000a;opacity:.92}
+.unit.over,.bslot.over{box-shadow:0 0 0 3px #fff,0 0 22px #ffffffaa!important}
+#app.dropany .center{outline:2px dashed var(--gold);outline-offset:-4px;border-radius:12px}
+.hc,.unit.mine,.bslot{touch-action:none}
+.tag.tr{background:#5b4a12;color:#ffe08a}
+.traits{display:flex;flex-direction:column;gap:4px;margin:4px 0 6px}
+.trt{border-radius:7px;padding:4px 8px;background:#0f1a24;border-left:3px solid #9a7a3a;font-size:13px}
+.trt.off{opacity:.55}.trt small{color:var(--mut)}
+.trt.t1{border-color:#c9d2db}.trt.t2{border-color:#f0c040}.trt.t3{border-color:#a970f0}.trt.t4{border-color:#7fffd4}
+.hx{position:absolute;top:20px;right:3px;background:#0b131bd9;border-radius:4px;font-size:9px;padding:0 4px;color:#e0c27a}
+.hx.t1{color:#dfe6ee}.hx.t2{color:#f0c040}.hx.t3{color:#c79bff}.hx.t4{color:#7fffd4}
+.pop{position:fixed;transform:translate(-50%,-50%);font:700 22px/1 Rajdhani,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 8px #000;pointer-events:none;z-index:35;animation:popup 1.3s ease-out both;white-space:nowrap}
+.pop.crit{color:#ffd34d;font-size:30px}.pop.weak{color:#ff9c5a;font-size:26px}.pop.heal{color:#6ff0a0}.pop.miss{color:#c8d0d8;font-size:18px}
+.pop.brk{color:#ff5a5a;font-size:24px;letter-spacing:.04em}.pop.dot{color:#d79bff;font-size:18px}.pop.ail{color:#d7b4ff;font-size:16px}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-140%)}}
 .r-Uncommon{border-color:#c9d2db}.r-Rare{border-color:#f0c040}.r-Epic{border-color:#a970f0}.r-Legendary{border-color:#7fffd4}
 </style>
 <div id="app" aria-label="Card duel table">
@@ -171,10 +186,12 @@ button{font:inherit;color:inherit;cursor:pointer}
       <label for="r-hand">Starting hand <select id="r-hand"><option>4</option><option selected>5</option><option>6</option></select></label>
       <label for="r-ko">Knockouts to win <select id="r-ko"><option>4</option><option>5</option><option selected>6</option></select></label>
       <label for="r-sup">Support cards cost energy <select id="r-sup"><option value="1" selected>Yes (by rarity)</option><option value="0">No</option></select></label>
+      <label for="r-odds">Trait odds <select id="r-odds"><option value="test" selected>Boosted (for testing)</option><option value="game">Game rates</option></select></label>
+      <label for="r-idle">Auto end turn when idle <select id="r-idle"><option value="15" selected>After 15 s</option><option value="0">Off</option></select></label>
       <label for="r-first">Who goes first <select id="r-first"><option value="you" selected>You</option><option value="ai">Opponent</option><option value="coin">Coin flip</option></select></label>
     </div>
     <button id="go">Start duel</button>
-    <p class="note">Test build: rules from the design notes, some numbers are first guesses you can change above. Best played with the phone sideways.</p>
+    <p class="note">Test build: rules from the design notes, some numbers are first guesses you can change above. Drag cards from your hand onto the table, drag your monsters onto foes to attack or onto the bench to swap; tapping still works too. Best played with the phone sideways.</p>
   </div>
 </div>
 <div id="over"><h2 id="overt">Victory</h2><p id="overs"></p><div class="acts"><button class="pri" id="again">Play again</button></div></div>
@@ -219,18 +236,53 @@ const SUP = {
   hei_tiki_pendant: {relic: {ail: 1}}
 };
 
+
+// ---- Traits: hidden passives rolled for every monster card (design notes: tier odds, extra slots, max 2 active in a duel) ----
+const TRAITS = {
+  thick: {t: 0, n: "Thick Hide", d: "DEF +3."}, claws: {t: 0, n: "Sharp Claws", d: "ATK +3."}, mind: {t: 0, n: "Keen Mind", d: "MAG +3."}, sturdy: {t: 0, n: "Sturdy", d: "HP +10."},
+  pack: {t: 1, n: "Pack Howl", d: "Other Allies ATK +2."}, rain: {t: 1, n: "Rain Bringer", d: "When placed, inflicts Soaked on a random foe."}, shell: {t: 1, n: "Tough Shell", d: "Shields +1."}, berserk: {t: 1, n: "Berserker", d: "ATK +8, DEF -5."},
+  wind2: {t: 2, n: "Second Wind", d: "Once: restores 25% HP when first falling below 25%."}, glow: {t: 2, n: "Warm Glow", d: "Allies restore 5 HP at the start of your turn."}, hex: {t: 2, n: "Hex Touch", d: "Its Ailment numbers -2."}, glass: {t: 2, n: "Glass Wings", d: "Crits 2 sooner, takes 10% more damage."},
+  adapt: {t: 3, n: "Adaptive Scales", d: "Takes 15% less damage."}, dread: {t: 3, n: "Dread Aura", d: "When placed, inflicts Slow on all foes."}, rally: {t: 3, n: "Rallying Cry", d: "When it falls, your monsters ATK +10 for the rest of the duel."},
+  undying: {t: 4, n: "Undying", d: "Once: survives a knockout with 1 HP."}, guard: {t: 4, n: "Guardian Spirit", d: "Allies take 10% less damage."}
+};
+const TIERN = ["Basic", "Uncommon", "Rare", "Epic", "Legendary"];
+const ODDS = {game: {1: [85, 13, 1.8, .2, 0], 2: [78, 18, 3.5, .5, 0], 3: [68, 24, 6.5, 1.3, .2], 4: [58, 28, 10, 3.4, .6], 5: [45, 32, 15, 6.5, 1.5]}, test: {1: [40, 30, 18, 9, 3], 2: [35, 30, 20, 11, 4], 3: [30, 30, 22, 13, 5]}};
+function rollTier(row) { let r = Math.random() * 100; for (let i = 0; i < 5; i++) { r -= row[i]; if (r < 0) return i; } return 0; }
+function rollTraits(mon) {
+  const row = (ODDS[G.rules.odds] || ODDS.game)[mon.tier] || ODDS.game[1], out = [];
+  const pickOf = t => { const pool = Object.keys(TRAITS).filter(k => TRAITS[k].t === t && !out.includes(k)); return pool[rnd(pool.length)]; };
+  out.push(pickOf(rollTier(row)));
+  const chain = G.rules.odds === "test" ? [60, 35, 20, 10] : [25, 30, 20, 10];
+  for (const c of chain) { if (Math.random() * 100 >= c) break; const t = Math.max(0, rollTier(row) - 1); const k = pickOf(t); if (k) out.push(k); }
+  return out.filter(Boolean);
+}
+// the 2 best Traits are active in a duel
+function activeTraits(tr) { return (tr || []).slice().sort((a, b) => TRAITS[b].t - TRAITS[a].t).slice(0, 2); }
+const has = (u, k) => u && u.tr && u.tr.includes(k);
+function reveal(u, k) { if (u.owner === "ai" && !u.seen.includes(k)) { u.seen.push(k); say(u.c.name + "'s Trait revealed: " + TRAITS[k].n + "."); } }
+function stat(u, k) {
+  const P = u.owner === "you" ? G.you : G.ai; let v = u.c[k] + (u.buff[k] || 0);
+  if (k === "atk") { v += ((u.gear || {}).atk || 0) + (has(u, "claws") ? 3 : 0) + (has(u, "berserk") ? 8 : 0) + (P.rally || 0); v += units(P).filter(a => a !== u && has(a, "pack")).length * 2; }
+  if (k === "mag") v += has(u, "mind") ? 3 : 0;
+  if (k === "def") v += (has(u, "thick") ? 3 : 0) - (has(u, "berserk") ? 5 : 0);
+  return v;
+}
 const nm = P => P === G.you ? "You" : G.foeName;
 const other = P => P === G.you ? G.ai : G.you;
 function say(t) { G.log.push(t); $("ticker").textContent = t; }
 function showRoll(n, label) { $("d20n").textContent = n; $("d20").querySelector("small").textContent = label; const b = $("d20"); b.classList.remove("roll"); void b.offsetWidth; b.classList.add("roll"); }
 
-function mkUnit(id, owner) {
-  const c = DATA.monsters[id];
-  return {uid: Math.random().toString(36).slice(2), id, c, owner, hp: c.hp, max: c.hp, sh: c.sh, broken: 0, ail: null, ailT: 0, marks: {}, buff: {}, gear: null, acted: false, skip: 0, weak: c.weak.slice()};
+function mkUnit(h, owner) {
+  const id = h.id, c = DATA.monsters[id], tr = activeTraits(h.tr);
+  const u = {uid: Math.random().toString(36).slice(2), id, c, owner, hp: c.hp, max: c.hp, sh: c.sh, broken: 0, ail: null, ailT: 0, marks: {}, buff: {}, gear: null, acted: false, skip: 0, weak: c.weak.slice(), tr, all: h.tr || [], seen: [], used: {}};
+  if (has(u, "sturdy")) { u.max += 10; u.hp += 10; }
+  if (has(u, "shell")) u.sh += 1;
+  u.msh = u.sh;
+  return u;
 }
 function mkPlayer(deckKey, side) {
   const d = DATA.decks[deckKey];
-  const cards = d.mon.map(id => ({k: "mon", id})).concat(d.sup.map(id => ({k: "sup", id})));
+  const cards = d.mon.map(id => ({k: "mon", id, tr: rollTraits(DATA.monsters[id])})).concat(d.sup.map(id => ({k: "sup", id})));
   const theme = [...new Set(d.mon.map(id => DATA.monsters[id].el))];
   return {side, deckKey, deck: shuffle(cards), hand: [], grave: [], active: [null, null, null], bench: [null, null, null], traps: [], relics: [], energy: 0, ko: 0, extraUsed: false, theme};
 }
@@ -247,14 +299,14 @@ function draw(P, n) {
   }
   return true;
 }
-function heal(u, n) { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); say(u.c.name + " restores " + (u.hp - b) + " HP."); }
+function heal(u, n) { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); if (u.hp > b) pop(u, "+" + (u.hp - b), "heal"); say(u.c.name + " restores " + (u.hp - b) + " HP."); }
 function mark(u, m) { u.marks[m] = 1; say(u.c.name + " is " + (m === "soaked" ? "Soaked" : "Exposed") + "."); }
-function ailNeed(P, base, target) { return Math.max(2, base - relicFx(P, "ail")); }
+function ailNeed(P, base, target, att) { return Math.max(2, base - relicFx(P, "ail") - (has(att, "hex") ? 2 : 0)); }
 function tryAil(P, u, st, need) {
   if (MARKS.includes(st)) { mark(u, st); return; }
   if (u.ail) return;
   const r = d20(); showRoll(r, AILNAME[st] + " " + need + "+");
-  if (r >= need) { u.ail = st; u.ailT = 2; say(u.c.name + " is inflicted with " + AILNAME[st] + " (rolled " + r + ")."); }
+  if (r >= need) { u.ail = st; u.ailT = 2; pop(u, AILNAME[st], "ail"); say(u.c.name + " is inflicted with " + AILNAME[st] + " (rolled " + r + ")."); }
   else say(AILNAME[st] + " missed (rolled " + r + ", needed " + need + ").");
 }
 function chToNeed(ch) { return ch >= .95 ? 2 : ch >= .8 ? 5 : ch >= .65 ? 8 : ch >= .5 ? 11 : ch >= .33 ? 14 : 17; }
@@ -267,8 +319,8 @@ function hitUnit(P, att, move, tgt, opt) {
   let el = move.el && EL.includes(move.el) ? move.el : "";
   const strike = move.kind === "hit" || move.kind === "steal";
   let base = POW[move.cost] || 50, raw;
-  if (att) { const st = strike ? att.c.atk + (att.buff.atk || 0) + ((att.gear || {}).atk || 0) : att.c.mag + (att.buff.mag || 0); raw = base + st - tgt.c.def - (tgt.buff.def || 0); }
-  else raw = base - Math.round(tgt.c.def / 2);
+  if (att) { const st = strike ? stat(att, "atk") : stat(att, "mag"); raw = base + st - stat(tgt, "def"); }
+  else raw = base - Math.round(stat(tgt, "def") / 2);
   let mul = 1, shred = 0, notes = [];
   const wt = strike && att && att.gear ? att.gear.wt : "";
   if ((el && tgt.weak.includes(el)) || (wt && tgt.weak.includes(wt))) { mul *= 1.5; shred += 1; notes.push("weakness"); }
@@ -285,18 +337,26 @@ function hitUnit(P, att, move, tgt, opt) {
   if (el === "wind" && tgt.ail === "burn") { neighbours(T, tgt).forEach(n => { if (!n.ail) { n.ail = "burn"; n.ailT = 2; } }); notes.push("Wildfire!"); }
   if (opt.over) { mul *= 1.5; shred += 1; notes.push("overcharged"); }
   if (att && !opt.noCrit) {
-    const keen = 20 - relicFx(P, "crit"); const r = d20(); showRoll(r, "crit " + keen + "+");
+    const keen = 20 - relicFx(P, "crit") - (has(att, "glass") ? 2 : 0); const r = d20(); showRoll(r, "crit " + keen + "+");
     if (r >= keen) { mul *= 1.5; shred += 1; notes.push("critical (" + r + ")"); }
   }
   if (opt.web) { mul *= .7; notes.push("web"); }
+  if (has(tgt, "adapt")) { mul *= .85; reveal(tgt, "adapt"); }
+  if (has(tgt, "glass")) { mul *= 1.1; reveal(tgt, "glass"); }
+  if (units(T).some(a => a !== tgt && has(a, "guard"))) { mul *= .9; units(T).forEach(a => a !== tgt && has(a, "guard") && reveal(a, "guard")); }
   let dmg = Math.max(10, Math.round(raw * mul / 5) * 5);
   if (opt.splitAll) dmg = Math.max(10, Math.round(dmg * .7 / 5) * 5);
   tgt.hp -= dmg;
+  pop(tgt, "-" + dmg, notes.some(x => x.startsWith("critical")) ? "crit" : notes.includes("weakness") ? "weak" : "");
+  if (att) att.tr.forEach(k => ["claws", "mind", "berserk", "pack"].includes(k) && reveal(att, k));
+  tgt.tr.forEach(k => ["thick", "sturdy", "shell"].includes(k) && reveal(tgt, k));
+  if (has(tgt, "wind2") && !tgt.used.wind2 && tgt.hp > 0 && tgt.hp < tgt.max * .25) { tgt.used.wind2 = 1; reveal(tgt, "wind2"); heal(tgt, Math.round(tgt.max * .25)); }
+  if (has(tgt, "undying") && !tgt.used.undying && tgt.hp <= 0) { tgt.used.undying = 1; tgt.hp = 1; reveal(tgt, "undying"); say(tgt.c.name + " refuses to fall!"); }
   if (tgt.ail === "sleep") { tgt.ail = null; tgt.ailT = 0; }
-  if (shred && !tgt.broken) { tgt.sh = Math.max(0, tgt.sh - shred); if (tgt.sh === 0) { tgt.broken = 1; tgt.skip = 1; notes.push("BREAK!"); } }
+  if (shred && !tgt.broken) { tgt.sh = Math.max(0, tgt.sh - shred); if (tgt.sh === 0) { tgt.broken = 1; tgt.skip = 1; notes.push("BREAK!"); pop(tgt, "BREAK!", "brk"); } }
   say((att ? att.c.name + "'s " + move.name : move.name) + " deals " + dmg + " to " + tgt.c.name + (notes.length ? " (" + notes.join(", ") + ")" : "") + ".");
   flash(tgt);
-  if (opt.conduct) neighbours(T, tgt).forEach(n => { n.hp -= 20; say("Conduct arcs 20 to " + n.c.name + "."); });
+  if (opt.conduct) neighbours(T, tgt).forEach(n => { n.hp -= 20; pop(n, "-20", ""); say("Conduct arcs 20 to " + n.c.name + "."); });
   if (att && move.kind === "drain") heal(att, Math.round(dmg / 2));
   if (att && att.gear && att.gear.steal) heal(att, Math.round(dmg * att.gear.steal));
   if (att && strike && att.gear && att.gear.soak && tgt.hp > 0) mark(tgt, "soaked");
@@ -308,6 +368,19 @@ function spell(P, u, power, el, ail) {
   sweep();
 }
 function flash(u) { u._hit = 1; }
+// floating numbers over a monster: damage, heals, misses, BREAK
+const FX = [];
+function pop(u, text, cls) { if (u) FX.push({uid: u.uid, text, cls: cls || ""}); }
+function showPops() {
+  const list = FX.splice(0);
+  list.forEach((f, n) => {
+    const el = document.querySelector(`[data-uid="${f.uid}"]`); if (!el) return;
+    const r = el.getBoundingClientRect(), d = document.createElement("div");
+    d.className = "pop " + f.cls; d.textContent = f.text;
+    d.style.left = (r.left + r.width / 2) + "px"; d.style.top = (r.top + r.height * .45) + "px"; d.style.animationDelay = (n % 4) * .12 + "s";
+    document.body.append(d); setTimeout(() => d.remove(), 1500);
+  });
+}
 
 // knockouts
 function sweep() {
@@ -315,6 +388,7 @@ function sweep() {
     P.active.forEach((u, i) => {
       if (u && u.hp <= 0) {
         P.active[i] = null; P.grave.push({k: "mon", id: u.id}); if (u.gear) P.grave.push({k: "sup", id: u.gear.id});
+        if (has(u, "rally")) { P.rally = (P.rally || 0) + 10; reveal(u, "rally"); say(u.c.name + "'s Rallying Cry: your monsters ATK +10."); }
         const O = other(P); O.ko++; say(u.c.name + " is knocked out! (" + nm(O) + " " + O.ko + "/" + G.rules.ko + ")");
         if (O.ko >= G.rules.ko) finish(O, nm(O) + " knocked out " + O.ko + " monsters.");
       }
@@ -348,7 +422,7 @@ function useMove(P, u, mi, tgt, over) {
   if (mv.kind === "heal") { units(P).forEach(a => heal(a, 30)); return render(); }
   if (mv.kind === "buff") { const k = ["atk", "def", "mag", "spd"].includes(mv.el) ? mv.el : "atk"; (tgt || u).buff[k] = ((tgt || u).buff[k] || 0) + 10; say(u.c.name + "'s " + mv.name + " grants " + k.toUpperCase() + " +10 to " + (tgt || u).c.name + "."); return render(); }
   if (mv.kind === "wall" || mv.kind === "reflect") { u.buff.def = (u.buff.def || 0) + 15; say(u.c.name + " braces: DEF +15."); return render(); }
-  if (u.ail === "blind") { const r = d20(); showRoll(r, "blind 9+"); if (r < 9) { say(u.c.name + " is blinded and misses (rolled " + r + ")."); return render(); } }
+  if (u.ail === "blind") { const r = d20(); showRoll(r, "blind 9+"); if (r < 9) { pop(u, "Miss", "miss"); say(u.c.name + " is blinded and misses (rolled " + r + ")."); return render(); } }
   const tr = springTraps(O, u, mv);
   if (tr.stop) { say(u.c.name + " loses its turn."); return render(); }
   const tg = mv.target === "all" ? units(O) : [tgt];
@@ -356,9 +430,9 @@ function useMove(P, u, mi, tgt, over) {
     if (!t || t.hp <= 0) return;
     if (mv.kind !== "status") {
       const d = hitUnit(P, u, mv, t, {over, web: tr.web, splitAll: mv.target === "all"});
-      if (tr.mirror) { u.hp -= Math.round(d / 2); say("The mirror returns " + Math.round(d / 2) + " to " + u.c.name + "."); }
+      if (tr.mirror) { pop(u, "-" + Math.round(d / 2), ""); u.hp -= Math.round(d / 2); say("The mirror returns " + Math.round(d / 2) + " to " + u.c.name + "."); }
     }
-    if (t.hp > 0) mv.fx.forEach(e => { if (e.st) tryAil(P, t, e.st, ailNeed(P, chToNeed(e.ch), t)); });
+    if (t.hp > 0) mv.fx.forEach(e => { if (e.st) { if (has(u, "hex")) reveal(u, "hex"); tryAil(P, t, e.st, ailNeed(P, chToNeed(e.ch), t, u)); } });
     if (mv.kind === "steal") { P.energy = Math.min(6, P.energy + 1); say(u.c.name + " steals 1 energy."); }
   });
   sweep(); render();
@@ -373,7 +447,8 @@ function playCard(P, hi, target) {
   const s = DATA.support[h.id], b = SUP[h.id];
   if (h.k === "mon") {
     const [zone, idx] = target; if (P[zone][idx]) return false;
-    P.energy -= cost; P.hand.splice(hi, 1); P[zone][idx] = mkUnit(h.id, P.side);
+    P.energy -= cost; P.hand.splice(hi, 1); const nu = mkUnit(h, P.side); P[zone][idx] = nu;
+    if (zone === "active") onPlaced(P, nu);
     if (G.field && SUP[G.field.id].field.soakAll && zone === "active") P[zone][idx].marks.soaked = 1;
     say(nm(P) + " places " + DATA.monsters[h.id].name + (zone === "bench" ? " on the bench." : "."));
   } else {
@@ -389,10 +464,16 @@ function playCard(P, hi, target) {
   }
   sweep(); render(); return true;
 }
+function onPlaced(P, u) {
+  const O = other(P), foes = units(O);
+  if (has(u, "rain") && foes.length) { reveal(u, "rain"); mark(foes[rnd(foes.length)], "soaked"); }
+  if (has(u, "dread") && foes.length) { reveal(u, "dread"); foes.forEach(f => { if (!f.ail) { f.ail = "slow"; f.ailT = 2; } }); say(u.c.name + "'s Dread Aura slows its foes."); }
+}
 function swap(P, ai, bi) {
   if (P.energy < 1) return;
   P.energy -= 1; const a = P.active[ai], b = P.bench[bi];
   P.active[ai] = b; P.bench[bi] = a;
+  if (b) onPlaced(P, b);
   if (b && G.field && SUP[G.field.id].field.soakAll) b.marks.soaked = 1;
   say(nm(P) + " swaps " + (b ? b.c.name + " in" : "") + (a ? (b ? " for " : "") + a.c.name : "") + ".");
   render();
@@ -403,19 +484,20 @@ function startTurn(P, first) {
   P.extraUsed = false;
   P.energy = Math.min(6, P.energy + (first ? G.rules.start : G.rules.ept));
   if (!(first && G.firstSkipDraw === P.side)) if (!draw(P, 1)) return;
+  units(P).forEach(g => { if (has(g, "glow")) { units(P).forEach(a => { if (a.hp < a.max) a.hp = Math.min(a.max, a.hp + 5); }); reveal(g, "glow"); } });
   units(P).forEach(u => {
     u.acted = false;
-    if (u.ail === "burn" || u.ail === "poison") { const d = Math.max(5, Math.round(u.max * .08 / 5) * 5); u.hp -= d; say(u.c.name + " takes " + d + " from " + AILNAME[u.ail] + "."); }
+    if (u.ail === "burn" || u.ail === "poison") { const d = Math.max(5, Math.round(u.max * .08 / 5) * 5); u.hp -= d; pop(u, "-" + d, "dot"); say(u.c.name + " takes " + d + " from " + AILNAME[u.ail] + "."); }
   });
   sweep();
 }
 function endTurn(P) {
   units(P).forEach(u => {
     if (u.ail) { u.ailT--; if (u.ailT <= 0) u.ail = null; }
-    if (u.skip && u.broken) u.skip = 0; else if (u.broken) { u.broken--; if (!u.broken) { u.sh = u.c.sh; say(u.c.name + "'s shields return."); } }
+    if (u.skip && u.broken) u.skip = 0; else if (u.broken) { u.broken--; if (!u.broken) { u.sh = u.msh; say(u.c.name + "'s shields return."); } }
     u.buff = {};
   });
-  if (G.field && SUP[G.field.id].field.burnNonFire) [G.you, G.ai].forEach(Q => units(Q).forEach(u => { if (u.c.el !== "fire") { u.hp -= 10; } }));
+  if (G.field && SUP[G.field.id].field.burnNonFire) [G.you, G.ai].forEach(Q => units(Q).forEach(u => { if (u.c.el !== "fire") { u.hp -= 10; pop(u, "-10", "dot"); } }));
   sweep();
 }
 function finish(winner, why) {
@@ -503,11 +585,12 @@ function unitHTML(u, mine, i, zone) {
   if (u.broken) tags.push('<span class="tag br">Broken</span>');
   if (u.ail) tags.push(`<span class="tag ail">${AILNAME[u.ail]}</span>`);
   Object.keys(u.marks).forEach(m => tags.push(`<span class="tag mk">${m === "soaked" ? "Soaked" : "Exposed"}</span>`));
+  if (u.tr.length) tags.push(`<span class="tag tr">✦${mine ? u.tr.length : u.seen.length + "/" + u.tr.length}</span>`);
   if (u.gear) tags.push(`<span class="tag gear">${esc(DATA.support[u.gear.id].name.split(" ")[0])}</span>`);
-  return `<div class="unit ${mine ? "mine" : "theirs"} ${u.acted && mine ? "acted" : ""} ${u._hit ? "hit" : ""}" data-z="${zone}" data-i="${i}" data-s="${mine ? "you" : "ai"}" style="background-image:url(art/mon/${u.id}.webp)">
+  return `<div class="unit ${mine ? "mine" : "theirs"} ${u.acted && mine ? "acted" : ""} ${u._hit ? "hit" : ""}" data-uid="${u.uid}" data-z="${zone}" data-i="${i}" data-s="${mine ? "you" : "ai"}" style="background-image:url(art/mon/${u.id}.webp)">
     <div class="tags">${tags.join("")}</div>
     <div class="shade"><div class="nm">${esc(u.c.name)}</div><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div>
-    <div class="meta"><span>${Math.max(0, u.hp)}/${u.max}</span><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.c.sh - u.sh))}</span></div></div></div>`;
+    <div class="meta"><span>${Math.max(0, u.hp)}/${u.max}</span><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.msh - u.sh))}</span></div></div></div>`;
 }
 function benchHTML(u, mine, i) {
   if (!u) return `<div class="bslot" data-z="bench" data-i="${i}" data-s="${mine ? "you" : "ai"}"><span>${mine ? "Bench" : ""}</span></div>`;
@@ -535,11 +618,12 @@ function render() {
     const c = cardOf(h), rot = n > 1 ? (i - (n - 1) / 2) * Math.min(9, 40 / n) : 0, dy = Math.abs(i - (n - 1) / 2) * 3.5;
     const art = h.k === "mon" ? `art/mon/${h.id}.webp` : `art/sup/${h.id}.webp`;
     const can = G.cur === "you" && costOf(h) <= Y.energy;
-    return `<div class="hc ${h.k === "sup" ? "r-" + c.rarity : ""} ${ui.sel === i ? "sel" : ""} ${can ? "" : "no"}" data-h="${i}" style="background-image:url(${art});transform:translateY(${dy}px) rotate(${rot}deg);margin:0 ${n > 6 ? -16 : -9}px"><span class="hk">${costOf(h)}</span><span class="ht">${h.k === "mon" ? "T" + c.tier : esc(c.type)}</span><div class="hn">${esc(c.name)}</div></div>`;
+    return `<div class="hc ${h.k === "sup" ? "r-" + c.rarity : ""} ${ui.sel === i ? "sel" : ""} ${can ? "" : "no"}" data-h="${i}" style="background-image:url(${art});transform:translateY(${dy}px) rotate(${rot}deg);margin:0 ${n > 6 ? -16 : -9}px"><span class="hk">${costOf(h)}</span><span class="ht">${h.k === "mon" ? "T" + c.tier : esc(c.type)}</span>${h.k === "mon" && h.tr && h.tr.length ? `<span class="hx t${Math.max(...h.tr.map(k => TRAITS[k].t))}">✦${h.tr.length}</span>` : ""}<div class="hn">${esc(c.name)}</div></div>`;
   }).join("");
   $("endbtn").disabled = G.cur !== "you" || G.over;
   if (G.cur === "ai") $("ticker").textContent = $("ticker").textContent || G.foeName + " is thinking";
   markTargets();
+  showPops();
   try { window.claude?.hot?.snapshot(() => ({G, pick})); } catch (e) {}
 }
 
@@ -566,11 +650,17 @@ function moveLine(u, mv) {
   if (mv.kind === "buff") parts.push("Grants " + (mv.el || "atk").toUpperCase() + " +10");
   return parts.join(" · ");
 }
+function traitHTML(list, all, seen, mine) {
+  if (!all || !all.length) return '<div class="sub">Traits: none</div>';
+  return '<div class="traits">' + all.map(k => { const T = TRAITS[k], on = list.includes(k), show = mine || seen.includes(k);
+    return `<div class="trt t${T.t} ${on ? "" : "off"}"><b>${show ? esc(T.n) : "???"}</b> <small>${TIERN[T.t]}${on ? "" : " · not active (max 2)"}</small>${show ? `<br><small>${esc(T.d)}</small>` : ""}</div>`; }).join("") + "</div>";
+}
 function unitSheet(u, mine, zone, idx) {
   const c = u.c, P = G.you;
   let html = `<div class="art" style="background-image:url(art/mon/${u.id}.webp)"></div><div><h2>${esc(c.name)}</h2>
   <div class="sub">Tier ${c.tier} · ${esc(c.role)} · ${esc(c.el)} · Weak: ${esc(u.weak.join(", ") || "none")}</div>
-  <div class="stats"><span>HP <b>${Math.max(0, u.hp)}/${u.max}</b></span><span>ATK <b>${c.atk + ((u.gear || {}).atk || 0)}</b></span><span>MAG <b>${c.mag}</b></span><span>DEF <b>${c.def}</b></span><span>Shields <b>${u.sh}/${c.sh}</b></span></div>`;
+  <div class="stats"><span>HP <b>${Math.max(0, u.hp)}/${u.max}</b></span><span>ATK <b>${stat(u, "atk")}</b></span><span>MAG <b>${stat(u, "mag")}</b></span><span>DEF <b>${stat(u, "def")}</b></span><span>Shields <b>${u.sh}/${u.msh}</b></span></div>`;
+  html += traitHTML(u.tr, u.all, u.seen, mine);
   if (u.gear) html += `<div class="sub">Equipped: ${esc(DATA.support[u.gear.id].name)} — ${esc(DATA.support[u.gear.id].text)}</div>`;
   const myTurn = G.cur === "you" && mine && zone === "active";
   c.moves.forEach((mv, mi) => {
@@ -602,7 +692,7 @@ function handSheet(i) {
   if (h.k === "mon") {
     html = `<div class="art" style="background-image:url(art/mon/${h.id}.webp)"></div><div><h2>${esc(c.name)}</h2><div class="sub">Monster · Tier ${c.tier} · ${esc(c.el)} · deck cost ${points(h)} · placing costs ${cost} ⚡</div>
     <div class="stats"><span>HP <b>${c.hp}</b></span><span>ATK <b>${c.atk}</b></span><span>MAG <b>${c.mag}</b></span><span>DEF <b>${c.def}</b></span><span>Shields <b>${c.sh}</b></span></div>
-    <div class="sub">Weak: ${esc(c.weak.join(", "))}</div>${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`;
+    <div class="sub">Weak: ${esc(c.weak.join(", "))}</div>${traitHTML(activeTraits(h.tr), h.tr, [], true)}${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`;
   } else {
     html = `<div class="art" style="background-image:url(art/sup/${h.id}.webp)"></div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)} · deck cost ${c.cost} · play cost ${cost} ⚡</div><div class="eff">${esc(c.text)}</div>`;
   }
@@ -611,16 +701,43 @@ function handSheet(i) {
   $("closeb").onclick = () => { closeSheet(); ui.sel = null; render(); };
   const pb = $("playb"); if (!pb) return;
   pb.onclick = () => {
-    const b = SUP[h.id] || {};
-    const go = t => { if (!playCard(P, P.hand.indexOf(h), t)) say("That card can't be played there."); clearMode(); };
-    if (h.k === "mon") return setMode("Choose an empty slot for " + c.name, (s, z, j) => s === "you" && !slotUnit(s, z, j), (s, z, j) => go([z, j]));
-    if (b.trap && P.traps.length >= G.rules.traps) { pb.textContent = "Trap slots full"; return; }
-    if (h.id === "sandals_of_hermes" && P.extraUsed) { pb.textContent = "Already used this turn"; return; }
-    if (b.t === "ally" || b.t === "allyg") return setMode("Choose an Ally", (s, z, j) => s === "you" && z === "active" && !!slotUnit(s, z, j), (s, z, j) => go(slotUnit(s, z, j)));
-    if (b.t === "acted") return setMode("Choose an Ally that has acted", (s, z, j) => { const u = s === "you" && z === "active" && slotUnit(s, z, j); return !!u && u.acted; }, (s, z, j) => go(slotUnit(s, z, j)));
-    if (b.t === "foe") return setMode("Choose a foe", (s, z, j) => s === "ai" && z === "active" && !!slotUnit(s, z, j), (s, z, j) => go(slotUnit(s, z, j)));
-    closeSheet(); go(null);
+    const pl = playPlan(i);
+    if (pl.err) { pb.textContent = pl.err; return; }
+    if (pl.valid) return setMode(pl.text, pl.valid, pl.go);
+    closeSheet(); pl.go();
   };
+}
+// what a hand card needs: a target test and the action (used by tap-to-play and by drag and drop)
+function playPlan(i) {
+  const P = G.you, h = P.hand[i], c = cardOf(h), b = SUP[h.id] || {};
+  if (G.cur !== "you") return {err: "Wait for your turn"};
+  if (costOf(h) > P.energy) return {err: "Not enough energy"};
+  const go = t => { if (!playCard(P, P.hand.indexOf(h), t)) say("That card can't be played there."); clearMode(); };
+  const unitAt = f => (s, z, j) => f(s, z, j) ? go(slotUnit(s, z, j)) : null;
+  if (h.k === "mon") return {text: "Choose an empty slot for " + c.name, valid: (s, z, j) => s === "you" && z !== undefined && !slotUnit(s, z, j), go: (s, z, j) => go([z, j])};
+  if (b.trap && P.traps.length >= G.rules.traps) return {err: "Trap slots full"};
+  if (h.id === "sandals_of_hermes" && P.extraUsed) return {err: "Already used this turn"};
+  if (b.t === "ally" || b.t === "allyg") return {text: "Choose an Ally", valid: (s, z, j) => s === "you" && z === "active" && !!slotUnit(s, z, j), go: (s, z, j) => go(slotUnit(s, z, j))};
+  if (b.t === "acted") return {text: "Choose an Ally that has acted", valid: (s, z, j) => { const u = s === "you" && z === "active" && slotUnit(s, z, j); return !!u && u.acted; }, go: (s, z, j) => go(slotUnit(s, z, j))};
+  if (b.t === "foe") return {text: "Choose a foe", valid: (s, z, j) => s === "ai" && z === "active" && !!slotUnit(s, z, j), go: (s, z, j) => go(slotUnit(s, z, j))};
+  return {go: () => go(null), anywhere: true};
+}
+// quick move picker after dragging a monster onto a foe
+function attackPicker(u, foe) {
+  const P = G.you;
+  let html = `<div class="art" style="background-image:url(art/mon/${u.id}.webp)"></div><div><h2>${esc(u.c.name)} → ${esc(foe.c.name)}</h2><div class="sub">Choose a move</div>`;
+  u.c.moves.forEach((mv, mi) => {
+    const cost = moveCost(u, mv), dis = u.acted || cost > P.energy || !canUse(u, mv) || u.skip || SKIP.includes(u.ail);
+    html += `<button class="mv" data-pm="${mi}" ${dis ? "disabled" : ""}><span><b>${esc(mv.name)}</b><small>${esc(moveLine(u, mv))}</small></span><span class="cost">${cost} ⚡</span></button>`;
+  });
+  html += `<label class="oc" for="ocb"><input type="checkbox" id="ocb"> Overcharge (+2 energy: power ×1.5, +1 Break)</label><div class="acts"><button id="closeb">Cancel</button></div></div>`;
+  openSheet(html); $("closeb").onclick = closeSheet;
+  document.querySelectorAll("[data-pm]").forEach(b => b.onclick = () => {
+    const mi = +b.dataset.pm, mv = u.c.moves[mi], over = $("ocb").checked;
+    if (over && P.energy < moveCost(u, mv) + 2) { b.querySelector("small").textContent = "Not enough energy to overcharge"; return; }
+    closeSheet();
+    if (mv.kind === "buff") useMove(P, u, mi, u, over); else useMove(P, u, mi, foe, over);
+  });
 }
 function supSheet(id, extra) {
   const c = DATA.support[id];
@@ -628,8 +745,60 @@ function supSheet(id, extra) {
   $("closeb").onclick = closeSheet;
 }
 
+
+// ---- drag and drop (pointer events, works with touch and mouse); a tap still opens the card ----
+let D = null, noClick = false;
+const slotAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest("[data-z]"); };
+document.addEventListener("pointerdown", e => {
+  if (!G || G.over || G.cur !== "you" || ui.mode || $("sheet").style.display === "flex") return;
+  const hc = e.target.closest(".hc[data-h]"), un = e.target.closest("[data-z][data-s=you]");
+  if (!hc && !un) return;
+  D = {x: e.clientX, y: e.clientY, hc, un, on: false};
+});
+document.addEventListener("pointermove", e => {
+  if (!D) return;
+  if (!D.on) {
+    if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 10) return;
+    // start dragging: work out what can be dropped where
+    if (D.hc) {
+      const pl = playPlan(+D.hc.dataset.h);
+      if (pl.err) { say(pl.err); D = null; return; }
+      D.plan = pl; D.art = D.hc.style.backgroundImage;
+    } else {
+      const s = D.un.dataset.s, z = D.un.dataset.z, i = +D.un.dataset.i, u = slotUnit(s, z, i);
+      if (!u) { D = null; return; }
+      D.u = u; D.z = z; D.i = i; D.art = `url(art/mon/${u.id}.webp)`;
+      const canSwap = G.you.energy >= 1;
+      D.plan = {valid: (s2, z2, j) => (z === "active" && s2 === "ai" && z2 === "active" && !!slotUnit(s2, z2, j) && !u.acted) || (canSwap && s2 === "you" && z2 !== z && z2 !== undefined),
+        go: (s2, z2, j) => { if (s2 === "ai") attackPicker(u, slotUnit(s2, z2, j)); else if (z === "active") swap(G.you, i, j); else swap(G.you, j, i); }};
+    }
+    D.on = true; ui.mode = {valid: D.plan.valid || (() => false), cb: null}; markTargets();
+    D.ghost = document.createElement("div"); D.ghost.className = "ghost"; D.ghost.style.backgroundImage = D.art; document.body.append(D.ghost);
+    if (D.hc) D.hc.style.opacity = ".35";
+    try { e.target.setPointerCapture && e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId); } catch (x) {}
+  }
+  e.preventDefault();
+  D.ghost.style.transform = `translate(${e.clientX - 33}px,${e.clientY - 70}px) rotate(-4deg)`;
+  document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
+  const t = slotAt(e.clientX, e.clientY); if (t && t.classList.contains("target")) t.classList.add("over");
+  $("app").classList.toggle("dropany", !!(D.plan && D.plan.anywhere && e.clientY < innerHeight * .72));
+}, {passive: false});
+document.addEventListener("pointerup", e => {
+  if (!D) return;
+  const d = D; D = null;
+  if (!d.on) return;
+  noClick = true; setTimeout(() => noClick = false, 50);
+  d.ghost.remove(); if (d.hc) d.hc.style.opacity = "";
+  document.querySelectorAll(".over").forEach(x => x.classList.remove("over")); $("app").classList.remove("dropany");
+  ui.mode = null;
+  const t = slotAt(e.clientX, e.clientY);
+  if (d.plan.anywhere) { if (e.clientY < innerHeight * .72) d.plan.go(); else render(); return; }
+  if (t && d.plan.valid(t.dataset.s, t.dataset.z, +t.dataset.i)) d.plan.go(t.dataset.s, t.dataset.z, +t.dataset.i);
+  else render();
+});
+document.addEventListener("pointercancel", () => { if (D && D.ghost) D.ghost.remove(); if (D && D.hc) D.hc.style.opacity = ""; D = null; ui.mode = null; render(); });
 document.addEventListener("click", e => {
-  if (!G || busy) return;
+  if (!G || busy || noClick) return;
   const t = e.target.closest("[data-h],[data-z],[data-trap],[data-relic]");
   if (e.target.closest("#sheet .box")) return;
   if (e.target.id === "sheet") { closeSheet(); return; }
@@ -652,6 +821,19 @@ $("ticker").onclick = $("logbtn").onclick;
 const graveSheet = P => { openSheet(`<div style="grid-column:1/-1"><h2>${P === G.you ? "Your" : "Opponent's"} Grave</h2>${P.grave.map(g => `<p>${esc(cardOf(g).name)}</p>`).join("") || '<p class="sub">Empty</p>'}<div class="acts"><button id="closeb">Close</button></div></div>`); $("closeb").onclick = closeSheet; };
 $("ygravebtn").onclick = () => G && graveSheet(G.you); $("fgravebtn").onclick = () => G && graveSheet(G.ai);
 
+
+// ---- auto end turn: if you do nothing for 15 seconds on your turn, the turn ends (last 5 s count down on the button) ----
+let idleAt = Date.now(), idleTurn = -1;
+["pointerdown", "keydown", "pointermove"].forEach(ev => addEventListener(ev, () => { idleAt = Date.now(); }, {passive: true}));
+setInterval(() => {
+  const btn = $("endbtn");
+  if (!G || G.over || G.cur !== "you" || !G.rules.idle || $("start").style.display !== "none") { btn.textContent = "End turn"; return; }
+  if (idleTurn !== G.turn) { idleTurn = G.turn; idleAt = Date.now(); }
+  const left = Math.ceil((G.rules.idle * 1000 - (Date.now() - idleAt)) / 1000);
+  btn.textContent = left <= 5 && left > 0 ? "End turn (" + left + ")" : "End turn";
+  if (left <= 0) { say("No action for " + G.rules.idle + " seconds: turn ended."); clearMode(); closeSheet(); nextTurn(); }
+}, 250);
+
 // ---- start ----
 function deckCard(k) {
   const d = DATA.decks[k];
@@ -660,9 +842,10 @@ function deckCard(k) {
 }
 function drawStart() { $("decks").innerHTML = ["A", "B"].map(deckCard).join(""); document.querySelectorAll("[data-deck]").forEach(b => b.onclick = () => { pick = b.dataset.deck; drawStart(); }); }
 function newGame() {
-  const r = {ept: +$("r-ept").value, start: +$("r-start").value, hand: +$("r-hand").value, ko: +$("r-ko").value, sup: $("r-sup").value === "1", traps: 2, relics: 1};
+  const r = {ept: +$("r-ept").value, start: +$("r-start").value, hand: +$("r-hand").value, ko: +$("r-ko").value, sup: $("r-sup").value === "1", traps: 2, relics: 1, idle: +$("r-idle").value, odds: $("r-odds").value};
   const foeKey = pick === "A" ? "B" : "A";
-  G = {rules: r, you: mkPlayer(pick, "you"), ai: mkPlayer(foeKey, "ai"), turn: 1, log: [], field: null, over: false, foeName: foeKey === "B" ? "Kael the Ember" : "Marisol of the Tide"};
+  G = {rules: r, turn: 1, log: [], field: null, over: false, foeName: foeKey === "B" ? "Kael the Ember" : "Marisol of the Tide"};
+  G.you = mkPlayer(pick, "you"); G.ai = mkPlayer(foeKey, "ai");
   let first = $("r-first").value; if (first === "coin") first = Math.random() < .5 ? "you" : "ai";
   G.cur = first; G.firstSkipDraw = first;
   draw(G.you, r.hand); draw(G.ai, r.hand);

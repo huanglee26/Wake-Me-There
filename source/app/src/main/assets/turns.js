@@ -306,7 +306,10 @@ bdraw = function () {
   var lv = tordLv(now); if (lv) nm.append(el("span", "tlv", String(lv)));
   nm.append(el("span", "tnm", String(now.name || "")));
   info.append(nm); big.append(info);
-  if (typeof stChips === "function") { var sts = el("div", "tsts"); try { stChips(sts, now); } catch (e) {} if (sts.children.length) big.append(sts); }
+  // the acting one's statuses, each with its name, so no icon is a mystery
+  var sts = el("div", "tsts");
+  try { Object.keys(stOf(now)).forEach(function (k) { var ic = typeof stIcon === "function" ? stIcon(k, 14) : null; if (ic) sts.append(ic); sts.append(el("i", "stn", (STATUS[k] || {name: k}).name)); }); } catch (e) {}
+  if (sts.children.length) big.append(sts);
   bar.append(big);
   // the turns after it
   var q = el("div", "tq"), list = order.slice(), skip = !B.planning && list[0] === now;

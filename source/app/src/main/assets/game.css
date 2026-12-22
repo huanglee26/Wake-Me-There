@@ -2584,3 +2584,13 @@ html body #battle #cmds > .boost > button.ctlbtn{white-space:nowrap!important;wi
 html body #battle #cmds > button{word-break:normal!important;overflow-wrap:normal!important;hyphens:none}
 html body #battle #cmds > button.limopt{flex-direction:column!important;gap:2px;line-height:1.1}
 html body #battle #cmds > button.limopt small{font-size:10px!important;opacity:.85;margin:0!important}
+/* v0.43: foe deaths play on an overlay; meanwhile and afterwards the foe's own card is off the field */
+html body #battle #foes > .foe.dying,html body #battle #foes > .foe.dying *{animation:none!important}
+html body #battle #foes > .foe.dying > *:not(.em),html body #battle #foes > .foe.dying::after{visibility:hidden!important}
+html body #battle #foes > .foe.gone{visibility:hidden!important;pointer-events:none!important;transition:none!important}
+html body #battle #foes > .foe.gone *{visibility:hidden!important}
+.sts i.stl,#torder .tsts i.stl{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 3px;border-radius:4px;font:700 8px/1 var(--ui-small);font-style:normal;
+  color:#0b1428;background:var(--sc,#9fb3d6);text-transform:uppercase;letter-spacing:.02em}
+#torder .tsts .stn{font:600 9px/14px var(--ui-small);color:#dfe7f6;margin:0 4px 0 1px;font-style:normal}
+/* the party, a size up in portrait */
+@media(max-aspect-ratio:1/1){html body.dqb #battle #heroes canvas.srw{width:53px!important;height:66px!important}}

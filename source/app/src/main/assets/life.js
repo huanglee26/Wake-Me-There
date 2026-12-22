@@ -98,7 +98,7 @@ guildTab = function (b, st) {
     var rw = (st.seasonRewards || [])[t - 1] || {}, got = claimed.indexOf(String(t)) >= 0, can = t <= tier && !got;
     var txt = rw.items ? Object.keys(rw.items).map(function (k) { return (gcat().shop[k] || {}).name + (rw.items[k] > 1 ? " ×" + rw.items[k] : ""); }).join(", ") : "";
     var c = el("button", "stier" + (got ? " got" : can ? " can" : ""));
-    c.append(el("b", "", String(t)), el("small", "", (rw.coins ? rw.coins + " coins" + (txt ? ", " : "") : "") + txt));
+    c.append(el("b", "", String(t)), el("small", "", (rw.coins ? rw.coins + " Lumens" + (txt ? ", " : "") : "") + txt));
     c.onclick = function () { if (!can) return toast(got ? "Already claimed" : "Reach tier " + t + " first"); var r = gcall("seasonclaim", {tier: t}); if (!r.error) { toast("Claimed tier " + t); gameDraw(); } };
     tr.append(c);
   })(t);
@@ -106,7 +106,7 @@ guildTab = function (b, st) {
   // roads
   var roads = h.roads || {}, keys = Object.keys(roads).sort(function (a, c) { return (roads[c].n || 0) - (roads[a].n || 0); });
   b.append(el("h2", "", "Your roads"));
-  b.append(el("p", "sub", keys.length ? "Every stop you reach with the alarm is a road. Arrivals pay more for each week in a row, and every 5 arrivals a Warden waits there." : "Reach a stop with the alarm and it becomes one of your roads, with a streak, coins and a boss."));
+  b.append(el("p", "sub", keys.length ? "Every stop you reach with the alarm is a road. Arrivals pay more for each week in a row, and every 5 arrivals a Warden waits there." : "Reach a stop with the alarm and it becomes one of your roads, with a streak, Lumens and a boss."));
   keys.slice(0, 8).forEach(function (k) {
     var r = roads[k];
     b.append(gearRow(ico("person", 28), r.name, r.n + " arrivals · " + (r.streak || 0) + " week streak" + (r.bosses ? " · " + r.bosses + " Wardens beaten" : ""), r.boss ? "Fight the Warden" : "", function () {
@@ -142,7 +142,7 @@ heroTab = function (b, st) {
   }
   var pp = h.passport || {}, lands = Object.keys(pp);
   b.append(el("h2", "", "Passport"));
-  b.append(el("p", "sub", "A stamp for every land you are in, in person: 100 coins and season XP for each new one."));
+  b.append(el("p", "sub", "A stamp for every land you are in, in person: 100 Lumens and season XP for each new one."));
   var g = el("div", "passport");
   lands.forEach(function (k) { var s = el("div", "stamp"); s.append(el("b", "", LAND_NAMES[k] || k), el("small", "", new Date(pp[k]).toLocaleDateString())); g.append(s); });
   b.append(g);

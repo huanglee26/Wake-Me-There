@@ -195,9 +195,9 @@ final class Social {
             return new JSONObject().put("photo", pic == null ? "" : pic);
         } else if (action.equals("give")) {
             int lvl = Wallet.level(c), coins = Math.max(0, a.optInt("coins"));
-            if (coins > PER_LEVEL * lvl) return look(false).put("error", "At level " + lvl + " a quest can hold up to " + PER_LEVEL * lvl + " coins.");
-            if (coins > dayLeft()) return look(false).put("error", "You can give " + dayLeft() + " more coins today.");
-            if (!Wallet.spend(c, coins, "Quest reward")) return look(false).put("error", "Not enough coins.");
+            if (coins > PER_LEVEL * lvl) return look(false).put("error", "At level " + lvl + " a quest can hold up to " + PER_LEVEL * lvl + " Lumens.");
+            if (coins > dayLeft()) return look(false).put("error", "You can give " + dayLeft() + " more Lumens today.");
+            if (!Wallet.spend(c, coins, "Quest reward")) return look(false).put("error", "Not enough Lumens.");
             JSONObject place = a.optJSONObject("place");
             JSONArray todo = null;
             if (a.optJSONArray("items") != null) {
@@ -303,7 +303,7 @@ final class Social {
             JSONObject q = qs.getJSONObject(i);
             String id = q.getString("id"), st = q.optString("status");
             if (!seen.contains(",q" + id + ",") && st.equals("open"))
-                notify("q" + id, q.optString("name") + " gave you a quest", q.optString("title") + (q.optInt("coins") > 0 ? " · " + q.optInt("coins") + " coins" : ""));
+                notify("q" + id, q.optString("name") + " gave you a quest", q.optString("title") + (q.optInt("coins") > 0 ? " · " + q.optInt("coins") + " Lumens" : ""));
             newSeen.append("q").append(id).append(',');
             if (st.equals("accepted") && q.optString("kind").equals("place") && here != null && q.has("place")) {
                 JSONObject pl = q.getJSONObject("place");
@@ -333,7 +333,7 @@ final class Social {
                 String was = e == null ? "" : e.optString("last", "open");
                 if (e != null && !e.optBoolean("settled") && (st.equals("declined") || was.equals("open") || was.equals("declined")))
                     Wallet.refund(c, g.optInt("coins"));
-                if (st.equals("declined")) notify(key, g.optString("toName") + " declined your quest", g.optString("title") + " · coins returned");
+                if (st.equals("declined")) notify(key, g.optString("toName") + " declined your quest", g.optString("title") + " · Lumens returned");
                 f.forget(g.getString("to"), id);
                 if (st.equals("declined")) markSent(id, false, "declined");
             } else {

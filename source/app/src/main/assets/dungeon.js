@@ -193,7 +193,7 @@ function dgStep(dx, dy) {
 }
 function dgLoot(l) {
   var shop = gcat().shop, d = Object.keys(l.drops || {}).map(function (k) { return shop[k] ? shop[k].name + (l.drops[k] > 1 ? " × " + l.drops[k] : "") : k; });
-  return (l.coins ? l.coins + " coins" : "") + (d.length ? (l.coins ? ", " : "") + d.join(", ") : "");
+  return (l.coins ? l.coins + " Lumens" : "") + (d.length ? (l.coins ? ", " : "") + d.join(", ") : "");
 }
 function dgFight(e) {
   var r = gcall("encounter", {how: "dungeon", boss: e.t === "boss"});

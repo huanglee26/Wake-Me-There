@@ -90,7 +90,7 @@ var RECRUIT = {
     sp: {name: "Jump", kind: "hit", type: "spear", pow: 2.6, to: "one", jump: true},
     ult: {name: "Dragon Dive", kind: "hit", type: "spear", pow: 2.0, to: "all", fx: "bighit"},
     duo: {name: "Highwind", kind: "hit", type: "spear", pow: 1.8, hits: 2, to: "one"}},
-  mira: {srw: 3, passive: "pickpocket", pText: "Pickpocket: her hits may steal coins",
+  mira: {srw: 3, passive: "pickpocket", pText: "Pickpocket: her hits may steal Lumens",
     sp: {name: "Smoke Bomb", kind: "status", st: "blind", ch: .6, to: "all", fx: "smoke"},
     ult: {name: "Thousand Cuts", kind: "hit", type: "dagger", pow: .6, hits: 6, to: "rnd", fx: "phantom"},
     duo: {name: "Shadow Twin", kind: "hit", type: "dagger", pow: .9, hits: 4, to: "one", st: "blind", ch: .5}},
@@ -389,12 +389,12 @@ doAction = function (u, x, targets, boost) {
       var dealt = hurt(u, t, d, {phys: !magic, magic: magic, types: types, weak: weak});
       if (weak && dealt >= 0) breakShield(u, t, 1, broke);
       if (x.drain) u.hp = Math.min(u.mhp, u.hp + Math.round(dealt / 2));
-      if (dealt && rec(u) && rec(u).passive === "pickpocket" && Math.random() < .3) { var c = 1 + Math.floor(Math.random() * 2); B.stolen += c; floatTxt(u, "+" + c + " coins", "#ffd23f"); }
+      if (dealt && rec(u) && rec(u).passive === "pickpocket" && Math.random() < .3) { var c = 1 + Math.floor(Math.random() * 2); B.stolen += c; floatTxt(u, "+" + c + " Lumens", "#ffd23f"); }
       if (dealt && rec(u) && rec(u).passive === "frost" && types.indexOf("ice") >= 0) addSt(t, "freeze", .35);
     }
     if (x.poison && t.hp > 0) addSt(t, "poison", 1);
     if (x.kind === "steal" && t.hp > 0) {
-      if (Math.random() < .55) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; said += ": stole " + got + " coins!"; }
+      if (Math.random() < .55) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; said += ": stole " + got + " Lumens!"; }
       else said += ": nothing to steal";
     }
   });
@@ -440,7 +440,7 @@ function runEffect(u, e, targets, partner) {
         if (e.st && t.hp > 0) addSt(t, e.st, e.ch);
       });
     });
-    if (e.steal) { var got = typeof e.steal === "number" ? e.steal + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3); B.stolen += got; floatTxt(u, "+" + got + " coins", "#ffd23f"); }
+    if (e.steal) { var got = typeof e.steal === "number" ? e.steal + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3); B.stolen += got; floatTxt(u, "+" + got + " Lumens", "#ffd23f"); }
     if (e.jump) { u.jumping = true; }
   }
   if (e.kind === "status") targets.forEach(function (t) { addSt(t, e.st, e.ch); });

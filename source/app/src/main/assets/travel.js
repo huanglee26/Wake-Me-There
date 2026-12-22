@@ -134,7 +134,7 @@ function vehCanvas(id, px) {
 var VEH = {
   car: {name: "Car", lv: 5, price: 800, range: 30000, speed: {road: 2.4, open: 1.1, forest: .6, water: .35}, d: "Fast on roads, slow off them. Cannot cross water. Up to 30 km away"},
   boat: {name: "Boat", lv: 10, price: 1500, range: 30000, speed: {road: 1, open: 1, forest: .8, water: 2.2}, d: "Sails fast on water, where the water monsters live. On land you walk. Up to 30 km away"},
-  train: {name: "Train Pass", lv: 15, price: 2000, range: 60000, d: "Ride the train to a town up to 50 km away. The fare is 10 coins and 2 a km"},
+  train: {name: "Train Pass", lv: 15, price: 2000, range: 60000, d: "Ride the train to a town up to 50 km away. The fare is 10 Lumens and 2 a km"},
   plane: {name: "Plane", lv: 25, price: 5000, range: 80000, speed: {road: 4, open: 4, forest: 4, water: 4}, d: "Flies anywhere fast, up to 80 km away. Monsters cannot reach you in the air: land to fight"}};
 function vehRide() { var h = G.st && G.st.hero; return h && h.ride && VEH[h.ride] ? h.ride : ""; }
 function vehOwn(id) { var h = G.st && G.st.hero; return !!(h && h.vehs && h.vehs.indexOf(id) >= 0); }
@@ -166,7 +166,7 @@ function travelSense() {
   if (!chip) { chip = el("div"); chip.id = "travelchip"; document.body.append(chip); }
   chip.hidden = !(window.WD && WD.on);
   chip.replaceChildren(vehCanvas(kind, 1.5), el("b", "", "Travel mode · " + {car: "By road", boat: "By sea", train: "By train", plane: "In the air"}[kind] + " · " + Math.round(kmh) + " km/h"),
-    el("small", "", "Your party auto-battles on the way (small XP, coins, materials)"));
+    el("small", "", "Your party auto-battles on the way (small XP, Lumens, materials)"));
 }
 /** The vehicle on the map in place of the hero: the one you ride, or the one travel mode sees. */
 function vehShow() {
@@ -205,8 +205,8 @@ warpMenu = function () {
     var v = VEH[id], own = vehOwn(id), b = btn("", function () {
       if (!own) {
         if (lv < v.lv) return toast("Reach level " + v.lv + " first");
-        if (coins < v.price) return toast("You need " + v.price + " coins");
-        if (!confirm("Buy the " + v.name + " for " + v.price + " coins?\n\n" + v.d)) return;
+        if (coins < v.price) return toast("You need " + v.price + " Lumens");
+        if (!confirm("Buy the " + v.name + " for " + v.price + " Lumens?\n\n" + v.d)) return;
         if (gcall("vehicle", {id: id, op: "buy"}).error) return;
         toast("You got the " + v.name + "!"); box.remove(); warpMenu(); return;
       }
@@ -214,7 +214,7 @@ warpMenu = function () {
       if (gcall("vehicle", {id: id}).error) return; box.remove(); toast("You ride the " + v.name); warpMenu();
     });
     b.className = "vehbtn" + (rd === id ? " on" : "") + (own ? "" : lv < v.lv ? " locked" : " buy");
-    b.append(vehCanvas(id, 2), el("b", "", v.name), el("small", "", own ? (rd === id ? "Riding" : id === "train" ? "Pass" : "Ride") : lv < v.lv ? "Lv " + v.lv : v.price + " coins"));
+    b.append(vehCanvas(id, 2), el("b", "", v.name), el("small", "", own ? (rd === id ? "Riding" : id === "train" ? "Pass" : "Ride") : lv < v.lv ? "Lv " + v.lv : v.price + " Lumens"));
     if (typeof holdTip === "function") holdTip(b, function () { return {name: v.name, d: v.d, sp: 0}; });
     vrow.append(b);
   });
@@ -241,10 +241,10 @@ warpMenu = function () {
       try { localStorage.setItem(FAR_KEY, String(km * 1000 + 3000)); } catch (e) {}
       ROAM_M = Math.max(ROAM_M, km * 1000 + 3000);
       box.remove(); WD.roam = {lat: t.lat, lon: t.lon};
-      if (map) map.go(t.lat, t.lon, 16.5); toast("The train takes you to " + t.name + " (" + fare + " coins)"); worldLoad(true);
+      if (map) map.go(t.lat, t.lon, 16.5); toast("The train takes you to " + t.name + " (" + fare + " Lumens)"); worldLoad(true);
     });
     r.className = "warprow" + (byTrain ? " bytrain" : "");
-    r.append(el("b", "", t.name), el("small", "", (t.cls === "city" ? "City" : t.cls === "town" ? "Town" : "Village") + " · " + (t.d >= 1000 ? (t.d / 1000).toFixed(1) + " km" : Math.round(t.d) + " m") + (byTrain ? " · train, " + fare + " coins" : " · safe")));
+    r.append(el("b", "", t.name), el("small", "", (t.cls === "city" ? "City" : t.cls === "town" ? "Town" : "Village") + " · " + (t.d >= 1000 ? (t.d / 1000).toFixed(1) + " km" : Math.round(t.d) + " m") + (byTrain ? " · train, " + fare + " Lumens" : " · safe")));
     inner.append(r);
   });
   var c = btn("Close", function () { box.remove(); }); c.className = "plain"; inner.append(c);
@@ -278,7 +278,7 @@ setTimeout(function () { idlePing(true); }, 3000);
 function idleBar(on) {
   var b = $("idlebar");
   if (!on) { if (b) b.hidden = true; return; }
-  if (!b) { b = el("div"); b.id = "idlebar"; b.append(el("i", "spin"), el("b", "", "Auto-battling while you rest"), el("small", "", "Small XP, coins and materials · tap anywhere to take over")); document.body.append(b); }
+  if (!b) { b = el("div"); b.id = "idlebar"; b.append(el("i", "spin"), el("b", "", "Auto-battling while you rest"), el("small", "", "Small XP, Lumens and materials · tap anywhere to take over")); document.body.append(b); }
   b.hidden = false;
 }
 function idleCard(got) {
@@ -287,8 +287,8 @@ function idleCard(got) {
     el("p", "", "Your party auto-battled " + got.fights + " time" + (got.fights === 1 ? "" : "s") + " in " + (h ? h + " h " : "") + m + " min."),
     el("p", "idlexp", got.capped ? "No XP: take your class change first" : "+" + got.xp.toLocaleString() + " XP"));
   var shop = (typeof gcat === "function" && gcat().shop) || {}, loot = got.loot || {};
-  var parts = ["+" + (got.coins || 0).toLocaleString() + " coins"].concat(Object.keys(loot).map(function (k) { return loot[k] + "× " + ((shop[k] || {}).name || k); }));
-  inner.append(el("p", "idleloot", parts.join(" · ")), el("p", "sub", "Auto-battles give a little XP, coins and materials. Up to 8 hours count; the first 2 hours pay best."));
+  var parts = ["+" + (got.coins || 0).toLocaleString() + " Lumens"].concat(Object.keys(loot).map(function (k) { return loot[k] + "× " + ((shop[k] || {}).name || k); }));
+  inner.append(el("p", "idleloot", parts.join(" · ")), el("p", "sub", "Auto-battles give a little XP, Lumens and materials. Up to 8 hours count; the first 2 hours pay best."));
   if (got.lvTo > got.lvFrom) inner.append(el("p", "idlelv", "Level " + got.lvFrom + " → " + got.lvTo + "!"));
   var ok = btn("Nice", function () { box.remove(); }); inner.append(ok);
   box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };

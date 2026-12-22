@@ -252,7 +252,7 @@ function ui2Craft(b, st) {
     ings.split(", ").forEach(function (p) {
       var m = p.match(/^(.*?)\s(\d+)\/(\d+)$/), c = p.match(/^(\d[\d,]*) coins$/);
       if (m) { any = true; var have = +m[2] >= +m[3]; ok = ok && have; chips.append(el("span", have ? "up" : "down", m[1] + " " + m[2] + "/" + m[3])); }
-      else if (c) { any = true; var cv = +c[1].replace(/,/g, ""), enough = coins >= cv; ok = ok && enough; chips.append(el("span", enough ? "up" : "down", cv.toLocaleString() + " coins")); }
+      else if (c) { any = true; var cv = +c[1].replace(/,/g, ""), enough = coins >= cv; ok = ok && enough; chips.append(el("span", enough ? "up" : "down", cv.toLocaleString() + " Lumens")); }
     });
     if (!any) return;
     sm.textContent = desc; sm.after(chips);

@@ -138,7 +138,7 @@ function gameDraw() {
   t.append(el("b", "", (h.name || "Hero") + " · Lv " + st.level + " " + (s.rankName || s.clsName || gcat().jobs[h.job].name)));
   var xb = el("div", "xpbar"), xi = el("i"); xi.style.width = Math.min(100, Math.round((h.xp - st.xpFrom) / Math.max(1, st.xpNext - st.xpFrom) * 100)) + "%"; xb.append(xi);
   var cur = st.cur || {}, pills = el("div", "hpills");
-  pills.append(el("span", "pill hp", "HP " + (cur.hp != null ? cur.hp : s.hp) + " / " + s.hp), el("span", "pill sp", "SP " + (cur.sp != null ? cur.sp : s.sp) + " / " + s.sp), el("span", "pill coin", st.coins.toLocaleString() + " coins"));
+  pills.append(el("span", "pill hp", "HP " + (cur.hp != null ? cur.hp : s.hp) + " / " + s.hp), el("span", "pill sp", "SP " + (cur.sp != null ? cur.sp : s.sp) + " / " + s.sp), el("span", "pill coin", st.coins.toLocaleString() + " Lumens"));
   t.append(pills, xb);
   head.append(t); b.append(head);
   var tabs = el("div", "tabs");
@@ -187,14 +187,14 @@ function creator(b) {
   var about = {warrior: "Sword, axe, spear · High HP and DEF", mage: "Fire, Ice, Thunder · High MAG", thief: "Dagger, bow · High SPD · Steals", cleric: "Restores HP · Light magic",
     archer: "Bow · Priority · Never misses", vampire: "Absorbs HP · Stronger at night · Weak to Light", tamer: "Whip · Two pets that hit harder",
     merchant: "Coin arts · Shop prices -15% · Better loot", apothecary: "Brews potions · Item healing +50%", gunner: "Gun · Heavy damage that pierces DEF",
-    business: "Battle coins +25% · Invests, bribes", smith: "Hammer · Better refines · Opens potentials · Forges seals"};
+    business: "Battle Lumens +25% · Invests, bribes", smith: "Hammer · Better refines · Opens potentials · Forges seals"};
   Object.keys(gcat().jobs).forEach(function (j) {
     var x = el("button"); x.append(el("b", "", gcat().jobs[j].name), el("small", "", about[j]));
     x.setAttribute("aria-pressed", G.job === j); x.onclick = function () { G.job = j; gameDraw(); };
     jobs.append(x);
   });
   c.append(jobs);
-  if (h && G.job !== h.job) c.append(el("p", "sub", "Changing your job costs 100 coins. Each class has its own level, skill tree and ascension: a new one starts at level 1, and an old one comes back as you left it. Coins, gear and items are shared."));
+  if (h && G.job !== h.job) c.append(el("p", "sub", "Changing your job costs 100 Lumens. Each class has its own level, skill tree and ascension: a new one starts at level 1, and an old one comes back as you left it. Lumens, gear and items are shared."));
   c.append(btn(h ? "Save" : "Begin the adventure", function () {
     var r = h && G.job === h.job ? gcall("look", {look: G.look, name: G.name}) : gcall("create", {job: G.job, look: G.look, name: G.name});
     if (!r.error) {
@@ -322,7 +322,7 @@ function skillText(x) {
   if (x.kind === "heal") return "Restores HP · " + to + " · " + x.sp + " SP";
   if (x.kind === "buff") return "Grants " + ({atk: "ATK", def: "DEF", mag: "MAG", mdef: "MDEF", spd: "SPD"})[x.stat] + " up · " + to + " · " + x.sp + " SP";
   if (x.kind === "revive") return "Revives an ally · " + x.sp + " SP";
-  if (x.kind === "steal") return "Steals coins · " + x.sp + " SP";
+  if (x.kind === "steal") return "Steals Lumens · " + x.sp + " SP";
   return (x.kind === "magic" ? "MAG" : "ATK") + " · " + x.type + " · " + to + (x.hits ? " · " + x.hits + " hits" : "") + " · " + x.sp + " SP";
 }
 function skillIco(x) { return x.type && ICO[x.type] ? x.type : x.kind === "heal" ? "heart" : x.kind === "buff" ? "star" : x.kind === "revive" ? "phoenix" : x.kind === "steal" ? "coin" : "sword2"; }
@@ -359,7 +359,7 @@ function shopTab(b, st) {
     });
     b.append(chips); kinds = [f];
   }
-  b.append(el("p", "sub", sh.title + (sh.name ? " · " + sh.name : "") + " · you have " + st.coins + " coins"));
+  b.append(el("p", "sub", sh.title + (sh.name ? " · " + sh.name : "") + " · you have " + st.coins + " Lumens"));
   var dl = shopDeals(sh), nd = Object.keys(dl.deals).length;
   if (nd) b.append(el("p", "dealnote", "This week's deals here: " + nd + " item" + (nd > 1 ? "s" : "") + " on sale. Other shops have other deals"));
   b.append(el("p", "sub hint", "Stock refreshes weekly. Each shop carries its own wares."));
@@ -374,7 +374,7 @@ function shopTab(b, st) {
     if (off && !have) t.append(el("i", "deal", "−" + off + "%"));
     var ti = el("div", "ti"); ti.append(gearIco(it.kind === "tome" ? "tome" : id, itemIcon(id), 30));
     if (it.kind === "tome" && ICO[gcat().skills[it.spell].type]) { var sm = ico(gcat().skills[it.spell].type, 16); sm.className = "ico badge2"; ti.append(sm); }
-    var prs = el("span", "pr"); if (!have && pr !== it.price && it.price > 0) prs.append(el("s", "was", it.price + "")); prs.append(have ? "Owned" : pr + " coins");
+    var prs = el("span", "pr"); if (!have && pr !== it.price && it.price > 0) prs.append(el("s", "was", it.price + "")); prs.append(have ? "Owned" : pr + " Lumens");
     t.append(ti, el("b", "", it.name.replace("Tome of ", "")), prs);
     if (count) t.append(el("i", "have", "×" + count));
     t.onclick = function () { shopPop(id); };
@@ -406,11 +406,11 @@ function shopPop(id) {
   if (typeof rarName === "function" && it.kind !== "tome") inner.append(el("p", "rar", rarName(it.rar)));
   inner.append(el("p", "", itemInfo(id)));
   if (it.kind === "weapon" && gcat().jobs[h.job].arms.indexOf(it.type) < 0) inner.append(el("p", "warn", offText(h.job)));
-  inner.append(el("p", "sub", have ? "You already have this" : (count ? "In your bag: " + count + " · " : "") + "Your coins: " + st.coins));
+  inner.append(el("p", "sub", have ? "You already have this" : (count ? "In your bag: " + count + " · " : "") + "Your Lumens: " + st.coins));
   var pr = shopPrice(id), off = shopDeals(sh).deals[id] || 0;
   if (off && !have) inner.append(el("p", "dealnote", "On sale here this week: " + off + "% off (was " + it.price + ")"));
   else if (pr < it.price && !have) inner.append(el("p", "dealnote", "Your haggling: " + pr + " instead of " + it.price));
-  var buy = btn(have ? "Owned" : st.coins < pr ? "Need " + (pr - st.coins) + " more coins" : "Buy for " + pr + " coins", function () {
+  var buy = btn(have ? "Owned" : st.coins < pr ? "Need " + (pr - st.coins) + " more Lumens" : "Buy for " + pr + " Lumens", function () {
     var r = gcall("buy", {id: id, shop: {sells: sh.sells, lat: sh.lat, lon: sh.lon}});
     if (r.error) return toast(r.error);
     toast("Bought " + it.name); gameDraw(); if (typeof hudDraw === "function") hudDraw();
@@ -427,7 +427,7 @@ function guildTab(b, st) {
   b.append(el("p", "sub", "Weekly Bounties, shared by all. Refreshed every Monday."));
   (st.board || []).forEach(function (q) {
     var n = Math.min(q.n, kills[q.mon] || 0), done = n >= q.n, m = gcat().monsters[q.mon];
-    var reward = q.reward === "coins" ? q.amount + " coins" : gcat().shop[q.reward].name + " × " + q.amount;
+    var reward = q.reward === "coins" ? q.amount + " Lumens" : gcat().shop[q.reward].name + " × " + q.amount;
     var r = gearRow(m ? monsterCanvas(q.mon) : "sword2", q.title, n + " of " + q.n + " · Reward: " + reward,
       claimed[q.id] ? "Claimed" : done ? "Claim" : "", function () { var x = gcall("guild", {claim: q.id}); if (!x.error) { toast("Reward claimed: " + reward); gameDraw(); } }, claimed[q.id]);
     b.append(r);
@@ -589,7 +589,7 @@ function doAction(u, x, targets, boost) {
     }
     if (x.poison && t.hp > 0) t.poison = 3;
     if (x.kind === "steal" && t.hp > 0) {
-      if (Math.random() < .55) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; said += ": stole " + got + " coins!"; }
+      if (Math.random() < .55) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; said += ": stole " + got + " Lumens!"; }
       else said += ": nothing to steal";
     }
   });
@@ -737,7 +737,7 @@ function battleEnd(won, ran) {
   var res = r.result || {};
   if (won) {
     box.append(el("h3", "", B.fight.how === "boss" ? "Boss defeated!" : "Victory!"));
-    box.append(el("p", "", "+" + (res.coins || 0) + " coins · +" + (res.xp || 0) + " XP" + (res.levelUp ? " · LEVEL UP!" : "")));
+    box.append(el("p", "", "+" + (res.coins || 0) + " Lumens · +" + (res.xp || 0) + " XP" + (res.levelUp ? " · LEVEL UP!" : "")));
     var d = Object.keys(res.drops || {}).map(function (k) { var it = gcat().shop[k]; return it.name + (res.drops[k] > 1 ? " × " + res.drops[k] : "") + (it.rar ? " (" + rarName(it.rar) + ")" : ""); });
     if (d.length) box.append(el("p", "", "Found: " + d.join(", ")));
     if (B.sealed.length) box.append(el("p", "", "Sealed: " + B.sealed.map(function (i) { return B.foes[i].name; }).join(", ") + " · added to your cards"));

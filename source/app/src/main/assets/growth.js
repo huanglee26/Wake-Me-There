@@ -51,7 +51,7 @@ function skillsTab(b, st) {
     tr.append(x);
   });
   b.append(tr);
-  if (mine.length || Object.keys(at).length) { var rs = btn("Reset the tree (100 coins)", function () { var r = gcall("reset"); if (!r.error) { toast("Skill points returned"); gameDraw(); } }); rs.className = "plain"; b.append(rs); }
+  if (mine.length || Object.keys(at).length) { var rs = btn("Reset the tree (100 Lumens)", function () { var r = gcall("reset"); if (!r.error) { toast("Skill points returned"); gameDraw(); } }); rs.className = "plain"; b.append(rs); }
   // spells grow with use
   b.append(el("h2", "", "Mastery"));
   b.append(el("p", "sub", "Hold a skill to inspect it. Use it 20 times to master it, then evolve it with Arcane Dust and a Mana Crystal (monster drops; sold at churches)."));
@@ -175,9 +175,9 @@ function dailyCheck() {
   var r = gcall("daily"); dailyCheck.busy = false;
   if (r.error || !r.daily || r.daily.done) return;
   var box = el("div", "dexcard"), inner = el("div", "gcard daily");
-  inner.append(el("h3", "", "Daily reward"), el("p", "", "Day " + r.daily.streak + " in a row" + (r.daily.streak < 7 ? ". Come back tomorrow for more coins" : "")));
+  inner.append(el("h3", "", "Daily reward"), el("p", "", "Day " + r.daily.streak + " in a row" + (r.daily.streak < 7 ? ". Come back tomorrow for more Lumens" : "")));
   var g = el("div", "drew"), add = function (icon, text) { var d = el("div"); d.append(icon, el("span", "", text)); g.append(d); };
-  add(ico("coin", 32), r.daily.coins + " coins");
+  add(ico("coin", 32), r.daily.coins + " Lumens");
   add(gearIco("i_potion", "potion", 32), "Potion");
   add(gearIco("i_ether", "potion", 32), "Ether");
   add(gearIco("i_spirit", "spirit", 32), "2 Spirit Elixirs");

@@ -15,7 +15,7 @@ function moveWords(mv) {
   else if (kind === "buff") out = "Raises its " + (STAT_NAME[arg] || arg).toLowerCase() + " ×" + pow + " for 3 turns";
   else if (kind === "heal") out = "Heals " + (all ? "its side" : "itself") + " for " + pct + " of magic";
   else if (kind === "status") out = "Tries to inflict " + (arg || "a status") + " on " + who;
-  else if (kind === "steal") out = "Steals coins or an item";
+  else if (kind === "steal") out = "Steals Lumens or an item";
   else if (kind === "summon") out = "Calls a " + (gcat().monsters[arg] ? gcat().monsters[arg].name : arg) + " to help";
   else if (kind === "reflect") out = "Bounces magic back for a while";
   else if (kind === "flee") out = "Runs away";

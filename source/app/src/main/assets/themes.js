@@ -33,11 +33,11 @@ THEMES.neon = {name: "Neon", price: 300,
   pin: {html: '<svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="none" stroke="#ff3fb4" stroke-width="3"/><circle cx="18" cy="18" r="5" fill="#ff3fb4"/></svg>', anchor: "center"}};
 // accent: arrows and pointers; ring: the circle around the stop; bars: phone bars, light and dark; coin: what the coins are called
 var LOOK = {
-  normal: {accent: "#ffb300", ring: "#ffb300", bars: ["#ffffff", "#14171c"], coin: "coins", swatch: ["#f5f4f0", "#b4d7ea"]},
-  fantasy: {accent: "#8b1e1e", ring: "#8b1e1e", bars: ["#f1e2b8", "#241d14"], coin: "gold", swatch: ["#ead7a4", "#9fc4b6"]},
-  pixel: {accent: "#d82800", ring: "#f8f8f8", bars: ["#f8f8f8", "#101810"], coin: "coins", swatch: ["#88c070", "#5898f8"]},
+  normal: {accent: "#ffb300", ring: "#ffb300", bars: ["#ffffff", "#14171c"], coin: "Lumens", swatch: ["#f5f4f0", "#b4d7ea"]},
+  fantasy: {accent: "#8b1e1e", ring: "#8b1e1e", bars: ["#f1e2b8", "#241d14"], coin: "Lumens", swatch: ["#ead7a4", "#9fc4b6"]},
+  pixel: {accent: "#d82800", ring: "#f8f8f8", bars: ["#f8f8f8", "#101810"], coin: "Lumens", swatch: ["#88c070", "#5898f8"]},
   world: {accent: "#ffd23f", ring: "#ffd23f", bars: ["#0e1519", "#0e1519"], coin: "cash", swatch: ["#1e2a30", "#2c5a78"]},
-  blueprint: {accent: "#ffd166", ring: "#ffffff", bars: ["#173f70", "#173f70"], coin: "coins", swatch: ["#1d4e89", "#ffffff"]},
+  blueprint: {accent: "#ffd166", ring: "#ffffff", bars: ["#173f70", "#173f70"], coin: "Lumens", swatch: ["#1d4e89", "#ffffff"]},
   xmas: {accent: "#d62839", ring: "#d62839", bars: ["#fffaf3", "#141b26"], coin: "candy canes", swatch: ["#f4f7fb", "#d62839"]},
   neon: {accent: "#ff3fb4", ring: "#ff3fb4", bars: ["#120b24", "#120b24"], coin: "credits", swatch: ["#120b24", "#ff3fb4"]}
 };

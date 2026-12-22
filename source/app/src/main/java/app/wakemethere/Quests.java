@@ -179,7 +179,7 @@ final class Quests {
         nm.createNotificationChannel(new NotificationChannel("quests", "Daily quests", 2 /* low importance: no sound */));
         Intent open = new Intent(c, MainActivity.class).setAction("quests").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         nm.notify("quests", 1, new Notification.Builder(c, "quests").setSmallIcon(R.drawable.ic_note).setContentTitle("New daily quests")
-                .setContentText("Accept them for coins today").setAutoCancel(true)
+                .setContentText("Accept them for Lumens today").setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(c, 11, open, PendingIntent.FLAG_IMMUTABLE)).build());
     }
 }

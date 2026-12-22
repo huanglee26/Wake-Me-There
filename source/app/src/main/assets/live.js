@@ -76,10 +76,10 @@ function lvAsk(from, iv) {
   var card = $("gpop"), box = $("gpopin");
   box.replaceChildren();
   box.append(el("h3", "", iv.kind === "trade" ? "A trade?" : iv.kind === "pvp" ? "A duel!" : "Fight together?"));
-  box.append(el("p", "", iv.kind === "trade" ? iv.name + " wants to trade items, gear or monster cards with you." : iv.kind === "pvp" ? iv.name + " challenges you to a duel" + (iv.bet ? ". Bet: " + iv.bet + " coins each, the winner takes them" : ", just for fun") + "."
+  box.append(el("p", "", iv.kind === "trade" ? iv.name + " wants to trade items, gear or monster cards with you." : iv.kind === "pvp" ? iv.name + " challenges you to a duel" + (iv.bet ? ". Bet: " + iv.bet + " Lumens each, the winner takes them" : ", just for fun") + "."
     : iv.name + " asks you to fight " + (iv.what || "a monster") + " together."));
   var go = btn(iv.kind === "trade" ? "Trade" : iv.kind === "pvp" ? "Accept the duel" : "Join", function () {
-    if (iv.bet && (G.st.coins || 0) < iv.bet) return toast("You need " + iv.bet + " coins for this bet");
+    if (iv.bet && (G.st.coins || 0) < iv.bet) return toast("You need " + iv.bet + " Lumens for this bet");
     card.hidden = true; lvJoin(from, iv);
   }, true); go.className = "gbig"; box.append(go);
   var no = btn("No thanks", function () { card.hidden = true; lvNet("delete", "invites/" + LV.me + "/" + from); }); no.className = "plain"; box.append(no);
@@ -275,7 +275,7 @@ function lvDraw() {
   if (!st) { // the lobby: who has joined
     fz.replaceChildren(); hz.replaceChildren(); pz.replaceChildren(); cz.replaceChildren();
     var lobby = (room && room.lobby) || {}, names = Object.keys(lobby).map(function (k) { return lobby[k].name; });
-    $("blog").textContent = room ? (room.kind === "pvp" ? "Duel" + (room.bet ? " for " + room.bet + " coins" : "") : "Fight " + (room.what || "together")) + " · " + names.join(", ") : "Joining…";
+    $("blog").textContent = room ? (room.kind === "pvp" ? "Duel" + (room.bet ? " for " + room.bet + " Lumens" : "") : "Fight " + (room.what || "together")) + " · " + names.join(", ") : "Joining…";
     var p = el("p", "", LV.host ? (names.length > 1 ? "Ready when you are." : "Waiting for friends to join…") : "Waiting for the host to start…");
     p.style.cssText = "grid-column:1/-1;text-align:center;margin:6px 0"; cz.append(p);
     if (LV.host) { var go = btn("Start", lvStart); go.className = "go"; if (names.length < 2) go.disabled = true; cz.append(go); }
@@ -399,10 +399,10 @@ function lvEndBox() {
   var won = room.kind === "pvp" ? st.over === LV.me : st.over === "win";
   var p = el("div", ""); p.style.cssText = "grid-column:1/-1;text-align:center";
   p.append(el("h3", "", won ? (room.kind === "pvp" ? "You win the duel!" : "Victory!") : (room.kind === "pvp" ? "You lost the duel" : "The party fell")));
-  if (room.kind === "pvp") p.append(el("p", "", (res.bet ? (won ? "+" : "−") + res.bet + " coins · " : "") + "Record: " + ((res.pvp || {}).w || 0) + " wins, " + ((res.pvp || {}).l || 0) + " losses"));
+  if (room.kind === "pvp") p.append(el("p", "", (res.bet ? (won ? "+" : "−") + res.bet + " Lumens · " : "") + "Record: " + ((res.pvp || {}).w || 0) + " wins, " + ((res.pvp || {}).l || 0) + " losses"));
   else if (won) {
     var d = Object.keys(res.drops || {}).map(function (k) { var it = gcat().shop[k]; return it ? it.name + (res.drops[k] > 1 ? " × " + res.drops[k] : "") : k; });
-    p.append(el("p", "", "+" + (res.coins || 0) + " coins · +" + (res.xp || 0) + " XP" + (res.levelUp ? " · LEVEL UP!" : "")));
+    p.append(el("p", "", "+" + (res.coins || 0) + " Lumens · +" + (res.xp || 0) + " XP" + (res.levelUp ? " · LEVEL UP!" : "")));
     if (d.length) p.append(el("p", "", "Found: " + d.join(", ")));
   }
   cz.append(p);
@@ -424,12 +424,12 @@ function lvFriendCard(f, o) {
   if (!f.adv.here && d != null && d <= LIVE_NEAR) {
     var bet = 0, seg = el("div", "seg");
     [0, 10, 25, 50, 100].forEach(function (n) {
-      var b = btn(n ? n + " coins" : "No bet", function () { bet = n; [].forEach.call(seg.children, function (x) { x.setAttribute("aria-pressed", x === b); }); });
+      var b = btn(n ? n + " Lumens" : "No bet", function () { bet = n; [].forEach.call(seg.children, function (x) { x.setAttribute("aria-pressed", x === b); }); });
       b.setAttribute("aria-pressed", n === 0); seg.append(b);
     });
     box.append(el("p", "sub", "A duel: your hero and pet against theirs. A bet only happens if they accept it too."), seg);
     var go = btn("Challenge to a duel", function () {
-      if (bet && (G.st.coins || 0) < bet) return toast("You need " + bet + " coins for that bet");
+      if (bet && (G.st.coins || 0) < bet) return toast("You need " + bet + " Lumens for that bet");
       card.hidden = true; lvInvite("pvp", [f], {what: "a duel", bet: bet});
     }, true); go.className = "gbig"; box.append(go);
     var tr = btn("Trade", function () { card.hidden = true; lvInvite("trade", [f], {what: "a trade"}); }); tr.className = "gbig"; box.append(tr);
@@ -494,7 +494,7 @@ function tradeText(o) {
   Object.keys(o.items || {}).forEach(function (id) { if (o.items[id] > 0 && shop[id]) out.push(shop[id].name + (o.items[id] > 1 ? " × " + o.items[id] : "")); });
   (o.gear || []).forEach(function (id) { if (shop[id]) out.push(shop[id].name); });
   Object.keys(o.cards || {}).forEach(function (k) { var p = k.split(":"); if (o.cards[k] > 0 && mons[p[0]]) out.push(monPrefix(+p[1], p[2] === "1") + mons[p[0]].name + " card" + (o.cards[k] > 1 ? " × " + o.cards[k] : "")); });
-  if (o.coins) out.push(o.coins + " coins");
+  if (o.coins) out.push(o.coins + " Lumens");
   return out.length ? out.join(", ") : "nothing";
 }
 /** The table: your offer, theirs, and Ready. */
@@ -507,8 +507,8 @@ function tradeDraw() {
   var you = el("div", "toffer"); you.append(el("b", "", "You give"), tradeList(TR.mine, true));
   var add = btn("+ Add something", tradePicker); add.className = "plain"; you.append(add);
   var coins = el("div", "tcoins");
-  coins.append(btn("−10", function () { tradeChange(function (m) { m.coins = Math.max(0, m.coins - 10); }); }), el("span", "", TR.mine.coins + " coins"),
-    btn("+10", function () { if (TR.mine.coins + 10 > (G.st.coins || 0)) return toast("You have " + (G.st.coins || 0) + " coins"); tradeChange(function (m) { m.coins += 10; }); }));
+  coins.append(btn("−10", function () { tradeChange(function (m) { m.coins = Math.max(0, m.coins - 10); }); }), el("span", "", TR.mine.coins + " Lumens"),
+    btn("+10", function () { if (TR.mine.coins + 10 > (G.st.coins || 0)) return toast("You have " + (G.st.coins || 0) + " Lumens"); tradeChange(function (m) { m.coins += 10; }); }));
   you.append(coins);
   var them = el("div", "toffer"); them.append(el("b", "", oname + " gives"), other ? tradeList(other, false) : el("p", "sub", "Waiting for " + oname + " to join…"));
   g.append(you, them);
@@ -528,7 +528,7 @@ function tradeList(o, mine) {
     var cv = shinyIt(monsterCanvas(p[0], +p[1]), p[2] === "1"); cv.style.cssText = "width:24px;height:24px;image-rendering:pixelated";
     row(cv, monPrefix(+p[1], p[2] === "1") + m.name + " card Lv " + ((o.lv || {})[k] || 1) + (o.cards[k] > 1 ? " × " + o.cards[k] : ""), mine && function () { tradeChange(function (mm) { mm.cards[k]--; if (mm.cards[k] <= 0) delete mm.cards[k]; }); });
   });
-  if (o.coins) row(ico("coin", 24), o.coins + " coins", null);
+  if (o.coins) row(ico("coin", 24), o.coins + " Lumens", null);
   if (!any) list.append(el("p", "sub", "Nothing yet"));
   return list;
 }

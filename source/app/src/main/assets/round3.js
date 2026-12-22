@@ -5,7 +5,7 @@ if (!ICO.horse) ICO.horse = [370, "#c08a4a"];
 // ---------- crafting: its own tab ----------
 function craftTab(b, st) {
   var rc = gcat().recipes || {}, items = st.hero.items || {}, shop = gcat().shop, mounts = st.hero.mounts || [];
-  b.append(el("p", "sub", "Turn materials from battles, chests and dungeons into items, new gear and mounts. You have " + st.coins + " coins."));
+  b.append(el("p", "sub", "Turn materials from battles, chests and dungeons into items, new gear and mounts. You have " + st.coins + " Lumens."));
   var groups = [["Items", function (r) { return r.makes.indexOf(":") < 0; }], ["Forge gear", function (r) { return r.makes.indexOf("forge:") === 0; }], ["Mounts", function (r) { return r.makes.indexOf("mount:") === 0; }]];
   groups.forEach(function (g) {
     b.append(el("h2", "", g[0]));
@@ -14,7 +14,7 @@ function craftTab(b, st) {
         var have = items[m] || 0, n = r.needs[m]; if (have < n) ok = false;
         return (shop[m] ? shop[m].name : m) + " " + Math.min(have, n) + "/" + n;
       });
-      if (r.coins) { parts.push(r.coins + " coins"); if (st.coins < r.coins) ok = false; }
+      if (r.coins) { parts.push(r.coins + " Lumens"); if (st.coins < r.coins) ok = false; }
       var mk = r.makes.indexOf("mount:") === 0 ? r.makes.slice(6) : null, owned = mk && mounts.indexOf(mk) >= 0;
       var icon = mk ? ico("horse", 28) || ico("star", 28) : r.makes.indexOf("forge:") === 0 ? ico(r.makes === "forge:weapon" ? "sword2" : "shield", 28) : gearIco(r.makes, itemIcon(r.makes), 28);
       var what = (r.n > 1 ? r.n + " × " : "") + r.name, info = (r.about || (mk && (gcat().mounts || {})[mk] ? gcat().mounts[mk].d : shop[r.makes] ? itemText(shop[r.makes]) : "")) + " · " + parts.join(", ");
@@ -52,7 +52,7 @@ partyTab = function (b, st) {
     var need = e === 0 ? [["m_dust", 2], ["m_crystal", 1]] : [["m_heart", 1], ["m_crystal", 2]], coins = e === 0 ? 200 : 500, ok = st.coins >= coins;
     var txt = need.map(function (n) { if ((items[n[0]] || 0) < n[1]) ok = false; return shop[n[0]].name + " " + Math.min(items[n[0]] || 0, n[1]) + "/" + n[1]; }).join(", ");
     var needLv = e === 0 ? 20 : 40, lvNow = pet.lv || 1; if (lvNow < needLv) ok = false;
-    card.append(el("small", "", "It becomes " + EVO_TAG[e + 1] + (m.name || pet.id) + ": 35% stronger and faster. Needs card level " + needLv + " (now " + lvNow + "), " + txt + ", " + coins + " coins."));
+    card.append(el("small", "", "It becomes " + EVO_TAG[e + 1] + (m.name || pet.id) + ": 35% stronger and faster. Needs card level " + needLv + " (now " + lvNow + "), " + txt + ", " + coins + " Lumens."));
     var go = btn("Evolve", function () { var r = gcall("evolvecard", {key: st.hero.pet}); if (!r.error) { toast((m.name || "Your pet") + " evolved!"); gameDraw(); } });
     go.className = "gbig"; go.disabled = !ok; card.append(go);
   }

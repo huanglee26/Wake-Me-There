@@ -25,7 +25,7 @@ function fxText(e) {
     case "drain": return "Absorbs " + p + " of damage dealt as HP";
     case "stat": return ((window.STAT_TAG || {})[e.s] || STAT_NAME[e.s] || e.s) + " +" + p;
     case "bp": return "Starts each battle with +" + e.v + " BP";
-    case "gold": return "Battle coins +" + p;
+    case "gold": return "Battle Lumens +" + p;
     case "xp": return "EXP +" + p;
     case "st": return "Inflicts " + ST_LABEL[e.s] + " on hit (" + p + ")";
     case "regen": return "Restores " + p + " HP each turn";
@@ -86,7 +86,7 @@ bagCard = function (x, eq) {
   var ref = P.ref || 0, rar = Math.min(5, it.rar || 0);
   if (ref < 10) {
     var cost = 40 * (ref + 1) * (rar + 1), ore = 1 + Math.floor(ref / 2), chance = Math.min(98, Math.round((Math.max(.15, .95 - ref * .08) + (G.st.hero.job === "smith" ? .2 : 0) + (G.st.stats.cls === "legendsmith" ? .1 : 0)) * 100));
-    var rb = btn("Refine to +" + (ref + 1) + " · " + cost + " coins, " + ore + " Iron Ore · " + chance + "%", function () {
+    var rb = btn("Refine to +" + (ref + 1) + " · " + cost + " Lumens, " + ore + " Iron Ore · " + chance + "%", function () {
       var r = gcall("refine", {id: x.id});
       if (r.error) return;
       toast(r.refined ? "Success! Now +" + r.level : "It did not take. Only the materials were lost");
@@ -101,9 +101,9 @@ bagCard = function (x, eq) {
   if (now) sec.insertBefore(el("p", "fxline", "Refined stats: " + now + (nxt ? ". Next level: " + nxt : "")), sec.lastChild);
   if (ref) inner.querySelector("h3").textContent = it.name + " +" + ref;
   if (!eq && it.rar < 6) {
-    var sc = btn("Scrap for Iron Ore and coins", function () {
+    var sc = btn("Scrap for Iron Ore and Lumens", function () {
       if (!sc.dataset.sure) { sc.dataset.sure = 1; sc.textContent = "Tap again to scrap it for good"; return; }
-      var r = gcall("scrap", {id: x.id}); if (!r.error) { toast("Scrapped: " + r.scrapped.ore + " Iron Ore, " + r.scrapped.coins + " coins"); box.remove(); gameDraw(); }
+      var r = gcall("scrap", {id: x.id}); if (!r.error) { toast("Scrapped: " + r.scrapped.ore + " Iron Ore, " + r.scrapped.coins + " Lumens"); box.remove(); gameDraw(); }
     }); sc.className = "plain"; sec.append(sc);
   }
   inner.insertBefore(sec, where);

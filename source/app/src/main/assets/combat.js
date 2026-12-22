@@ -315,7 +315,7 @@ function teachCard(who) {
   if (!list.length) inner.append(el("p", "", "You have not learned any skills from books yet. Shops that sell tomes have scrolls and manuals too."));
   list.forEach(function (b) {
     var fit = !b.x.cls || b.x.cls.indexOf(who.job) >= 0, have = known.indexOf(b.id) >= 0, price = Math.max(10, Math.round((b.book.price || 0) / 2));
-    var r = gearRow(skillIco ? skillIco(b.x) : "star", b.x.name, (fit ? "Full strength for a " : "60% for a ") + ((gcat().jobs[who.job] || {}).name || who.job) + " · " + price + " coins",
+    var r = gearRow(skillIco ? skillIco(b.x) : "star", b.x.name, (fit ? "Full strength for a " : "60% for a ") + ((gcat().jobs[who.job] || {}).name || who.job) + " · " + price + " Lumens",
       have ? "Known" : "Teach", function () {
         var res = gcall("teach", {skill: b.id, who: who.id});
         if (res && res.error) return toast(res.error);

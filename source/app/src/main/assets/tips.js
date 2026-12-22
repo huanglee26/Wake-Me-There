@@ -24,7 +24,7 @@ function skillLong(x) {
     if (x.kind === "magic" && x.type && EL_NAME[x.type.split(",")[0]]) lines.push("Strikes " + x.type.split(",").map(function (t) { return EL_NAME[t]; }).join(" and ") + " weaknesses.");
   } else if (x.kind === "heal") { lines.push("Restores HP to " + to + ": " + pct((x.pow || 1) * 2.2) + " MAG + 10."); lines.push("Boost (1 / 2 / 3 BP): " + boosted((x.pow || 1) * 2.2) + " MAG."); }
   else if (x.kind === "buff") { lines.push("Grants " + to + " " + (STAT_TAG[x.stat] || STAT_NAME[x.stat] || x.stat) + " +" + pct((x.pow || 1) - 1) + " for 3 turns."); lines.push("Boost (1 / 2 / 3 BP): lasts 4 / 5 / 6 turns."); }
-  else if (x.kind === "steal") lines.push("A light strike on " + to + " that steals coins.");
+  else if (x.kind === "steal") lines.push("A light strike on " + to + " that steals Lumens.");
   else if (x.kind === "revive") lines.push("Revives a fallen ally with partial HP.");
   else if (x.kind === "cure") lines.push("Dispels ailments from " + to + ".");
   else if (x.kind === "status") { lines.push("No damage. Targets " + to + "."); lines.push("Boost (1 / 2 / 3 BP): effect ×1.7 / ×2.4 / ×3.1."); }

@@ -167,7 +167,7 @@ function designShop() {
   list.forEach(function (d) {
     var cell = el("div", "dcell" + (d.id === cur ? " on" : "")), have = own.indexOf(d.id) >= 0;
     cell.append(tcgBack("i_seal", d.id), el("b", "", DESIGN_INFO[d.id] || d.id));
-    var act = btn(d.id === cur ? "Borne" : have ? "Bear" : d.price.toLocaleString() + " coins", function () {
+    var act = btn(d.id === cur ? "Borne" : have ? "Bear" : d.price.toLocaleString() + " Lumens", function () {
       var r = gcall("design", {id: d.id, buy: !have});
       if (r.error) return toast(r.error);
       gstate(); box.remove(); toast((have ? "Now bearing the " : "Gained the ") + (DESIGN_INFO[d.id] || d.id) + " sigil"); designShop();

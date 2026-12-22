@@ -1174,7 +1174,8 @@ final class Hero {
     static boolean ctLive(JSONObject h) { JSONObject cs = h.optJSONObject("cs2"); return cs != null && cs.optBoolean("live") && cs.optJSONObject("sum") != null; }
     static boolean ctSp(JSONObject h, String name) {
         if (!ctLive(h)) return false;
-        JSONArray sp = h.getJSONObject("cs2").getJSONObject("sum").optJSONArray("specials");
+        JSONObject cs = h.optJSONObject("cs2"), sum = cs == null ? null : cs.optJSONObject("sum"); // opt*: no checked JSONException on Android
+        JSONArray sp = sum == null ? null : sum.optJSONArray("specials");
         if (sp == null) return false;
         for (int i = 0; i < sp.length(); i++) { String q = sp.optString(i).replace('\u2019', '\''); if (q.equals(name) || q.endsWith(":" + name)) return true; }
         return false;

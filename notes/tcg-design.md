@@ -166,10 +166,20 @@ Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
   across the table; knocked-out monsters break into pixels like in RPG battles; Epic/Legendary cards keep their holo.
 - Playmats change the music (owner decided): each region playmat sets the duel track; with the player-music feature,
   the "card duel" slot can be set per playmat, otherwise a default per region.
-- Landscape (proposed): opponent's row on top, yours at the bottom, as in portrait; deck, Grave and relics in a column on
-  the left of each side; traps on the right of each side; the centre strip runs across the middle with the Field on the
-  left, d20 in the middle and End turn on the right; the hand fans in the bottom-right corner over the table and lifts on
-  tap. Monster cards get wider stat bars since there is more width.
+- MAIN VIEW: full-screen landscape, first-person feel, no table drawn (owner approved after mockups). Portrait stays as an
+  option in Settings.
+  - Three columns: left 62 px, centre flexible, right 62 px (scale with screen density). Side columns are fixed; the
+    centre shrinks or grows. Leave a clear gap so centre cards never slide under the side columns; long text ends in "...".
+  - Left column, opponent half (top): portrait and name; deck (cards-left count) and Grave (skull icon) side by side;
+    relic slots side by side. Your half (bottom): relic slots; Grave and deck side by side; Fate count.
+  - Right column, top: opponent's energy and hand size; their traps side by side as small face-down cards (lock icon).
+    Bottom: your traps side by side; End turn under your right thumb.
+  - Centre, top to bottom (depth by size: far = small, near = big): opponent bench (smallest), opponent's 3 monsters,
+    centre strip (Field, d20, KO count), your 3 monsters (bigger, full width), your bench, your hand.
+  - Hand: fanned like a poker hand in its own bottom row (cards tilt and dip toward the edges, overlap only each other,
+    never the board). Tap lifts and enlarges a card; drag up to play. More than 5 cards: the fan tightens, it does not widen.
+  - Tapping any card on the board zooms it to full size to read.
+  - Mockups were drawn in chat (Dec 2026); this text is the spec.
 
 ## AI opponents and progression (all approved by the owner, Dec 2026)
 - Roaming NPC duelists (decided): wander the map with a fixed, pre-made Quick deck each.

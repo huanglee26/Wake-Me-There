@@ -707,7 +707,7 @@ function bAct(targets) {
 }
 function itemsLeft() {
   var have = (G.st.hero.items || {}), out = [];
-  Object.keys(have).forEach(function (id) { var n = have[id] - (B.used[id] || 0), it = gcat().shop[id]; if (n > 0 && it && it.kind === "item" && !it.lure && !it.spirit && !it.seal) out.push([id, n]); });
+  Object.keys(have).forEach(function (id) { var n = have[id] - (B.used[id] || 0), it = gcat().shop[id]; if (n > 0 && it && it.kind === "item" && !it.lure && !it.spirit && !it.seal && !it.merchant) out.push([id, n]); /* v0.45: not the Main Class Change Scroll */ });
   return out;
 }
 function bSummon(uid) {

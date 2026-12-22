@@ -659,6 +659,8 @@ final class Hero {
                     JSONObject add = new JSONObject(CT_SKILLS).getJSONObject("skills"), skTo = c.getJSONObject("skills");
                     for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); skTo.put(k, add.get(k)); }
                 }
+                c.getJSONObject("shop").put("i_mscroll", new JSONObject().put("kind", "item").put("name", "Main Class Change Scroll").put("price", 10000).put("rar", 3).put("merchant", true)
+                        .put("d", "Changes your main class. Your level stays; the new class starts at Novice. Classes you have held before need no scroll.")); // v0.45
                 { // v0.45: the 570 hybrid skills (CatalogHy)
                     JSONObject add = new JSONObject(CatalogHy.json()).getJSONObject("skills"), skTo = c.getJSONObject("skills");
                     for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); skTo.put(k, add.get(k)); }
@@ -724,10 +726,47 @@ final class Hero {
     static synchronized JSONObject act(Context c, String action, JSONObject a) throws JSONException {
         JSONObject h = me(c);
         CTX = a == null ? null : a.optJSONObject("ctx"); // v0.45: real-life context the page sends with forging, refining, battles and sales
+        if (action.equals("mainclass")) { // v0.45: a new main class takes a Main Class Change Scroll; one you have held before is free
+            String job = a.optString("job");
+            if (!ctLive(h)) return err("Turn the class tree on first");
+            if (!catalog().getJSONObject("jobs").has(job)) return err("Pick a class");
+            if (job.equals(h.optString("job"))) return state(c);
+            JSONObject jobs = h.optJSONObject("jobs");
+            if (jobs == null) h.put("jobs", jobs = new JSONObject());
+            boolean known = jobs.has(job);
+            JSONObject items = h.getJSONObject("items");
+            if (!known) { if (items.optInt("i_mscroll") <= 0) return err("A new main class needs a Main Class Change Scroll"); items.put("i_mscroll", items.optInt("i_mscroll") - 1); }
+            JSONObject keep = new JSONObject();
+            for (String k : JOB_OWN) if (h.has(k) && !k.equals("xp")) keep.put(k, h.get(k)); // one hero level for every class
+            jobs.put(h.getString("job"), keep);
+            JSONObject back = jobs.optJSONObject(job);
+            for (String k : JOB_OWN) if (!k.equals("xp")) h.remove(k);
+            if (back != null) for (String k : JOB_OWN) if (back.has(k) && !k.equals("xp")) h.put(k, back.get(k));
+            if (back == null) h.put("rank", 0); // the new class starts at Novice and clears its own trials
+            JSONObject cs = h.getJSONObject("cs2"), subOf = cs.optJSONObject("subOf");
+            if (subOf == null) cs.put("subOf", subOf = new JSONObject());
+            String oldMain = cs.optString("main", ""), newMain = CT_JOB_KEY.optString(job, "");
+            if (!oldMain.isEmpty()) { if (cs.has("sub")) subOf.put(oldMain, cs.getString("sub")); else subOf.remove(oldMain); }
+            cs.put("main", newMain); cs.remove("sub"); if (subOf.has(newMain)) cs.put("sub", subOf.getString(newMain));
+            cs.put("stale", true); // the page works the tree summary out again for the new main
+            h.put("job", job).put("weapon", starter(job));
+            if (!has(h.getJSONArray("owned"), starter(job))) h.getJSONArray("owned").put(starter(job));
+            JSONObject ns = null; try { ns = stats(h); } catch (JSONException e) {}
+            if (ns != null) h.put("cur", new JSONObject().put("hp", ns.getInt("hp")).put("sp", ns.getInt("sp")).put("at", System.currentTimeMillis()));
+            save(c, h);
+            return state(c).put("changed", known ? "switched" : "scroll");
+        }
+        if (action.equals("ctreset")) { // v0.45: resetting the tree is free in the first week; after that it costs 500 Lumens
+            JSONObject cs = h.optJSONObject("cs2");
+            long conv = cs == null ? 0 : cs.optLong("convAt", 0);
+            if (cs != null && cs.optBoolean("live") && conv > 0 && System.currentTimeMillis() - conv > 7 * 864e5 && !Wallet.spend(c, 500, "Class tree reset")) return err("A reset costs 500 Lumens");
+            return state(c);
+        }
         if (action.equals("create")) {
             String job = a.optString("job");
             if (!catalog().getJSONObject("jobs").has(job)) return err("Pick a job");
             boolean fresh = !h.has("job");
+            if (!fresh && ctLive(h) && !job.equals(h.optString("job"))) return err("Change your main class in the Class tree"); // v0.45
             if (!fresh) h.put("oldJob", h.getString("job"));
             if (!fresh && !job.equals(h.optString("job")) && !Wallet.spend(c, 100, "Job change")) return err("A new job costs 100 Lumens");
             if (!fresh && !job.equals(h.optString("job"))) { // each hero class has its own level: put this one's away, take out the new one's
@@ -980,7 +1019,20 @@ final class Hero {
                     if (x != null && x.optString("k").matches("[a-zA-Z]{2,16}") && x.optString("w", "").matches("[a-z0-9]{0,12}"))
                         h2ok.put(new JSONObject().put("k", x.optString("k")).put("v", Math.max(0, Math.min(1, x.optDouble("v", 0)))).put("w", x.optString("w", ""))); }
                 sum.put("hyx2", h2ok);
+                String tl = sum.optString("title", ""); if (!tl.matches("[A-Za-z '\u2019-]{0,32}")) sum.remove("title");
             }
+            JSONObject old2 = h.optJSONObject("cs2"); // v0.45: what only the server moves stays as it was
+            if (old2 != null) { for (String k : new String[]{"subOf", "convAt", "subDay"}) { if (old2.has(k)) s2.put(k, old2.get(k)); else s2.remove(k); } }
+            else s2.remove("subDay");
+            if (!s2.has("convAt") && s2.has("v2")) s2.put("convAt", System.currentTimeMillis());
+            if (s2.optBoolean("live")) {
+                String mk = CT_JOB_KEY.optString(h.optString("job"), ""); if (!mk.isEmpty()) s2.put("main", mk); // the main class follows your job; a scroll changes it
+                String was = old2 == null ? "" : old2.optString("sub", ""), now = s2.optString("sub", "");
+                String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+                if (!was.equals(now) && !was.isEmpty() && old2 != null && today.equals(old2.optString("subDay")) && old2.optBoolean("live")) return err("A subclass can be bound once a day");
+                if (!was.equals(now)) s2.put("subDay", today);
+            }
+            s2.remove("stale");
             h.put("cs2", s2); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
         else if (action.equals("dungeon")) return dungeon(c, h, a);
@@ -1192,6 +1244,9 @@ final class Hero {
     /** v0.45: the page's real-life context for this request (new place, saved place, hours still, terrain, a recent trip); null when none. */
     static JSONObject CTX;
     /** v0.45: the hybrid's real-life passives that act outside battle (sum.hyx2: [{k, v, w}]); w is checked here (night, streak, moon) or from CTX. */
+    /** v0.45: each job's main class in the class tree. */
+    static final JSONObject CT_JOB_KEY;
+    static { JSONObject o = new JSONObject(); try { o = new JSONObject("{\"warrior\":\"W\",\"mage\":\"M\",\"thief\":\"T\",\"cleric\":\"C\",\"archer\":\"AR\",\"vampire\":\"VA\",\"tamer\":\"TA\",\"merchant\":\"ME\",\"business\":\"ME\",\"apothecary\":\"AP\",\"gunner\":\"GU\",\"smith\":\"BS\"}"); } catch (JSONException e) {} CT_JOB_KEY = o; }
     static double ctHy2(JSONObject h, String k) {
         if (!ctLive(h)) return 0;
         JSONObject cs = h.optJSONObject("cs2"), sum = cs == null ? null : cs.optJSONObject("sum");
@@ -1239,7 +1294,7 @@ final class Hero {
         JSONObject shop = catalog().getJSONObject("shop");
         java.util.Map<String, java.util.List<String>> byKind = new java.util.TreeMap<String, java.util.List<String>>();
         for (Iterator<String> it = shop.keys(); it.hasNext(); ) { String id = it.next(); JSONObject x = shop.getJSONObject(id); String k = x.getString("kind");
-            if (x.getInt("price") > 0 && sells(sells, k)) { if (!byKind.containsKey(k)) byKind.put(k, new java.util.ArrayList<String>()); byKind.get(k).add(id); } }
+            if (x.getInt("price") > 0 && sells(sells, k) && !x.optBoolean("merchant")) { if (!byKind.containsKey(k)) byKind.put(k, new java.util.ArrayList<String>()); byKind.get(k).add(id); } }
         Random r = new Random(("stock:" + week() + ":" + sells + ":" + Math.round(lat * 2000) + ":" + Math.round(lon * 2000)).hashCode());
         java.util.List<String> out = new java.util.ArrayList<String>();
         for (java.util.Map.Entry<String, java.util.List<String>> e : byKind.entrySet()) {
@@ -1248,6 +1303,7 @@ final class Hero {
             if (e.getKey().equals("item")) for (String st : STAPLES) if (ids.remove(st)) out.add(st);
             for (int i = 0; i < n && !ids.isEmpty(); i++) out.add(ids.remove(r.nextInt(ids.size())));
         }
+        if (sells.equals("all")) out.add("i_mscroll"); // v0.45: only Traveling Merchants carry the Main Class Change Scroll
         return out;
     }
 
@@ -1255,6 +1311,7 @@ final class Hero {
     static JSONObject deals(String sells, double lat, double lon) throws JSONException {
         JSONObject out = new JSONObject();
         java.util.List<String> ids = new java.util.ArrayList<String>(stock(sells, lat, lon));
+        ids.remove("i_mscroll"); // never on sale
         java.util.Collections.sort(ids);
         if (ids.isEmpty()) return out;
         Random r = new Random((week() + ":" + sells + ":" + Math.round(lat * 2000) + ":" + Math.round(lon * 2000)).hashCode());
@@ -2255,7 +2312,8 @@ final class Hero {
         s.put("pots", pa);
         { int rk = h.optInt("rank", h.optBoolean("god") ? 4 : h.optBoolean("legend") ? 3 : cl != null ? 2 : lv >= BASE_LEVEL ? 1 : 0); double rm = rk == 0 ? -.1 : rk == 3 ? .15 : rk >= 4 ? .3 : 0;
           if (rm != 0) for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef"}) plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + rm);
-          s.put("rank", rk).put("rankName", rankName(h, rk, cl)); }
+          s.put("rank", rk).put("rankName", rankName(h, rk, cl));
+          if (tsum != null && rk >= 2 && rk < 4 && !tsum.optString("title").isEmpty()) s.put("rankName", tsum.optString("title")); } // v0.45: the open hybrid's name is your title from the Master rank
         for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"}) if (plus.containsKey(q)) s.put(q, (int) Math.round(s.getInt(q) * (1 + plus.get(q))));
         // accessories: flat bonuses after everything else
         for (String slot : new String[]{"acc", "acc2"}) {

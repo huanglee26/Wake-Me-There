@@ -15,28 +15,40 @@ function b45() {
   var box = $("foes"), heroes = $("heroes"); if (!box) return;
   // weaknesses past the first few take turns in the same row (no "+N", no second line)
   wkCycle(false);
-  // foes never stand on each other: spread them apart, and shrink them a little only when the row is too narrow
-  b45Spread(box);
-  // a big foe's labels slide up over its own sprite rather than onto the party
-  var tops = heroes ? [].map.call(heroes.querySelectorAll(".hs canvas, .hs img"), function (c) { var q = c.getBoundingClientRect(); return q.height ? q.top : Infinity; }) : [];
-  var limit = tops.length ? Math.min.apply(null, tops) - 6 : Infinity;
-  [].forEach.call(box.querySelectorAll(":scope > .foe"), function (d) {
-    var parts = [].slice.call(d.querySelectorAll(":scope > .nm, :scope > .hpbar, :scope > .sh, :scope > .wk, :scope > .intent, :scope > .sts"));
-    parts.forEach(function (p) { p.style.translate = ""; });
-    if (limit === Infinity) return;
-    var bottom = 0; parts.forEach(function (p) { var q = p.getBoundingClientRect(); if (q.height) bottom = Math.max(bottom, q.bottom); });
-    var over = bottom - limit; if (over <= 0) return;
-    var em = d.querySelector(":scope > .em"), eh = em ? em.getBoundingClientRect().height : 0;
-    var up = Math.min(over, Math.max(0, eh * .6));
-    if (up > 0) parts.forEach(function (p) { p.style.translate = "0 " + (-Math.round(up)) + "px"; });
-  });
-  // party cards: one height for all, so their tops line up
-  if (heroes) {
+  // foes never stand on each other: spread them apart, and shrink them a little only when the row is too narrow.
+  // Measured only when the field changes (a foe falls, the screen turns); otherwise the same places are put back.
+  var sig = innerWidth + "x" + innerHeight + ":" + B.foes.map(function (f) { return f.id + (f.hp > 0 ? "" : "x"); }).join(",");
+  if (box.dataset.b45 !== sig) { b45Spread(box); box.dataset.b45 = sig; b45Keep(box, true); } else b45Keep(box, false);
+  // party cards: one height for all, so their tops line up (measured when the party changes)
+  var psig = B.party.map(function (u) { return u.name; }).join(",");
+  if (heroes && heroes.dataset.b45 !== psig) {
+    heroes.dataset.b45 = psig;
     var minis = [].slice.call(heroes.querySelectorAll(".hs .mini"));
     minis.forEach(function (m) { m.style.minHeight = ""; });
     var hmax = 0; minis.forEach(function (m) { hmax = Math.max(hmax, m.offsetHeight); });
     if (hmax) minis.forEach(function (m) { m.style.minHeight = Math.round(hmax) + "px"; });
   }
+  // the command panel: one frame for every menu
+  b45Cmds();
+  // a big foe's labels slide up over its own sprite rather than onto the party
+  var PARTS = ":scope > .nm, :scope > .hpbar, :scope > .sh, :scope > .wk, :scope > .intent, :scope > .sts";
+  if (box.dataset.b45lab === sig) { // same field: put the same lift back on (status tags can be new)
+    [].forEach.call(box.querySelectorAll(":scope > .foe"), function (d) { var up = d.dataset.up || ""; [].forEach.call(d.querySelectorAll(PARTS), function (p) { if (p.style.translate !== up) p.style.translate = up; }); });
+    return;
+  }
+  box.dataset.b45lab = sig;
+  var tops = heroes ? [].map.call(heroes.querySelectorAll(".hs canvas, .hs img"), function (c) { var q = c.getBoundingClientRect(); return q.height ? q.top : Infinity; }) : [];
+  var limit = tops.length ? Math.min.apply(null, tops) - 6 : Infinity;
+  [].forEach.call(box.querySelectorAll(":scope > .foe"), function (d) {
+    var parts = [].slice.call(d.querySelectorAll(PARTS));
+    parts.forEach(function (p) { p.style.translate = ""; }); d.dataset.up = "";
+    if (limit === Infinity) return;
+    var bottom = 0; parts.forEach(function (p) { var q = p.getBoundingClientRect(); if (q.height) bottom = Math.max(bottom, q.bottom); });
+    var over = bottom - limit; if (over <= 0) return;
+    var em = d.querySelector(":scope > .em"), eh = em ? em.getBoundingClientRect().height : 0;
+    var up = Math.min(over, Math.max(0, eh * .6));
+    if (up > 0) { d.dataset.up = "0 " + (-Math.round(up)) + "px"; parts.forEach(function (p) { p.style.translate = d.dataset.up; }); }
+  });
 }
 
 // one clock for every foe, so a redraw never restarts the turn
@@ -99,4 +111,44 @@ function b45Lay(box, fs) {
   x[n - 1] = Math.min(x[n - 1], W - 2 - rows[n - 1].w);
   for (var i2 = n - 2; i2 >= 0; i2--) x[i2] = Math.min(x[i2], x[i2 + 1] - rows[i2].w - GAP);
   rows.forEach(function (r, i) { var dx = Math.round(x[i] - r.l); if (dx) r.d.style.left = "calc(" + r.d.dataset.l0 + " + " + dx + "px)"; });
+}
+
+// keep the places b45Spread chose: the formation code resets them on every redraw
+function b45Keep(box, save) {
+  [].forEach.call(box.querySelectorAll(":scope > .foe"), function (d) {
+    if (save) { d.dataset.kl = d.style.left; d.dataset.ks = d.style.scale; return; }
+    if (d.dataset.kl && d.style.left !== d.dataset.kl) d.style.left = d.dataset.kl;
+    if (d.dataset.ks && d.style.scale !== d.dataset.ks) d.style.scale = d.dataset.ks;
+  });
+}
+
+// ---------- the command panel: a header row, a body and a footer, the same size in every menu ----------
+var B45_TITLE = {items: "Items", seal: "Seals", swap: "Swap", summon: "Summon", target: "Choose a target", ally: "Choose an ally", limit: "Limit"};
+var _cmds45 = cmds;
+cmds = function () { var r = _cmds45.apply(this, arguments); try { b45Cmds(); } catch (e) { console.error("b45Cmds", e); } return r; };
+function b45Cmds() {
+  var c = $("cmds"); if (!c || !B) return;
+  if (!c.children.length || c.querySelector(":scope > .b45body")) return;
+  var menu = c.getAttribute("data-menu") || "main", kids = [].slice.call(c.children);
+  var head = kids.filter(function (k) { return k.matches(".boost"); })[0];
+  var hints = kids.filter(function (k) { return k.matches("p.hint, p"); });
+  var pager = kids.filter(function (k) { return k.matches(".skpager"); })[0];
+  var back = kids.filter(function (k) { return k.tagName === "BUTTON" && /^\s*Back\b/i.test(k.textContent); })[0];
+  if (!head) { head = el("div", "b45head", hints.length ? hints[0].textContent : B45_TITLE[menu] || ""); hints = hints.slice(1); }
+  var body = el("div", "b45body " + (menu === "main" ? "main fill" : menu === "skills" ? "skills fill" : "list"));
+  hints.forEach(function (h) { h.classList.add("b45note"); body.append(h); });
+  kids.forEach(function (k) { if (k !== head && k !== pager && k !== back && hints.indexOf(k) < 0 && !k.matches("p.hint") ) body.append(k); });
+  kids.forEach(function (k) { if (k.matches("p") && k !== head && hints.indexOf(k) < 0) k.remove(); });
+  var slots = [].filter.call(body.children, function (x) { return !x.classList.contains("b45note"); }).length;
+  var want = menu === "main" ? 8 : menu === "skills" ? 4 : slots + (slots % 2);
+  for (var i = slots; i < want; i++) body.append(el("span", "b45gap"));
+  c.replaceChildren(head, body);
+  if (pager || back) { var foot = el("div", "b45foot"); if (pager) foot.append(pager); if (back) foot.append(back); c.append(foot); }
+  // the gold cursor: the first button you can use
+  var bs = [].slice.call(body.querySelectorAll(":scope > button"));
+  if (bs.length && !body.querySelector(":scope > button.sel")) {
+    var mark = function (b) { bs.forEach(function (x) { x.classList.toggle("sel", x === b); }); };
+    bs.forEach(function (b) { b.addEventListener("pointerenter", function () { mark(b); }); });
+    mark(bs.filter(function (b) { return !b.disabled; })[0] || bs[0]);
+  }
 }

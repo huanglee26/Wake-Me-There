@@ -202,13 +202,13 @@ cmds = function () {
     if (B.planning) { u.cmd = cmd; B.menu = null; blog(u.name + " readies " + cmd.name); bdraw(); return setTimeout(planNext, 250); }
     B.menu = null; cmd.fn(); bdraw(); setTimeout(nextTurn, 900);
   };
-  if (B.menu === "skills" && r.sp && !c.querySelector(".recsp")) {
+  if (c.getAttribute("data-menu") === "main" && r.sp && !c.querySelector(".recsp")) { // v0.45: on the main menu, after Swap
     var cd = u.cd || 0, b = btn("", function () {
       if (cd > 0) return toast("Ready in " + cd + " turn" + (cd > 1 ? "s" : ""));
       ready({name: r.sp.name, prio: isSupport(r.sp) ? 15 : 0, fn: function () { u.cd = 3; runEffect(u, r.sp); }});
     });
     var lab = icoText("star", r.sp.name); lab.append(el("small", "spc", cd > 0 ? "in " + cd : "Special")); b.append(lab);
-    b.className = "recsp" + (cd > 0 ? " nosp" : ""); var first = c.querySelector(":scope > button"); if (first) first.before(b); else c.append(b);
+    b.className = "recsp" + (cd > 0 ? " nosp" : ""); c.append(b);
     if (typeof holdTip === "function") holdTip(b, function () { return Object.assign({sp: 0}, r.sp); });
   }
   if (B.menu === "limit" && r.ult && !c.querySelector(".recult")) {

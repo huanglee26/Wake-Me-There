@@ -1,10 +1,6 @@
 /* v0.45: battle layout fixes */
 /* the prompt over the command panel ("Choose an ally", "Which seal shall you cast?") was dark ink on navy */
 html body #battle #cmds p.hint{color:#f2e6c8!important;opacity:1!important;font-size:15px!important;font-weight:700!important;line-height:1.3}
-/* the Special: its own full-width row, name and tag on one line, so a page reads Special, then 2 × 2 skills */
-html body #battle #cmds>button.recsp{grid-column:1/-1!important;min-height:0!important;height:40px!important}
-html body #battle #cmds>button.recsp .icot{display:flex!important;align-items:center;gap:8px;width:100%;white-space:nowrap;overflow:hidden}
-html body #battle #cmds>button.recsp .icot small{margin-left:auto!important;flex:none}
 /* every weakness of the foe in focus: wrap onto a second line, centred under its bar */
 /* weaknesses take turns in one row: page dots after them, a soft fade as each set comes in */
 html body #battle #foes .foe .wk{flex-wrap:nowrap!important;align-items:center}
@@ -21,3 +17,48 @@ html body .skilltip>div{overflow-wrap:anywhere}
 /* a sprite wider than its slot stands centred on it (it used to hang off to the right) */
 html body #battle #foes .foe>.em{display:flex!important;justify-content:center!important}
 html body #battle #foes .foe>.em>canvas,html body #battle #foes .foe>.em>img{flex:none}
+
+/* ===== v0.45 command panel: one frame for every menu =====
+   header row (BP bar, or the menu's title / prompt) · body · footer (page switcher, Back).
+   The panel never changes size, so switching menus only repaints the panel itself (no flash). */
+html body #battle #cmds#cmds{box-sizing:border-box!important;contain:layout paint!important;transform:translateZ(0)}
+@media (orientation:portrait){
+  html body #battle #cmds#cmds,html body.dqb #battle #cmds#cmds{height:238px!important;min-height:238px!important;max-height:238px!important;padding:8px 10px!important}
+}
+html body #battle #cmds#cmds:not(:empty){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:34px minmax(0,1fr) auto!important;grid-auto-rows:auto!important;gap:6px!important;align-content:stretch!important;overflow:hidden!important}
+html body #battle #heroes,html body #battle #blog{transform:translateZ(0)}
+/* header */
+html body #battle #cmds#cmds>.boost,html body #battle #cmds#cmds>.b45head{grid-row:1!important;grid-column:1/-1!important;height:34px!important;min-height:0!important;margin:0!important;box-sizing:border-box}
+html body #battle #cmds#cmds>.b45head{display:flex;align-items:center;justify-content:center;padding:0 10px;font:700 14px/1.2 var(--ui-small);color:#f2e6c8;letter-spacing:.04em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* body: a 2-column grid. Main menu 4 rows, skills 2 rows (they fill the space); other menus are lists that scroll */
+html body #battle #cmds#cmds>.b45body{grid-row:2;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-content:start;grid-auto-rows:40px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+html body #battle #cmds#cmds>.b45body.fill{grid-auto-rows:minmax(0,1fr);align-content:stretch;overflow:hidden}
+html body #battle #cmds#cmds>.b45body.main{grid-template-rows:repeat(4,minmax(0,1fr))}
+html body #battle #cmds#cmds>.b45body.skills{grid-template-rows:repeat(2,minmax(0,1fr))}
+html body #battle #cmds#cmds>.b45body>.b45note{grid-column:1/-1;margin:0!important;align-self:center;font:600 12px/1.3 var(--ui-small)!important;color:#c9d6ee!important;text-align:center}
+html body #battle #cmds#cmds>.b45body>.b45gap{visibility:hidden}
+/* every button in the body: one size, one line, name left and cost right (main menu centred) */
+html body #battle #cmds#cmds>.b45body>button{grid-column:auto!important;box-sizing:border-box!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0 10px!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.15!important;font-size:12px!important}
+html body #battle #cmds#cmds>.b45body.main>button{justify-content:center!important}
+html body #battle #cmds#cmds>.b45body>button>.icot,html body #battle #cmds#cmds>.b45body>button>span:first-child{display:flex!important;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #battle #cmds#cmds>.b45body>button small{flex:none;margin:0!important;white-space:nowrap}
+html body #battle #cmds#cmds>.b45body>button.tgbtn,html body #battle #cmds#cmds>.b45body>button.limopt{flex-direction:column!important;justify-content:center!important;gap:1px!important;line-height:1.1!important}
+html body #battle #cmds#cmds>.b45body>button.tgbtn *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* the recruit's Special on the main menu: gold-edged, name and "Special" / "in 2" */
+html body #battle #cmds#cmds>.b45body>button.recsp{justify-content:space-between!important;box-shadow:inset 0 0 0 1px #e0a93a!important}
+html body #battle #cmds#cmds>.b45body>button.recsp .icot{display:flex!important;align-items:center;gap:6px;width:100%;min-width:0}
+html body #battle #cmds#cmds>.b45body>button.recsp .icot small{margin-left:auto!important;color:#e0a93a;font-size:10px}
+html body #battle #cmds#cmds>.b45body>button.recsp.nosp{opacity:.55}
+/* footer: page switcher and Back, 36px each */
+html body #battle #cmds#cmds>.b45foot{grid-row:3;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+html body #battle #cmds#cmds>.b45foot>.skpager{height:36px!important;min-height:0!important;margin:0!important;display:flex!important;align-items:stretch!important;gap:6px}
+html body #battle #cmds#cmds>.b45foot>.skpager button{height:36px!important;min-height:0!important;margin:0!important}
+html body #battle #cmds#cmds>.b45foot>button{height:36px!important;min-height:0!important;margin:0!important;width:100%!important;grid-column:1/-1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the boost label shows only while you drag (a plain tap left an empty red bar) */
+html body #battle #cmds button>i.bstag:empty{display:none!important}
+html body #battle #cmds#cmds>.b45body>*{min-height:0!important;box-sizing:border-box}
+/* skills: the cost sits at the right edge of the button (it lives inside the name's span) */
+html body #battle #cmds#cmds>.b45body>button>.icot{width:100%}
+html body #battle #cmds#cmds>.b45body>button>.icot>small{margin-left:auto!important;padding-left:6px;opacity:.85}
+html body #battle #cmds#cmds>.b45body.main>button>.icot{width:auto}

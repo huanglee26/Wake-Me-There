@@ -274,15 +274,40 @@ html body #game.m3.m3 #gbody button.m3art.pick{background:#2f2218!important;box-
 html body #game.m3.m3 #gbody button.m3art.pick b,html body #game.m3.m3 #gbody button.m3art.pick small{color:#fff7e6!important}
 html body #game.m3.m3 #gbody button.m3art.drop{box-shadow:inset 0 0 0 1.5px #e0a93a!important}
 html body #game.m3.m3 #gbody button.m3artreset{display:block;margin:12px auto 0!important;width:auto!important;padding:0 18px!important;min-height:38px!important}
-/* Summon: the binder as a grid */
-html body .dexcard.m3sheet .m3summon .m3sumlab{margin:10px 0 6px!important;font:800 12px Nunito,sans-serif!important;color:#8a6a3a!important;text-transform:uppercase;letter-spacing:.06em}
-html body .dexcard.m3sheet .m3summon .m3sumgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard button.m3sumcard{display:flex!important;flex-direction:column;align-items:center;gap:2px;margin:0!important;min-height:0!important;padding:8px 2px 6px!important;border-radius:14px!important;background:#f4ecdc!important;box-shadow:inset 0 0 0 1px #e2d3b5!important;color:#2f2218!important}
-html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard button.m3sumcard.v1{box-shadow:inset 0 0 0 2px #4f8fd6!important}
-html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard button.m3sumcard.v2{box-shadow:inset 0 0 0 2px #b36ad9!important}
-html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard button.m3sumcard.shiny{background:linear-gradient(160deg,#fff4c9,#f4ecdc)!important}
-html body .dexcard.m3sheet .m3sumcard canvas{width:48px!important;height:48px!important;image-rendering:pixelated;float:none!important;margin:0!important;padding:0!important;background:none!important}
-html body .dexcard.m3sheet .m3sumcard b{display:block;max-width:100%;font:800 11px/1.2 Nunito,sans-serif!important;color:#2f2218!important;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html body .dexcard.m3sheet .m3sumcard small{font:700 10.5px Nunito,sans-serif!important;color:#6f5a44!important}
-html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard button.m3sumfriend{background:#2f2218!important;color:#fff7e6!important;box-shadow:none!important;margin:4px 0 0!important}
-html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard button.m3sumcard.isout{opacity:.45}
+/* Summon: your binder in a tall sheet */
+html body .dexcard.m3sheet.m3sumbox>.gcard{max-height:92vh}
+html body .dexcard.m3sheet .m3summon .m3sumlab{margin:8px 0 6px!important;font:800 12px Nunito,sans-serif!important;color:#8a6a3a!important;text-transform:uppercase;letter-spacing:.06em}
+html body .dexcard.m3sheet .m3sumfriends{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard button.m3sumfriend{background:#2f2218!important;color:#fff7e6!important;box-shadow:none!important;margin:0!important;min-height:40px!important}
+html body .dexcard.m3sheet .m3sumhost{margin-top:6px}
+html body .dexcard.m3sheet .m3sumhost p.hint{margin:0 0 8px!important;font-size:13px!important;color:#4a3a2a!important}
+html body .dexcard.m3sheet .m3sumhost .pocket{cursor:pointer}
+html body .dexcard.m3sheet .m3sumhost .pocket.isout{opacity:.5}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard .m3sumhost .bnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard .m3sumhost .bnav button{width:72px!important;min-height:40px!important;margin:0!important;flex:none}
+html body .dexcard.m3sheet .m3sumhost .bnav span{font:700 14px Nunito,sans-serif!important;color:#4a3a2a!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard .m3sumhost .bnav button{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}
+
+/* yes/no window */
+html body .dexcard.m3sheet.m3ask>.gcard p{font-size:14px!important;margin:6px 0 4px!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet.m3ask>.gcard .m3askrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet.m3ask>.gcard .m3askrow button{margin:0!important}
+/* Travel in the light sheet: vehicles in a row of tiles, towns as rows */
+html body .dexcard.m3sheet>.gcard.warp{max-height:88vh}
+html body .dexcard.m3sheet .gcard.warp .vehrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:6px 0 4px}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard.warp .vehrow button.vehbtn{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:auto!important;min-height:76px!important;margin:0!important;padding:6px 2px!important;border-radius:14px!important;background:#f4ecdc!important;box-shadow:inset 0 0 0 1px #e2d3b5!important;color:#2f2218!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard.warp .vehrow button.vehbtn.on{background:#2f2218!important;color:#fff7e6!important;box-shadow:none!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard.warp .vehrow button.vehbtn.locked{opacity:.5}
+html body .dexcard.m3sheet .gcard.warp .vehbtn canvas,html body .dexcard.m3sheet .gcard.warp .vehbtn .ico{width:30px!important;height:30px!important;float:none!important;margin:0!important;padding:0!important;background:none!important;image-rendering:pixelated}
+html body .dexcard.m3sheet .gcard.warp .vehbtn b{font:800 12px Nunito,sans-serif!important;color:inherit!important}
+html body .dexcard.m3sheet .gcard.warp .vehbtn small{font:700 10.5px Nunito,sans-serif!important;color:inherit!important;opacity:.75;text-align:center!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard.warp .vehrow button.vehbtn.buy small{color:#8a5a00!important;opacity:1}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard.warp button.gbig{background:#2f2218!important;color:#fff7e6!important;display:flex!important;align-items:center;justify-content:center;gap:8px;margin:6px 0 8px!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard.warp button.warprow{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:center;gap:1px;min-height:52px!important;margin:0 0 6px!important;padding:6px 14px!important;text-align:left!important;border-radius:14px!important;background:#fffdf7!important}
+html body .dexcard.m3sheet .gcard.warp .warprow b{font:800 15px Nunito,sans-serif!important;color:#2f2218!important}
+html body .dexcard.m3sheet .gcard.warp .warprow small{font:600 12.5px Nunito,sans-serif!important;color:#5f4b37!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard.warp button.warprow.bytrain{box-shadow:inset 0 0 0 1px #8fb4e0!important}
+html body .dexcard.m3sheet .gcard.warp button.gbig .icot{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}
+/* header bars: HP, SP and XP on one line */
+html body #game.m3.m3 .m3head .m3bars{display:flex!important;align-items:center!important;gap:5px}
+html body #game.m3.m3 .m3head .m3bars>.m3bar{flex:1 1 0!important;height:4px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;align-self:center!important;position:static!important;top:auto!important;transform:none!important;vertical-align:middle}

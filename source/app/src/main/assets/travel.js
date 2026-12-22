@@ -206,9 +206,10 @@ warpMenu = function () {
       if (!own) {
         if (lv < v.lv) return toast("Reach level " + v.lv + " first");
         if (coins < v.price) return toast("You need " + v.price + " Lumens");
+        var buy = function () { if (gcall("vehicle", {id: id, op: "buy"}).error) return; toast("You got the " + v.name + "!"); box.remove(); warpMenu(); };
+        if (typeof m3Ask === "function") return m3Ask("Buy the " + v.name + "?", v.d, "Buy · " + v.price + " Lumens", buy); // v0.45: an in-game window, not the phone's
         if (!confirm("Buy the " + v.name + " for " + v.price + " Lumens?\n\n" + v.d)) return;
-        if (gcall("vehicle", {id: id, op: "buy"}).error) return;
-        toast("You got the " + v.name + "!"); box.remove(); warpMenu(); return;
+        buy(); return;
       }
       if (id === "train") return toast("Pick a town below to take the train there");
       if (gcall("vehicle", {id: id}).error) return; box.remove(); toast("You ride the " + v.name); warpMenu();

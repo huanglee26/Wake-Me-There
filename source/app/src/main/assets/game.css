@@ -2555,3 +2555,8 @@ html body #battle #torder[hidden]{display:none!important}
   html body.dqb #battle #cmds{top:104px!important}
   html body #battle #cmds{margin-top:0}
 }
+
+/* v0.43: during other turns the command frame stays, with whose turn it is */
+html body.dqb #battle #cmds:empty[data-wait],html body #battle #cmds:empty[data-wait]{visibility:visible!important;display:grid!important;place-items:center}
+html body #battle #cmds:empty[data-wait]::after{content:attr(data-wait);position:absolute;inset:0;display:grid;place-items:center;padding:0 16px;font:600 13px/1.3 var(--ui-small);color:#c9d6ee;letter-spacing:.04em;text-align:center;opacity:.85}
+html body #battle.turbo #cmds:empty[data-wait]::after{color:#ffd76a}

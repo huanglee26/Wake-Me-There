@@ -526,12 +526,12 @@ function nextTurn() {
       if (u.broken === 0) { u.sh = u.msh; blog(u.name + " recovers from the break"); } else blog(u.name + " is broken and cannot move!");
       bdraw(); return setTimeout(nextTurn, 800);
     }
-    bdraw(); return setTimeout(function () { foeAct(u); }, 600);
+    bdraw(); return setTimeout(function () { foeAct(u); }, 600 * (window.PACE || 1));
   }
   if (!u.boosted) u.bp = Math.min(6, u.bp + 1);
   u.boosted = false; u.guard = false;
   B.boost = 0;
-  if (u.ai) { bdraw(); return setTimeout(function () { allyAct(u); }, 700); }
+  if (u.ai) { bdraw(); return setTimeout(function () { allyAct(u); }, 700 * (window.PACE || 1)); }
   B.menu = "main"; bdraw();
 }
 // ----- what an action does -----

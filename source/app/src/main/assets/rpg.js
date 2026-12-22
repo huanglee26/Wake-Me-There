@@ -850,7 +850,9 @@ try { FF = +localStorage.getItem("rpgSpeed") || 1; } catch (e) {}
 (function () {
   var st0 = window.setTimeout.bind(window);
   window.setTimeout = function (f, ms) {
-    var k = window.B && !B.over && FF > 1 && !$("battle").hidden ? FF : 1;
+    var on = window.B && !B.over && !$("battle").hidden, k = on && FF > 1 ? FF : 1;
+    // v0.43: shorter pauses between turns (PACE), and a tap on the field speeds up everyone else's turns (BTURBO)
+    if (on) { if (f === window.nextTurn || f === window.planNext) ms = (ms || 0) * (window.PACE || 1); k *= window.BTURBO || 1; }
     var rest = [].slice.call(arguments, 2);
     return st0.apply(null, [f, (ms || 0) / k].concat(rest));
   };
@@ -858,7 +860,7 @@ try { FF = +localStorage.getItem("rpgSpeed") || 1; } catch (e) {}
 var _fxPlay14 = fxPlay;
 fxPlay = function (host, name, o) {
   o = Object.assign({}, o || {});
-  if (window.B && FF > 1) o.ms = (o.ms || 55) / FF;
+  if (window.B && (FF > 1 || (window.BTURBO || 1) > 1)) o.ms = (o.ms || 55) / (FF * (window.BTURBO || 1));
   return _fxPlay14(host, name, o);
 };
 function ffButton() {

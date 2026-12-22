@@ -53,9 +53,12 @@ bStat = function (u, k) {
 };
 
 // ---------- the command phase ----------
+// v0.43: live turns are the default. Each unit acts when its turn comes up in the turn order panel; the old
+// order phase (everyone's orders first, then the round plays out) stays behind the hidden "wmt.plan" switch.
+function planMode() { try { return localStorage.getItem("wmt.plan") === "1"; } catch (e) { return false; } }
 var _nextRoundT = nextRound;
 nextRound = function () {
-  if (!B || B.over) return _nextRoundT.apply(this, arguments);
+  if (!B || B.over || !planMode()) return _nextRoundT.apply(this, arguments);
   B.party.forEach(function (u) { u.cmd = null; u.early = false; u.prio = 0; });
   var who = B.party.filter(function (u) {
     var st = stOf(u);
@@ -220,8 +223,8 @@ nextRound = function () { if (B && !B.planning) B.party.forEach(function (u) { i
 var _skillLongT = skillLong;
 skillLong = function (x) {
   var d = _skillLongT.apply(this, arguments);
-  if (isSupport(x)) d.lines.push("Priority: Support. SPD +15 this round (+50 at 3 BP).");
-  else if (isQuick(x)) d.lines.push("Priority: Quick. SPD +25 this round.");
+  if (planMode() && isSupport(x)) d.lines.push("Priority: Support. SPD +15 this round (+50 at 3 BP).");
+  else if (planMode() && isQuick(x)) d.lines.push("Priority: Quick. SPD +25 this round.");
   if (canOver(x)) d.lines.push("Overcharge: at 6 BP, drag past 3 BP for a massive blow (Shreds +2 shields).");
   return d;
 };

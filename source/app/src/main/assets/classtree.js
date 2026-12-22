@@ -3,7 +3,7 @@
  *  Lines: main node (white), Misc (teal), Main skills (yellow), Subclass-related (red) with the Spirit Anchor,
  *  the bound subclass's kit (violet) and the hybrid line (blue). Waystones are straight roads between two lines.
  *  Buy any node connected to one you own, in any direction. Opened from the Skills tab. */
-var CT = {open: false, sel: null, guide: false, test: false};
+var CT = {open: false, sel: null, guide: false, test: false, zoom: 1};
 var CT_KEYS = ["W", "M", "T", "C"], CT_JOB = {warrior: "W", mage: "M", thief: "T", cleric: "C"};
 var CT_COL = {w: ["Main node", "#8a7a68", "#ffffff"], t: ["Misc", "#2f8f86", "#d4efea"], y: ["Main skills", "#c9962c", "#f8ebc6"],
   r: ["Subclass-related", "#c25b4a", "#f6dcd3"], v: ["Subclass tree", "#8a5bb0", "#ece2f4"], g: ["2nd subclass (later)", "#a39a8e", "#e9e2d6"], b: ["Hybrid line", "#3f6fb8", "#dfe8f6"], x: ["Waystone", "#b8781f", "#fbe7c2"]};
@@ -75,7 +75,7 @@ function ctOpen() { CT.open = true; CT.sel = null; ctDraw(); }
 function ctClose() { CT.open = false; var o = $("ctree"); if (o) o.remove(); }
 
 function ctDraw() {
-  var old = $("ctree"); var sc = old && old.querySelector(".ctscroll") ? old.querySelector(".ctscroll").scrollTop : 0;
+  var old = $("ctree"), os = old && old.querySelector(".ctscroll"), sc = os ? [os.scrollTop, os.scrollLeft] : null;
   if (old) old.remove();
   if (!CT.open) return;
   var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main && CT_DATA.classes[s.sub] ? s.sub : null;
@@ -161,6 +161,7 @@ function ctDraw() {
   labs.forEach(function (l) { var s0 = el("span", "ctlab", l[0]); s0.style.cssText = "left:" + l[1] + "px;top:6px;color:" + l[2] + ";transform:translateX(-50%)"; area.append(s0); });
   if (sub) { var sl = el("span", "ctlab", CT_DATA.hybrids[ctPair(main, sub)].name); sl.style.cssText = "left:222px;transform:translateX(-50%);top:" + (top + 16 * rowH + 26) + "px;color:#3f6fb8"; area.append(sl); }
   // nodes
+  var dots = {};
   nodes.forEach(function (n) {
     var c = CT_COL[n.line], o2 = own(n.id), w = why(n), open = !o2 && !w, b = el("button", "ctnode"), big = /main|sub|hy|anchor/.test(n.kind), way = n.kind === "way";
     var sz = big ? 30 : way ? 18 : 22;
@@ -169,26 +170,54 @@ function ctDraw() {
     d.style.cssText = "width:" + sz + "px;height:" + sz + "px;border-radius:" + (way ? "4px" : n.kind === "anchor" ? "8px" : "50%") + ";transform:" + (way ? "rotate(45deg)" : "none") +
       ";border:3px solid " + c[1] + ";background:" + (o2 ? (n.line === "w" ? "#fff" : c[1]) : open ? "#fffdf7" : "#f1e7d4") + ";color:" + (o2 ? (n.line === "w" ? "#3b2a1c" : "#fff") : c[1]) +
       ";opacity:" + (o2 || open ? 1 : .45) + ";box-shadow:" + (CT.sel === n.id ? "0 0 0 4px #f5d08a" : "none");
+    dots[n.id] = d;
     b.append(d); b.setAttribute("aria-label", n.name + (o2 ? ", owned" : open ? ", open" : ", locked"));
-    b.onclick = function () { CT.sel = n.id; ctDraw(); };
+    b.onclick = function () {
+      if (dots[CT.sel]) dots[CT.sel].style.boxShadow = "none";
+      CT.sel = n.id; d.style.boxShadow = "0 0 0 4px #f5d08a";
+      var nc = mkCard(); o.querySelector(".ctcard").replaceWith(nc);
+    };
     area.append(b);
   });
-  scr.append(area); o.append(scr);
+  // zoom: pinch, or the - and + buttons; the point under your fingers stays put
+  area.style.zoom = CT.zoom;
+  var wrap = el("div", "ctwrap"), zb = el("div", "ctzoom");
+  var setZoom = function (z, mx, my) {
+    z = Math.max(0.4, Math.min(1.5, z)); var z0 = CT.zoom; if (Math.abs(z - z0) < 0.001) return;
+    if (mx == null) { mx = scr.clientWidth / 2; my = scr.clientHeight / 2; }
+    var px = (scr.scrollLeft + mx) / z0, py = (scr.scrollTop + my) / z0;
+    CT.zoom = z; area.style.zoom = z;
+    scr.scrollLeft = px * z - mx; scr.scrollTop = py * z - my;
+  };
+  zb.append(btn("\u2212", function () { setZoom(CT.zoom / 1.25); }), btn("+", function () { setZoom(CT.zoom * 1.25); }));
+  var pinch = null, gap = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+  scr.addEventListener("touchstart", function (e) { if (e.touches.length === 2) pinch = {d: gap(e.touches), z: CT.zoom}; }, {passive: true});
+  scr.addEventListener("touchmove", function (e) {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    var r = scr.getBoundingClientRect(), t = e.touches;
+    setZoom(pinch.z * gap(t) / pinch.d, (t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top);
+  }, {passive: false});
+  scr.addEventListener("touchend", function (e) { if (e.touches.length < 2) pinch = null; });
+  scr.append(area); wrap.append(scr, zb); o.append(wrap);
   // the selected node
-  var cur = at[CT.sel] || at.r3, card = el("div", "ctcard"), o3 = own(cur.id), w3 = why(cur);
-  var r1 = el("div", "ctrow"); r1.append(el("b", "", cur.name), el("span", "ctchip " + (o3 ? "own" : w3 ? "lock" : "open"), o3 ? "Owned" : w3 ? "Locked" : "Open")); card.append(r1);
-  card.append(el("small", "", CT_COL[cur.line][0] + (cur.cost ? " · " + cur.cost + (cur.cost > 1 ? " points" : " point") : " · free")), el("p", "", cur.fx));
-  var act = btn(o3 ? "Owned" : w3 || "Buy (" + cur.cost + ")", function () {
-    if (o3 || w3) return;
-    var n = Object.assign({}, s), ow = Object.assign({}, n.own || {}); ow[main] = owned.concat([cur.id]); n.own = ow; if (!n.main) n.main = main; ctStore(n);
-  });
-  if (o3 || w3) act.className = "off";
-  var rs = btn("Reset tree", function () { var n = Object.assign({}, s), ow = Object.assign({}, n.own || {}); ow[main] = []; n.own = ow; delete n.sub; CT.sel = null; ctStore(n); });
-  rs.className = "ctghost";
-  var r2 = el("div", "ctrow"); r2.append(act, rs); card.append(r2);
-  o.append(card);
+  var mkCard = function () {
+    var cur = at[CT.sel] || at.r3, card = el("div", "ctcard"), o3 = own(cur.id), w3 = why(cur);
+    var r1 = el("div", "ctrow"); r1.append(el("b", "", cur.name), el("span", "ctchip " + (o3 ? "own" : w3 ? "lock" : "open"), o3 ? "Owned" : w3 ? "Locked" : "Open")); card.append(r1);
+    card.append(el("small", "", CT_COL[cur.line][0] + (cur.cost ? " · " + cur.cost + (cur.cost > 1 ? " points" : " point") : " · free")), el("p", "", cur.fx));
+    var act = btn(o3 ? "Owned" : w3 || "Buy (" + cur.cost + ")", function () {
+      if (o3 || w3) return;
+      var n = Object.assign({}, s), ow = Object.assign({}, n.own || {}); ow[main] = owned.concat([cur.id]); n.own = ow; if (!n.main) n.main = main; ctStore(n);
+    });
+    if (o3 || w3) act.className = "off";
+    var rs = btn("Reset tree", function () { var n = Object.assign({}, s), ow = Object.assign({}, n.own || {}); ow[main] = []; n.own = ow; delete n.sub; CT.sel = null; ctStore(n); });
+    rs.className = "ctghost";
+    var r2 = el("div", "ctrow"); r2.append(act, rs); card.append(r2);
+      return card;
+  };
+  o.append(mkCard());
   document.body.append(o);
-  var ns = o.querySelector(".ctscroll"); if (ns) ns.scrollTop = sc;
+  if (sc) { scr.scrollTop = sc[0]; scr.scrollLeft = sc[1]; }
 }
 
 // the way in: a card at the top of the Skills tab
@@ -217,7 +246,7 @@ ui2Skills = function (b, st) {
     "#ctree .ctdot.w{border-color:#8a7a68;background:#fff}#ctree .ctdot.r{border-color:#c25b4a;background:#c25b4a;border-radius:4px}#ctree .ctdot.x{border-color:#b8781f;background:#fbe7c2;border-radius:2px;transform:rotate(45deg);width:11px;height:11px}" +
     "#ctree .ctdot.v{border-color:#8a5bb0;background:#8a5bb0}#ctree .ctdot.y{border-color:#c9962c;background:#c9962c}" +
     "#ctree .ctnote{font-size:12px;color:#6e5640;margin:0}" +
-    "#ctree .ctscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#ctree .ctarea{position:relative;width:390px;margin:0 auto}" +
+    "#ctree .ctwrap{flex:1;position:relative;min-height:0;display:flex}#ctree .ctscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#ctree .ctzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#ctree .ctzoom button{width:40px;height:40px;padding:0;border-radius:50%;background:#6b4528;color:#fff3dc;border:2px solid #d99a3a;font-size:22px;font-weight:800;line-height:1;text-align:center;box-shadow:0 2px 0 #4e311c}#ctree .ctarea{position:relative;width:390px;margin:0 auto}" +
     "#ctree .ctband{position:absolute;width:38px;border-radius:18px}#ctree .ctseg{position:absolute;height:5px;border-radius:3px;transform-origin:0 50%}" +
     "#ctree .ctlab{position:absolute;font-size:11px;font-weight:800;background:#f3e6cc;padding:0 5px;border-radius:99px;white-space:nowrap}" +
     "#ctree .ctnode{position:absolute;width:36px;height:36px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}" +

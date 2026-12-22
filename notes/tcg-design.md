@@ -264,8 +264,8 @@ Tiers: Basic, Uncommon, Rare, Epic, Legendary. Chance for the first passive, by 
 - Approved: hidden ("???") until it first triggers, the card reaches Lv 10, or a Seer's Lens / Appraisal Scroll is used;
   cards owned before the update roll theirs once.
 - Rune of Change (owner decided): rerolls a card's passives (may land lower). At most 3 uses per card (show "Runes used 1/3").
-  Dropped only by Mimics; higher-tier Mimics drop it more often. Suggested rates: tier 1 Mimic 1%, tier 2 2%, tier 3 4%,
-  tier 4 8%, tier 5 15%; Gilded Mimic +10% on top. Not sold in shops.
+  Dropped only by Mimics; higher-tier Mimics drop it more often. Rates (owner set): Gilded Mimic 100% (guaranteed), tier 5 50%,
+  tier 4 25%, tier 3 12%, tier 2 6%, tier 1 3%. Not sold in shops.
 
 ## Rewards back into the RPG
 Duel wins give coins, seal cards and duel-only card backs; duels give card XP to the same card levels; a Card Master side path could unlock a hidden trinket or title.

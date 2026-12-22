@@ -269,6 +269,11 @@ Tiers: Basic, Uncommon, Rare, Epic, Legendary. Chance for the first passive, by 
   (owner decided). Suggested: a travelling merchant who shows up in a town about once every 2 weeks, stays a day, and
   offers Runes of Change at a high price (about 5,000 coins) in limited stock (owner decided): 1 per visit usually,
   sometimes 2, rarely 3, shown as "2 left"; once sold out they are gone until the next visit.
+  Stock is per player. Runes cannot be traded (owner decided).
+- Special rune (owner decided): each Rune of Change that drops has a 1 in 1,000 chance to be a special one (suggested
+  name: Rune of Destiny). Its reroll guarantees at least 3 passives, or at least 1 Legendary passive.
+  Suggested: the merchant never sells it; it also cannot be traded; it can be used even on a card that has used all
+  3 normal runes, and it does not count toward that limit.
 
 ## Rewards back into the RPG
 Duel wins give coins, seal cards and duel-only card backs; duels give card XP to the same card levels; a Card Master side path could unlock a hidden trinket or title.

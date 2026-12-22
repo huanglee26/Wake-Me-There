@@ -89,8 +89,14 @@
 - Balance: caught cards fight at most 5 levels above the hero; much stronger monsters are harder to seal; foes flee at 5%,
   stopped by Enrage, Taunt or a Taunt Bell. Enemy moves fit their kind, plus 1 or 2 random ones.
 - Books (tomes, scrolls, martial manuals) teach skills at full strength to their own classes and weaker to others.
-- Battles: the player can control recruits; turn order by speed, support skills move first (+15 to +50 by BP); some skills
-  overcharge with 6 BP; XP is shared with recruits and cards. Basic attacks depend on the weapon.
+- Battles: the player can control recruits; turn order by speed, and each fighter acts when its turn comes (live turns, from
+  v0.43; the old order phase is gone). Some skills overcharge with 6 BP; XP is shared with recruits and cards. Basic attacks
+  depend on the weapon.
+- Extra turns (owner's decision, 22 Dec 2026, replaces "support skills move first, +15 to +50 by BP"): some support skills and
+  some items say "Grants an extra turn." in their description. No tag or label: the description says it. Using one does not end
+  the turn; the user acts once more. Limits: once per turn (the second action cannot grant another), only support skills and
+  items grant it (never damage skills), it costs about 1 BP or more SP, it cannot be overcharged. Some elite foes may have it
+  too (shown in their intent). The Double Turn class passive and bosses acting twice are separate and stay as they are.
 - Art: the owner makes monster art with Gemini (pixel sprite plus HD painting). Workflow: Claude gives a list of monsters,
   the owner generates them. Shiny variants are recolours. Never copy the Dragon Quest slime design.
 - Gemini patches the owner sends are ideas only: take the useful parts, never paste them whole.

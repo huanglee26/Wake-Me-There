@@ -4,7 +4,8 @@
 var STAT_NAME = {hp: "HP", sp: "SP", atk: "attack", mag: "magic", def: "defense", mdef: "magic defense", spd: "speed"};
 var RAR_CLS = ["r0", "r1", "r2", "r3", "r4", "r5"];
 function rarName(r) { return (gcat().rarity || [])[r || 0] || "Normal"; }
-function bonusText(b) { return Object.keys(b || {}).map(function (k) { return "+" + Math.round(b[k] * 100) + "% " + STAT_NAME[k]; }).join(", "); }
+var STAT_TAG = {hp: "HP", sp: "SP", atk: "ATK", mag: "MAG", def: "DEF", mdef: "MDEF", spd: "SPD", dex: "DEX", bp: "BP"};
+function bonusText(b) { return Object.keys(b || {}).map(function (k) { return (STAT_TAG[k] || k.toUpperCase()) + " +" + Math.round(b[k] * 100) + "%"; }).join(", "); }
 
 // ---------- the Skills screen ----------
 function skillsTab(b, st) {
@@ -61,7 +62,7 @@ function skillsTab(b, st) {
     var row = gearRow(skillIco(x), x.name + (done ? " (evolved)" : ""), done ? "Evolved: greater power and effect" : "Mastery " + Math.min(n, 20) + " / 20" + (ready ? " · ready to evolve into " + (EVO_NAME[id] || x.name + " II") : ""),
       done ? "" : "Evolve", function () { var r = gcall("evolve", {skill: id}); if (!r.error) { toast(x.name + " evolved into " + (EVO_NAME[id] || x.name + " II") + "!"); gameDraw(); } },
       !ready || !items.m_dust || !items.m_crystal);
-    row.append(bBar("xpbar", Math.min(n, 20), 20));
+    row.classList.add("mastrow"); row.append(bBar("xpbar", Math.min(n, 20), 20));
     if (typeof holdTip === "function") holdTip(row, function () { return x; });
     b.append(row);
   });

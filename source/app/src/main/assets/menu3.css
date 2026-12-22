@@ -250,3 +250,11 @@ html body .dexcard.m3sheet .gcard .grow>span b{display:block;color:#2f2218!impor
 html body .dexcard.m3sheet .gcard .grow>span small{display:block;color:#5f4b37!important;font-size:12px!important;white-space:normal!important}
 html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard .grow>button{flex:none!important;width:auto!important;min-height:36px!important;padding:0 16px!important;margin:0!important}
 html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard .grow>button:not(:disabled):not(.off){background:#2f2218!important;color:#fff7e6!important;box-shadow:none!important}
+
+/* toggles: words in the middle of the pill */
+html body #game.m3.m3 #gbody .u2toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:36px!important;min-height:0!important;padding:0 14px!important;line-height:1!important;margin:0!important}
+/* the rank strip: each rank's name centred in its box */
+html body #game.m3.m3 #gbody .ladder .ranks{display:flex;gap:4px}
+html body #game.m3.m3 #gbody .ladder .ranks i{display:flex!important;align-items:center;justify-content:center;text-align:center!important;min-height:30px;padding:4px 2px!important;box-sizing:border-box;overflow:hidden;white-space:nowrap}
+/* row icons on a dark tile (like the portrait in the header), so white skill and weapon icons show on the light cards */
+html body #game.m3.m3 #gbody .grow .gi{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#3a2c20!important}

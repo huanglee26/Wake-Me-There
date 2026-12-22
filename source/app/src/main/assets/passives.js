@@ -36,7 +36,7 @@ skillsTab = function (b, st) {
   _skillsTabP(b, st);
   (gcat().classes[st.hero.job] || []).forEach(function (c) {
     [].forEach.call(b.querySelectorAll(".classpick"), function (x) {
-      if (x.querySelector("b") && x.querySelector("b").textContent === c.name && c.passive && !x.dataset.gift) { x.dataset.gift = 1; x.querySelector("small").textContent += " · " + passiveName(c.passive); }
+      if (x.querySelector("b") && x.querySelector("b").textContent === c.name && c.passive && !x.dataset.gift) { x.dataset.gift = 1; x.querySelector("small").textContent += " · Trait: " + passiveName(c.passive); }
     });
   });
   var ps = (st.stats && st.stats.passives) || [];

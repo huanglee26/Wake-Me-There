@@ -27,7 +27,7 @@ skillsTab = function (b, st) {
     // the class picks and the ascended card name the whole kit
     [].forEach.call(b.querySelectorAll(".classpick"), function (x, i) {
       var c = (cat.classes[h.job] || [])[i]; if (!c) return;
-      var sm = x.querySelector("small"); if (sm) sm.textContent += " · Passive: " + (c.passive || "—") + " · " + kitText(c.id);
+      var sm = x.querySelector("small"); if (sm) sm.textContent += " · " + kitText(c.id); // the Trait is named by passives.js
     });
     var ascSm = b.querySelector(".gcard.asc small");
     if (s.cls && ascSm) ascSm.textContent = "Your class has evolved: a stat boost, 3 more skill points, a class skill, a passive and a class art. " + kitText(s.cls) + ".";

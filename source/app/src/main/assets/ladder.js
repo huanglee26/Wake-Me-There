@@ -128,7 +128,7 @@ function ladderCard(b, st) {
   var card = el("div", "gcard ladder");
   card.append(el("b", "", s.rankName || job.name), el("small", "rankline", "Rank: " + RANK_LABEL[Math.min(4, rk)]));
   var lad = el("div", "ranks");
-  RANK_LABEL.forEach(function (n, i) { lad.append(el("i", i < rk ? "done" : i === rk ? "now" : "", i === 4 && rk < 4 ? "?" : n)); });
+  RANK_LABEL.forEach(function (n, i) { if (i === 4 && rk < 4) return; lad.append(el("i", i < rk ? "done" : i === rk ? "now" : "", n)); }); // the fifth rank shows only once reached
   card.append(lad);
   var lim = limitOf(h.job);
   card.append(el("p", "limline", rk === 0 ? "Your Limit awakens when you become a full " + job.name + "." : "Limit: " + (lim ? lim.name : "")));

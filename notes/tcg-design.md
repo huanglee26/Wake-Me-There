@@ -147,6 +147,25 @@ These match the effect names in the card data (pierce, brk, drain, multi, charge
 Roles always on (guardian covers neighbours, healer heals at end of turn, hunter targets the weakest, and so on).
 Up to 2 passives chosen in preparation. Card layout: moves in the middle, role and passive icons at the bottom.
 
+## Tabletop (owner approved Dec 2026)
+Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
+- Each side: 3 active monsters (middle rows, large: HP, shield pips, charge dots, Ailment and mark tags, small gear icon)
+  and 3 bench slots behind them (max 6 monsters on the table; more stay in hand or deck until a slot frees up).
+- Trap slots: 3 per side, face-down (the opponent sees that traps are set, not which).
+- Relic slots (trinket cards, always on): 1 per player in Quick, 2 in Full. A new relic can replace an old one.
+- Deck: your bottom-right (opponent top-left), card back with a cards-left counter, red under 5. Empty deck loses.
+- Grave: your bottom-left (opponent top-right), top card face up, tap to browse; revive cards pull from it.
+- Centre strip: the one shared Field slot, the d20 tray, the End turn button.
+- Hand: fanned at the bottom. Tap to play, hold to read, drag gear onto a monster.
+- Where support cards go: one-use (spells, items, summons, combos) play in the centre, then go to the Grave; gear tucks
+  under its monster and goes to the Grave when it falls; traps sit in trap slots until triggered; Field in the centre slot;
+  trinkets in relic slots.
+- Swapping active and bench costs 1 energy unless a card makes it free.
+- Look: wooden table and cloth playmat in the card-front gold and parchment style; each Duelist Leader has a playmat
+  themed on their region (the 10 lore regions), unlocked as a cosmetic by beating them. Reactions and Breaks flash
+  across the table; knocked-out monsters break into pixels like in RPG battles; Epic/Legendary cards keep their holo.
+- Still open: landscape support; whether each playmat changes the music (after the music feature exists).
+
 ## AI opponents and progression (all approved by the owner, Dec 2026)
 - Roaming NPC duelists (decided): wander the map with a fixed, pre-made Quick deck each.
   decks themed by area (coast = water, mountains = earth, cities = mixed), deck strength near the player's

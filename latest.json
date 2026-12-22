@@ -1,7 +1,7 @@
 {
-  "version": "0.42",
-  "code": 48,
-  "apk": "builds/WakeMeThere-v0.42.apk",
-  "sha256": "93b71252b765d7db373f646d0e463bb64c18615535116b26d2b34b13b8635e6c",
-  "notes": "Step counting fix"
+  "version": "0.43",
+  "code": 49,
+  "apk": "builds/WakeMeThere-v0.43.apk",
+  "sha256": "ab331d6ac88d099eafc129e4e44c6a9333d81ac0263793795bbbaeb7c08e3646",
+  "notes": "Live turn battles: tap a foe to attack, faster pace, new turn order"
 }

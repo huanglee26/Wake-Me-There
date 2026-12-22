@@ -189,6 +189,18 @@ Small, separate from the class overhaul (touches only overworld.js, map-sharp.mj
 - Tested in the harness (s74, s86: no page errors); the harness has no real map, so check on a phone.
 - To ship: merge into main after the overhaul, bump the version, release.
 
+## Branch v0.44-cards (Dec 2026, by the TCG-planning chat; not merged)
+- support-data.js: the 100 support cards (from tcg-design.md) with id, name, origin, region, type, rarity, text, cost.
+- support.js: supportFront / supportCard draw a support card on the same gold template as monster cards (art window =
+  the owner's painting, top slot = card type, gem = rarity colour with a type icon, LV tag = deck cost, parchment = effect
+  text, pill = origin). Frame tint by rarity: bronze, silver, gold, violet, animated rainbow for Legendary (holo on Epic+).
+  A "Support card set (100)" button under the binder opens a gallery; tap a card to see it large.
+- c2fit: shrinks a text box until it fits (re-measures after fonts load, uses !important to beat the Cinzel/Rajdhani
+  rules). Applied to monster card names, move names, the stat line and the Weak pill, so long names no longer get cut.
+- Art: assets/art/support/<id>.webp, 432x576 (3.2 MB total); full-size originals in tcg/art/support/.
+- Harness: s121 (cards) and s122 (gallery) clean. s112 shows an old error that is also on main (test out of date).
+- Merge after the class overhaul; it touches only support*.js, index.html (2 script tags after card2.js), game.css (end).
+
 ## Play Protect warning when installing (owner asked to note it, Dec 2026) [NOT STARTED]
 Phones warn when installing the APK. To do, in this order:
 1. Raise targetSdk from 34 to 36 in source/app/build.gradle (Play Protect warns when the target is more than 2 versions

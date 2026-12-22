@@ -2560,3 +2560,27 @@ html body #battle #torder[hidden]{display:none!important}
 html body.dqb #battle #cmds:empty[data-wait],html body #battle #cmds:empty[data-wait]{visibility:visible!important;display:grid!important;place-items:center}
 html body #battle #cmds:empty[data-wait]::after{content:attr(data-wait);position:absolute;inset:0;display:grid;place-items:center;padding:0 16px;font:600 13px/1.3 var(--ui-small);color:#c9d6ee;letter-spacing:.04em;text-align:center;opacity:.85}
 html body #battle.turbo #cmds:empty[data-wait]::after{color:#ffd76a}
+/* v0.43: every menu fits the command panel as it is: no scrolling, nothing cut off.
+   The BP row is a thin strip; the buttons share the rest of the height in equal rows, whatever the menu holds. */
+html body #battle #cmds:not(:empty){display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(28px,1fr)!important;
+  align-content:stretch!important;gap:6px!important;overflow:hidden!important;padding:8px 10px!important}
+html body #battle #cmds:not(:empty):has(> .boost){grid-template-rows:34px!important}
+html body #battle #cmds > button,html body #battle #cmds > .skpager,html body #battle #cmds > .skgap{min-height:0!important;height:auto!important;max-height:none!important;margin:0!important}
+html body #battle #cmds > button{padding-top:0!important;padding-bottom:0!important;display:flex!important;align-items:center;justify-content:center}
+html body #battle #cmds > .skpager{display:flex!important;align-items:stretch;gap:6px}
+html body #battle #cmds > .skpager button{min-height:0!important;height:auto!important}
+html body #battle #cmds > .boost{min-height:0!important;height:34px!important;margin:0!important;padding:0 6px 0 10px!important;box-sizing:border-box}
+html body #battle #cmds > .boost button{min-height:0!important;height:26px!important;padding:0 10px!important;margin:0 0 0 auto!important;font-size:12px!important}
+html body #battle #cmds > .boost button + button{margin-left:6px!important}
+/* the Auto switch for recruits sits in the BP strip instead of taking a row */
+html body #battle #cmds > .boost .ctlbtn{flex:0 0 auto;font:700 10px/1 var(--ui-small)!important;letter-spacing:.06em;border-radius:13px!important;background:#16243d!important;border:1px solid #4a6a9a!important;color:#cfe0ff!important}
+html body #battle #cmds > .boost .ctlbtn.on{background:#3a2c0c!important;border-color:#ffd76a!important;color:#ffe9a6!important}
+/* weather: a single line under the turn order in portrait, so the two never overlap */
+@media(max-aspect-ratio:1/1){html body.dqb #battle #dqenv{top:108px!important;right:10px!important;flex-direction:row!important;gap:8px!important;font-size:10px!important;
+  background:#0b1428aa;padding:3px 8px;border-radius:10px}}
+html body.dqb #battle #cmds > .boost > button.limbtn,html body #battle #cmds > .boost > button.limbtn{height:26px!important;min-height:0!important;max-height:26px!important;padding:0 10px!important;font-size:12px!important}
+html body #battle #cmds > .boost > button.ctlbtn{white-space:nowrap!important;width:auto!important;min-width:0!important;padding:0 10px!important}
+/* Limit and other two-part buttons: the name on one line, its cost under it, never a word broken in half */
+html body #battle #cmds > button{word-break:normal!important;overflow-wrap:normal!important;hyphens:none}
+html body #battle #cmds > button.limopt{flex-direction:column!important;gap:2px;line-height:1.1}
+html body #battle #cmds > button.limopt small{font-size:10px!important;opacity:.85;margin:0!important}

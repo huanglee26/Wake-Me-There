@@ -63,6 +63,6 @@ bdraw = function () {
   }
 };
 var _battleEnd43 = battleEnd;
-battleEnd = function () { setTurbo(false); return _battleEnd43.apply(this, arguments); };
+battleEnd = function () { setTurbo(false); var c = $("cmds"); if (c) c.removeAttribute("data-wait"); return _battleEnd43.apply(this, arguments); };
 var _battleStart43 = battleStart;
 battleStart = function () { setTurbo(false); return _battleStart43.apply(this, arguments); };

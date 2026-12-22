@@ -185,7 +185,12 @@ cmds = function () {
     setAllyCtl("manual"); B.party.concat(B.bench || []).forEach(function (p) { if (p.ctlable) p.ai = false; });
     toast("You command your recruits from next round"); bdraw();
   });
-  auto.className = "ctlbtn wide"; c.append(auto);
+  // v0.43: a small switch in the BP strip, so it never needs a row of its own
+  var head = c.querySelector(":scope > .boost");
+  auto.textContent = isRecruit(u) ? "Allies: Manual" : "Allies: Auto";
+  auto.title = isRecruit(u) ? "Let your recruits fight on their own" : "Command your recruits";
+  auto.className = "ctlbtn" + (isRecruit(u) ? "" : " on");
+  if (head) head.append(auto); else { auto.className += " wide"; c.append(auto); }
 };
 // skills menu: a recruit's special as the first button; the limit menu: its ultimate
 var _cmdsT2 = cmds;

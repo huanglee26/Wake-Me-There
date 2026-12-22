@@ -196,7 +196,7 @@ ui2Skills = function (b, st) {
 
 (function () {
   var css = document.createElement("style");
-  css.textContent = "#ctree{position:fixed;inset:0;z-index:60;background:#f3e6cc;color:#3b2a1c;font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column}" +
+  css.textContent = "#ctree{position:fixed;inset:0;z-index:2500;background:#f3e6cc;color:#3b2a1c;font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column}" +
     "#ctree .cthead{background:#6b4528;color:#fff3dc;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 0 #4e311c}" +
     "#ctree .ctrow{display:flex;gap:8px;align-items:center;justify-content:space-between}" +
     "#ctree .cthead small{display:block;font-size:11px;color:#f2cf8f;letter-spacing:.04em}#ctree .cthead b{font-size:20px}" +

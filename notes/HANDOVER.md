@@ -108,6 +108,27 @@
    when it dropped), shiny support cards, card dust from duplicates. Idea stage.
 8. TCG dice: core rule or an optional "Dice Duel" mode is still undecided.
 
+## Older roadmap from v0.20 (agreed with the owner, then the work went to other features; none of it is built yet)
+Planned order: character depth, then world and economy, then action battles (balance action fights after the other systems exist).
+9. Character depth (was "v0.21"):
+   - Subclass: pick a second class at level 20; use one of its skills and half of its passives (combos like Knight with Thief
+     skills). Must fit the current ladder (Amateur/Base/Advanced/Legendary/god) and class kits in Catalog8.
+   - Habit talents: perks that grow from real life. Walking a lot raises stamina, many trips raise travel luck, night play
+     builds night vision.
+   - Personality bonds with recruits: a friendship level, a short story per character, and a duo tech at max bond.
+     (Today h.bond only counts wins with a recruit, used for their ascension.) Ties in with the personalities in item 4.
+   - Hero journal: a page of milestones and records.
+10. World and economy (was "v0.22"):
+   - Market board: list items for coins, buy from friends, prices that move with supply (Firebase friends exist).
+   - Bounties posted at shops for monsters near real places; a guild hall friends build up together.
+   - Housing: a room decorated with furniture from the dioramas; small rest bonuses.
+   - Coin sinks (repairs, rent, guild upkeep) so gold keeps its value.
+11. Action battle prototype (was "v0.23"): an "Action battles" option in Settings beside turn-based; a 2.5D arena that looks
+    like the real terrain; joystick, four skills on cooldowns and a dodge roll; weaknesses, statuses, gear effects and
+    passives still count.
+12. Action battles, full (was "v0.24"): tag team with a party member; monsters that swim or fly with the terrain; bosses with
+    attack zones to run out of; a third-person tilted map for exploration.
+
 ## Plans still open
 - Polish: better crossroads node names, a new look per class, rare weapons for recruits, phone checks of class arts,
   crossroads purchases and new status icons.

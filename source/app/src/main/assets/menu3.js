@@ -380,3 +380,20 @@ window.addEventListener("load", function () {
   var open = function (t) { return function (e) { if (e) { e.preventDefault(); e.stopImmediatePropagation(); } m3Options(t); }; };
   [["gear", "adventure"], ["warn", "journey"], ["tbset", "adventure"], ["advset", "adventure"]].forEach(function (x) { var b = $(x[0]); if (b) b.onclick = open(x[1]); });
 });
+
+// ---------- v0.45: the remaining pop-ups in the same light sheet ----------
+// Teach (Party), a foe in battle (tap it) and a Bestiary entry. A monster card shows its art large and centred.
+function m3Pop(fn, mon) {
+  return function () {
+    var r = fn.apply(this, arguments);
+    try {
+      m3Sheet();
+      var all = document.querySelectorAll(".dexcard"), box = all[all.length - 1], inner = box && box.querySelector(".gcard");
+      if (inner && mon) inner.classList.add("m3mon");
+    } catch (e) {}
+    return r;
+  };
+}
+if (typeof teachCard === "function") teachCard = m3Pop(teachCard, false);
+if (typeof dqFoeCard === "function") dqFoeCard = m3Pop(dqFoeCard, true);
+if (typeof dexCard === "function") dexCard = m3Pop(dexCard, true);

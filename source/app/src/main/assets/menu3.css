@@ -233,3 +233,20 @@ html body #game.m3.m3 #gbody .classpick:disabled{opacity:.7}
 body:has(#game.m3:not([hidden])) #toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}
 /* the class tree's buttons: words centred */
 html body #ctree .cthead button,html body #ctree .ctcard button{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:0 10px!important;font-family:Nunito,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:normal!important;line-height:1.2!important}
+
+/* pop-ups in the sheet: a monster's art large and centred */
+html body .dexcard.m3sheet>.gcard.m3mon>canvas:first-child,html body .dexcard.m3sheet>.gcard.m3mon>img:first-child{float:none!important;display:block!important;width:120px!important;height:120px!important;margin:0 auto 8px!important;padding:6px!important;border-radius:18px!important;background:#f1e8d6!important;image-rendering:pixelated}
+html body .dexcard.m3sheet>.gcard.m3mon>h3,html body .dexcard.m3sheet>.gcard.m3mon>small{text-align:center!important;display:block}
+html body .dexcard.m3sheet>.gcard.m3mon>p{text-align:left!important}
+html body .dexcard.m3sheet .dqbar{height:8px!important;border-radius:4px!important;background:#eadfca!important;margin:2px 0 8px!important}
+html body .dexcard.m3sheet .dqbar i{border-radius:4px}
+html body .dexcard.m3sheet .dqwkrow{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px}
+html body .dexcard.m3sheet .dqwkrow b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#eadfca;color:#6f5a44!important;font:800 12px Nunito,sans-serif!important}
+/* Teach: one row per skill, the button at the end of its row */
+html body .dexcard.m3sheet .gcard .grow{display:flex!important;align-items:center!important;gap:10px!important;padding:8px 0!important;margin:0!important;border:0!important;border-bottom:1px solid #eadfca!important;background:none!important;box-shadow:none!important}
+html body .dexcard.m3sheet .gcard .grow .gi{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#f1e8d6}
+html body .dexcard.m3sheet .gcard .grow>span{flex:1;min-width:0}
+html body .dexcard.m3sheet .gcard .grow>span b{display:block;color:#2f2218!important;font:800 14px Nunito,sans-serif!important}
+html body .dexcard.m3sheet .gcard .grow>span small{display:block;color:#5f4b37!important;font-size:12px!important;white-space:normal!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard .grow>button{flex:none!important;width:auto!important;min-height:36px!important;padding:0 16px!important;margin:0!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard .grow>button:not(:disabled):not(.off){background:#2f2218!important;color:#fff7e6!important;box-shadow:none!important}

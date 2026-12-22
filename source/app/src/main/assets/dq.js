@@ -202,7 +202,7 @@ function dqFoeCard(f, i) {
   var old = document.querySelector(".dexcard"); if (old) old.remove();
   var box = el("div", "dexcard"), inner = el("div", "gcard dqfoecard");
   var cv = window.monsterCard ? monsterCard(f.id, f.v, 120) : monsterCanvas(f.id, f.v); cv.style.margin = "0 auto 6px"; if (!window.monsterCard) cv.style.cssText += ";width:72px;height:72px;image-rendering:pixelated;display:block"; inner.append(cv); if (f.shiny) shinyIt(cv._art || cv, true);
-  inner.append(el("h3", "", f.name + " · Lv " + f.lv));
+  inner.append(cv, el("h3", "", f.name + " · Lv " + f.lv)); // the picture was made but never shown (fixed in v0.45)
   var hp = el("p", "", "HP " + Math.max(0, f.hp) + " / " + f.mhp); inner.append(hp, bBar("dqbar hp", f.hp, f.mhp));
   inner.append(el("p", "", "Shields: " + (f.broken > 0 ? "broken" : f.sh)));
   var wk = el("p", "dqwkrow", "Weak to: ");

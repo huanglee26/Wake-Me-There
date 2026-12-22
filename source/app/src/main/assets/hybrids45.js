@@ -8,7 +8,10 @@ function hyMoon() { // 0 at new moon, 1 at full moon
   var f = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.530588) / 29.530588; if (f < 0) f += 1;
   return 1 - Math.abs(f - .5) * 2;
 }
-function hyKm() { try { return Math.min(10, (G.st.stepsToday || 0) * .75 / 1000); } catch (e) { return 0; } }
+function hyKm() { try { return Math.min(10, (G.st.stepsToday || 0) * .75 / 1000 * (1 + hyWalkX())); } catch (e) { return 0; } }
+function hyWalkX() { try { return Math.min(1, hyHooks().filter(function (h) { return h.t === "walkx"; }).reduce(function (n, h) { return n + (h.v || .1); }, 0)); } catch (e) { return 0; } }
+/** Real life where the battle is (real45.js), worked out once a battle. */
+function hyCtx() { if (B && B.hyCtx) return B.hyCtx; try { var c = rlCtx(typeof worldOrigin === "function" ? worldOrigin() : null); if (B) B.hyCtx = c; return c; } catch (e) { return {ground: {}, meta: {}}; } }
 function hyW(w, u) {
   if (!w) return true;
   try {
@@ -23,6 +26,21 @@ function hyW(w, u) {
     if (w === "pet") return !!(B && bAlive(B.party).some(function (p) { return p.pet || p.mon; }));
     if (w === "full") return hyMoon() > .86;
     if (w === "new") return hyMoon() < .14;
+    var c = hyCtx(), g = c.ground || {};
+    if (w === "newplace") return !!c.newplace;
+    if (w === "revisit") return !!c.revisit;
+    if (w === "saved") return !!c.saved;
+    if (w === "still1") return c.still >= 1;
+    if (w === "still2") return c.still >= 2;
+    if (w === "still6") return c.still >= 6;
+    if (w === "trip") return !!c.trip;
+    if (w === "storm") return !!c.storm;
+    if (w === "solstice") return !!c.solstice;
+    if (w === "weather") return !!c.weather;
+    if (w === "vow") return !!(B && B.hyVow);
+    if (w === "forestsand") return !!(g.forest || g.sand);
+    if (/^(forest|sand|high|rock|holy|water|town)$/.test(w)) return !!g[w] || (w === "holy" && c.saved && hyHooks().some(function (h) { return h.t === "stat" && h.w === "saved" && h.k === "spd"; }));
+    if (w === "terrain") return Object.keys(g).length > 0;
   } catch (e) {}
   return false; // "never": a system that is not in the game yet
 }
@@ -41,8 +59,20 @@ function hyHooks() {
   if (B) { B.hyHooks = out; B.hyHooksFor = h.k + h.p.join("") + h.sig + h.sig2; }
   return out;
 }
+/** The element of today's real weather: rain and storms carry thunder, snow ice, fog dark, a clear sky light, wind elsewhere. */
+function hyWxEl() { var k = (window.WX && WX.kind) || ""; return /storm|rain/.test(k) ? "thunder" : k === "snow" ? "ice" : k === "fog" ? "dark" : k === "clear" ? (ctNight() ? "dark" : "light") : "wind"; }
 function hyOf(t, u) { return hyHooks().filter(function (x) { return x.t === t && x.w !== "never" && hyW(x.w, u); }); }
-function hySum(t, u, f) { return hyOf(t, u).filter(f || function () { return true; }).reduce(function (n, x) { return n + (x.v || 0); }, 0); }
+/** A hook's value: some grow per hour still, per new place this week, per km, per Chime, per town, per streak day or per round (up to a cap). */
+function hyVal(h) {
+  if (!h.per) return h.v || 0;
+  var c = hyCtx(), n = 0;
+  try {
+    n = h.per === "still" ? Math.floor(c.still) : h.per === "newweek" ? c.newweek : h.per === "km" ? Math.floor(hyKm()) : h.per === "chime" ? (c.meta.chimes || 0)
+      : h.per === "towns" ? c.towns : h.per === "streak" ? ((G.st.hero || {}).streak || 0) : h.per === "round" ? Math.max(0, ((B && B.round) || 1) - 1) : h.per === "kills" ? ((B && B.hyKills) || 0) : 0;
+  } catch (e) {}
+  return Math.min(h.cap || (h.v || 0) * 6, (h.v || 0) * n);
+}
+function hySum(t, u, f) { return hyOf(t, u).filter(f || function () { return true; }).reduce(function (n, x) { return n + hyVal(x); }, 0); }
 function hyHas(t, u) { return hyOf(t, u).length > 0; }
 function hyPets() { return B ? bAlive(B.party).filter(function (p) { return p.pet || p.mon; }) : []; }
 
@@ -55,7 +85,14 @@ function hyCond(u, x, t) {
   if (c.night && ctNight()) m += c.night;
   if (c.streak && hyW("streak")) m += c.streak;
   if (c.wait && B) m += c.wait * Math.min(3, (B.round || 1) - 1);
-  if (c.flat) m += c.flat * .5; // place bonuses: half until places count in battle
+  if (c.flat) m += c.flat * .5;
+  var rc = hyCtx(), g = rc.ground || {};
+  if (c.newplace && rc.newplace) m += c.newplace;
+  if (c.newweek) m += Math.min(.3, c.newweek * (rc.newweek || 0));
+  if (c.saved && rc.saved) m += c.saved;
+  if (c.rain && rc.rain) m += c.rain;
+  if (c.towns) m += Math.min(.3, c.towns * (rc.towns || 0));
+  if ((c.holy && (g.holy || rc.saved)) || (c.rock && (g.rock || g.high)) || (c.forestsand && (g.forest || g.sand)) || (c.terrain && Object.keys(g).length)) m += .1;
   if (c.vs && t && t.id && c.vs === "undead" && typeof monShape === "function" && monShape(t.id) === "ghost") m *= 2;
   return m;
 }
@@ -186,6 +223,13 @@ function hyStep(u, s, x, targets, mult, ctx) {
     case "next": (s.to === "party" ? bAlive(B.party) : s.to === "ally" ? hyAllies(u, s, targets) : [u]).forEach(function (t) { t.hyNext = {v: s.v, crit: s.crit, drain: s.drain}; floatTxt(t, "Charged", "#ffd23f"); }); return;
     case "hpcost": u.hp = Math.max(1, u.hp - Math.round(u.mhp * s.v)); return;
     case "seal": B.hySeal = Math.max(B.hySeal || 0, s.v); floatTxt(u, "Seal +" + Math.round(s.v * 100) + "%", "#c8b8ff"); return;
+    case "chimes":
+      var have = RL.meta.chimes || 0; if (!have) { floatTxt(u, "No Chimes", "#c8d0dc"); return; }
+      var n = s.all ? rlSpend("chimes") : rlSpend("chimes", 1);
+      if (s.stats) bAlive(B.party).forEach(function (t) { Object.keys(s.stats).forEach(function (k) { t.buff[k] = [1 + (s.stats[k] - 1) * (s.all ? n : 1), 3]; }); fxOn(t, "buff"); });
+      if (s.extra) bAlive(B.party).forEach(function (p) { if (p !== u && B.queue.indexOf(p) < 0) B.queue.unshift(p); });
+      floatTxt(u, n + " Chime" + (n > 1 ? "s" : ""), "#ffd76a"); return;
+    case "meta": if (s.k === "faith") { B.hyFaith = (B.hyFaith || 0) + (s.n || 1); floatTxt(u, "Faith +" + (s.n || 1), "#ffd76a"); } else { RL.meta.chimes = Math.min(10, (RL.meta.chimes || 0) + (s.n || 1)); rlSave(); } return;
     case "loot": var c2 = 2 + Math.floor(Math.random() * 4); B.stolen += c2; floatTxt(u, "+" + c2 + " Lumens", "#ffd23f"); return;
   }
 }
@@ -251,12 +295,13 @@ bStat = function (u, k) {
   var hero = ctHero(u), pet = u.pet || u.mon, m = 1;
   hk.forEach(function (h) {
     if (h.w === "never" || !hyW(h.w, u)) return;
-    if (h.t === "stat" && h.k === k && (h.w || h.each ? hero || h.party : !hero && h.party)) { // the hero's unconditional ones are in its stats already
-      var add = h.v;
-      if (h.each && h.w === "km") add = Math.min(h.cap || h.v * 6, h.v * Math.floor(hyKm()));
-      else if (h.each) add = Math.min(h.cap || h.v * 5, h.v * Math.max(1, B.round || 1));
+    if (h.t === "stat" && h.k === k && (h.w || h.each || h.per ? hero || h.party : !hero && h.party)) { // the hero's unconditional ones are in its stats already
+      var add = h.per ? hyVal(h) : h.v;
+      if (!h.per && h.each && h.w === "km") add = Math.min(h.cap || h.v * 6, h.v * Math.floor(hyKm()));
+      else if (!h.per && h.each) add = Math.min(h.cap || h.v * 5, h.v * Math.max(1, B.round || 1));
       m += add;
     }
+    if (h.t === "bless" && B.hyBless && k !== "hp" && k !== "sp") m += h.v;
     if (h.t === "petstat" && pet && (h.k === k || h.k === "stats" || (h.k === "hp" && k === "mhp"))) m += h.v;
     if (h.t === "hitdef" && hero && k === "def") m += Math.min(h.cap || .3, (u.hyHits || 0) * h.v);
     if (h.t === "killatk" && hero && k === "atk") m += (B.hyKills || 0) * h.v;
@@ -276,8 +321,9 @@ hurt = function (src, t, d, o) {
     if (hero) {
       hyOf("dmg", src).forEach(function (h) {
         var ok = (!h.el || types.indexOf(h.el) >= 0) && (!h.wpn || types.indexOf(h.wpn) >= 0) && (!h.poison || stOf(t).poison) && (!h.marked || t.hyMark) && (!h.pet || src.pet || src.mon)
-          && (!h.first || !src.hyFirstDone) && (!h.vs || (h.vs === "boss" ? t.boss : h.vs === "broken" ? t.broken > 0 : h.vs === "poison" ? stOf(t).poison : true));
-        if (ok) d *= 1 + h.v;
+          && (!h.first || !src.hyFirstDone) && (!h.vs || (h.vs === "boss" ? t.boss : h.vs === "broken" ? t.broken > 0 : h.vs === "poison" ? stOf(t).poison : true))
+          && (!h.wx || types.indexOf(hyWxEl()) >= 0) && (!h.rune || t.mark) && (h.k !== "magic" || o.magic);
+        if (ok) d *= 1 + hyVal(h);
       });
       var pr = hySum("pierce", src); if (pr && (o.phys || o.magic)) d *= 1 + pr * .6;
       var crit = hySum("crit", src) + (src.hyCrit && src.hyCrit[1] > 0 ? src.hyCrit[0] : 0);
@@ -290,7 +336,7 @@ hurt = function (src, t, d, o) {
   if (!foe && src && src.side === "foe") {
     if (t.hyCut && t.hyCut[1] > 0) d *= 1 - Math.min(1, t.hyCut[0]);
     var heroT = ctHero(t);
-    if (heroT || t.pet || t.mon) hyOf("taken", B.party[0]).forEach(function (h) { if (heroT || h.pets) d *= 1 + h.v; });
+    if (heroT || t.pet || t.mon) hyOf("taken", B.party[0]).forEach(function (h) { if (heroT || h.pets) d *= 1 + hyVal(h); });
     if (heroT) hyOf("res", t).forEach(function (h) { if (types.indexOf(h.el) >= 0) d *= .6; });
     if (heroT && t.hyEva && t.hyEva[1] > 0 && o.phys && Math.random() < t.hyEva[0]) { floatTxt(t, "Miss"); return 0; }
     if (heroT && o.magic && t.hyReflect > 0) { floatTxt(t, "Reflect", "#c8b8ff"); _hurtHy.call(this, t, src, d * .5, {magic: true, types: types, noreact: true}); return 0; }
@@ -355,9 +401,77 @@ battleStart = function () {
     var spS = hyOf("spstart", u)[0]; if (spS) u.sp = Math.min(u.msp, u.sp + Math.min(spS.cap, Math.floor(hyKm()) * spS.v));
     if (hyOf("prio", u).length && B.queue) { var i = B.queue.indexOf(u); if (i > 0) { B.queue.splice(i, 1); B.queue.unshift(u); } }
     hyOf("prio", u).filter(function (h) { return h.pets; }).forEach(function () { hyPets().forEach(function (p) { var j = B.queue.indexOf(p); if (j > 0) { B.queue.splice(j, 1); B.queue.unshift(p); } }); });
+    hyStartReal(u);
   } catch (e) { if (window.console) console.error("hybrid start", e); }
   return r;
 };
+/** What real life brings into a battle: the first skill's charge (hours still, a Vow, the Star Beam), Blood, Faith, an opener, runes, the golem... */
+function hyStartReal(u) {
+  var M = (hyCtx().meta || {}), tell = [], first = 0;
+  hyOf("firstskill", u).forEach(function (h) { first += hyVal(h); });
+  if (hyHas("vow", u) && RL.meta.vow) { first += hyOf("vow", u)[0].v || .3; B.hyVow = true; rlSpend("vow", 1); tell.push("Vow"); }
+  if (hyHas("beam", u) && (RL.meta.beam || 0) > 0) { var bm = Math.min(.3 + hySum("beam", u), rlSpend("beam")); first += bm; tell.push("Star Beam +" + Math.round(bm * 100) + "%"); }
+  if (first > 0) u.hyNext = {v: Math.min(1, first)};
+  if (hyHas("blood", u) && (RL.meta.blood || 0) > 0) { B.hyBlood = rlSpend("blood") + hyOf("blood", u).reduce(function (n, h) { return n + (h.n || 0); }, 0); tell.push("Blood ×" + B.hyBlood); }
+  if (hyHas("faithrest", u) && (RL.meta.faith || 0) > 0) { var fh = rlSpend("faith") * .05 * (1 + hySum("faith", u)); bAlive(B.party).forEach(function (p) { p.hp = Math.min(p.mhp, p.hp + Math.round(p.mhp * fh)); }); tell.push("Faith heals the party"); }
+  if (hyHas("restfull", u)) { u.hp = u.mhp; B.hyDrainUp = hyOf("restfull", u)[0].v || .2; tell.push("Rested"); }
+  if (hyHas("spfull", u)) u.sp = u.msp;
+  var bless = RL.meta.blessDay === rlDay(); if (bless && hyHas("bless", u)) { B.hyBless = true; tell.push("Blessed"); }
+  hyOf("opener", u).forEach(function (h) {
+    var fs = bAlive(B.foes);
+    if (h.def) fs.forEach(function (f) { f.buff.def = [h.def, 3]; });
+    if (h.blind) fs.forEach(function (f) { addSt(f, "blind", .8); });
+    if (h.stun && fs.length) addSt(fs[Math.floor(Math.random() * fs.length)], "stun", .8);
+    if (h.extra) { var al = bAlive(B.party).filter(function (p) { return p !== u; })[0]; if (al) { var j = B.queue.indexOf(al); if (j > 0) B.queue.splice(j, 1); B.queue.unshift(al); } }
+  });
+  hyOf("runes", u).forEach(function (h) { bAlive(B.foes).forEach(function (f, i) { f.mark = {el: h.els[i % h.els.length] || "fire", round: B.round || 0}; }); tell.push("Runes"); });
+  hyOf("reveal", u).forEach(function (h) { bAlive(B.foes).forEach(function (f) { if (!h.undead || (typeof monShape === "function" && monShape(f.id) === "ghost")) (f.weak || []).forEach(function (w) { f.known[w] = true; }); }); });
+  if (hyHas("gunfx", u)) { var gx = [{t: "crit", v: .1}, {t: "pierce", v: .2}, {t: "drain", v: .1}, {t: "stchance", v: .15}][Math.floor(Math.random() * 4)], gv = hySum("gunfx", u); gx.v += gv; gx.wpn = "gun"; B.hyHooks.push(gx); tell.push("Gun: " + {crit: "Critical", pierce: "Pierce", drain: "Drain", stchance: "Ailments"}[gx.t]); }
+  if (hyHas("forgedel", u)) { var de = ["fire", "ice", "thunder", "wind", "light", "dark"][new Date().getDate() % 6]; if (!u.welem) u.welem = de; }
+  if (hyHas("golem", u)) { u.hyBar = Math.round(u.mhp * (.15 + hySum("golem", u))); u.hyCover = 3; tell.push("Golem guard"); }
+  if (tell.length) setTimeout(function () { try { floatTxt(u, tell.join(" · "), "#ffd76a"); } catch (e) {} }, 700);
+}
+// items: a healing item can bring Guard and a barrier
+var _doActionHyItem = doAction;
+doAction = function (u, x, targets, boost) {
+  var r = _doActionHyItem.apply(this, arguments);
+  try {
+    if (B && x && x.item && ctHero(u) && hyActive()) {
+      if (hyHas("itemguard", u)) u.guard = true;
+      var ib = hySum("itembar", u); if (ib) (targets || [u]).forEach(function (t) { if (t && t.hp > 0) t.hyBar = Math.max(t.hyBar || 0, Math.round(t.mhp * (.1 + ib))); });
+    }
+  } catch (e) {}
+  return r;
+};
+// Faith: every gun shot adds one; at 5 a blessing heals the party. Blood: a free drain on each basic attack while it lasts.
+var _hurtHyReal = hurt;
+hurt = function (src, t, d, o) {
+  var dealt = _hurtHyReal.apply(this, arguments);
+  try {
+    o = o || {};
+    if (!B || !src || !ctHero(src) || !t || t.side !== "foe" || !(dealt > 0) || o.noreact || !hyActive()) return dealt;
+    if (hyHas("faith", src) && (o.types || []).indexOf("gun") >= 0) {
+      B.hyFaith = (B.hyFaith || 0) + 1;
+      if (B.hyFaith >= 5) { B.hyFaith = 0; var fh = hyOf("faith", src).reduce(function (n, h) { return n + (h.heal || 0) + (h.v || 0); }, 0) || .15, fsp = hyOf("faith", src).filter(function (h) { return h.sp; })[0];
+        bAlive(B.party).forEach(function (p) { var g = Math.round(p.mhp * fh); p.hp = Math.min(p.mhp, p.hp + g); floatNum(p, g, "heal"); if (fsp) p.sp = Math.min(p.msp, p.sp + Math.round(p.msp * fsp.sp)); });
+        floatTxt(src, "Blessing!", "#ffd76a"); }
+    }
+    var drained = false;
+    if (B.hyBlood > 0 && o.phys && !o.hy) { B.hyBlood--; var g2 = Math.round(dealt * .5); src.hp = Math.min(src.mhp, src.hp + g2); floatNum(src, g2, "heal"); drained = true; }
+    if (B.hyDrainUp && o.phys) { src.hp = Math.min(src.mhp, src.hp + Math.round(dealt * B.hyDrainUp)); drained = true; }
+    if ((drained || hySum("drain", src) > 0) && hyHas("drainpush", src) && t.hp > 0) { var qi = B.queue.indexOf(t); if (qi >= 0) { B.queue.splice(qi, 1); B.queue.push(t); } }
+  } catch (e) {}
+  return dealt;
+};
+// gear effects grow with the gear passives
+if (typeof potsOf === "function") (function () {
+  var _potsOfHy = potsOf;
+  potsOf = function (u, k) {
+    var l = _potsOfHy.apply(this, arguments);
+    try { if (B && u && ctHero(u) && hyActive()) { var g = hySum("gear", u); if (g && l && l.length) l = l.map(function (e) { return e && typeof e.v === "number" ? Object.assign({}, e, {v: e.v * (1 + g)}) : e; }); } } catch (e) {}
+    return l;
+  };
+})();
 // each round: timers, regen, cleanse, pet revive
 var _nextRoundHy = nextRound;
 nextRound = function () {
@@ -373,6 +487,7 @@ nextRound = function () {
         hyOf("regen", hero).forEach(function (h) {
           (h.party ? bAlive(B.party) : h.pets ? hyPets() : hero.hp > 0 ? [hero] : []).forEach(function (u) { u.hp = Math.min(u.mhp, u.hp + Math.max(1, Math.round(u.mhp * Math.min(.1, h.v)))); });
         });
+        if (hyHas("petbuff", hero) && hyPets().length) { var al3 = bAlive(B.party), pick = al3[Math.floor(Math.random() * al3.length)], kk = ["atk", "mag", "def", "spd"][Math.floor(Math.random() * 4)]; pick.buff[kk] = [1.1, 2]; }
         if (hyHas("cleanse", hero)) bAlive(B.party).forEach(function (u) { var s = stOf(u), k = Object.keys(s)[0]; if (k) delete s[k]; });
         if (hyHas("revive", hero) && !B.hyRevived) { var dp = B.party.filter(function (p) { return (p.pet || p.mon) && p.hp <= 0; })[0]; if (dp) { B.hyRevived = true; dp.hp = Math.round(dp.mhp * .5); floatNum(dp, dp.hp, "heal"); } }
       }

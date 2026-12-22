@@ -723,6 +723,7 @@ final class Hero {
     // ---------- the page asks ----------
     static synchronized JSONObject act(Context c, String action, JSONObject a) throws JSONException {
         JSONObject h = me(c);
+        CTX = a == null ? null : a.optJSONObject("ctx"); // v0.45: real-life context the page sends with forging, refining, battles and sales
         if (action.equals("create")) {
             String job = a.optString("job");
             if (!catalog().getJSONObject("jobs").has(job)) return err("Pick a job");
@@ -974,6 +975,11 @@ final class Hero {
                 JSONObject hyx = sum.optJSONObject("hyx"), hyx2 = new JSONObject(); // the hybrid's out-of-battle numbers, kept sane
                 if (hyx != null) for (String q : new String[]{"shop", "sell", "coins", "drops", "exp"}) if (hyx.has(q)) hyx2.put(q, Math.max(0, Math.min(.5, hyx.optDouble(q))));
                 sum.put("hyx", hyx2);
+                JSONArray h2 = sum.optJSONArray("hyx2"), h2ok = new JSONArray(); // [{k, v, w}], at most 60, values 0 to 1
+                if (h2 != null) for (int i = 0; i < h2.length() && h2ok.length() < 60; i++) { JSONObject x = h2.optJSONObject(i);
+                    if (x != null && x.optString("k").matches("[a-zA-Z]{2,16}") && x.optString("w", "").matches("[a-z0-9]{0,12}"))
+                        h2ok.put(new JSONObject().put("k", x.optString("k")).put("v", Math.max(0, Math.min(1, x.optDouble("v", 0)))).put("w", x.optString("w", ""))); }
+                sum.put("hyx2", h2ok);
             }
             h.put("cs2", s2); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
@@ -1175,13 +1181,37 @@ final class Hero {
     static int price(JSONObject h, JSONObject it, int dealPct) throws JSONException {
         double p = it.getInt("price") * (100 - dealPct) / 100.0;
         boolean haggle = ctLive(h) ? ctSp(h, "Haggler") : h.optString("job").matches("merchant|business"); // v0.45: with the class tree, the Haggler special
-        return (int) Math.ceil((haggle ? p * .85 : p) * (1 - ctHy(h, "shop"))); // v0.45: the bound hybrid's shop passive
+        return (int) Math.ceil((haggle ? p * .85 : p) * (1 - Math.min(.5, ctHy(h, "shop") + ctHy2(h, "shop")))); // v0.45: the bound hybrid's shop passives
     }
     /** v0.45: a number from the bound hybrid's passives (shop, sell, coins, drops, exp), 0 to 0.5; checked when the tree is saved. */
     static double ctHy(JSONObject h, String k) {
         if (!ctLive(h)) return 0;
         JSONObject cs = h.optJSONObject("cs2"), sum = cs == null ? null : cs.optJSONObject("sum"), x = sum == null ? null : sum.optJSONObject("hyx");
         return x == null ? 0 : Math.max(0, Math.min(.5, x.optDouble(k, 0)));
+    }
+    /** v0.45: the page's real-life context for this request (new place, saved place, hours still, terrain, a recent trip); null when none. */
+    static JSONObject CTX;
+    /** v0.45: the hybrid's real-life passives that act outside battle (sum.hyx2: [{k, v, w}]); w is checked here (night, streak, moon) or from CTX. */
+    static double ctHy2(JSONObject h, String k) {
+        if (!ctLive(h)) return 0;
+        JSONObject cs = h.optJSONObject("cs2"), sum = cs == null ? null : cs.optJSONObject("sum");
+        JSONArray l = sum == null ? null : sum.optJSONArray("hyx2");
+        if (l == null) return 0;
+        double t = 0;
+        for (int i = 0; i < l.length(); i++) { JSONObject x = l.optJSONObject(i); if (x != null && k.equals(x.optString("k")) && hyWhen(h, x.optString("w", ""))) t += Math.max(0, Math.min(1, x.optDouble("v", 0))); }
+        return Math.min(1, t);
+    }
+    static boolean hyWhen(JSONObject h, String w) {
+        if (w.isEmpty()) return true;
+        int hr = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        double f = ((System.currentTimeMillis() - 947182440000L) / 864e5 % 29.530588) / 29.530588, moon = 1 - Math.abs(f - .5) * 2; // 0 new, 1 full
+        switch (w) {
+            case "night": return hr >= 18 || hr < 6;
+            case "streak": return h.optInt("streak") >= 2;
+            case "full": return moon > .86;
+            case "new": return moon < .14;
+            default: return CTX != null && CTX.optBoolean(w);
+        }
     }
     /** v0.45: is the class tree in use, and does it have this special (yours or your subclass's)? */
     static boolean ctLive(JSONObject h) { JSONObject cs = h.optJSONObject("cs2"); return cs != null && cs.optBoolean("live") && cs.optJSONObject("sum") != null; }
@@ -1682,13 +1712,27 @@ final class Hero {
             double pg = potSum(h, "gold"), px = potSum(h, "xp"); // potentials: more coins and experience
             if (pg > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + pg)));
             if (ctSp(h, "Lucky Coin")) fight.put("coins", (int) Math.round(fight.getInt("coins") * 1.25)); // v0.45 class specials
-            if (ctHy(h, "coins") > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + ctHy(h, "coins")))); // v0.45: the hybrid's coin passive
+            if (ctHy(h, "coins") + ctHy2(h, "coins") > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + ctHy(h, "coins") + ctHy2(h, "coins")))); // v0.45: the hybrid's coin passives
             if (ctSp(h, "Herb Finder") && new Random().nextDouble() < .4) { // gathers a common Reagent after battle
                 JSONObject shopH = catalog().getJSONObject("shop"); java.util.List<String> mats = new java.util.ArrayList<String>();
                 for (Iterator<String> i = shopH.keys(); i.hasNext(); ) { String k = i.next(); JSONObject m = shopH.getJSONObject(k); if ("mat".equals(m.optString("kind")) && m.optInt("rar") == 0) mats.add(k); }
                 if (!mats.isEmpty()) { String g = mats.get(new Random().nextInt(mats.size())); JSONObject dr = fight.optJSONObject("drops"); if (dr == null) fight.put("drops", dr = new JSONObject()); dr.put(g, dr.optInt(g) + 1); }
             }
             if (px > 0) fight.put("xp", (int) Math.round(fight.getInt("xp") * (1 + px)));
+            if (ctLive(h)) { // v0.45: the hybrid's real-life passives after a won battle
+                JSONObject dr = fight.optJSONObject("drops"); if (dr == null) fight.put("drops", dr = new JSONObject());
+                Random rh = new Random();
+                if (ctHy2(h, "winore") > 0 && rh.nextDouble() < .5) dr.put("m_ore", dr.optInt("m_ore") + 1);
+                if (ctHy2(h, "winpotion") > 0 && rh.nextDouble() < .35) dr.put("i_potion", dr.optInt("i_potion") + 1);
+                double extra = ctHy2(h, "winherb") * .4 + ctHy2(h, "drops");
+                if (extra > 0 && rh.nextDouble() < Math.min(.8, extra)) {
+                    JSONObject shopH = catalog().getJSONObject("shop"); java.util.List<String> mats = new java.util.ArrayList<String>();
+                    for (Iterator<String> i = shopH.keys(); i.hasNext(); ) { String k = i.next(); JSONObject m = shopH.getJSONObject(k); if ("mat".equals(m.optString("kind")) && m.optInt("rar") == 0) mats.add(k); }
+                    if (!mats.isEmpty()) { String g = mats.get(rh.nextInt(mats.size())); dr.put(g, dr.optInt(g) + 1); }
+                }
+                double sc = ctHy2(h, "stillcoins"); if (sc > 0 && CTX != null) fight.put("coins", fight.getInt("coins") + (int) Math.round(Math.min(8, CTX.optDouble("stillH")) * 3 * (1 + sc)));
+                if (ctHy(h, "exp") > 0) fight.put("xp", (int) Math.round(fight.getInt("xp") * (1 + ctHy(h, "exp"))));
+            }
             JSONObject potw = h.optJSONObject("potw");
             if (potw == null) h.put("potw", potw = new JSONObject());
             for (String slot : new String[]{"weapon", "armor"}) { String gid = h.optString(slot); if (!gid.isEmpty()) potw.put(gid, potw.optInt(gid) + 1); }
@@ -2056,7 +2100,7 @@ final class Hero {
             if (!q.getString("id").equals(id) || claimed.optBoolean(id)) continue;
             if (kills.optInt(q.getString("mon")) < q.getInt("n")) return err("Not done yet");
             String rw = q.getString("reward");
-            if (rw.equals("coins")) Wallet.add(c, q.getInt("amount"), "Guild quest: " + q.getString("title"));
+            if (rw.equals("coins")) Wallet.add(c, (int) Math.round(q.getInt("amount") * (1 + ctHy2(h, "quest"))), "Guild quest: " + q.getString("title")); // v0.45: a hybrid's quest passive
             else h.getJSONObject("items").put(rw, h.getJSONObject("items").optInt(rw) + q.getInt("amount"));
             claimed.put(id, true);
             h.put("claimed", claimed);
@@ -2409,9 +2453,10 @@ final class Hero {
             if (lv >= 10) return err("It is already +10");
             int cost = 40 * (lv + 1) * (rar + 1), ore = 1 + lv / 2;
             if (items.optInt("m_ore") < ore) return err("You need " + ore + " Iron Ore");
+            cost = (int) Math.round(cost * (1 - Math.min(.5, ctHy2(h, "refineCost")))); // v0.45: the hybrid's refining passives
             if (!Wallet.spend(c, cost, "Refining")) return err("You need " + cost + " Lumens");
             items.put("m_ore", items.optInt("m_ore") - ore);
-            double chance = Math.max(.15, .95 - lv * .08) + (smith ? .2 : 0) + (legend ? .1 : 0) + (ctSp(h, "Master Refiner") ? .1 : 0); // v0.45: Master Refiner
+            double chance = Math.max(.15, .95 - lv * .08) + (smith ? .2 : 0) + (legend ? .1 : 0) + (ctSp(h, "Master Refiner") ? .1 : 0) + ctHy2(h, "refineOk") + ctHy2(h, "forgeGreat") * .5; // v0.45: Master Refiner, hybrid passives
             boolean ok = new SecureRandom().nextDouble() < Math.min(.98, chance);
             if (ok) ref.put(id, lv + 1);
             save(c, h);
@@ -2537,6 +2582,7 @@ final class Hero {
         if (it.optInt("rar") >= 6 && stat.equals("atk")) { JSONObject p = h.optJSONObject("pot") == null ? null : h.getJSONObject("pot").optJSONObject(id); v = godAtk(it, p == null ? 0 : godStage(null, p) ); }
         double off = slot.equals("weapon") ? offhand(h) : 1;
         int ref = refineOf(h, id), bonus = v > 0 && ref > 0 ? ref * Math.max(2, (int) Math.round(v * .10)) : 0; // v0.40: each refine level adds 10% of base, at least +2
+        if (bonus > 0) bonus = (int) Math.round(bonus * (1 + ctHy2(h, "refineBonus"))); // v0.45: a hybrid's refine passive
         return (int) Math.round((v + bonus) * off);
     }
 
@@ -2659,6 +2705,7 @@ final class Hero {
         if (it.optBoolean("gen") && h.optJSONObject("gen") != null) h.getJSONObject("gen").remove(id);
         h.getJSONObject("items").put("m_ore", h.getJSONObject("items").optInt("m_ore") + ore);
         save(c, h);
+        coins = (int) Math.round(coins * (1 + ctHy(h, "sell") + ctHy2(h, "sell"))); // v0.45: a hybrid's sale passives
         Wallet.add(c, coins, "Scrapped " + it.getString("name"));
         return state(c).put("scrapped", new JSONObject().put("ore", ore).put("coins", coins));
     }
@@ -2682,6 +2729,19 @@ final class Hero {
         return true;
     }
     /** Makes a recipe from materials (and coins): items, forged gear or a mount. */
+    /** v0.45: forging passives of the bound hybrid: a star element at night, the ground's element, a Blessed or a random effect, armour regen. */
+    static void hyForge(JSONObject h, JSONObject g, Random r) throws JSONException {
+        JSONArray fx = g.optJSONArray("fx"); if (fx == null) g.put("fx", fx = new JSONArray());
+        int rar = Math.max(1, g.optInt("rar"));
+        boolean armor = "armor".equals(g.optString("kind"));
+        String el = null;
+        if (!armor && !g.has("elem") && ctHy2(h, "forgeElem") > 0) el = new String[]{"light", "dark"}[r.nextInt(2)];
+        if (!armor && !g.has("elem") && el == null && ctHy2(h, "forgeTerrain") > 0 && CTX != null) el = CTX.optBoolean("water") ? "ice" : CTX.optBoolean("forest") ? "wind" : CTX.optBoolean("sand") || CTX.optBoolean("rock") ? "fire" : CTX.optBoolean("high") ? "thunder" : null;
+        if (el != null) { fx.put(genFx("elem:" + el, rar, r)); g.put("elem", el); }
+        if (armor && ctHy2(h, "forgeRegen") > 0) fx.put(genFx("regen", rar, r));
+        if (ctHy2(h, "forgeBless") > 0) fx.put(genFx(armor ? "stat:hp" : "stat:atk", rar, r));
+        if (ctHy2(h, "forgeBonus") > 0 && r.nextDouble() < .5 + ctHy2(h, "forgeBonus")) fx.put(genFx(armor ? "stat:def" : "crit", rar, r));
+    }
     static JSONObject craft(Context c, JSONObject h, String rid, int times) throws JSONException {
         JSONObject rc = catalog().optJSONObject("recipes") == null ? null : catalog().getJSONObject("recipes").optJSONObject(rid), items = h.getJSONObject("items");
         if (rc == null) return err("No such recipe");
@@ -2696,9 +2756,10 @@ final class Hero {
         JSONObject out = new JSONObject();
         if (makes.startsWith("forge:")) { // a forged piece: Blacksmiths make better ones
             Random r = new SecureRandom();
-            int x = r.nextInt(100) + (h.optString("job").equals("smith") ? 25 : 0) + ("legendsmith".equals(h.optString("cls")) ? 10 : 0);
+            int x = r.nextInt(100) + (h.optString("job").equals("smith") ? 25 : 0) + ("legendsmith".equals(h.optString("cls")) ? 10 : 0) + (int) Math.round(ctHy2(h, "forgeGreat") * 100);
             int rar = x >= 118 ? 4 : x >= 95 ? 3 : x >= 65 ? 2 : 1;
             JSONObject g = genGear(h, rar, r, makes.substring(6));
+            hyForge(h, g, r); // v0.45: a hybrid's forging passives add an effect
             h.getJSONArray("owned").put(g.getString("id"));
             out.put("made", g.getString("id"));
         } else if (makes.startsWith("mount:")) {
@@ -2711,7 +2772,9 @@ final class Hero {
             // v0.37: crafted gear goes with your gear, ready to wear
             if (!has(h.getJSONArray("owned"), makes)) h.getJSONArray("owned").put(makes); else items.put(makes, items.optInt(makes) + 1);
             out.put("item", makes).put("n", 1);
-        } else { items.put(makes, items.optInt(makes) + rc.getInt("n") * times); out.put("item", makes).put("n", rc.getInt("n") * times); }
+        } else {
+            int made = rc.getInt("n") * times + (makes.startsWith("i_") ? (int) Math.round(ctHy2(h, "brew") * times) : 0); // v0.45: a hybrid's brewing passive
+            items.put(makes, items.optInt(makes) + made); out.put("item", makes).put("n", made); }
         save(c, h);
         return state(c).put("crafted", out);
     }

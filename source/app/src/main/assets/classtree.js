@@ -303,7 +303,7 @@ function ctSummary(s) {
   var main = ctMain(s), sub = ctSubOf(s, main), owned = ctOwned(s, main);
   var nodes = ctNodes(main, sub), at = {}; nodes.forEach(function (n) { at[n.id] = n; });
   var own = function (id) { var n = at[id]; if (!n) return false; if (/:b1$/.test(id)) return owned.indexOf(id.replace(/b1$/, "wb")) >= 0; return ctFree(n) || owned.indexOf(id) >= 0; };
-  var fx = {}, skills = [], rank = {}, evo = [], specials = [], missing = [], hy = null, hyx = {};
+  var fx = {}, skills = [], rank = {}, evo = [], specials = [], missing = [], hy = null, hyx = {}, hyx2 = [];
   var addFx = function (k, v) { if (k) fx[k] = Math.round(((fx[k] || 0) + v) * 1000) / 1000; };
   var hp = sub ? "h:" + ctPair(main, sub) + ":" : "";
   var subMul = (own("r1") ? 1.05 : 1) * (sub && own(hp + "wk") ? 1.5 : 1); // Adaptable, Kindred Spirit
@@ -344,9 +344,10 @@ function ctSummary(s) {
     list.forEach(function (x) {
       if (x.t === "stat" && !x.w && !x.each && CT_STAT_K[x.k]) addFx(CT_STAT_K[x.k], x.v);
       if (/^(shop|sell|coins|drops|exp)$/.test(x.t) && !x.w) hyx[x.t] = Math.round(((hyx[x.t] || 0) + (x.v || 0)) * 1000) / 1000;
+      else if (/^(shop|sell|coins|drops|exp)$/.test(x.t) || x.t === "srv") hyx2.push({k: x.t === "srv" ? x.k : x.t, v: x.v || 0, w: x.w || ""}); // checked by the server when it happens
     });
   }
-  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing, hy: hy, hyx: hyx};
+  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing, hy: hy, hyx: hyx, hyx2: hyx2};
 }
 function ctLive() { var s = ctSave(); return !!(s.live && s.sum); }
 // Rank II: more power, less SP. Rank III: more again. A fork evolves the skill. (Only while the tree is in use.)

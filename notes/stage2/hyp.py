@@ -8,14 +8,29 @@ STAT = {'hp': 'hp', 'sp': 'sp', 'atk': 'atk', 'mag': 'mag', 'def': 'def', 'mdef'
 WPN = {'bow': 'bow', 'arrow': 'bow', 'arrows': 'bow', 'gun': 'gun', 'shot': 'gun', 'shots': 'gun', 'sword': 'sword', 'hammer': 'hammer', 'fist': 'fist', 'dagger': 'dagger', 'spear': 'spear'}
 report, inert = [], []
 
-WHEN = [(r'at night|night ', 'night'), (r'in round 1|on turn 1|round 1 ', 'r1'), (r'while guarding|while you guard', 'guard'),
-        (r'below half hp', 'low'), (r'in rain', 'rain'), (r'on streak days', 'streak'), (r'after a (1 km )?walk|after an? walk', 'walk'),
+WHEN = [(r'at night|night |nightly', 'night'), (r'in round 1|on turn 1|round 1 ', 'r1'), (r'while guarding|while you guard', 'guard'),
+        (r'below half hp', 'low'), (r'\bin rain\b|rain ', 'rain'), (r'storm', 'storm'), (r'on streak days|streak day', 'streak'),
+        (r'after a (2 km )?(real )?trip', 'trip'), (r'after a (1 km )?walk|after an? walk|on foot', 'walk'),
         (r'per km walked', 'km'), (r'while your pet is up', 'pet'), (r'full moon', 'full'), (r'new moon', 'new'),
-        (r'in new places|in places visited for the first time|in a new place|first battle in a new place', 'newplace'),
-        (r'near saved places|at saved places|saved-place|near home', 'saved'), (r'after rest|hours still|after 2 hours still|still', 'still'),
-        (r'in forest or desert|on high ground|on rocky ground|holy ground|terrain|weather|tide|solstice', 'terrain'),
-        (r'vow|chime|faith|blood|star beam', 'meta')]
-LIVE_W = {'night', 'r1', 'guard', 'low', 'rain', 'streak', 'walk', 'km', 'pet', 'full', 'new', None}
+        (r'while a vow is held|vow', 'vow'),
+        (r'revisit|returning to a place|first visited long ago', 'revisit'),
+        (r'in new places|places visited for the first time|in a new place|first battle in a new place|new-place|new places', 'newplace'),
+        (r'near saved places|at saved places|saved-place|near home|saved place', 'saved'),
+        (r'after 6 hours|after rest|resting', 'still6'), (r'after 2 hours still|2 hours', 'still2'), (r'hours? still|stay put|staying put|stillness|while still|still\b', 'still1'),
+        (r'forest or desert|sand or forest', 'forestsand'), (r'forest', 'forest'), (r'desert|sand', 'sand'), (r'high ground|mountain', 'high'), (r'rocky ground|rocky', 'rock'),
+        (r'holy ground', 'holy'), (r'river|water', 'water'), (r'in towns?\b', 'town'),
+        (r'solstice|equinox', 'solstice'), (r'weather|tide', 'weather'), (r'terrain|ground', 'terrain'),
+        (r'chime|faith|blood|star beam', 'meta')]
+LIVE_W = {'night', 'r1', 'guard', 'low', 'rain', 'storm', 'streak', 'trip', 'walk', 'km', 'pet', 'full', 'new', 'vow', 'revisit', 'newplace', 'saved', 'still6', 'still2', 'still1',
+          'forestsand', 'forest', 'sand', 'high', 'rock', 'holy', 'water', 'town', 'solstice', 'weather', 'terrain', None}
+PER = [(r'per hour still', 'still'), (r'per new place', 'newweek'), (r'per km walked', 'km'), (r'per chime', 'chime'), (r'per town found|each new town found|per town', 'towns'),
+       (r'per streak day|each day of your visit streak|per day in a row', 'streak'), (r'each round|per round|each turn they wait|each turn it waits', 'round'), (r'per foe defeated|each foe defeated', 'kills')]
+
+
+def per(q):
+    for rx, p in PER:
+        if re.search(rx, q): return p
+    return None
 
 
 def when(q):
@@ -161,15 +176,136 @@ def parse(desc):
         if not got and re.search(r'guard (reflects|also heals)|free shots while guarding|hardening also|escort bonus|refined armour def', q): got.append({'t': 'taken', 'v': -.05, 'w': 'guard' if 'guard' in q else None})
         if not got and re.search(r'poison burst|def shred \+', q): got.append({'t': 'dmg', 'v': v or .05, 'poison': 'poison' in q})
         if not got:
+            for rx, fn in REAL:
+                if re.search(rx, q):
+                    got = [x for x in fn(q, v) if x is not None]
+                    if got: break
+        if not got:
             out.append({'t': 'note'})
             inert.append(p)
             continue
+        pp = per(q)
         for g in got:
+            if pp and g.get('v') and g['t'] in ('stat', 'dmg', 'heal', 'taken', 'crit', 'eva', 'drain'):
+                g['per'] = pp; g['cap'] = pct(q, 1) or g.get('cap')
+                if g.get('w') in ('still1', 'km'): g['w'] = None
             g = {k: x for k, x in g.items() if x not in (None, False)}
+            if g.get('w') == 'meta': g.pop('w')
             if g.get('w') and g['w'] not in LIVE_W: inert.append(p + '  [needs ' + g['w'] + ']'); g['w'] = 'never'
             out.append(g)
     return out
 
+
+# ---- v0.45 real-life systems: one rule per kind of passive that waits on them ----
+REAL = [
+ (r'refined gear gives (\d+)% more refine bonus', lambda q, v: [{'t': 'srv', 'k': 'refineBonus', 'v': v}]),
+ (r'crit by full moon, def shred by new moon', lambda q, v: [{'t': 'crit', 'v': .05, 'w': 'full'}, {'t': 'pierce', 'v': .05, 'w': 'new'}]),
+ (r'shows the moon phase bonus', lambda q, v: [{'t': 'crit', 'v': .03, 'w': 'full'}]),
+ (r'battle-round bonuses start from round 2', lambda q, v: [{'t': 'stat', 'k': 'atk', 'v': .03, 'per': 'round', 'cap': .09}]),
+ (r'each hour still adds \+(\d+)% to your first skill', lambda q, v: [{'t': 'firstskill', 'v': v, 'per': 'still', 'cap': pct(q, 1)}]),
+ (r'first shot deals \+(\d+)% per hour still', lambda q, v: [{'t': 'firstskill', 'v': v, 'per': 'still', 'cap': pct(q, 1)}]),
+ (r'patient-shot cap|waiting bonus cap|stillness bonus', lambda q, v: [{'t': 'firstskill', 'v': .05}]),
+ (r'visiting a saved place grants a vow', lambda q, v: [{'t': 'vow', 'v': pct(q) or .3}]),
+ (r'using a healing item also grants you guard|using an item keeps your guard', lambda q, v: [{'t': 'itemguard'}]),
+ (r'ally bonus after your skill|next-ally bonus|each arrow plays a note', lambda q, v: [{'t': 'rally', 'v': v or .05}]),
+ (r'armou?r hardening stacks faster|hardening also grants', lambda q, v: [{'t': 'hitdef', 'v': .03, 'cap': .3}]),
+ (r'free shot limit|bunker bonus|sharpen stacks|switching bonus|route bonus', lambda q, v: [{'t': 'dmg', 'v': .05}]),
+ (r'block drain|blocked drain', lambda q, v: [{'t': 'drain', 'v': .1, 'guard': True}]),
+ (r'saved-place bonus also gives mdef|sanctuary', lambda q, v: [{'t': 'stat', 'k': 'mdef', 'v': .1, 'w': 'saved'}]),
+ (r'saved-place bonus \+(\d+)%', lambda q, v: [{'t': 'stat', 'k': 'def', 'v': v, 'w': 'saved'}]),
+ (r'item barriers|potions also grant resistance', lambda q, v: [{'t': 'itembar', 'v': v or .1}]),
+ (r'shells every foe', lambda q, v: [{'t': 'opener', 'def': .9}]),
+ (r'(\w+) and (\w+) runes on every foe', lambda q, v: [{'t': 'runes', 'els': [x for x in re.findall(r'(fire|ice|thunder|wind|light|dark)', q)]}]),
+ (r'rune effects|rune damage', lambda q, v: [{'t': 'dmg', 'v': v or .1, 'rune': True}]),
+ (r'your bow takes on the element of the last gear you forged', lambda q, v: [{'t': 'forgedel'}]),
+ (r'rare ore in new places', lambda q, v: [{'t': 'srv', 'k': 'winore', 'v': 1, 'w': 'newplace'}, {'t': 'srv', 'k': 'forgeBonus', 'v': .1, 'w': 'newplace'}]),
+ (r'rare ore bonus on forged gear|rare ore chance', lambda q, v: [{'t': 'srv', 'k': 'forgeBonus', 'v': v or .1}]),
+ (r'refine cost -?(\d+)%|refining costs (\d+)% less', lambda q, v: [{'t': 'srv', 'k': 'refineCost', 'v': v, 'w': when(q)}] + ([{'t': 'srv', 'k': 'sell', 'v': .1}] if 'sells for more' in q else [])),
+ (r'gear forged at night gets a star element', lambda q, v: [{'t': 'srv', 'k': 'forgeElem', 'v': 1, 'w': 'night'}]),
+ (r'(great-success|great success)( chance| forging)? \+(\d+)%|refine great-success', lambda q, v: [{'t': 'srv', 'k': 'forgeGreat', 'v': v, 'w': when(q)}]),
+ (r'star-element gear effects|terrain gear bonus|terrain bonus on forged gear|gear effects \+|blessed gear effects|celestial', lambda q, v: [{'t': 'gear', 'v': v or .1}]),
+ (r'gear forged in matching real terrain', lambda q, v: [{'t': 'srv', 'k': 'forgeTerrain', 'v': 1, 'w': 'terrain'}]),
+ (r'terrain ore drops|finds ore and gems after battles', lambda q, v: [{'t': 'srv', 'k': 'winore', 'v': 1, 'w': 'terrain' if 'terrain' in q else None}]),
+ (r'gear effects trigger', lambda q, v: [{'t': 'gear', 'v': .15}]),
+ (r'forging while still', lambda q, v: [{'t': 'srv', 'k': 'forgeGreat', 'v': .1, 'w': 'still1'}]),
+ (r'refine success \+(\d+)%', lambda q, v: [{'t': 'srv', 'k': 'refineOk', 'v': v}]),
+ (r'armor you forge grants (\d+)% hp regen', lambda q, v: [{'t': 'srv', 'k': 'forgeRegen', 'v': v}]),
+ (r'gear forged on a streak day gets a blessed effect', lambda q, v: [{'t': 'srv', 'k': 'forgeBless', 'v': 1, 'w': 'streak'}]),
+ (r'turns spare materials into potions|transmute', lambda q, v: [{'t': 'srv', 'k': 'winpotion', 'v': 1}]),
+ (r'forges a golem pet that guards you', lambda q, v: [{'t': 'golem'}]),
+ (r'golem acts twice|golem (stats|def)', lambda q, v: [{'t': 'golem', 'v': .2}]),
+ (r"reveals (marked foes. drops|undead weaknesses|monster species stats|the next foe action)|shows the next foe action|shows the terrain", lambda q, v: [{'t': 'reveal', 'undead': 'undead' in q}]),
+ (r'each shot adds faith', lambda q, v: [{'t': 'faith', 'heal': .15}]),
+ (r'faith heal|faith healing|faith gain|at 5 faith, also restores (\d+)% sp', lambda q, v: [{'t': 'faith', 'v': .05, 'sp': .1 if 'sp' in q else None}]),
+ (r'staying at a saved place builds faith', lambda q, v: [{'t': 'faithrest'}]),
+ (r'carry (\d+) more (bombs|potions?)|items used in battle \+1|free potion every', lambda q, v: [{'t': 'srv', 'k': 'winpotion', 'v': 1, 'w': 'still1' if 'still' in q else None}]),
+ (r'your gun gains a random special effect|random gun effects', lambda q, v: [{'t': 'gunfx', 'v': .1 if 'stronger' in q else 0}]),
+ (r'new-place first strike also grants evasion', lambda q, v: [{'t': 'eva', 'v': .1, 'w': 'newplace'}]),
+ (r'drop rolls? \+1|\+1 drop roll|battles in new places drop one extra|better steals after a 2 km trip', lambda q, v: [{'t': 'srv', 'k': 'drops', 'v': .1, 'w': 'trip' if 'trip' in q else 'newplace' if 'new place' in q else None}]),
+ (r'distance (walked )?(in new places|at night)|night distance|new places found at night|new-place count|walking between two saved places|walking and resting|walking heal cap|walk sp cap|distance in new', lambda q, v: [{'t': 'walkx', 'v': v or .1}]),
+ (r'drain vs new kinds', lambda q, v: [{'t': 'drain', 'v': .1}]),
+ (r'spells hit one extra foe|extra-foe spells', lambda q, v: [{'t': 'splash', 'v': .3, 'f': 'magic', 'w': 'newplace'}]),
+ (r'(best )?terrain bonus(es)? \+(\d+)%|terrain bonus lasts|gains the terrain bonus|tide bonus|time bonuses|solstice bonus|holy ground bonus|native monster bonus', lambda q, v: [{'t': 'stat', 'k': 'atk', 'v': v or .05, 'w': 'terrain'}, {'t': 'stat', 'k': 'mag', 'v': v or .05, 'w': 'terrain'}]),
+ (r'returning to a place first visited long ago gives a chime|revisit chimes', lambda q, v: [{'t': 'chimegain', 'on': 'revisit'}]),
+ (r'hours still reveal where rare monsters', lambda q, v: [{'t': 'srv', 'k': 'drops', 'v': .1, 'w': 'still1'}]),
+ (r'doubles quest rewards|quest rewards', lambda q, v: [{'t': 'srv', 'k': 'quest', 'v': .5 if 'double' in q else v or .1, 'w': 'newplace' if 'new place' in q else None}]),
+ (r'rare herbs|recipe unlocks|gathers 1 free potion ingredient|forage potions|herb', lambda q, v: [{'t': 'srv', 'k': 'winherb', 'v': 1, 'w': 'newplace' if 'new place' in q else 'walk' if 'walk' in q else None}]),
+ (r'seal chance on monsters you do not have', lambda q, v: [{'t': 'seal', 'v': v}]),
+ (r'songs grow stronger with each new town|songs \+(\d+)% per town', lambda q, v: [{'t': 'heal', 'v': v if v and v < .1 else .05, 'per': 'towns', 'cap': .3}, {'t': 'dmg', 'v': .05, 'per': 'towns', 'cap': .3}]),
+ (r'lore bonus cap', lambda q, v: [{'t': 'dmg', 'v': .05}]),
+ (r'walking at night stores blood', lambda q, v: [{'t': 'blood'}]),
+ (r'stored blood strikes', lambda q, v: [{'t': 'blood', 'n': 1}]),
+ (r'each alarm trip gives 1 extra chime', lambda q, v: [{'t': 'chimegain', 'on': 'trip'}, {'t': 'stat', 'k': 'atk', 'v': pct(q) or .03, 'per': 'chime', 'cap': .3}]),
+ (r'(spd|atk) \+(\d+)% per chime|chime (atk )?bonus \+(\d+)% per chime', lambda q, v: [{'t': 'stat', 'k': 'spd' if 'spd' in q else 'atk', 'v': v, 'per': 'chime', 'cap': .5}]),
+ (r'your lead monster gains bond|alarm trips give your monsters bond|alarm-trip bond|monsters native to the terrain|star sign|star-sign', lambda q, v: [{'t': 'petstat', 'k': 'stats', 'v': v or .05}]),
+ (r'shops you reach on foot are (\d+)% cheaper|on-foot shop discount|saved-place discount|daily star reading|daily boost', lambda q, v: [{'t': 'shop', 'v': v or .05}]),
+ (r"steals a foe.s next turn and gives it to an ally", lambda q, v: [{'t': 'opener', 'stun': 1}]),
+ (r'an hour still sets an ambush', lambda q, v: [{'t': 'opener', 'blind': 1, 'w': 'still1'}]),
+ (r'boss relic steals|lures \+1', lambda q, v: [{'t': 'steal', 'v': .1}]),
+ (r'under a full moon at night, light weakness disappears', lambda q, v: [{'t': 'res', 'el': 'light', 'w': 'full'}]),
+ (r'full-moon light immunity also grants mdef', lambda q, v: [{'t': 'stat', 'k': 'mdef', 'v': v, 'w': 'full'}]),
+ (r'each drain pushes|drain turn push|turn push', lambda q, v: [{'t': 'drainpush'}]),
+ (r'after 6 hours of rest: full hp and drain', lambda q, v: [{'t': 'restfull', 'v': pct(q) or .2, 'w': 'still6'}]),
+ (r'^(\w+) and (\w+) resistance', lambda q, v: [{'t': 'res', 'el': EL[e]} for e in re.findall(ELRX, q)]),
+ (r'charmed foes', lambda q, v: [{'t': 'stchance', 'v': .1}]),
+ (r'meteor cap|time bomb', lambda q, v: [{'t': 'dmg', 'v': .1, 'k': 'magic'}]),
+ (r'time-of-day bonuses are (\d+)% stronger on solstices', lambda q, v: [{'t': 'stat', 'k': 'atk', 'v': .1, 'w': 'solstice'}, {'t': 'stat', 'k': 'mag', 'v': .1, 'w': 'solstice'}]),
+ (r'staying put at night charges a star beam', lambda q, v: [{'t': 'beam'}]),
+ (r'star beam cap', lambda q, v: [{'t': 'beam', 'v': .1}]),
+ (r'visiting a saved place at night blesses|coins given at saved places bless', lambda q, v: [{'t': 'bless', 'v': .05}]),
+ (r'potions brewed at full moon|rare brew|full-moon brews|brew sale|brews sell', lambda q, v: [{'t': 'srv', 'k': 'brew', 'v': 1, 'w': 'full' if 'moon' in q else None}] + ([{'t': 'srv', 'k': 'sell', 'v': .1}] if 'sale' in q or 'sell' in q else [])),
+ (r'at night, songs give the party \+(\d+)% to all stats|night song bonus', lambda q, v: [{'t': 'stat', 'k': k, 'v': v or .05, 'party': True, 'w': 'night'} for k in ('atk', 'mag', 'def', 'mdef', 'spd')]),
+ (r"spells that match today.s real weather|weather-match bonus", lambda q, v: [{'t': 'dmg', 'v': v or .1, 'wx': True}]),
+ (r'sp refills fully after (\d+) hours?|sp refill after 1 hour', lambda q, v: [{'t': 'spfull', 'w': 'still1' if '1 hour' in q else 'still2'}]),
+ (r'songs carry your last spell', lambda q, v: [{'t': 'splash', 'v': .2, 'f': 'magic'}]),
+ (r'earth spells grow stronger each turn', lambda q, v: [{'t': 'dmg', 'v': .05, 'el': 'earth', 'per': 'round', 'cap': .3}]),
+ (r'a saved place becomes holy ground', lambda q, v: [{'t': 'stat', 'k': k, 'v': pct(q) or .15, 'w': 'saved'} for k in ('atk', 'mag', 'def', 'mdef', 'spd')]),
+ (r'sings a new weather|sung weather', lambda q, v: [{'t': 'stat', 'k': 'spd', 'v': v or .1, 'party': True}]),
+ (r'a still night turns into chimes|chime gains? \+1 after a still night|still-night chimes', lambda q, v: [{'t': 'chimegain', 'on': 'still'}]),
+ (r'rewind', lambda q, v: [{'t': 'heal', 'v': v or .1}]),
+ (r'visiting a saved place at the same hour|chime gain \+1 every', lambda q, v: [{'t': 'chimegain', 'on': 'saved'}]),
+ (r'once a round, spend coins to give an ally an extra turn|turn price|extra-turn price', lambda q, v: [{'t': 'opener', 'extra': 1}]),
+ (r'resting monsters gain xp|earns coins for every hour|coins per hour', lambda q, v: [{'t': 'srv', 'k': 'stillcoins', 'v': v or .1}]),
+ (r'spend coins in battle for a party heal', lambda q, v: [{'t': 'regen', 'v': .03, 'party': True}]),
+ (r'chants grow (\d+)% stronger per streak day|chant \+(\d+)% on streak|chant streak cap', lambda q, v: [{'t': 'heal', 'v': v if v and v <= .1 else .05, 'per': 'streak', 'cap': .3}]),
+ (r'each monster action grants an ally a random buff', lambda q, v: [{'t': 'petbuff'}]),
+ (r'pets find items after battles|pet item finds|mount range|mounts ride', lambda q, v: [{'t': 'srv', 'k': 'winherb', 'v': 1}] + ([{'t': 'walkx', 'v': .2}] if 'mount' in q else [])),
+ (r'heals the party in style', lambda q, v: [{'t': 'heal', 'v': .1}]),
+ (r'crafted gear sells for more', lambda q, v: [{'t': 'srv', 'k': 'sell', 'v': .1}]),
+ (r'critical hits steal coins', lambda q, v: [{'t': 'steal', 'v': .1}]),
+ (r'fights with bare fists', lambda q, v: [{'t': 'dmg', 'v': .1, 'wpn': 'fist'}]),
+ (r'heals reach your pets too', lambda q, v: [{'t': 'heal', 'v': .05}]),
+ (r'melee hits on a marked foe deal \+(\d+)%', lambda q, v: [{'t': 'dmg', 'v': v, 'marked': True}]),
+ (r'one deep, draining strike', lambda q, v: [{'t': 'drain', 'v': .1}]),
+ (r'party aura', lambda q, v: [{'t': 'stat', 'k': 'atk', 'v': .05, 'party': True}]),
+ (r'at 5 faith, a blessing heals the party', lambda q, v: [{'t': 'faith', 'v': 0}]),
+ (r'exploring unlocks new recipes', lambda q, v: [{'t': 'srv', 'k': 'winherb', 'v': 1, 'w': 'newplace'}]),
+ (r'gear forged from it gets a random bonus', lambda q, v: [{'t': 'srv', 'k': 'forgeBonus', 'v': .1, 'w': 'newplace'}]),
+ (r'switching between them doubles the bonus', lambda q, v: [{'t': 'walkx', 'v': .1}]),
+ (r'the first attack each round misses half the time', lambda q, v: [{'t': 'eva', 'v': .1}]),
+ (r'flyers are spared|the price rises each use', lambda q, v: [{'t': 'flavor'}]),
+ (r'visited for the first time|new places', lambda q, v: []),
+]
 
 P = {}
 for key, h in H.items():

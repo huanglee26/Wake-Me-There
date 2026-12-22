@@ -19,6 +19,11 @@ AIL = {'poison': 'poison', 'slow': 'slow', 'blind': 'blind', 'charm': 'charm', '
 report, approx = [], []
 
 
+def pct(q, i=0):
+    v = re.findall(r"(\d+)\s*%", q)
+    return int(v[i]) / 100 if len(v) > i else None
+
+
 def pw(sz, allf, ult):
     p = {'': 1.8, 'heavy': 2.5, 'massive': 3.3}[sz]
     if allf: p *= .7
@@ -122,9 +127,13 @@ def steps_for(desc, h, key, ult):
         if re.search(r'stronger on streak days|streak', q) and i: cond['streak'] = .2; handled = True
         if re.search(r'per hour still|stronger after rest|more after rest|grows each turn waited|per turn it waits|per round passed', q): cond['wait'] = .1; handled = True
         if re.search(r'more in new places|grows in new places|in a new place|more vs new kinds|double vs new kinds|per new place|new places', q) and i:
-            notes.append('new places: +15%'); cond['flat'] = cond.get('flat', 0) + .15; handled = True
+            if 'per new place' in q or 'places claimed' in q: cond['newweek'] = .05
+            else: cond['newplace'] = .15 if 'double' not in q else 1
+            handled = True
         if re.search(r'saved places|holy ground|rocky ground|in rain|sand or forest|ground types|places claimed|towns? today|per town', q):
-            notes.append('place bonus: +10%'); cond['flat'] = cond.get('flat', 0) + .1; handled = True
+            k2 = 'saved' if 'saved' in q else 'holy' if 'holy' in q else 'rock' if 'rocky' in q else 'rain' if 'rain' in q else 'forestsand' if 'sand or forest' in q else 'towns' if 'town' in q else 'newplace' if 'places claimed' in q else 'terrain'
+            if k2 == 'newplace': k2 = 'newweek'
+            cond[k2] = .1 if k2 not in ('towns', 'newweek') else .05; handled = True
         if re.search(r'double vs (undead|beasts)|\+\d+% vs (undead|beasts)', q): cond['vs'] = 'beast' if 'beast' in q else 'undead'; continue
         if re.search(r'costs coins|spends coins|earns coins|coins grow', q) and i: notes.append('coins: none spent'); continue
         if re.search(r'\b(drops?|loot|rare items guaranteed|find an item|finds an item|ore|gems?|quest progress|reagents?)\b', q) and not q.startswith(('deals', 'steals')):
@@ -262,6 +271,14 @@ def steps_for(desc, h, key, ult):
         if re.search(r'rewinds', q): got.append({'t': 'heal', 'to': 'party', 'pct': .3})
         if re.search(r'changes? the (battle )?(weather|terrain)|sings a new weather', q): got.append({'t': 'buff', 'to': 'party', 'stats': {'atk': 1.1, 'mag': 1.1}}); notes.append('weather: party ATK/MAG +10%')
         if re.search(r'delays? (the next hit|all damage)|next damage arrives', q): got.append({'t': 'cut', 'v': .5, 'turns': 2, 'to': 'ally' if 'one ally' in q else 'party'})
+        m = re.match(r'^spends? (all|a) chimes?: (.*)', q)
+        if m:
+            rest = m.group(2); sts = {}
+            for nm in re.findall(r'\b(atk|mag|def|mdef|spd|all stats)\b', rest):
+                for k in (['atk', 'mag', 'def', 'mdef', 'spd'] if nm == 'all stats' else [nm]): sts[k] = 1 + (pct(rest) if pct(rest) else .1)
+            got.append({'t': 'chimes', 'all': m.group(1) == 'all', 'stats': sts or None, 'extra': 'extra turn' in rest})
+        if re.search(r'^\+1 faith|faith each|^\+1 chime', q):
+            got.append({'t': 'meta', 'k': 'faith' if 'faith' in q else 'chimes', 'n': 1})
         if re.search(r'bond \+1|faith|chime|star-sign|blessing|lowers one shop', q) and not got: got.append({'t': 'buff', 'to': 'pets' if re.search('monster|bond|star', q) else 'party', 'stats': {'atk': 1.1, 'def': 1.1}}); notes.append(q + ': small buff')
         if re.search(r'^(cannot be (pushed|moved)|all succeed|it skips 1 later|skips next turn|most to the lowest|weaker than|\+\d+% (while|on|per)|pushes each back)', q) or q in ('find an item',):
             notes.append('minor: ' + q); continue

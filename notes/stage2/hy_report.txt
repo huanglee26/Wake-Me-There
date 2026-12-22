@@ -2,21 +2,16 @@
 
 --- approximated ---
 hy_w_ar_1 Hunter’s Lunge: minor: +25% on a marked foe
-hy_w_ca_1 Banner Strike: new places: +15%; minor: +5% per new place this week
-hy_w_ca_2 Plant the Flag: new places: +15%
-hy_w_ca_u World Conquest: place bonus: +10%
+hy_w_ca_1 Banner Strike: minor: +5% per new place this week
 hy_w_m_2 Spell Parry: minor: your next sword hit carries its element
 hy_w_ge_2 Aftershock: minor: weaker than fault line
 hy_w_ch_1 Patient Blade: minor: +10% per round passed
 hy_w_he_1 Still Cut: minor: +10% per hour still
 hy_w_pi_1 Oath Strike: minor: +30% while a vow is held
 hy_w_ap_2 Battlefield Tonic: item use as a heal
-hy_gd_ge_1 Stone Wall: place bonus: +10%
 hy_gd_ch_u Guardian of Hours: minor: cuts it in half
 hy_gd_he_1 Rooted Stance: minor: cannot be pushed
 hy_gd_he_2 Stillness Guard: minor: cannot be moved
-hy_gd_pi_1 Hallowed Ground: place bonus: +10%
-hy_gd_pi_2 Pilgrim’s Shield: place bonus: +10%
 hy_gd_ap_1 Shield Draught: item use as a heal
 hy_gd_me_1 Paid Escort: coins: none spent
 hy_bs_ch_1 Gear Wind-Up: item use as a heal
@@ -29,40 +24,23 @@ hy_gu_ge_2 Quake Round: ground foes: all foes
 hy_gu_ge_u Lord of Tremors: ground foes: all foes
 hy_gu_ch_1 Timed Salvo: delayed: lands now
 hy_gu_he_1 Dug-In Shot: minor: +10% per hour still
-hy_gu_pi_1 Sermon Shot: +1 faith: small buff
-hy_gu_pi_2 Gospel Volley: +1 faith each: small buff
 hy_gu_me_1 Special Order: item use as a heal
 hy_gu_me_2 Premium Ammo: coins: none spent
-hy_ar_ca_1 Trailblazer Shot: new places: +15%
 hy_ar_he_1 Silent Aim: minor: +10% per hour still
-hy_ar_pi_1 Vigil Shot: place bonus: +10%
-hy_ca_wf_1 Frontier Strike: new places: +15%
-hy_ca_va_1 Hunter’s Drain: new places: +15%
-hy_ca_va_u Stalker of Lands: new places: +15%
-hy_ca_m_1 Map Spell: new places: +15%
 hy_ca_ge_1 Read the Land: time/terrain bonus: party ATK/MAG +15%
 hy_ca_ge_2 Terrain Shift: weather: party ATK/MAG +10%
-hy_ca_c_1 Mission Blessing: new places: +15%
-hy_ca_c_2 Far Light: new places: +15%
 hy_ca_pi_1 Questing Strike: minor: +20% on quest foes
 hy_wf_t_2 Roadside Heist: minor: priority after a walk
-hy_wf_ge_2 Trail of Stone: place bonus: +10%
 hy_wf_ch_1 Express Strike: +5% per chime: small buff; minor: +5% per chime
-hy_wf_ch_2 Rush Delivery: +1 chime: small buff
-hy_wf_pi_1 Palm Path: place bonus: +10%
-hy_wf_pi_2 Pilgrim’s March: place bonus: +10%
 hy_wf_ta_1 Trail Call: bond +1: small buff
 hy_wf_ta_2 Trail Bond: all your monsters gain bond +1: small buff
-hy_wf_ba_1 Road Song: place bonus: +10%
 hy_wf_me_1 Haggle: lowers one shop price: small buff; coin damage as ATK damage
 hy_wf_me_u Silk Road King: coin damage as ATK damage
 hy_t_sg_1 Moonlight Heist: minor: sure on a new moon
 hy_t_sg_2 Moon Theft: minor: better at new moon
 hy_t_sg_u Thief of Moons: minor: all succeed
-hy_t_ge_1 Dune Strike: place bonus: +10%
 hy_t_ch_1 Stolen Moment: minor: gives it to an ally
 hy_t_he_2 Patient Knife: delayed: lands now
-hy_t_pi_2 Pilgrim’s Pocket: place bonus: +10%
 hy_va_ch_u Lord of Eternity: minor: pushes each back
 hy_va_he_2 Coffin Rest: minor: skips next turn
 hy_va_pi_1 Penance: minor: gives it to an ally
@@ -79,26 +57,20 @@ hy_sg_ta_u Binder of Constellations: every monster gets its star-sign boost at f
 hy_m_ch_1 Time Weave: delayed: lands now
 hy_m_ch_u Weaver of Eras: delayed: lands now
 hy_m_he_2 Trance: minor: skips next turn
-hy_m_pi_1 Sanctum Bolt: place bonus: +10%
 hy_m_me_1 Enchant Item: item use as a heal
 hy_m_me_2 Charm Item: item effect: next action +30%
 hy_m_me_u Arcane Magnate: item use as a heal
 hy_ge_ch_1 Slow Stone: minor: +20% per turn it waits
 hy_ge_he_1 Rooted Spell: minor: +10% per hour still
-hy_ge_c_1 Gaia’s Rain: place bonus: +10%
-hy_ge_pi_1 Stone Circle: place bonus: +10%
-hy_ge_pi_2 Ley Stone: place bonus: +10%
 hy_ge_ap_1 Crystal Draught: item use as a heal
 hy_ge_ta_2 Land’s Call: summon: one big strike
 hy_ge_ba_1 Rain Song: weather: party ATK/MAG +10%
 hy_ge_ba_2 Thunder Song: weather: party MAG +10%
 hy_ge_ba_u Rain Prophet: weather: party ATK/MAG +10%
 hy_ge_me_u Gold Rush King: coin damage as ATK damage
-hy_ch_pi_u Ringer of Hours: spends all chimes: all allies all stats +10% per chime: small buff
 hy_ch_ta_1 Bond of Ages: grants one monster bond +1 and stats up: small buff
 hy_ch_ta_u Tamer of Ages: summon: one big strike
 hy_ch_me_2 Time Loan: minor: it skips 1 later
-hy_he_pi_1 Abbey Rite: place bonus: +10%
 hy_he_me_1 Counter Service: coins: none spent
 hy_he_me_2 Open Shop: coins: none spent
 hy_he_me_u Golden Counter: coins: none spent

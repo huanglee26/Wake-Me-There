@@ -6,7 +6,7 @@
 var CT = {open: false, sel: null, guide: false, test: false};
 var CT_KEYS = ["W", "M", "T", "C"], CT_JOB = {warrior: "W", mage: "M", thief: "T", cleric: "C"};
 var CT_COL = {w: ["Main node", "#8a7a68", "#ffffff"], t: ["Misc", "#2f8f86", "#d4efea"], y: ["Main skills", "#c9962c", "#f8ebc6"],
-  r: ["Subclass-related", "#c25b4a", "#f6dcd3"], v: ["Subclass kit", "#8a5bb0", "#ece2f4"], b: ["Hybrid line", "#3f6fb8", "#dfe8f6"], x: ["Waystone", "#b8781f", "#fbe7c2"]};
+  r: ["Subclass-related", "#c25b4a", "#f6dcd3"], v: ["Subclass tree", "#8a5bb0", "#ece2f4"], g: ["2nd subclass (later)", "#a39a8e", "#e9e2d6"], b: ["Hybrid line", "#3f6fb8", "#dfe8f6"], x: ["Waystone", "#b8781f", "#fbe7c2"]};
 var CT_MASTER = 30, CT_LEGEND = 60, CT_CAP = 300;
 
 function ctSave() { var h = (G.st || {}).hero || {}; return h.cs2 || {}; }
@@ -18,54 +18,56 @@ function ctKin(a, b) { var d = Math.abs(CT_DATA.classes[a].ring - CT_DATA.classe
 function ctMain(s) { s = s || ctSave(); if (s.main && CT_DATA.classes[s.main]) return s.main; var j = (((G.st || {}).hero || {}).job || ""); return CT_JOB[j] || "W"; }
 
 /** Every node of the tree for this main class and bound subclass: [id, line, col, row, name, effect, cost, links, kind, need]. */
+var CT_X = {t: 62, y: 142, r: 222, st: 302, sy: 382, sr: 462};
 function ctNodes(main, sub) {
-  var D = CT_DATA.classes[main], st = D.stats, out = [];
-  var X = {t: 62, y: 142, r: 222, v: 292, v2: 350};
+  var D = CT_DATA.classes[main], st = D.stats, out = [], X = CT_X;
   var add = function (id, line, x, row, name, fx, cost, links, kind, need) { out.push({id: id, line: line, x: x, row: row, name: name, fx: fx, cost: cost, links: links || [], kind: kind || "", need: need || 0}); };
+  // a class's Misc line, Main skills line and their Waystones; a bound subclass gets the same at half price
+  var lines = function (C, P, xt, xy, dr, root, line, half) {
+    var cs = C.stats, S = C.skills, sk = function (i) { return S[i][0]; };
+    var pay = function (c) { return half && c ? Math.max(1, Math.floor(c / 2)) : c; };
+    var misc = [[cs[0] + " +3%", 0], [cs[1] + " +3%", 2], [cs[2] + " +3%", 2], C.specials[0], [cs[0] + " +5%", 2], [cs[1] + " +5%", 2],
+      C.real[0] || [cs[2] + " +5%", 3], C.specials[1], [cs[0] + " +8%", 3], [cs[1] + " +8%", 3], C.real[1] || [cs[2] + " +8%", 3], [C.cap, "All stats +5%"]];
+    var mcost = [0, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3, 5];
+    misc.forEach(function (m, i) { var fx = typeof m[1] === "string" ? m[1] : "Stat node"; add(P + "t" + (i + 1), line || "t", xt, i + 1 + dr, m[0], fx, pay(mcost[i]), [i ? P + "t" + i : root]); });
+    var main22 = [[sk(0), S[0][2], 0], [sk(0) + " II", "Rank II: more power, less SP", 2], [sk(1), S[1][2], 2], [sk(1) + " II", "Rank II", 2],
+      [sk(2), S[2][2], 2], [sk(2) + " II", "Rank II", 2], [sk(3), S[3][2], 2], [sk(3) + " II", "Rank II", 2],
+      [sk(0) + " fork", "Evolution fork: choose its new form", 3, CT_MASTER], [sk(1) + " fork", "Evolution fork", 3, CT_MASTER],
+      [sk(4), S[4][2], 3], [sk(4) + " II", "Rank II", 2], [sk(2) + " fork", "Evolution fork", 3, CT_MASTER], [sk(3) + " fork", "Evolution fork", 3, CT_MASTER],
+      [sk(0) + " III", "Rank III", 3], [sk(1) + " III", "Rank III", 3], [sk(2) + " III", "Rank III", 3], [sk(3) + " III", "Rank III", 3],
+      [sk(5), S[5][2], 4, CT_LEGEND], [sk(5) + " II", "Rank II", 3, CT_LEGEND], ["Ultimate+", "Your ultimate gains an added effect", 4, CT_LEGEND], ["Ultimate++", "Your ultimate evolves again", 5, CT_LEGEND]];
+    main22.forEach(function (m, i) { add(P + "y" + (i + 1), line || "y", xy, i + 1 + dr, m[0], m[1], pay(m[2]), [i ? P + "y" + i : root], "", m[3]); });
+    var xm = (xt + xy) / 2;
+    add(P + "x1", "x", xm, 3.5 + dr, "First Waystone", "A straight road between " + sk(1) + " and " + C.specials[0][0] + ". " + cs[0] + " +2%", 1, [P + "y3", P + "t4"], "way");
+    add(P + "x2", "x", xm, 7.5 + dr, "Special Waystone", "A straight road between " + sk(3) + " and " + C.specials[1][0] + ". " + cs[1] + " +2%", 1, [P + "y7", P + "t8"], "way");
+    add(P + "x5", "x", xm, 15.5 + dr, "Legend Waystone", "A straight road between " + C.cap + " and " + sk(5) + ". " + cs[0] + " +2%", 1, [P + "t12", P + "y19"], "way", CT_LEGEND);
+  };
   add("w", "w", X.y, 0, D.name, "Your main class. Free.", 0, [], "main");
-  // Misc line
-  var misc = [[st[0] + " +3%", 0], [st[1] + " +3%", 2], [st[2] + " +3%", 2], D.specials[0], [st[0] + " +5%", 2], [st[1] + " +5%", 2],
-    D.real[0] || [st[2] + " +5%", 3], D.specials[1], [st[0] + " +8%", 3], [st[1] + " +8%", 3], D.real[1] || [st[2] + " +8%", 3], [D.cap, "All stats +5%"]];
-  var mcost = [0, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3, 5];
-  misc.forEach(function (m, i) { var fx = typeof m[1] === "string" ? m[1] : "Stat node"; add("t" + (i + 1), "t", X.t, i + 1, m[0], fx, mcost[i], [i ? "t" + i : "w"]); });
-  // Main skills line
-  var S = D.skills, sk = function (i) { return S[i][0]; };
-  var main22 = [[sk(0), S[0][2], 0], [sk(0) + " II", "Rank II: more power, less SP", 2], [sk(1), S[1][2], 2], [sk(1) + " II", "Rank II", 2],
-    [sk(2), S[2][2], 2], [sk(2) + " II", "Rank II", 2], [sk(3), S[3][2], 2], [sk(3) + " II", "Rank II", 2],
-    [sk(0) + " fork", "Evolution fork: choose its new form", 3, CT_MASTER], [sk(1) + " fork", "Evolution fork", 3, CT_MASTER],
-    [sk(4), S[4][2], 3], [sk(4) + " II", "Rank II", 2], [sk(2) + " fork", "Evolution fork", 3, CT_MASTER], [sk(3) + " fork", "Evolution fork", 3, CT_MASTER],
-    [sk(0) + " III", "Rank III", 3], [sk(1) + " III", "Rank III", 3], [sk(2) + " III", "Rank III", 3], [sk(3) + " III", "Rank III", 3],
-    [sk(5), S[5][2], 4, CT_LEGEND], [sk(5) + " II", "Rank II", 3, CT_LEGEND], ["Ultimate+", "Your ultimate gains an added effect", 4, CT_LEGEND], ["Ultimate++", "Your ultimate evolves again", 5, CT_LEGEND]];
-  main22.forEach(function (m, i) { add("y" + (i + 1), "y", X.y, i + 1, m[0], m[1], m[2], [i ? "y" + i : "w"], "", m[3]); });
+  lines(D, "", X.t, X.y, 0, "w", "", false);
   // Subclass-related line: the Spirit Anchor is the 3rd node, Bonded Path the last
   var red = [["Adaptable", "Subclass effects +5%", 0], ["Quick Study", "Subclass skills cost 10% less SP", 2], ["Spirit Anchor", "Binds one subclass to your own class. Bind or swap at a guild", 2],
     ["Twin Arms", "Subclass weapons +10% power", 2], ["Kindred Spirit", "Subclass Misc effects +50%", 3], ["Bonded Path", "Opens the hybrid line", 3]];
   red.forEach(function (m, i) { add("r" + (i + 1), "r", X.r, i + 1, m[0], m[1], m[2], [i ? "r" + i : "w"], i === 2 ? "anchor" : ""); });
-  // Waystones on the main tree
-  add("x1", "x", (X.t + X.y) / 2, 3.5, "First Waystone", "A straight road between " + sk(1) + " and " + D.specials[0][0] + ". " + st[0] + " +2%", 1, ["y3", "t4"], "way");
-  add("x2", "x", (X.t + X.y) / 2, 7.5, "Special Waystone", "A straight road between " + sk(3) + " and " + D.specials[1][0] + ". " + st[1] + " +2%", 1, ["y7", "t8"], "way");
-  add("x3", "x", (X.y + X.r) / 2, 4.5, "Anchor Waystone", "A straight road between " + sk(2) + " II and the Spirit Anchor. " + st[2] + " +2%", 1, ["y6", "r3"], "way");
-  add("x5", "x", (X.t + X.y) / 2, 15.5, "Legend Waystone", "A straight road between " + D.cap + " and " + sk(5) + ". " + st[0] + " +2%", 1, ["t12", "y19"], "way", CT_LEGEND);
+  add("x3", "x", (X.y + X.r) / 2, 4.5, "Anchor Waystone", "A straight road between " + D.skills[2][0] + " II and the Spirit Anchor. " + st[2] + " +2%", 1, ["y6", "r3"], "way");
   if (sub) {
-    var B = CT_DATA.classes[sub], kin = ctKin(main, sub), pk = ctPair(main, sub), H = CT_DATA.hybrids[pk], kp = "k:" + sub + ":", hp = "h:" + pk + ":";
-    add(kp + "v0", "v", X.v, 3, B.name, "Your bound subclass. " + kin[0] + ": its kit costs " + (8 + kin[1]) + " points.", 0, ["r3"], "sub");
-    add(kp + "v1", "v", X.v, 4, B.skills[0][0], B.skills[0][2], 2, [kp + "v0"]);
-    add(kp + "v2", "v", X.v, 5, B.skills[1][0], B.skills[1][2], 2, [kp + "v1"]);
-    add(kp + "v3", "v", X.v, 6, B.skills[2][0], B.skills[2][2], kin[1], [kp + "v2"]);
-    add(kp + "v4", "v", X.v2, 4, B.stats[0] + " +3%", B.name + " stat", 2, [kp + "v0"]);
-    add(kp + "v5", "v", X.v2, 5, B.stats[1] + " +3%", B.name + " stat", 2, [kp + "v4"]);
-    add(kp + "x4", "x", (X.v + X.r) / 2, 5.5, "Bond Waystone", "A straight road between " + B.skills[1][0] + " and Bonded Path. " + st[0] + " +2%", 1, [kp + "v2", "r6"], "way");
+    var B = CT_DATA.classes[sub], pk = ctPair(main, sub), H = CT_DATA.hybrids[pk], sp = "s:" + sub + ":", hp = "h:" + pk + ":";
+    // the bound class's own tree, beside yours: its Misc and Main skills at half price, its subclass line saved for a 2nd subclass
+    add(sp + "w", "v", X.sy, 3, B.name, "Your bound subclass. Its whole tree opens here, every node at half price.", 0, ["r3"], "sub");
+    lines(B, sp, X.st, X.sy, 3, sp + "w", "v", true);
+    red.forEach(function (m, i) { add(sp + "r" + (i + 1), "g", X.sr, i + 4, m[0], "Saved for a 2nd subclass, coming in a later update.", 0, [i ? sp + "r" + i : sp + "w"], "grey"); });
     var A1 = CT_DATA.classes[pk.split("|")[0]].stats, A2 = CT_DATA.classes[pk.split("|")[1]].stats, s1 = A1[0], s2 = A2[0] !== s1 ? A2[0] : A2[1];
     var hy = [[H.name, "Signature: " + H.sig, 2, 0, "hy"], ["Hybrid stats I", s1 + " +4%, " + s2 + " +4%", 1], [H.s[0][0], H.s[0][1], 2], [H.p[0][0], H.p[0][1], 2],
       ["Hybrid stats II", s1 + " +6%, " + s2 + " +6%", 1], [H.s[1][0], H.s[1][1], 2, CT_MASTER], [H.p[1][0], H.p[1][1], 1],
       ["Signature II", "The signature's numbers rise by half", 2], [H.p[2][0], H.p[2][1], 2, CT_LEGEND], [H.u[0], "Legend ultimate: " + H.u[1] + ". Title: " + H.legend, 3, CT_LEGEND, "leg"]];
     hy.forEach(function (m, i) { add(hp + "b" + (i + 1), "b", X.r, 7 + i, m[0], m[1], m[2], [i ? hp + "b" + i : "r6"], m[4] || "", m[3]); });
+    // row 9: the hybrid's 3rd node and the subclass's 6th Misc node sit level, so the road runs straight across
+    add(hp + "x6", "x", (X.r + X.st) / 2, 9, "Bond Waystone", "A straight road between " + H.s[0][0] + " and " + B.name + "'s " + (B.stats[1] + " +5%") + ". " + st[0] + " +2%", 1, [hp + "b3", sp + "t6"], "way");
   }
   return out;
 }
 
 function ctOwned(s, main) { var o = (s.own || {})[main] || []; return o; }
-function ctFree(n) { return n.cost === 0 && (n.id === "w" || /^(t1|y1|r1)$/.test(n.id) || n.kind === "sub"); }
+function ctFree(n) { return n.cost === 0 && n.kind !== "grey" && (n.id === "w" || /(^|:)(t1|y1|r1)$/.test(n.id) || n.kind === "sub"); }
 
 function ctOpen() { CT.open = true; CT.sel = null; ctDraw(); }
 function ctClose() { CT.open = false; var o = $("ctree"); if (o) o.remove(); }
@@ -83,13 +85,14 @@ function ctDraw() {
   var others = {};
   owned.forEach(function (id) {
     if (at[id]) return;
-    var m = id.match(/^k:([A-Z]+):/), q = id.match(/^h:([A-Z]+)\|([A-Z]+):/);
+    var m = id.match(/^s:([A-Z]+):/), q = id.match(/^h:([A-Z]+)\|([A-Z]+):/);
     if (m) others[m[1]] = 1; else if (q) others[q[1] === main ? q[2] : q[1]] = 1;
   });
-  Object.keys(others).forEach(function (k) { if (!CT_DATA.classes[k] || k === main) return; ctNodes(main, k).forEach(function (n) { if (/^[kh]:/.test(n.id) && owned.indexOf(n.id) >= 0) spent += n.cost; }); });
+  Object.keys(others).forEach(function (k) { if (!CT_DATA.classes[k] || k === main) return; ctNodes(main, k).forEach(function (n) { if (/^[sh]:/.test(n.id) && owned.indexOf(n.id) >= 0) spent += n.cost; }); });
   var pts = ctPoints(), left = pts - spent, lv = ctLevel();
   var why = function (n) {
     if (own(n.id)) return "";
+    if (n.kind === "grey") return "Saved for a 2nd subclass";
     if (n.need && lv < n.need) return "Needs Lv " + n.need + (n.need === CT_LEGEND ? " (Legend)" : " (Master)");
     if (!nb(n).some(own)) return "Needs " + nb(n).map(function (p) { return at[p] ? at[p].name : ""; }).filter(String).join(" or ");
     if (n.cost > left) return "Needs " + n.cost + " points";
@@ -105,7 +108,7 @@ function ctDraw() {
   var mainSel = el("select", "ctsel"); CT_KEYS.forEach(function (k) { var op = el("option", "", "Main: " + CT_DATA.classes[k].name); op.value = k; if (k === main) op.selected = true; mainSel.append(op); });
   mainSel.onchange = function () { var n = Object.assign({}, s, {main: mainSel.value}); if (n.sub === n.main) delete n.sub; CT.sel = null; ctStore(n); };
   var subSel = el("select", "ctsel"); var o0 = el("option", "", "Subclass: none"); o0.value = ""; subSel.append(o0);
-  CT_KEYS.forEach(function (k) { if (k === main) return; var op = el("option", "", "Subclass: " + CT_DATA.classes[k].name + " (" + ctKin(main, k)[0] + ")"); op.value = k; if (k === sub) op.selected = true; subSel.append(op); });
+  CT_KEYS.forEach(function (k) { if (k === main) return; var op = el("option", "", "Subclass: " + CT_DATA.classes[k].name + ""); op.value = k; if (k === sub) op.selected = true; subSel.append(op); });
   subSel.onchange = function () {
     if (subSel.value && !own("r3")) { toast("Buy the Spirit Anchor first"); subSel.value = sub || ""; return; }
     var n = Object.assign({}, s); if (subSel.value) n.sub = subSel.value; else delete n.sub; CT.sel = null; ctStore(n);
@@ -120,9 +123,9 @@ function ctDraw() {
   if (CT.guide) {
     var gd = el("div", "ctguide");
     [["Lines", "w", "Buy any node connected to one you own, in any direction: up, down or across. The first node of each line is free."],
-     ["Spirit Anchor", "r", "Binds a second class to your own. Bind one subclass at a guild; its skills and your hybrid line grow from here. Nodes you buy stay yours if you unbind."],
+     ["Spirit Anchor", "r", "Binds a second class to your own. Bind one subclass at a guild; its tree opens from here. Your hybrid line grows from Bonded Path, or across the Bond Waystone from the subclass's Misc line. Nodes you buy stay yours if you unbind."],
      ["Waystones", "x", "Marker stones where two lines meet. Own one to step onto either line without buying the nodes between. 1 point each, and your first stat +2%."],
-     ["Kinship", "v", "How far a subclass sits from you on the class wheel sets its kit cost. Kin (1 to 3 steps): 9 points. Kith (4 to 7): 11. Stranger (8 to 10): 13."],
+     ["Subclass tree", "v", "Your bound class's own tree opens beside yours: its Misc and Main skills, every node at half price. Its subclass line is saved for a 2nd subclass in a later update."],
      ["Main class", "y", "Your main class stays yours. A Main Class Change Scroll, sold by Merchants for 10,000 Lumens, lets you pick another (coming in the full version)."]
     ].forEach(function (g) { var r = el("div", "ctgi"); var dot = el("i", "ctdot " + g[1]); r.append(dot); var tx = el("div", ""); tx.append(el("b", "", g[0]), el("span", "", g[2])); r.append(tx); gd.append(r); });
     gd.append(el("p", "ctnote", "Preview: the tree is saved, but it does not change battles yet. Points are 2 per level up to 300."));
@@ -133,14 +136,13 @@ function ctDraw() {
   var Y = function (n) { return top + n.row * rowH; };
   var maxRow = 0; nodes.forEach(function (n) { maxRow = Math.max(maxRow, n.row); }); area.style.height = (top + maxRow * rowH + 60) + "px";
   // bands
-  [["t", 1, 12], ["y", 1, 22], ["r", 1, 6]].forEach(function (b) {
-    var x = {t: 62, y: 142, r: 222}[b[0]], d = el("div", "ctband"); d.style.cssText = "left:" + (x - 19) + "px;top:" + (top + b[1] * rowH - 22) + "px;height:" + ((b[2] - b[1]) * rowH + 44) + "px;background:" + CT_COL[b[0]][2];
+  var bands = [["t", 1, 12], ["y", 1, 22], ["r", 1, 6]];
+  if (sub) bands.push(["st", 4, 15, "v"], ["sy", 4, 25, "v"], ["sr", 4, 9, "g"], ["b", 7, 16, "b", "r"]);
+  bands.forEach(function (b) {
+    var x = CT_X[b[4] || b[0]], d = el("div", "ctband"); d.style.cssText = "left:" + (x - 19) + "px;top:" + (top + b[1] * rowH - 22) + "px;height:" + ((b[2] - b[1]) * rowH + 44) + "px;background:" + CT_COL[b[3] || b[0]][2];
     area.append(d);
   });
-  if (sub) {
-    var dv = el("div", "ctband"); dv.style.cssText = "left:270px;top:" + (top + 3 * rowH - 24) + "px;width:104px;height:" + (3 * rowH + 48) + "px;background:" + CT_COL.v[2]; area.append(dv);
-    var db = el("div", "ctband"); db.style.cssText = "left:203px;top:" + (top + 7 * rowH - 22) + "px;height:" + (9 * rowH + 44) + "px;background:" + CT_COL.b[2]; area.append(db);
-  }
+  area.style.width = (sub ? 510 : 390) + "px";
   // links
   nodes.forEach(function (n) { n.links.forEach(function (p) {
     var A = at[p]; if (!A) return;
@@ -150,8 +152,10 @@ function ctDraw() {
     area.append(sg);
   }); });
   // labels
-  [["Misc", 62, "#2f8f86"], ["Main", 142, "#8a6414"], ["Subclass", 222, "#c25b4a"]].forEach(function (l) { var s0 = el("span", "ctlab", l[0]); s0.style.cssText = "left:" + (l[1] - 30) + "px;top:6px;color:" + l[2]; area.append(s0); });
-  if (sub) { var sl = el("span", "ctlab", CT_DATA.hybrids[ctPair(main, sub)].name); sl.style.cssText = "left:240px;top:" + (top + 8 * rowH - 9) + "px;color:#3f6fb8"; area.append(sl); }
+  var labs = [["Misc", 62, "#2f8f86"], ["Main", 142, "#8a6414"], ["Subclass", 222, "#c25b4a"]];
+  if (sub) { var bn = CT_DATA.classes[sub].name; labs.push([bn + " Misc", 302, "#8a5bb0"], [bn + " skills", 382, "#8a5bb0"], ["2nd sub", 462, "#a39a8e"]); }
+  labs.forEach(function (l) { var s0 = el("span", "ctlab", l[0]); s0.style.cssText = "left:" + l[1] + "px;top:6px;color:" + l[2] + ";transform:translateX(-50%)"; area.append(s0); });
+  if (sub) { var sl = el("span", "ctlab", CT_DATA.hybrids[ctPair(main, sub)].name); sl.style.cssText = "left:222px;transform:translateX(-50%);top:" + (top + 16 * rowH + 26) + "px;color:#3f6fb8"; area.append(sl); }
   // nodes
   nodes.forEach(function (n) {
     var c = CT_COL[n.line], o2 = own(n.id), w = why(n), open = !o2 && !w, b = el("button", "ctnode"), big = /main|sub|hy|anchor/.test(n.kind), way = n.kind === "way";

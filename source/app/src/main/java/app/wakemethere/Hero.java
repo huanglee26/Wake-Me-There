@@ -659,6 +659,10 @@ final class Hero {
                     JSONObject add = new JSONObject(CT_SKILLS).getJSONObject("skills"), skTo = c.getJSONObject("skills");
                     for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); skTo.put(k, add.get(k)); }
                 }
+                { // v0.45: the 570 hybrid skills (CatalogHy)
+                    JSONObject add = new JSONObject(CatalogHy.json()).getJSONObject("skills"), skTo = c.getJSONObject("skills");
+                    for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); skTo.put(k, add.get(k)); }
+                }
                 { // v0.32: sixty-three more monsters
                     JSONObject m6 = new JSONObject(Catalog6.JSON).getJSONObject("monsters"), mTo = c.getJSONObject("monsters");
                     for (Iterator<String> i = m6.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, m6.get(k)); }
@@ -967,6 +971,9 @@ final class Hero {
                 JSONArray spIn = sum.optJSONArray("specials"), spOk = new JSONArray();
                 if (spIn != null) for (int i = 0; i < spIn.length() && i < 40; i++) { String q = spIn.optString(i); if (q.length() <= 48) spOk.put(q); }
                 sum.put("specials", spOk);
+                JSONObject hyx = sum.optJSONObject("hyx"), hyx2 = new JSONObject(); // the hybrid's out-of-battle numbers, kept sane
+                if (hyx != null) for (String q : new String[]{"shop", "sell", "coins", "drops", "exp"}) if (hyx.has(q)) hyx2.put(q, Math.max(0, Math.min(.5, hyx.optDouble(q))));
+                sum.put("hyx", hyx2);
             }
             h.put("cs2", s2); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
@@ -1168,7 +1175,13 @@ final class Hero {
     static int price(JSONObject h, JSONObject it, int dealPct) throws JSONException {
         double p = it.getInt("price") * (100 - dealPct) / 100.0;
         boolean haggle = ctLive(h) ? ctSp(h, "Haggler") : h.optString("job").matches("merchant|business"); // v0.45: with the class tree, the Haggler special
-        return (int) Math.ceil(haggle ? p * .85 : p);
+        return (int) Math.ceil((haggle ? p * .85 : p) * (1 - ctHy(h, "shop"))); // v0.45: the bound hybrid's shop passive
+    }
+    /** v0.45: a number from the bound hybrid's passives (shop, sell, coins, drops, exp), 0 to 0.5; checked when the tree is saved. */
+    static double ctHy(JSONObject h, String k) {
+        if (!ctLive(h)) return 0;
+        JSONObject cs = h.optJSONObject("cs2"), sum = cs == null ? null : cs.optJSONObject("sum"), x = sum == null ? null : sum.optJSONObject("hyx");
+        return x == null ? 0 : Math.max(0, Math.min(.5, x.optDouble(k, 0)));
     }
     /** v0.45: is the class tree in use, and does it have this special (yours or your subclass's)? */
     static boolean ctLive(JSONObject h) { JSONObject cs = h.optJSONObject("cs2"); return cs != null && cs.optBoolean("live") && cs.optJSONObject("sum") != null; }
@@ -1669,6 +1682,7 @@ final class Hero {
             double pg = potSum(h, "gold"), px = potSum(h, "xp"); // potentials: more coins and experience
             if (pg > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + pg)));
             if (ctSp(h, "Lucky Coin")) fight.put("coins", (int) Math.round(fight.getInt("coins") * 1.25)); // v0.45 class specials
+            if (ctHy(h, "coins") > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + ctHy(h, "coins")))); // v0.45: the hybrid's coin passive
             if (ctSp(h, "Herb Finder") && new Random().nextDouble() < .4) { // gathers a common Reagent after battle
                 JSONObject shopH = catalog().getJSONObject("shop"); java.util.List<String> mats = new java.util.ArrayList<String>();
                 for (Iterator<String> i = shopH.keys(); i.hasNext(); ) { String k = i.next(); JSONObject m = shopH.getJSONObject(k); if ("mat".equals(m.optString("kind")) && m.optInt("rar") == 0) mats.add(k); }

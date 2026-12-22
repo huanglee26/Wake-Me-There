@@ -1,0 +1,241 @@
++1 drop roll in battles after a real trip
++5% seal chance on monsters you do not have yet
+A daily star reading gives one shop or loot boost that changes with the moon
+A saved place becomes holy ground: +15% to all stats there
+A still night turns into Chimes in the morning
+ATK +3% per Chime held  [needs meta]
+ATK +5% in places visited for the first time  [needs newplace]
+Accuracy +10% on high ground  [needs terrain]
+After 6 hours of rest: full HP and drain +20% in the next battle
+Alarm trips give your monsters Bond
+Alarm-trip Bond +1
+All stats +5% in new places  [needs newplace]
+Ally bonus after your skill +5%
+An hour still sets an ambush: the next battle starts with every foe Blinded
+Armor you forge grants 3% HP regen each turn
+Armour hardening stacks faster
+At 5 Faith, also restores 10% SP
+At night, songs give the party +10% to all stats
+Battle-round bonuses start from round 2
+Battles in new places drop one extra item
+Best terrain bonus +5%
+Better steals after a 2 km trip +10%
+Block drain +10%
+Boss relic steals always succeed once per battle
+Brew sale price +10%
+Bunker bonus +5%
+Carry 1 more potion in battle
+Carry 2 more bombs in battle
+Chant +5% on streak days
+Chant streak cap +10%
+Chants grow 5% stronger per streak day (up to +30%)
+Charmed foes fight for you for 1 turn
+Charmed foes pay coins
+Charmed foes strike their own side for +10%
+Chime ATK bonus +1% per Chime
+Chime bonus +2% per Chime
+Chime gain +1 every 5 days
+Chime gains +1 after a still night
+Coins given at saved places bless the party for the day
+Coins per hour +10%
+Crafted gear sells for more
+Crit by full moon, DEF shred by new moon, +5% more
+Critical hits steal coins
+DEF +10% near saved places  [needs saved]
+DEF +10% on rocky ground  [needs terrain]
+DEF +25% in battles near home or a saved place  [needs saved]
+DEF +5% in places visited for the first time  [needs newplace]
+DEF +5% near saved places  [needs saved]
+Daily boost doubles at full moon
+Damage taken -5% on rocky ground  [needs terrain]
+Damage taken in new places -5% more  [needs newplace]
+Distance in new places +10%
+Distance walked at night counts double
+Distance walked in new places counts double
+Drain +10% after rest  [needs still]
+Drain turn push +1
+Drain vs new kinds +10%
+Drop rolls +1 after a real trip
+Each alarm trip gives 1 extra Chime
+Each arrow plays a note: the next ally to act deals +10%
+Each drain pushes the foe back in the turn order
+Each hour still adds +5% to your first skill (up to +30%)
+Each monster action grants an ally a random buff
+Each monster gets a star sign that boosts it on its moon phase
+Each shot adds Faith
+Earns coins for every hour you stay in one place
+Earth spells +5% per hour still (up to +30%)  [needs still]
+Earth spells grow stronger each turn they wait
+Evasion +10% in forest or desert  [needs terrain]
+Evasion +5% on high ground  [needs terrain]
+Extra-foe spells in new places +10%
+Extra-turn price starts 25% lower
+Faith gain +10%
+Faith heal +5%  [needs meta]
+Faith healing +10%  [needs meta]
+Fights with bare fists
+Finds ore and gems after battles, more near mountains and rivers
+Fire and thunder runes on every foe
+First battle in a new place: acts first  [needs newplace]
+First battle in a new place: acts first and never misses  [needs newplace]
+First shot deals +10% per hour still (up to +30%)
+Forage potions +15%
+Forges a golem pet that guards you
+Forging while still has a higher great-success rate
+Free potion every 90 minutes still
+Free shot limit +1 per round
+Full-moon Light immunity also grants MDEF +10%
+Full-moon brews +1
+Gains the terrain bonus of every kind of ground walked today
+Gathers 1 free potion ingredient per km walked
+Gear effects +10%
+Gear effects trigger at battle start
+Gear effects trigger one extra time per battle
+Gear forged at night gets a star element
+Gear forged in matching real terrain gets a terrain bonus
+Gear forged on a streak day gets a Blessed effect
+Golem acts twice each round
+Great-success chance +10% at night
+Great-success forging +5%
+HP +10% after 2 hours still  [needs still]
+HP +10% in new places  [needs newplace]
+HP +10% near home  [needs saved]
+HP +5% in new places  [needs newplace]
+HP +5% near saved places  [needs saved]
+Healing +10% in new places  [needs newplace]
+Heals +20% in places visited for the first time  [needs newplace]
+Heals reach your pets too
+Heals the party in style
+Holy ground bonus +5%
+Hours still reveal where rare monsters are for your next walk
+In a place visited for the first time, spells hit one extra foe
+Item barriers +20%
+Light and Dark resistance
+Lore bonus cap +10%
+Lures +1 monster
+MAG +5% in new places  [needs newplace]
+MAG +5% near saved places  [needs saved]
+MDEF +10% near saved places  [needs saved]
+Melee hits on a marked foe deal +25%
+Meteor cap +10%
+Monsters native to the terrain or weather get +20% stats
+Mount range +10%
+Mounts ride 20% farther
+Native monster bonus +10%
+New places found at night count double
+New places hold rare herbs
+New-place count at night +1 extra
+New-place first strike also grants Evasion +10%
+Night distance bonus +10%
+Night song bonus +5%
+On-foot shop discount +5%
+Once a round, spend coins to give an ally an extra turn
+One deep, draining strike
+Party aura
+Party regen 3% each turn, 5% after 2 hours still  [needs still]
+Patient-shot cap +10%
+Pet item finds +1
+Pets find items after battles
+Potions also grant resistance to today's weather element
+Potions brewed at full moon come out rare
+Random gun effects are stronger
+Rare brew chance +10%
+Rare ore bonus on forged gear +10%
+Rare ore in new places
+Recipe unlocks +1 per new place
+Refine cost -10% after a walk
+Refine cost -10% after rest
+Refine cost -10% on streak days
+Refine great-success +5%
+Refine success +5%
+Refined gear gives 50% more refine bonus
+Refining costs 30% less
+Regen +1% after rest  [needs still]
+Resting monsters gain XP while you stay put
+Returning to a place first visited long ago gives a Chime
+Reveals marked foes' drops
+Reveals monster species stats
+Reveals the next foe action
+Reveals undead weaknesses
+Revisit Chimes +1
+Rewind heal +10%
+Rewind heals the whole party
+Route bonus also grants SPD +5%
+Rune effects +15%
+SP +5% in new places  [needs newplace]
+SP +5% near saved places  [needs saved]
+SP refill after 1 hour instead of 2
+SP refills fully after 2 hours in one place
+SPD +5% in forest or desert  [needs terrain]
+SPD +5% in new places  [needs newplace]
+SPD +5% per Chime held  [needs meta]
+Saved-place bonus +10%
+Saved-place bonus also gives MDEF
+Saved-place discount lasts 2 days
+Sharpen stacks +1
+Shells every foe
+Shops you reach on foot are 10% cheaper that day
+Shows the moon phase bonus in battle
+Shows the next foe action
+Shows the terrain and weather bonus of every place and takes the best
+Sings a new weather into the battle for 3 turns
+Solstice bonus +10%
+Songs +5% per town found
+Songs carry your last spell's element and hit every foe for 20% power
+Songs grow stronger with each new town found (up to +30%)
+Spells that match today's real weather deal +25%
+Spend coins in battle for a party heal that grows with the coins spent
+Star Beam cap +10%
+Star-element gear effects +15%
+Star-sign boost +10%
+Staying at a saved place builds Faith that heals the party between battles
+Staying put at night charges a Star Beam (+10% per hour, up to +30%)
+Steals a foe's next turn and gives it to an ally, once per battle
+Still regen +2%  [needs still]
+Still-night Chimes +1
+Stillness bonus +10%
+Stored Blood strikes +1
+Sung weather also grants all allies SPD +10%
+Switching bonus +10%
+Takes 20% less damage in places visited for the first time  [needs newplace]
+Terrain arrows +10%  [needs terrain]
+Terrain bonus +5%
+Terrain bonus lasts all day
+Terrain bonus on forged gear +10%
+Terrain bonuses +5%
+Terrain gear bonus +10%
+Terrain ore drops +1
+Tide bonus +10%
+Time Bomb spells hit every foe, at all-foes power
+Time bonuses +10%
+Time-of-day bonuses are 50% stronger on solstices and equinoxes
+Transmute output +1
+Transmuted potions are rare
+Turn price rises 25% less
+Turn push +10%
+Turns spare materials into potions after battles
+Under a full moon at night, light weakness disappears
+Using a healing item also grants you Guard
+Using an item keeps your Guard
+Visiting a new place and a saved place on the same day doubles quest rewards
+Visiting a saved place at night blesses the next day
+Visiting a saved place at the same hour daily: +1 Chime every 3 days
+Visiting a saved place grants a Vow: your first skill deals +30%
+Waiting bonus cap +20%
+Walk SP cap +20
+Walking and resting both count
+Walking at night stores Blood: 1 free drain strike per 500 m
+Walking between two saved places counts double
+Walking heal cap +10%
+Weather-match bonus +10%
+While a Vow is held, damage taken -10%  [needs meta]
+Your bow takes on the element of the last gear you forged
+Your gun gains a random special effect each battle
+Your lead monster gains Bond twice as fast on walks
+at 5 Faith, a blessing heals the party 15%
+exploring unlocks new recipes
+flyers are spared
+gear forged from it gets a random bonus
+switching between them doubles the bonus
+the first attack each round misses half the time
+the price rises each use

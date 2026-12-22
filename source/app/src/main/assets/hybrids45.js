@@ -1,0 +1,428 @@
+/* v0.45: the 190 hybrids in battle.
+ * Skills: each hybrid skill (two per hybrid, plus the Legend ultimate) comes from the catalog with a list of steps (x.a) that hyRun plays.
+ * Passives: the signature and the three passives of the bound hybrid (HY_P, from hybrids-data.js) become hooks while the class tree is in battle.
+ * Hooks that need systems the game does not have yet (Chimes, Faith, terrain, saved places...) stay shown in the tree but do nothing. */
+
+// ---------- the clock, the moon and the road ----------
+function hyMoon() { // 0 at new moon, 1 at full moon
+  var f = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.530588) / 29.530588; if (f < 0) f += 1;
+  return 1 - Math.abs(f - .5) * 2;
+}
+function hyKm() { try { return Math.min(10, (G.st.stepsToday || 0) * .75 / 1000); } catch (e) { return 0; } }
+function hyW(w, u) {
+  if (!w) return true;
+  try {
+    if (w === "night") return ctNight();
+    if (w === "r1") return !B || (B.round || 1) <= 1;
+    if (w === "guard") return !!(u && u.guard);
+    if (w === "low") return !!(u && u.hp < u.mhp / 2);
+    if (w === "rain") return !!(window.WX && /rain|storm/.test(WX.kind || ""));
+    if (w === "streak") return ((G.st.hero || {}).streak || 0) >= 2;
+    if (w === "walk") return (G.st.stepsToday || 0) >= 1300;
+    if (w === "km") return hyKm() >= 1;
+    if (w === "pet") return !!(B && bAlive(B.party).some(function (p) { return p.pet || p.mon; }));
+    if (w === "full") return hyMoon() > .86;
+    if (w === "new") return hyMoon() < .14;
+  } catch (e) {}
+  return false; // "never": a system that is not in the game yet
+}
+
+// ---------- which hybrid is bound, and which of its passives are allocated ----------
+function hyActive() {
+  try { if (!ctLive()) return null; var h = ctSave().sum.hy; return h && HY_P[h.k] ? h : null; } catch (e) { return null; }
+}
+/** Every live hook of the bound hybrid: the signature (stronger with Signature II) and the allocated passives. */
+function hyHooks() {
+  var h = hyActive(); if (!h) return [];
+  if (B && B.hyHooks && B.hyHooksFor === h.k + h.p.join("") + h.sig + h.sig2) return B.hyHooks;
+  var P = HY_P[h.k], out = [];
+  if (h.sig) P.sig.forEach(function (x) { if (x.t !== "note") out.push(h.sig2 && x.v ? Object.assign({}, x, {v: x.v * 1.5}) : x); });
+  h.p.forEach(function (i) { (P.p[i] || []).forEach(function (x) { if (x.t !== "note") out.push(x); }); });
+  if (B) { B.hyHooks = out; B.hyHooksFor = h.k + h.p.join("") + h.sig + h.sig2; }
+  return out;
+}
+function hyOf(t, u) { return hyHooks().filter(function (x) { return x.t === t && x.w !== "never" && hyW(x.w, u); }); }
+function hySum(t, u, f) { return hyOf(t, u).filter(f || function () { return true; }).reduce(function (n, x) { return n + (x.v || 0); }, 0); }
+function hyHas(t, u) { return hyOf(t, u).length > 0; }
+function hyPets() { return B ? bAlive(B.party).filter(function (p) { return p.pet || p.mon; }) : []; }
+
+// ---------- running a hybrid skill ----------
+var HY_ELS = ["fire", "ice", "thunder", "wind", "light", "dark"];
+function hyCond(u, x, t) {
+  var c = x.cond || {}, m = 1;
+  if (c.moon) m += c.moon * hyMoon();
+  if (c.km) m += c.km * Math.min(6, hyKm());
+  if (c.night && ctNight()) m += c.night;
+  if (c.streak && hyW("streak")) m += c.streak;
+  if (c.wait && B) m += c.wait * Math.min(3, (B.round || 1) - 1);
+  if (c.flat) m += c.flat * .5; // place bonuses: half until places count in battle
+  if (c.vs && t && t.id && c.vs === "undead" && typeof monShape === "function" && monShape(t.id) === "ghost") m *= 2;
+  return m;
+}
+function hyTypes(u, s, t) {
+  var ty = s.ty;
+  if (ty === "weapon" || !ty || !ty.length) return hitTypes(u, {kind: "attack"}).slice(0, 1);
+  if (ty === "best" || ty[0] === "best") { var w = (t && t.weak || []).filter(function (e) { return HY_ELS.indexOf(e) >= 0; }); return [w[0] || (u.welem || "light")]; }
+  if (/^rnd(\d)$/.test(ty[0])) { var n = +ty[0].slice(3), out = []; while (out.length < n) { var e = HY_ELS[Math.floor(Math.random() * 6)]; if (out.indexOf(e) < 0) out.push(e); } return out; }
+  return ty;
+}
+function hyFoes(s, targets, last) {
+  var foes = bAlive(B.foes); if (!foes.length) return [];
+  var t0 = targets && targets[0] && targets[0].side === "foe" && targets[0].hp > 0 ? targets[0] : foes[0];
+  if (s.to === "same") return last && last.hp > 0 ? [last] : [t0];
+  if (s.to === "all") return foes;
+  if (s.to === "two") return [t0].concat(foes.filter(function (f) { return f !== t0; }).slice(0, 1));
+  if (s.to === "rnd") { var r = []; for (var i = 0; i < (s.hits || 1); i++) r.push(foes[Math.floor(Math.random() * foes.length)]); return r; }
+  if (s.marked) { var mk = foes.filter(function (f) { return f.hyMark; })[0]; if (mk) return [mk]; }
+  return [t0];
+}
+function hyAllies(u, s, targets) {
+  var party = bAlive(B.party);
+  if (s.to === "self") return [u];
+  if (s.to === "pets") return (s.revive ? B.party : party).filter(function (p) { return p.pet || p.mon; });
+  if (s.to === "ally") { var a = targets && targets[0] && targets[0].side !== "foe" ? targets[0] : party.slice().sort(function (p, q) { return p.hp / p.mhp - q.hp / q.mhp; })[0]; return a ? [a] : [u]; }
+  return s.revive ? B.party.slice() : party;
+}
+function hyDmg(u, s, t, mult, x, broke) {
+  var types = hyTypes(u, s, t), magic = s.k === "magic", n = types.length;
+  var dealtAll = 0;
+  for (var h = 0; h < (s.to === "rnd" ? 1 : s.hits || 1) && t.hp > 0; h++) types.forEach(function (ty, k) {
+    if (t.hp <= 0) return;
+    var a = magic ? bStat(u, "mag") * (u.job === "mage" ? 1.3 : 1) : bStat(u, "atk");
+    var dv = magic ? bStat(t, "mdef") : bStat(t, "def"), weak = (t.weak || []).indexOf(ty) >= 0;
+    if (s.pierce) dv *= 1 - s.pierce;
+    var d = a * s.pow * (n > 1 ? 1.3 / n : 1) * mult * hyCond(u, x, t) * 100 / (100 + dv * 4) * (.9 + Math.random() * .2) * (weak ? 1.5 : 1);
+    if (s.crit) { d *= 1.8; floatTxt(t, "Critical!", "#ffd23f"); }
+    if (weak) t.known[ty] = true;
+    if (typeof hitFx === "function") hitFx(t, ty, (k + h) * 120, u);
+    var dealt = hurt(u, t, d, {phys: !magic, magic: magic, types: [ty], weak: weak, hy: 1});
+    dealtAll += Math.max(0, dealt || 0);
+    if (weak) breakShield(u, t, 1, broke);
+    if (s.shred && t.hp > 0) breakShield(u, t, s.shred, broke);
+    if (s.splash && dealt > 0) bAlive(B.foes).forEach(function (o) { if (o !== t) hurt(u, o, dealt * s.splash, {types: [ty], magic: magic, phys: !magic, noreact: true}); });
+  });
+  if (s.drain && dealtAll > 0 && u.hp > 0) { var g = Math.round(dealtAll * s.drain * (1 + hySum("drain", u))); u.hp = Math.min(u.mhp, u.hp + g); floatNum(u, g, "heal"); }
+  return dealtAll;
+}
+function hyHeal(u, t, s, mult, x) {
+  var was = t.hp;
+  if (t.hp <= 0) { if (!s.revive) return; t.hp = Math.round(t.mhp * (s.full ? 1 : .5)); floatNum(t, t.hp, "heal"); fxOn(t, "ring"); }
+  else if (!s.onlysp) {
+    var n = s.full ? t.mhp - t.hp : s.pct ? t.mhp * s.pct : bStat(u, "mag") * (s.to === "ally" || s.to === "self" ? 1 : .8) * (x.ult ? 1.3 : 1) * 2.2 * mult + 10;
+    n = Math.round(n * hyCond(u, x) * (1 + hySum("heal", u, function (h) { return !h.item; })));
+    var over = t.hp + n - t.mhp;
+    t.hp = Math.min(t.mhp, t.hp + n); if (n) floatNum(t, Math.min(n, t.mhp - was), "heal"); fxOn(t, "heal");
+    if (over > 0 && hyHas("overheal", u)) t.hyBar = Math.min(Math.round(t.mhp * .25), (t.hyBar || 0) + over);
+  }
+  if (s.sp) t.sp = Math.min(t.msp, t.sp + Math.round(t.msp * s.sp));
+  if (s.dispel) cureAll(t);
+}
+function hyLonger(u) { return hyOf("longer", u).length ? 1 : 0; }
+function hyStep(u, s, x, targets, mult, ctx) {
+  var foes = function () { return hyFoes(s, targets, ctx.last); };
+  switch (s.t) {
+    case "dmg":
+      var who = [u].concat(s.pets ? hyPets() : []);
+      foes().forEach(function (t) { who.forEach(function (w) { if (t.hp > 0) { ctx.dealt += hyDmg(w, s, t, mult * (w === u ? 1 : .7), x, ctx.broke); ctx.last = t; } }); });
+      (s.then || []).forEach(function (n) { hyStep(u, n, x, targets, mult, ctx); });
+      return;
+    case "allatk": bAlive(B.party).forEach(function (p) { var fs = bAlive(B.foes); if (fs.length) hyDmg(p, {k: "hit", ty: "weapon", pow: .8}, fs[Math.floor(Math.random() * fs.length)], 1, x, ctx.broke); }); return;
+    case "heal": hyAllies(u, s, targets).forEach(function (t) { hyHeal(u, t, s, mult, x); }); return;
+    case "cure": hyAllies(u, s, targets).forEach(function (t) { if (t.hp > 0) { cureAll(t); fxOn(t, "heal"); } }); return;
+    case "regen": hyAllies(u, s, targets).forEach(function (t) { t.hyRegen = [s.pct || .08, (s.turns || 3) + hyLonger(u)]; fxOn(t, "heal"); }); floatTxt(u, "Regen", "#7dffa0"); return;
+    case "buff":
+      if (s.night && !ctNight()) return;
+      hyAllies(u, s, targets).forEach(function (t) {
+        Object.keys(s.stats).forEach(function (k) {
+          var v = s.stats[k], tn = (s.turns || 3) + hyLonger(u) + 1;
+          if (k === "eva") t.hyEva = [Math.min(.6, (v - 1) * 1.5 + .1), tn];
+          else if (k === "crit") t.hyCrit = [v - 1, tn];
+          else t.buff[k] = [v, tn];
+        });
+        fxOn(t, "buff");
+      });
+      return;
+    case "debuff": foes().forEach(function (t) { Object.keys(s.stats).forEach(function (k) { t.buff[k] = [s.stats[k], 3 + hyLonger(u)]; }); floatTxt(t, Object.keys(s.stats).join(" ").toUpperCase() + " down", "#9ab0c8"); }); return;
+    case "st":
+      var ch = Math.min(1, s.ch * (1 + hySum("stchance", u)));
+      foes().forEach(function (t) { s.st.forEach(function (a) {
+        var list = a === "rnd" ? ["poison", "slow", "blind", "sleep", "stun", "silence"] : a.split("|");
+        addSt(t, list[Math.floor(Math.random() * list.length)], ch);
+      }); });
+      return;
+    case "shred": foes().forEach(function (t) { breakShield(u, t, s.n || 1, ctx.broke); }); return;
+    case "mark": foes().forEach(function (t) { t.hyMark = Math.max(t.hyMark || 0, s.v); floatTxt(t, "Marked", "#ff8a3a"); }); return;
+    case "finish": foes().forEach(function (t) { if (t.hp > 0 && !t.boss && t.hp < t.mhp * (s.v + hySum("finish", u))) { floatTxt(t, "Finish!", "#ff5a3a"); hurt(u, t, t.hp * 3, {noreact: true, phys: true, types: []}); } }); return;
+    case "reveal": foes().forEach(function (t) { (t.weak || []).forEach(function (w) { t.known[w] = true; }); }); floatTxt(u, "Revealed", "#c8b8ff"); return;
+    case "push": foes().forEach(function (t) { var i = B.queue.indexOf(t); if (i >= 0) { B.queue.splice(i, 1); B.queue.push(t); } }); return;
+    case "stun": foes().forEach(function (t) { if (addSt(t, "stun", t.boss ? .4 : .8)) floatTxt(t, "Turn stolen", "#ffd23f"); }); return;
+    case "steal":
+      foes().forEach(function (t) {
+        if (Math.random() < .6 + (B.stealBoost || 0) + hySum("steal", u)) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; floatTxt(u, "+" + got + " Lumens", "#ffd23f"); }
+        else floatTxt(t, "Nothing", "#c8d0dc");
+      });
+      return;
+    case "stealbuff": var bf = bAlive(B.foes).filter(function (f) { return Object.keys(f.buff || {}).some(function (k) { return f.buff[k][0] > 1; }); })[0];
+      if (bf) { var k = Object.keys(bf.buff).filter(function (k) { return bf.buff[k][0] > 1; })[0], al = hyAllies(u, {to: "ally"}, targets)[0]; al.buff[k] = bf.buff[k]; delete bf.buff[k]; floatTxt(al, k.toUpperCase() + " up", "#7dffa0"); }
+      return;
+    case "taunt": u.provoke = (s.turns || 2) + 1 + hyLonger(u); if (s.cover) u.hyCover = (s.turns || 2) + 1; floatTxt(u, "Provoke", "#ff5a3a"); return;
+    case "guard": (s.to === "party" ? bAlive(B.party) : [u]).forEach(function (t) { t.guard = true; fxOn(t, "shield", {size: 100}); }); return;
+    case "barrier": hyAllies(u, s, targets).forEach(function (t) { t.hyBar = Math.max(t.hyBar || 0, Math.round(t.mhp * s.pct * hyCond(u, x) * (1 + hySum("heal", u, function (h) { return h.item; })))); fxOn(t, "shield", {size: 100}); }); floatTxt(u, "Barrier", "#8fc7ff"); return;
+    case "cut": hyAllies(u, s, targets).forEach(function (t) { t.hyCut = [s.v, (s.turns || 2) + 1]; fxOn(t, "shield", {size: 100}); }); floatTxt(u, s.v >= 1 ? "Immune" : "Damage cut", "#8fc7ff"); return;
+    case "extra":
+      if (s.to === "party") { var al2 = bAlive(B.party).filter(function (p) { return p !== u; }); al2.forEach(function (p) { var i = B.queue.indexOf(p); if (i > 0) B.queue.splice(i, 1); if (B.queue.indexOf(p) < 0) B.queue.unshift(p); }); floatTxt(u, "Allies up!", "#ffd23f"); return; }
+      var w2 = s.to === "ally" ? hyAllies(u, s, targets)[0] : u;
+      if (w2.hyExtra === B.round) { floatTxt(w2, "Not twice", "#c8d0dc"); return; }
+      w2.hyExtra = B.round; B.queue.unshift(w2); floatTxt(w2, "Extra turn!", "#ffd23f"); return;
+    case "repeat":
+      var last = B.hyLast; if (!last || last.x.id === x.id || last.x.hy && last.x.ult) { floatTxt(u, "Nothing to repeat", "#c8d0dc"); return; }
+      var y = Object.assign({}, last.x, {sp: 0}); if (s.half && y.pow) y.pow *= .5;
+      if (y.a) y = Object.assign(y, {a: y.a.map(function (q) { return q.pow && s.half ? Object.assign({}, q, {pow: q.pow * .5}) : q; })});
+      setTimeout(function () { if (!B || B.over) return; var tg = y.to === "one" ? bAlive(B.foes).slice(0, 1) : y.to === "ally" ? [u] : y.to === "self" ? [u] : y.to === "all" ? bAlive(B.foes) : bAlive(B.party); doAction(u, y, tg, 0); bdraw(); }, 300);
+      return;
+    case "reflect": u.hyReflect = (s.turns || 1) + 1; floatTxt(u, "Reflect", "#c8b8ff"); return;
+    case "counter": u.hyCounter = s.all ? 3 : 2; floatTxt(u, "Counter", "#ff8a3a"); return;
+    case "burst": foes().forEach(function (t) { if (stOf(t).poison) { delete stOf(t).poison; floatTxt(t, "Burst!", "#7dff7a"); hurt(u, t, t.mhp * .07 * s.mul, {noreact: true, types: ["poison"]}); } }); return;
+    case "next": (s.to === "party" ? bAlive(B.party) : s.to === "ally" ? hyAllies(u, s, targets) : [u]).forEach(function (t) { t.hyNext = {v: s.v, crit: s.crit, drain: s.drain}; floatTxt(t, "Charged", "#ffd23f"); }); return;
+    case "hpcost": u.hp = Math.max(1, u.hp - Math.round(u.mhp * s.v)); return;
+    case "seal": B.hySeal = Math.max(B.hySeal || 0, s.v); floatTxt(u, "Seal +" + Math.round(s.v * 100) + "%", "#c8b8ff"); return;
+    case "loot": var c2 = 2 + Math.floor(Math.random() * 4); B.stolen += c2; floatTxt(u, "+" + c2 + " Lumens", "#ffd23f"); return;
+  }
+}
+function hyRun(u, x, targets, boost) {
+  boost = boost || 0;
+  if (boost) { u.bp -= boost; u.boosted = true; if (typeof addLimit === "function" && window.LIM_PER_BP) addLimit(u, boost * LIM_PER_BP); }
+  if (x.sp && !hyFree(u, x)) u.sp -= x.sp;
+  u.hyUsed = true;
+  if (x.kind === "magic" && stOf(u).silence) { blog(u.name + " is silenced and cannot cast!"); floatTxt(u, "Silenced"); return; }
+  var hit = x.a.some(function (s) { return s.t === "dmg"; });
+  anim(u, hit && x.kind === "hit" ? "lunge" : "cast", 500);
+  try { var sp = spriteOf(u); if (sp) sprPlay(sp.querySelector("canvas.spr"), hit && x.kind === "hit" ? "attack" : "cast"); } catch (e) {}
+  try { if (typeof skillFx === "function") skillFx(u, x, targets && targets[0]); } catch (e) {}
+  var ctx = {broke: [], last: null, dealt: 0}, mult = 1 + boost * .7;
+  x.a.forEach(function (s) { try { hyStep(u, s, x, targets || [], mult, ctx); } catch (e) { if (window.console) console.error("hybrid step", s.t, e); } });
+  if (ctx.dealt > 0) hyRally(u);
+  if (!(x.a.length === 1 && x.a[0].t === "repeat")) B.hyLast = {u: u, x: x};
+  blog(u.name + " uses " + x.name + "!" + (ctx.broke.length ? " · BREAK! " + ctx.broke.join(", ") : ""));
+}
+/** The share of a skill's SP that the hybrid's passives cut. */
+function hyCutSp(x) {
+  var u = B && B.party[0]; if (!u || !hyActive()) return 0;
+  var types = String(x.type || "");
+  return Math.min(.5, hySum("spcost", u, function (h) { return !h.f || (h.f === "magic" && x.kind === "magic") || (h.f === "heal" && x.kind === "heal") || types.indexOf(h.f) >= 0; }));
+}
+/** The first skill each battle is free with that passive. */
+function hyFree(u, x) {
+  if (!x.sp || !ctHero(u) || u.hyFreeUsed || x.kind === "attack" || !hyHas("firstfree", u)) return false;
+  u.hyFreeUsed = true; floatTxt(u, "Free cast", "#7dc8ff"); return true;
+}
+function hyRally(u) { if (!ctHero(u)) return; var v = hySum("rally", u); if (v) bAlive(B.party).forEach(function (p) { if (p !== u) p.hyNext = p.hyNext || {v: v}; }); }
+
+var _doActionHy = doAction;
+doAction = function (u, x, targets, boost) {
+  if (!B || !x || u.side === "foe" || x.item) return _doActionHy.apply(this, arguments);
+  if (x.hy && x.a) return hyRun(u, x, targets, boost);
+  var sp0 = u.sp, free = hyFree(u, x);
+  var r = _doActionHy.apply(this, arguments);
+  if (free && u.sp < sp0) u.sp = sp0; // the first skill each battle costs no SP
+  if (x.id && x.kind !== "attack") B.hyLast = {u: u, x: x};
+  // free shots and other "every Nth" procs on basic attacks
+  if (ctHero(u) && x.kind === "attack" && hyActive()) {
+    u.hyAtk = (u.hyAtk || 0) + 1;
+    hyOf("proc", u).forEach(function (p) {
+      if (u.hyAtk % (p.n || 3)) return;
+      var fs = bAlive(B.foes); if (!fs.length) return;
+      if (p.heal) { bAlive(B.party).forEach(function (a) { var g = Math.round(a.mhp * .05); a.hp = Math.min(a.mhp, a.hp + g); }); return; }
+      if (p.buff) { bAlive(B.party).forEach(function (a) { a.buff.atk = [1.1, 3]; }); floatTxt(u, "Party ATK up", "#ffd23f"); return; }
+      setTimeout(function () { if (!B || B.over) return; var f2 = bAlive(B.foes); if (!f2.length) return;
+        (p.all ? f2 : [f2[0]]).forEach(function (t) { hyDmg(p.pet && hyPets()[0] || u, {k: "hit", ty: p.pet ? "weapon" : ["gun"], pow: p.all ? .5 : .7}, t, 1, {}, []); });
+        floatTxt(u, p.pet ? "Pet strike!" : "Free shot!", "#ffd23f"); bdraw(); }, 380);
+    });
+  }
+  return r;
+};
+
+// ---------- passives in battle ----------
+var _bStatHy = bStat;
+bStat = function (u, k) {
+  var v = _bStatHy.apply(this, arguments);
+  if (!B || !u || u.side === "foe") return v;
+  var hk = hyHooks(); if (!hk.length) return v;
+  var hero = ctHero(u), pet = u.pet || u.mon, m = 1;
+  hk.forEach(function (h) {
+    if (h.w === "never" || !hyW(h.w, u)) return;
+    if (h.t === "stat" && h.k === k && (h.w || h.each ? hero || h.party : !hero && h.party)) { // the hero's unconditional ones are in its stats already
+      var add = h.v;
+      if (h.each && h.w === "km") add = Math.min(h.cap || h.v * 6, h.v * Math.floor(hyKm()));
+      else if (h.each) add = Math.min(h.cap || h.v * 5, h.v * Math.max(1, B.round || 1));
+      m += add;
+    }
+    if (h.t === "petstat" && pet && (h.k === k || h.k === "stats" || (h.k === "hp" && k === "mhp"))) m += h.v;
+    if (h.t === "hitdef" && hero && k === "def") m += Math.min(h.cap || .3, (u.hyHits || 0) * h.v);
+    if (h.t === "killatk" && hero && k === "atk") m += (B.hyKills || 0) * h.v;
+  });
+  return v * m;
+};
+var _hurtHy = hurt;
+hurt = function (src, t, d, o) {
+  o = o || {};
+  if (!B || !t || t.hp <= 0 || o.noreact || !hyActive()) return _hurtHy.apply(this, arguments);
+  var types = o.types || [], mine = src && src.side !== "foe", foe = t.side === "foe";
+  // hero and allies dealing damage
+  if (mine && foe) {
+    var hero = ctHero(src);
+    if (src.hyNext) { d *= 1 + src.hyNext.v; if (src.hyNext.crit) { d *= 1.8; floatTxt(t, "Critical!", "#ffd23f"); } var nd = src.hyNext.drain; src.hyNext = null; if (nd) o.hyDrainAll = true; }
+    if (t.hyMark) d *= 1 + t.hyMark;
+    if (hero) {
+      hyOf("dmg", src).forEach(function (h) {
+        var ok = (!h.el || types.indexOf(h.el) >= 0) && (!h.wpn || types.indexOf(h.wpn) >= 0) && (!h.poison || stOf(t).poison) && (!h.marked || t.hyMark) && (!h.pet || src.pet || src.mon)
+          && (!h.first || !src.hyFirstDone) && (!h.vs || (h.vs === "boss" ? t.boss : h.vs === "broken" ? t.broken > 0 : h.vs === "poison" ? stOf(t).poison : true));
+        if (ok) d *= 1 + h.v;
+      });
+      var pr = hySum("pierce", src); if (pr && (o.phys || o.magic)) d *= 1 + pr * .6;
+      var crit = hySum("crit", src) + (src.hyCrit && src.hyCrit[1] > 0 ? src.hyCrit[0] : 0);
+      if (!src.hyFirstDone && hyHas("firstcrit", src)) crit = 1;
+      if (crit && (o.phys || o.magic) && !o.hy && Math.random() < crit) { d *= 1.8 * (1 + hySum("critdmg", src)); floatTxt(t, "Critical!", "#ffd23f"); }
+      src.hyFirstDone = true;
+    }
+  }
+  // damage to your side
+  if (!foe && src && src.side === "foe") {
+    if (t.hyCut && t.hyCut[1] > 0) d *= 1 - Math.min(1, t.hyCut[0]);
+    var heroT = ctHero(t);
+    if (heroT || t.pet || t.mon) hyOf("taken", B.party[0]).forEach(function (h) { if (heroT || h.pets) d *= 1 + h.v; });
+    if (heroT) hyOf("res", t).forEach(function (h) { if (types.indexOf(h.el) >= 0) d *= .6; });
+    if (heroT && t.hyEva && t.hyEva[1] > 0 && o.phys && Math.random() < t.hyEva[0]) { floatTxt(t, "Miss"); return 0; }
+    if (heroT && o.magic && t.hyReflect > 0) { floatTxt(t, "Reflect", "#c8b8ff"); _hurtHy.call(this, t, src, d * .5, {magic: true, types: types, noreact: true}); return 0; }
+    // the hybrid's guard covers an ally
+    var hero0 = B.party[0];
+    if (!heroT && hero0 && hero0.hp > 0 && t !== hero0 && (hero0.hyCover > 0 || hyHas("cover", hero0) && t.hp < t.mhp / 2)) { floatTxt(hero0, "Cover", "#8fc7ff"); t = hero0; d *= .8; }
+    if (t.hyBar > 0) { var ab = Math.min(t.hyBar, d); t.hyBar -= ab; d -= ab; floatTxt(t, "Barrier", "#8fc7ff"); if (d <= 0) return 0; }
+    if (ctHero(t) && d >= t.hp && !t.hyEndured) {
+      var en = hyOf("endure", t).filter(function (h) { return !h.refined; })[0];
+      if (en) { t.hyEndured = true; d = t.hp - 1; setTimeout(function () { floatTxt(t, "Last stand!", "#ffd23f"); if (en.heal) { t.hp = Math.min(t.mhp, t.hp + Math.round(t.mhp * en.heal)); } }, 200); }
+    }
+  }
+  var dealt = _hurtHy.call(this, src, t, d, o);
+  if (!dealt || dealt <= 0) return dealt;
+  // after hitting a foe
+  if (mine && foe && ctHero(src)) {
+    var dr = hySum("drain", src, function (h) { return !h.wpn || types.indexOf(h.wpn) >= 0; }) * (o.hy ? 0 : .5) + (o.hyDrainAll ? 1 : 0);
+    if (dr && src.hp > 0) { var g = Math.max(1, Math.round(dealt * dr)); src.hp = Math.min(src.mhp, src.hp + g); }
+    if (t.hp > 0 && o.weak) hyOf("shred", src).forEach(function () { breakShield(src, t, 1, []); });
+    hyOf("onhit", src).forEach(function (h) { if (t.hp > 0 && (!h.wpn || types.indexOf(h.wpn) >= 0)) { if (h.st) addSt(t, h.st, h.ch); if (h.mark) t.hyMark = Math.max(t.hyMark || 0, h.mark); } });
+    hyOf("defdown", src).forEach(function (h) { if (t.hp > 0 && o.phys) { t.hyDD = Math.min(3, (t.hyDD || 0) + 1); t.buff.def = [1 - h.v * t.hyDD, 3]; } });
+    hyOf("splash", src).forEach(function (h) { if (o.noreact || (h.f === "gun" && types.indexOf("gun") < 0)) return; bAlive(B.foes).forEach(function (f) { if (f !== t) _hurtHy.call(this, src, f, dealt * h.v, {types: types, noreact: true, phys: o.phys, magic: o.magic}); }); });
+    hyOf("lightheal", src).forEach(function (h) { if (types.indexOf("light") < 0) return; var lo = bAlive(B.party).sort(function (a, b) { return a.hp / a.mhp - b.hp / b.mhp; })[0]; if (lo) lo.hp = Math.min(lo.mhp, lo.hp + Math.round(dealt * h.v)); });
+    if (t.hp > 0 && !t.boss) { var fin = hySum("finish", src); if (fin && t.hp < t.mhp * fin) { floatTxt(t, "Finish!", "#ff5a3a"); _hurtHy.call(this, src, t, t.hp * 3, {noreact: true, types: []}); } }
+    if (t.hp <= 0) { B.hyKills = (B.hyKills || 0) + 1; var ks = hySum("killsp", src); if (ks) src.sp = Math.min(src.msp, src.sp + Math.round(src.msp * ks)); }
+  }
+  if (!foe && src && src.side === "foe" && ctHero(t)) {
+    t.hyHits = (t.hyHits || 0) + 1;
+    if (o.magic) { var sg = hyOf("spgain", t)[0]; if (sg) t.sp = Math.min(t.msp, t.sp + sg.v); }
+    if (t.hp > 0 && src.hp > 0) {
+      var cnt = hyOf("counter", t).filter(function (h) { return !h.guard || t.guard; }), stc = cnt.filter(function (h) { return h.st; })[0];
+      if (stc && Math.random() < stc.v) addSt(src, stc.st, 1);
+      var cch = cnt.filter(function (h) { return !h.st; }).reduce(function (n, h) { return n + (h.v || .25); }, 0) + (t.hyCounter > 0 ? 1 : 0);
+      if (o.phys && cch && Math.random() < Math.min(1, cch)) {
+        var cb = 1 + cnt.reduce(function (n, h) { return n + (h.boost || 0); }, 0);
+        setTimeout(function () { if (!B || B.over || src.hp <= 0 || t.hp <= 0) return; floatTxt(t, "Counter!", "#ff8a3a"); anim(t, "lunge", 300); _hurtHy(t, src, bStat(t, "atk") * .9 * cb * 100 / (100 + bStat(src, "def") * 4), {phys: true, types: hitTypes(t, {kind: "attack"}), noreact: true}); bdraw(); }, 260);
+      }
+    }
+  }
+  return dealt;
+};
+// status resistance for the hero
+var _addStHy = addSt;
+addSt = function (u, s, ch, turns) {
+  if (B && u && ctHero(u) && hyActive()) { var r = hySum("stres", u); if (r) ch = (ch == null ? 1 : ch) * (1 - Math.min(.9, r)); }
+  return _addStHy.call(this, u, s, ch, turns);
+};
+var _sealChanceHy = sealChance;
+sealChance = function (f, pow) { var c = _sealChanceHy.apply(this, arguments); var add = (B && B.hySeal || 0) + (hyActive() ? hySum("seal", B && B.party[0]) : 0); return c < 1 && add ? Math.min(.97, c + add) : c; };
+var _hasPassiveHy = hasPassive;
+hasPassive = function (p) { if (_hasPassiveHy.apply(this, arguments)) return true; return p === "herbalist" && !!B && hyActive() && hySum("heal", B.party[0], function (h) { return h.item; }) > 0; };
+
+// at the start of a battle
+var _battleStartHy = battleStart;
+battleStart = function () {
+  var r = _battleStartHy.apply(this, arguments);
+  try {
+    if (!B || !hyActive()) return r;
+    var u = B.party[0]; B.hyHooks = null; B.hyKills = 0; B.hyLast = null;
+    u.evade = (u.evade || 0) + hyOf("eva", u).reduce(function (n, h) { return n + h.v; }, 0);
+    if (hyHas("taunt", u)) u.provoke = 2;
+    var spS = hyOf("spstart", u)[0]; if (spS) u.sp = Math.min(u.msp, u.sp + Math.min(spS.cap, Math.floor(hyKm()) * spS.v));
+    if (hyOf("prio", u).length && B.queue) { var i = B.queue.indexOf(u); if (i > 0) { B.queue.splice(i, 1); B.queue.unshift(u); } }
+    hyOf("prio", u).filter(function (h) { return h.pets; }).forEach(function () { hyPets().forEach(function (p) { var j = B.queue.indexOf(p); if (j > 0) { B.queue.splice(j, 1); B.queue.unshift(p); } }); });
+  } catch (e) { if (window.console) console.error("hybrid start", e); }
+  return r;
+};
+// each round: timers, regen, cleanse, pet revive
+var _nextRoundHy = nextRound;
+nextRound = function () {
+  try {
+    if (B && !B.over && !B.planning) {
+      var live = hyActive(), hero = B.party[0];
+      B.party.forEach(function (u) {
+        ["hyCut", "hyEva", "hyCrit", "hyRegen"].forEach(function (k) { if (u[k] && --u[k][1] <= 0) u[k] = null; });
+        ["hyCover", "hyReflect", "hyCounter"].forEach(function (k) { if (u[k] > 0) u[k]--; });
+        if (u.hyRegen && u.hp > 0) { var g = Math.max(1, Math.round(u.mhp * u.hyRegen[0])); u.hp = Math.min(u.mhp, u.hp + g); floatNum(u, g, "heal"); }
+      });
+      if (live && hero) {
+        hyOf("regen", hero).forEach(function (h) {
+          (h.party ? bAlive(B.party) : h.pets ? hyPets() : hero.hp > 0 ? [hero] : []).forEach(function (u) { u.hp = Math.min(u.mhp, u.hp + Math.max(1, Math.round(u.mhp * Math.min(.1, h.v)))); });
+        });
+        if (hyHas("cleanse", hero)) bAlive(B.party).forEach(function (u) { var s = stOf(u), k = Object.keys(s)[0]; if (k) delete s[k]; });
+        if (hyHas("revive", hero) && !B.hyRevived) { var dp = B.party.filter(function (p) { return (p.pet || p.mon) && p.hp <= 0; })[0]; if (dp) { B.hyRevived = true; dp.hp = Math.round(dp.mhp * .5); floatNum(dp, dp.hp, "heal"); } }
+      }
+    }
+  } catch (e) { if (window.console) console.error("hybrid round", e); }
+  return _nextRoundHy.apply(this, arguments);
+};
+// the bound hybrid's skills work at full power, like your own
+if (typeof cbNative === "function") (function () {
+  var _cbnHy = cbNative;
+  cbNative = function (u, x) { return !!(x && x.hy) || _cbnHy.apply(this, arguments); };
+})();
+// skills of the hybrid cost less where a passive says so (the menu shows the real cost)
+var _skillOfHy = skillOf;
+skillOf = function (id) {
+  var x = _skillOfHy.apply(this, arguments);
+  try { var c = x && x.sp && B ? hyCutSp(x) : 0; if (c) x = Object.assign({}, x, {sp: Math.max(1, Math.round(x.sp * (1 - c)))}); } catch (e) {}
+  return x;
+};
+// a hybrid skill's card: its own words, then the numbers of each step
+var _skillLongHy = skillLong;
+skillLong = function (x) {
+  var r = _skillLongHy.apply(this, arguments);
+  if (!x || !x.hy || !x.a || !r || !r.lines) return r;
+  try {
+    var pct = function (p) { return Math.round(p * 100) + "%"; }, TO = {one: "one foe", all: "all foes", rnd: "random foes", two: "two foes", same: "the same foe"};
+    var who = {self: "self", ally: "one ally", party: "all allies", pets: "your monsters"};
+    var lines = [String(x.d || "").replace(/\.?$/, ".")];
+    x.a.forEach(function (s) {
+      if (s.t === "dmg") lines.push("Deals " + pct(s.pow) + " " + (s.k === "magic" ? "MAG" : "ATK") + " damage to " + (TO[s.to] || "one foe") + (s.hits > 1 ? ", " + s.hits + " hits" : "") + (s.crit ? ", always critical" : "") + (s.pierce ? ", ignores " + pct(s.pierce) + " DEF" : "") + (s.drain ? ", absorbs " + pct(s.drain) + " as HP" : "") + (s.pets ? "; your monsters join in" : "") + ".");
+      if (s.t === "dmg" && s.then) s.then.forEach(function (n) { lines.push("Then " + (n.hits > 1 ? n.hits + " shots" : "a free shot") + ": " + pct(n.pow) + " ATK damage" + (n.to === "rnd" ? " to random foes" : "") + "."); });
+      else if (s.t === "heal" && !s.onlysp) lines.push((s.revive ? "Revives and restores " : "Restores ") + (s.full ? "all HP" : s.pct ? pct(s.pct) + " HP" : "HP (" + pct((s.to === "ally" || s.to === "self" ? 1 : .8) * (x.ult ? 1.3 : 1) * 2.2) + " MAG + 10)") + " to " + (who[s.to] || "all allies") + (s.sp ? ", and " + pct(Math.min(1, s.sp)) + " SP" : "") + ".");
+      else if (s.t === "st") lines.push("Inflicts " + s.st.map(function (a) { return a === "rnd" ? "a random Ailment" : a.split("|").map(function (q) { return STATUS[q] ? STATUS[q].name : q; }).join(" or "); }).join(", ") + " (" + pct(s.ch) + ").");
+      else if (s.t === "buff") lines.push("Grants " + (who[s.to] || "all allies") + " " + Object.keys(s.stats).map(function (k) { return (k === "eva" ? "Evasion" : k === "crit" ? "Critical" : (window.STAT_TAG && STAT_TAG[k]) || k.toUpperCase()) + " +" + pct(s.stats[k] - 1); }).join(", ") + " for " + (s.turns || 3) + " turns" + (s.night ? " at night" : "") + ".");
+      else if (s.t === "regen") lines.push("Restores " + pct(s.pct) + " HP each round to " + (who[s.to] || "all allies") + " for " + s.turns + " rounds.");
+      else if (s.t === "barrier") lines.push("Grants " + (who[s.to] || "all allies") + " a barrier of " + pct(s.pct) + " max HP.");
+      else if (s.t === "cut") lines.push((who[s.to] || "All allies").replace(/^./, function (c) { return c.toUpperCase(); }) + " take " + (s.v >= 1 ? "no" : pct(s.v) + " less") + " damage for " + s.turns + " turns.");
+      else if (s.t === "shred") lines.push("Shreds " + (s.n >= 9 ? "every" : s.n) + " shield" + (s.n > 1 ? "s" : "") + ".");
+      else if (s.t === "mark") lines.push("Marks " + (TO[s.to] || "one foe") + ": damage taken +" + pct(s.v) + ".");
+      else if (s.t === "taunt") lines.push("Draws foes' attacks for " + s.turns + " turns" + (s.cover ? " and covers allies" : "") + ".");
+      else if (s.t === "extra") lines.push(s.to === "party" ? "Allies act next." : "Grants " + (s.to === "ally" ? "one ally" : "self") + " an extra turn.");
+    });
+    var c = x.cond || {}, b = [];
+    if (c.moon) b.push("up to +" + pct(c.moon) + " at full moon"); if (c.night) b.push("+" + pct(c.night) + " at night"); if (c.km) b.push("+" + pct(c.km) + " per km walked today");
+    if (c.streak) b.push("+" + pct(c.streak) + " on streak days"); if (c.wait) b.push("+" + pct(c.wait) + " per round passed");
+    if (b.length) lines.push("Bonus: " + b.join(", ") + ".");
+    var dm = x.a.filter(function (s) { return s.t === "dmg"; })[0];
+    if (dm) lines.push("Boost (1 / 2 / 3 BP): " + [1, 2, 3].map(function (q) { return pct(dm.pow * (1 + q * .7)); }).join(" / ") + ".");
+    if (x.ult) lines.push("Legend ultimate.");
+    r = Object.assign({}, r, {lines: lines});
+  } catch (e) {}
+  return r;
+};

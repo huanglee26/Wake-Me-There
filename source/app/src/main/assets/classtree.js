@@ -208,6 +208,10 @@ function ctDraw() {
     var cur = at[CT.sel] || at.r3, card = el("div", "ctcard"), o3 = own(cur.id), w3 = why(cur);
     var r1 = el("div", "ctrow"); r1.append(el("b", "", cur.name), el("span", "ctchip " + (o3 ? "own" : w3 ? "lock" : "open"), o3 ? "Allocated" : w3 ? "Locked" : "Open")); card.append(r1);
     card.append(el("small", "", CT_COL[cur.line][0] + (cur.cost ? " · " + cur.cost + (cur.cost > 1 ? " points" : " point") : " · free")), el("p", "", cur.fx));
+    // a hybrid passive that needs a part of the game still to come says so
+    try { var hm = sub && cur.id.match(/^h:[A-Z]+\|[A-Z]+:b(\d+)$/), hpI = hm ? {1: "sig", 4: 0, 7: 1, 9: 2}[hm[1]] : null;
+      if (hpI != null && window.HY_P) { var hl = HY_P["hy_" + ctPair(main, sub).replace("|", "_").toLowerCase()], hs = hpI === "sig" ? hl.sig : hl.p[hpI];
+        if (hs && hs.every(function (q) { return q.t === "note" || q.w === "never"; })) card.append(el("small", "ctsoon", "Takes effect in a coming update.")); } } catch (e) {}
     var act = btn(o3 ? "Allocated" : w3 || "Allocate (" + cur.cost + ")", function () {
       if (o3 || w3) return;
       var n = Object.assign({}, s), ow = Object.assign({}, n.own || {}); ow[main] = owned.concat([cur.id]); n.own = ow; if (!n.main) n.main = main; ctStore(n);
@@ -293,12 +297,13 @@ function ctSkillId(name, key) {
   return ids.filter(function (i) { return mine.indexOf(i) >= 0; })[0] || ids[0] || null;
 }
 function ctSubOf(s, main) { return s.sub && s.sub !== main && CT_DATA.classes[s.sub] && ctOwned(s, main).indexOf("r3") >= 0 ? s.sub : null; }
+var CT_STAT_K = {hp: "hp", sp: "sp", atk: "atk", mag: "mag", def: "def", mdef: "mdef", spd: "spd", dex: "dex"};
 function ctSummary(s) {
   s = s || ctSave();
   var main = ctMain(s), sub = ctSubOf(s, main), owned = ctOwned(s, main);
   var nodes = ctNodes(main, sub), at = {}; nodes.forEach(function (n) { at[n.id] = n; });
   var own = function (id) { var n = at[id]; if (!n) return false; if (/:b1$/.test(id)) return owned.indexOf(id.replace(/b1$/, "wb")) >= 0; return ctFree(n) || owned.indexOf(id) >= 0; };
-  var fx = {}, skills = [], rank = {}, evo = [], specials = [], missing = [];
+  var fx = {}, skills = [], rank = {}, evo = [], specials = [], missing = [], hy = null, hyx = {};
   var addFx = function (k, v) { if (k) fx[k] = Math.round(((fx[k] || 0) + v) * 1000) / 1000; };
   var hp = sub ? "h:" + ctPair(main, sub) + ":" : "";
   var subMul = (own("r1") ? 1.05 : 1) * (sub && own(hp + "wk") ? 1.5 : 1); // Adaptable, Kindred Spirit
@@ -320,10 +325,28 @@ function ctSummary(s) {
         else rank[id] = Math.max(rank[id] || 1, suf === "III" ? 3 : 2);
       }
     }
+    // the hybrid line: its two skills and the Legend ultimate, the signature (and Signature II) and three passives
+    if (hp && n.id.indexOf(hp) === 0 && (m = n.id.slice(hp.length).match(/^b(\d+)$/))) {
+      var bi = +m[1], hk = "hy_" + ctPair(main, sub).replace("|", "_").toLowerCase();
+      var sid = {3: hk + "_1", 6: hk + "_2", 10: hk + "_u"}[bi]; if (sid && skills.indexOf(sid) < 0) skills.push(sid);
+      hy = hy || {k: hk, p: [], sig: false, sig2: false};
+      if (bi === 1) hy.sig = true; if (bi === 8) hy.sig2 = true;
+      var pi = {4: 0, 7: 1, 9: 2}[bi]; if (pi != null && hy.p.indexOf(pi) < 0) hy.p.push(pi);
+    }
     // specials and real-world nodes of the Misc line (their effects come in a later step)
     if (/(^|:)t\d+$/.test(n.id) && !/ \+\d+%$/.test(n.name) && n.fx !== "All stats +5%") specials.push((isSub ? key + ":" : "") + n.name);
   });
-  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing};
+  // the hybrid's passives that always apply: stats into fx, out-of-battle numbers into hyx (the server checks both)
+  if (hy && window.HY_P && HY_P[hy.k]) {
+    var P = HY_P[hy.k], list = [];
+    if (hy.sig) P.sig.forEach(function (x) { list.push(hy.sig2 && x.v ? Object.assign({}, x, {v: x.v * 1.5}) : x); });
+    hy.p.forEach(function (i) { list = list.concat(P.p[i] || []); });
+    list.forEach(function (x) {
+      if (x.t === "stat" && !x.w && !x.each && CT_STAT_K[x.k]) addFx(CT_STAT_K[x.k], x.v);
+      if (/^(shop|sell|coins|drops|exp)$/.test(x.t) && !x.w) hyx[x.t] = Math.round(((hyx[x.t] || 0) + (x.v || 0)) * 1000) / 1000;
+    });
+  }
+  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing, hy: hy, hyx: hyx};
 }
 function ctLive() { var s = ctSave(); return !!(s.live && s.sum); }
 // Rank II: more power, less SP. Rank III: more again. A fork evolves the skill. (Only while the tree is in use.)

@@ -34,23 +34,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stat b{color:var(--gold);font-size:14px}
 #endbtn{height:46px;border:0;border-radius:8px;background:var(--gold);color:#2a1d08;font-weight:700;font-size:15px}
 #endbtn:disabled{opacity:.45}
-.center{display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1.35fr) auto minmax(0,1.3fr);gap:6px;min-height:0;overflow:hidden}
-.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
-.row.foe{padding:0 9%}.row.bench{padding:0 12%}.row.fbench{padding:0 18%}
-.bslot{height:30px;border:1px dashed var(--line);border-radius:6px;display:flex;align-items:center;gap:4px;padding:0 6px;font-size:11px;color:var(--mut);overflow:hidden;white-space:nowrap;background-size:cover;background-position:center 30%;position:relative}
-.bslot.full{color:var(--ink);border-style:solid}
-.bslot.full::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d1620ee,#0d162088)}
-.bslot span{position:relative;overflow:hidden;text-overflow:ellipsis}
-.unit{position:relative;border-radius:9px;overflow:hidden;background:var(--bg2) center 28%/cover no-repeat;border:2px solid var(--line);min-height:0;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer}
+.center{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.75fr) minmax(0,1.25fr) auto minmax(0,1.5fr) minmax(0,.85fr) minmax(0,1.35fr);grid-template-areas:"fb" "fa" "st" "ya" "yb" "hd";gap:6px;min-height:0;overflow:hidden}
+/* sideways phone: each side's bench sits beside its monsters so the cards can be bigger */
+@media (orientation:landscape){.center{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1.15fr) minmax(0,.9fr);grid-template-areas:"fa fb" "st st" "ya yb" "hd hd"}
+ .row.fbench,.row.bench{border-left:1px solid var(--line);padding-left:6px}}
+.tag{font-size:9px!important;padding:0 4px!important}
+.row{display:flex;justify-content:center;align-items:center;gap:8px;min-height:0;container-type:size}
+/* bench: whole cards lying sideways */
+.bslot{flex:none;height:min(100cqh,calc((100cqw - 16px) / 3 * .75));aspect-ratio:4/3;border:1px dashed var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);position:relative;container-type:size;cursor:pointer}
+.bslot.full{border:0}
+.bcard{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(-90deg);border-radius:7px;border:2px solid #c9a24e;background:#1b2836 center 25%/cover no-repeat;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.bslot.theirs .bcard{transform:translate(-50%,-50%) rotate(90deg)}
+.bcard .shade{background:linear-gradient(transparent,#0b131bf2 40%);padding:10px 4px 3px}
+.bcard .nm{font:700 9px/1.1 Cinzel,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.bcard .hpbar{height:4px;margin-top:2px}
+.bcard .bh{font-size:9px;color:var(--ink)}
+/* active monsters: upright portrait cards */
+.unit{flex:none;height:min(100cqh,calc((100cqw - 16px) / 3 * 4 / 3));aspect-ratio:3/4;position:relative;border-radius:9px;overflow:hidden;background:var(--bg2) center 30%/cover no-repeat;border:2px solid #c9a24e;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer}
 .unit.empty{border-style:dashed;background:none;align-items:center;justify-content:center;color:var(--mut);font-size:12px}
-.unit.mine{border-color:#4f8fd688}.unit.theirs{border-color:#c0504d88}
+.unit.mine{box-shadow:0 0 0 1px #4f8fd6aa}.unit.theirs{box-shadow:0 0 0 1px #c0504daa}
 .unit.acted{filter:saturate(.45) brightness(.8)}
 .unit .shade{background:linear-gradient(transparent,#0b131bf2 45%);padding:14px 6px 5px}
 .unit .nm{font:700 12px/1.1 Cinzel,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hpbar{height:5px;border-radius:3px;background:#ffffff22;margin-top:3px;overflow:hidden}
 .hpbar i{display:block;height:100%;background:#5fd38a}
 .hpbar i.low{background:#e7b23f}.hpbar i.crit{background:#e5534b}
-.meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-top:2px;gap:4px}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:11px;margin-top:2px;gap:0 4px}
 .pips{letter-spacing:1px;color:#9fd3ff;white-space:nowrap}
 .tags{position:absolute;top:4px;left:4px;right:4px;display:flex;flex-wrap:wrap;gap:3px}
 .tag{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#000a;white-space:nowrap}
@@ -68,8 +77,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #d20.roll{animation:roll .45s}
 @keyframes roll{0%{transform:rotate(0) scale(.7)}100%{transform:rotate(360deg) scale(1)}}
 #ticker{font-size:12px;color:var(--mut);display:flex;align-items:center;overflow:hidden;line-height:1.2;cursor:pointer}
-#hand{display:flex;justify-content:center;align-items:flex-start;padding-top:8px;overflow:hidden;min-height:0}
-.hc{flex:none;width:66px;height:96px;margin:0 -9px;border-radius:7px;border:1.5px solid #c9a24e;background:#1b2836 center/cover;position:relative;transform-origin:50% 120%;transition:transform .15s;cursor:pointer;overflow:hidden}
+#hand{display:flex;justify-content:center;align-items:flex-start;padding-top:8px;overflow:hidden;min-height:0;container-type:size}
+.hc{flex:none;height:min(84cqh,170px);width:auto;aspect-ratio:11/16;margin:0 -9px;border-radius:7px;border:1.5px solid #c9a24e;background:#1b2836 center/cover;position:relative;transform-origin:50% 120%;transition:transform .15s;cursor:pointer;overflow:hidden}
 .hc .hn{position:absolute;left:0;right:0;bottom:0;background:#0b131be6;font:700 9px/1.1 Cinzel,serif;padding:3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hc .hk{position:absolute;top:3px;left:3px;background:#0b131bd9;border-radius:4px;font-size:10px;font-weight:700;padding:0 4px;color:var(--gold)}
 .hc .ht{position:absolute;top:3px;right:3px;background:#0b131bd9;border-radius:4px;font-size:9px;padding:0 4px}
@@ -77,6 +86,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hc.no{filter:grayscale(.7) brightness(.7)}
 .ghost{position:fixed;left:0;top:0;width:66px;height:96px;border-radius:8px;border:2px solid #fff;background:#1b2836 center/cover;pointer-events:none;z-index:40;box-shadow:0 10px 24px #000a;opacity:.92}
 .unit.over,.bslot.over{box-shadow:0 0 0 3px #fff,0 0 22px #ffffffaa!important}
+.bslot.target{border:2px solid var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 14px #e2b75a88}
 #app.dropany .center{outline:2px dashed var(--gold);outline-offset:-4px;border-radius:12px}
 .hc,.unit.mine,.bslot{touch-action:none}
 .tag.tr{background:#5b4a12;color:#ffe08a}
@@ -106,12 +116,12 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
   </div>
   <div class="center">
-    <div class="row fbench" id="fbench"></div>
-    <div class="row foe" id="factive"></div>
-    <div class="strip"><div id="field" class="none">No field</div><div id="d20"><small>d20</small><span id="d20n">–</span></div><div id="ticker">Your turn</div></div>
-    <div class="row" id="yactive"></div>
-    <div class="row bench" id="ybench"></div>
-    <div id="hand"></div>
+    <div class="row fbench" id="fbench" style="grid-area:fb"></div>
+    <div class="row foe" id="factive" style="grid-area:fa"></div>
+    <div class="strip" style="grid-area:st"><div id="field" class="none">No field</div><div id="d20"><small>d20</small><span id="d20n">–</span></div><div id="ticker">Your turn</div></div>
+    <div class="row" id="yactive" style="grid-area:ya"></div>
+    <div class="row bench" id="ybench" style="grid-area:yb"></div>
+    <div id="hand" style="grid-area:hd"></div>
   </div>
   <div class="side">
     <div class="sidebox sb-b">
@@ -608,8 +618,10 @@ function unitHTML(u, mine, i, zone) {
     <div class="meta"><span>${Math.max(0, u.hp)}/${u.max}</span><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.msh - u.sh))}</span></div></div></div>`;
 }
 function benchHTML(u, mine, i) {
-  if (!u) return `<div class="bslot" data-z="bench" data-i="${i}" data-s="${mine ? "you" : "ai"}"><span>${mine ? "Bench" : ""}</span></div>`;
-  return `<div class="bslot full" data-z="bench" data-i="${i}" data-s="${mine ? "you" : "ai"}" style="background-image:url(art/mon/${u.id}.webp)"><span>${esc(u.c.name)} · ${u.hp}</span></div>`;
+  const at = `data-z="bench" data-i="${i}" data-s="${mine ? "you" : "ai"}"`;
+  if (!u) return `<div class="bslot" ${at}>${mine ? "Bench" : ""}</div>`;
+  const pct = Math.max(0, u.hp / u.max * 100), cls = pct < 25 ? "crit" : pct < 55 ? "low" : "";
+  return `<div class="bslot full ${mine ? "mine" : "theirs"}" ${at}><div class="bcard" style="background-image:url(art/mon/${u.id}.webp)"><div class="shade"><div class="nm">${esc(u.c.name)}</div><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div><div class="bh">${Math.max(0, u.hp)}/${u.max}</div></div></div></div>`;
 }
 function render() {
   const Y = G.you, A = G.ai;

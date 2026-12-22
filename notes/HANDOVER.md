@@ -208,7 +208,7 @@ Rules implemented: energy, placing costs by tier, swap 1 energy, move costs and 
 and Break, Ailments (d20 thresholds), marks, reactions (Conduct, Flash Freeze, Steam, Melt, Shatter, Toxic Blast,
 Wildfire), Overcharge, crits on d20, traps (2), relic (1), field, gear with weapon types. Tunable on the start screen:
 energy per turn, starting energy, hand size, KOs to win, whether support cards cost energy (C1 U1 R2 E3 L4, a guess).
-Also: dice roll for the first turn (CC0 pixel d6 from tcg/assets/components, higher roll starts, ties reroll); drag and drop (hand cards onto slots and targets; your monster onto a foe opens a move picker; onto the bench swaps),
+Also: active monsters as upright portrait cards and benched ones as whole cards lying sideways (in landscape each bench sits beside its monsters); dice roll for the first turn (CC0 pixel d6 from tcg/assets/components, higher roll starts, ties reroll); drag and drop (hand cards onto slots and targets; your monster onto a foe opens a move picker; onto the bench swaps),
 taps still work; auto end turn after 15 s without input (countdown on the button, can be turned off); floating damage,
 heal, miss, Ailment and BREAK numbers; monster Traits (hidden passives) rolled per card with the tier odds from
 tcg-design.md (start screen: game rates or boosted for testing), extra slots, best 2 active, foe Traits show ??? until

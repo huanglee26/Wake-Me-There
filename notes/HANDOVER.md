@@ -45,8 +45,9 @@
      are in the doc (low rates; roamers/bosses 63.5% Rare, 30% Epic, 5% Legendary, 1.5% Basic/Uncommon).
    - Extra slots: 25% for a 2nd, then 30%, 20%, 10% (up to 5). Extra slots roll one tier lower (bosses exempt). No duplicates.
    - Active limit: 3 in RPG fights (picked in the party menu), 2 in the TCG (picked in preparation).
-   - Proposed defaults, owner has not objected: hidden "???" until it first triggers, card Lv 10, or a Seer's Lens /
-     Appraisal Scroll; rare Rune of Change reroll (may land lower); cards owned before the update roll once.
+   - Approved defaults: hidden "???" until it first triggers, card Lv 10, or a Seer's Lens /
+     Appraisal Scroll; cards owned before the update roll once (approved). Rune of Change rerolls passives, max 3 uses per card,
+     dropped only by Mimics (higher tier = higher chance; rates in tcg-design.md).
    - Suggested storage: on each card entry in h.cards as `pas: [{id, t}]`, `pasSeen`; catalog of passives as a new Catalog10;
      client effects alongside acc2.js trinket fx (same hooks: battle start, nextRound, doAction, hurt).
 2. [PARTLY DONE: card data, card fronts/backs, binder, summon deck and assets exist; no duel screen or rules yet] Trading card game, phase 1 (decided): both modes (Quick 20-card / 6 KOs, Full 40-card / 10 KOs); monster cards plus item

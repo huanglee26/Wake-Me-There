@@ -91,7 +91,7 @@ function allyAscPick(k, r) {
 var _doActionC2 = doAction;
 doAction = function (u, x, targets, boost) {
   var r = _doActionC2.apply(this, arguments);
-  if (x && x.cd && u.side !== "foe") { u.cds = u.cds || {}; u.cds[x.id] = x.cd; floatTxt(u, "Class art!", "#ffd76a"); }
+  if (x && x.cd && u.side !== "foe") { u.cds = u.cds || {}; u.cds[x.id] = x.cd; floatTxt(u, "Class Art!", "#ffd76a"); }
   return r;
 };
 var _nextRoundC2 = nextRound;

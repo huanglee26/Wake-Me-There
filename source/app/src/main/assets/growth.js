@@ -16,7 +16,13 @@ function skillsTab(b, st) {
   if (s.clsName) ac.append(el("small", "", "Class ascended! +3 skill points and a new class skill."));
   else if (!q.open) ac.append(el("small", "", "At level " + (q.level || 10) + " your " + cat.jobs[h.job].name + " can take the ascension quest and evolve into a stronger class."));
   else {
+    var live = typeof ctLive === "function" && ctLive(); // v0.45: with the class tree in use, the tree decides the path and the trial has a pure or a hybrid version
+    if (live && q.version) { var hb = ac.querySelector("b"); if (hb) hb.textContent = "Master trial"; var vp = el("p", "ascver", q.version === "hybrid" ? "Hybrid version · " + ((ctSave().sum || {}).title || "") : "Pure version · " + cat.jobs[h.job].name); vp.style.cssText = "margin:2px 0 8px;font-weight:700;color:#8a5a2b"; ac.append(vp); }
     (q.steps || []).forEach(function (x) { var r = el("div", "qstep" + (x.n >= x.need ? " done" : "")); r.append(el("span", "", x.t), el("i", "", x.n + " / " + x.need)); ac.append(r); });
+    if (live) {
+      var mb = btn("Take the Master rank", function () { var r = gcall("ascend", {}); if (!r.error) { toast("Master rank: " + ((G.st.stats || {}).rankName || "")); gameDraw(); } });
+      mb.className = "classpick"; mb.disabled = !q.done; ac.append(mb);
+    } else
     (cat.classes[h.job] || []).forEach(function (c) {
       var x = btn("", function () { var r = gcall("ascend", {cls: c.id}); if (!r.error) { toast("You are now a " + c.name + "!"); gameDraw(); } });
       x.append(el("b", "", c.name), el("small", "", c.about + " · " + bonusText(c.bonus) + " · " + (cat.skills[c.skill] || {}).name));

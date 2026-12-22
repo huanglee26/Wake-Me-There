@@ -110,6 +110,7 @@ gcall = function (action, args) {
       var c = rlCtx(typeof worldOrigin === "function" ? worldOrigin() : null), g = c.ground || {};
       args = Object.assign({}, args || {}, {ctx: Object.assign({newplace: c.newplace, saved: c.saved, revisit: c.revisit, trip: c.trip, still1: c.still >= 1, still2: c.still >= 2, still6: c.still >= 6,
         stillH: Math.round(c.still * 10) / 10, walk: ((G.st || {}).stepsToday || 0) >= 1300, terrain: Object.keys(g).length > 0, rain: c.rain, solstice: c.solstice}, g)});
+      if (action === "end" && B && B.party && B.party[0]) args.hyUsed = !!B.party[0].hyUsed; // a hybrid trial counts battles won using the hybrid's skills
     }
   } catch (e) {}
   return _gcallRL.call(this, action, args);

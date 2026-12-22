@@ -967,6 +967,7 @@ final class Hero {
             if (!q.optBoolean("done")) return err("Finish the ascension quest first");
             JSONArray cs = catalog().getJSONObject("classes").getJSONArray(h.getString("job"));
             String pick = a.optString("cls"); boolean ok = false;
+            if (ctLive(h)) pick = pairOf(PURE_CLS, h.getString("job"), pick); // v0.45: the tree decides the path; the title comes from the open hybrid
             for (int i = 0; i < cs.length(); i++) ok |= cs.getJSONObject(i).getString("id").equals(pick);
             if (!ok) return err("Pick a class");
             take(h, "m_heart", 1); take(h, "m_crystal", 2);
@@ -1019,7 +1020,7 @@ final class Hero {
                     if (x != null && x.optString("k").matches("[a-zA-Z]{2,16}") && x.optString("w", "").matches("[a-z0-9]{0,12}"))
                         h2ok.put(new JSONObject().put("k", x.optString("k")).put("v", Math.max(0, Math.min(1, x.optDouble("v", 0)))).put("w", x.optString("w", ""))); }
                 sum.put("hyx2", h2ok);
-                String tl = sum.optString("title", ""); if (!tl.matches("[A-Za-z '\u2019-]{0,32}")) sum.remove("title");
+                for (String tk : new String[]{"title", "ltitle"}) if (!sum.optString(tk, "").matches("[A-Za-z '\u2019-]{0,32}")) sum.remove(tk);
             }
             JSONObject old2 = h.optJSONObject("cs2"); // v0.45: what only the server moves stays as it was
             if (old2 != null) { for (String k : new String[]{"subOf", "convAt", "subDay"}) { if (old2.has(k)) s2.put(k, old2.get(k)); else s2.remove(k); } }
@@ -1776,6 +1777,7 @@ final class Hero {
                 if (!mats.isEmpty()) { String g = mats.get(new Random().nextInt(mats.size())); JSONObject dr = fight.optJSONObject("drops"); if (dr == null) fight.put("drops", dr = new JSONObject()); dr.put(g, dr.optInt(g) + 1); }
             }
             if (px > 0) fight.put("xp", (int) Math.round(fight.getInt("xp") * (1 + px)));
+            if (ctLive(h)) { String tv = trialVer(h); if ("hybrid".equals(tv) && a.optBoolean("hyUsed")) h.put("trialHy", h.optInt("trialHy") + 1); else if ("pure".equals(tv)) h.put("trialPure", h.optInt("trialPure") + 1); } // v0.45: trial battles
             if (ctLive(h)) { // v0.45: the hybrid's real-life passives after a won battle
                 JSONObject dr = fight.optJSONObject("drops"); if (dr == null) fight.put("drops", dr = new JSONObject());
                 Random rh = new Random();
@@ -2313,7 +2315,8 @@ final class Hero {
         { int rk = h.optInt("rank", h.optBoolean("god") ? 4 : h.optBoolean("legend") ? 3 : cl != null ? 2 : lv >= BASE_LEVEL ? 1 : 0); double rm = rk == 0 ? -.1 : rk == 3 ? .15 : rk >= 4 ? .3 : 0;
           if (rm != 0) for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef"}) plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + rm);
           s.put("rank", rk).put("rankName", rankName(h, rk, cl));
-          if (tsum != null && rk >= 2 && rk < 4 && !tsum.optString("title").isEmpty()) s.put("rankName", tsum.optString("title")); } // v0.45: the open hybrid's name is your title from the Master rank
+          if (tsum != null && rk == 2 && !tsum.optString("title").isEmpty()) s.put("rankName", tsum.optString("title")); // v0.45: the open hybrid's name from Master,
+          if (tsum != null && rk >= 3 && !tsum.optString("ltitle").isEmpty()) s.put("rankName", (rk >= 4 ? "Godtouched " : "") + tsum.optString("ltitle")); } // its Legend title from Legend // v0.45: the open hybrid's name is your title from the Master rank
         for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"}) if (plus.containsKey(q)) s.put(q, (int) Math.round(s.getInt(q) * (1 + plus.get(q))));
         // accessories: flat bonuses after everything else
         for (String slot : new String[]{"acc", "acc2"}) {
@@ -3113,8 +3116,28 @@ final class Hero {
                 .put(new JSONObject().put("t", "Defeat a boss").put("n", boss).put("need", 1))
                 .put(new JSONObject().put("t", "Bring a Monster Heart").put("n", heart).put("need", 1))
                 .put(new JSONObject().put("t", "Bring 2 Mana Crystals").put("n", crystal).put("need", 2)));
-        return q.put("done", irl && wins >= ASC_WINS && boss >= 1 && heart >= 1 && crystal >= 2);
+        boolean ver = trialStep(c, h, base, q.getJSONArray("steps"), 10); // v0.45: the pure or the hybrid version of the Master trial
+        return q.put("done", irl && wins >= ASC_WINS && boss >= 1 && heart >= 1 && crystal >= 2 && ver).put("version", trialVer(h));
     }
+    /** v0.45: which version of a trial you are on: "hybrid" while a hybrid line is open (Bonded Path), "pure" otherwise; null with the class tree off. */
+    static String trialVer(JSONObject h) {
+        if (!ctLive(h)) return null;
+        JSONObject sum = h.optJSONObject("cs2").optJSONObject("sum"), hy = sum.optJSONObject("hy");
+        return hy != null && hy.optBoolean("sig") && !sum.optString("title").isEmpty() ? "hybrid" : "pure";
+    }
+    /** v0.45: the trial's own step: battles won as a pure class, or won using the hybrid's skills. True when done (or the tree is off). */
+    static boolean trialStep(Context c, JSONObject h, JSONObject base, JSONArray steps, int need) throws JSONException {
+        String v = trialVer(h); if (v == null) return true;
+        if (!base.has("hyAt")) { base.put("hyAt", h.optInt("trialHy")).put("pureAt", h.optInt("trialPure")); save(c, h); }
+        String job = catalog().getJSONObject("jobs").getJSONObject(h.getString("job")).getString("name");
+        int n = v.equals("hybrid") ? h.optInt("trialHy") - base.optInt("hyAt") : h.optInt("trialPure") - base.optInt("pureAt");
+        String t = v.equals("hybrid") ? "Win " + need + " battles using " + h.getJSONObject("cs2").getJSONObject("sum").optString("title") + " skills" : "Win " + need + " battles as a pure " + job;
+        steps.put(new JSONObject().put("t", t).put("n", Math.max(0, Math.min(need, n))).put("need", need));
+        return n >= need;
+    }
+    /** v0.45: each job's pure Master class (its pure path in the class tree). */
+    static final String[][] PURE_CLS = {{"warrior", "dragoon"}, {"mage", "archmage"}, {"thief", "ninja"}, {"cleric", "saint"}, {"archer", "rangerlord"}, {"vampire", "nosferatu"},
+            {"tamer", "beastlord"}, {"merchant", "tycoon"}, {"apothecary", "alchemist"}, {"gunner", "deadeye"}, {"business", "ceo"}, {"smith", "legendsmith"}};
 
     /** Once a day: coins (more for each day in a row, up to a week), a Potion, an Ether and 2 Spirit Elixirs. */
     private static JSONObject daily(Context c, JSONObject h) throws JSONException {
@@ -3344,6 +3367,7 @@ final class Hero {
             long sh = measure(c, h, "shrines") - base.optLong("shrines"), bo = measure(c, h, "bosses") - base.optLong("bosses"), streak = h.optInt("streak");
             st.put(step("Walk 400,000 steps", steps, 400000)).put(step("Pray at 20 shrines", sh, 20)).put(step("Defeat 5 bosses", bo, 5)).put(step("Claim your daily reward 30 days in a row", streak, 30));
             done = steps >= 400000 && sh >= 20 && bo >= 5 && streak >= 30;
+            done &= trialStep(c, h, base, st, 20); q.put("version", trialVer(h)); // v0.45: the pure or the hybrid version
             int tries = h.optInt("legTries");
             q.put("chance", Math.min(100, 15 + 10 * tries)).put("triedToday", day().equals(h.optString("legDay")));
         } else { // rk == 3: the god's quest, shown only as riddles

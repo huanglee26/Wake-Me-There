@@ -405,7 +405,8 @@ function ctSummary(s) {
     });
   }
   var title = hy && hy.sig && sub && CT_DATA.hybrids[ctPair(main, sub)] ? CT_DATA.hybrids[ctPair(main, sub)].name.replace(/[^A-Za-z '\u2019-]/g, "") : "";
-  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing, hy: hy, hyx: hyx, hyx2: hyx2, title: title};
+  var ltitle = title ? String(CT_DATA.hybrids[ctPair(main, sub)].legend || "").replace(/[^A-Za-z '\u2019-]/g, "") : "";
+  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing, hy: hy, hyx: hyx, hyx2: hyx2, title: title, ltitle: ltitle};
 }
 function ctLive() { var s = ctSave(); return !!(s.live && s.sum); }
 // Rank II: more power, less SP. Rank III: more again. A fork evolves the skill. (Only while the tree is in use.)

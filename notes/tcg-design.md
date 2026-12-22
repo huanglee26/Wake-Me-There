@@ -123,10 +123,19 @@ in small steps (owner's request).
 - Dice art: the CC0 Ultimate Game Component Pack d20 now; the Fantasy Dice pack only after its licence is checked.
   Rolls take under 1 second, with a "skip animation" setting.
 
-### Card wording (owner's text rule, 22 Dec 2026)
-Crisp classic fantasy RPG style, short. Statuses are "Ailments" and monster passives are "Traits" on cards. Use the
-standard verbs (Deals, Restores, Revives, Dispels, Inflicts, Grants, Absorbs, Reveals, Shreds) and stat tags (ATK, MAG,
-DEF, MDEF, SPD, HP). Example: "Deals 50 fire damage. Inflicts Burn 11+." Keep the numbers.
+### Card wording (owner's text rule, 22 Dec 2026; same rule as the RPG text pass)
+- Tone: a crisp, classic fantasy RPG (think Octopath Traveler, Dragon Quest, Golden Sun). Cozy, clean and evocative;
+  never wordy, never archaic, never casual tutorial prose.
+- Standard verbs and terms: Deals, Restores, Revives, Dispels, Inflicts, Grants, Absorbs, Reveals, Shreds, Equip, Unequip,
+  Ailment, Trait, Reagent, Priority, Ally, Contract, Bounty. Statuses are "Ailments", monster passives are "Traits".
+- Compact stat tags: ATK, MAG, DEF, MDEF, SPD, DEX, SP, BP, HP. Keep every number and percentage.
+- No conversational filler. Avoid lines like "you heal", "a heavy chop", "bad effects", "tries to affect",
+  "falls asleep until hit", "wear it", "take it off".
+- Card text pattern: effect sentences, short, scannable. Examples:
+  "Deals 50 fire damage. Inflicts Burn 11+."   "Restores 30 HP to an Ally."   "Dispels all Ailments. Grants an extra turn."
+  "Equip: ATK +10."   "Trait: Thick Hide. DEF +5%."
+- Flavour text, if any, goes in one short italic line under the effect and may use the folklore voice of lore.js.
+- UI labels follow the same rule: "Equip" / "Unequip", "Active Traits", "Class Trait".
 
 ### Keywords printed on cards
 Pierce (ignores defence) · Break X · Drain (heals 50% of damage) · Multi X (hits X times, each can break and each rolls) ·

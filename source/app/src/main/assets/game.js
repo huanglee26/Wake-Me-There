@@ -151,7 +151,7 @@ function gameDraw() {
     bt.setAttribute("aria-pressed", G.tab === x[0]); tabs.append(bt);
   });
   tabs.id = "gtabs"; b.append(tabs);
-  ({hero: heroTab, party: partyTab, shop: shopTab, guild: guildTab, skills: skillsTab, bag: bagTab, craft: function (b2, s2) { craftTab(b2, s2); }})[G.tab](b, st);
+  ({hero: heroTab, party: partyTab, shop: shopTab, guild: guildTab, skills: skillsTab, bag: bagTab, craft: function (b2, s2) { craftTab(b2, s2); }, cards: function (b2, s2) { cardsTab(b2, s2); }})[G.tab](b, st);
 }
 
 function creator(b) {

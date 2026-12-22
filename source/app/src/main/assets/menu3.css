@@ -1,0 +1,216 @@
+/* v0.45: the minimal Adventure menu. Parchment ground, ink text, one gold accent; tabs at the bottom. */
+html body #game.m3.m3{--m3g:#f6efe1;--m3c:#fffaf0;--m3l:#e6d7bb;--m3l2:#ecdfc6;--m3i:#2f2218;--m3s:#6f5a44;--m3gold:#c98a2b;--m3gl:#f0c26a;
+  background:var(--m3g)!important;color:var(--m3i);padding:0 0 calc(84px + env(safe-area-inset-bottom));font-family:Nunito,system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;image-rendering:auto}
+html body #game.m3.m3>header{display:none}
+html body #game.m3.m3 #gbody{padding:0 14px;color:var(--m3i)}
+html body #game.m3.m3 [hidden]{display:none!important}
+
+/* header */
+html body #game.m3.m3 .m3head{position:sticky;top:0;z-index:20;margin:0 -14px 2px;padding:10px 6px 10px 4px;display:flex;align-items:center;gap:8px;background:var(--m3g);border-bottom:1px solid var(--m3l)}
+html body #game.m3.m3 .m3icon{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:var(--m3s);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:none;min-height:0}
+html body #game.m3.m3 .m3face{width:40px;height:40px;flex:none;border-radius:11px;background:var(--m3i);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+html body #game.m3.m3 .m3face canvas{width:36px;height:36px;image-rendering:pixelated;margin-bottom:-2px}
+html body #game.m3.m3 .m3who{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+html body #game.m3.m3 .m3line{display:flex;align-items:baseline;gap:7px;min-width:0}
+html body #game.m3.m3 .m3line b{font-size:15px;font-weight:800;color:var(--m3i);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+html body #game.m3.m3 .m3line span{font-size:12px;font-weight:700;color:var(--m3s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body #game.m3.m3 .m3bars{display:flex;gap:5px}
+html body #game.m3.m3 .m3bar{flex:1;height:4px;border-radius:4px;background:var(--m3l);overflow:hidden}
+html body #game.m3.m3 .m3bar i{display:block;height:100%;border-radius:4px}
+html body #game.m3.m3 .m3bar.hp i{background:#4f9a4a}html body #game.m3.m3 .m3bar.sp i{background:#3f6fb8}html body #game.m3.m3 .m3bar.xp i{background:var(--m3gold)}
+html body #game.m3.m3 .m3coin{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--m3i);white-space:nowrap}
+html body #game.m3.m3 .m3coinic{width:14px;height:14px;border-radius:50%;background:var(--m3gl);box-shadow:inset 0 0 0 2px #b07a24;display:inline-block}
+
+/* bottom tabs */
+html body #game.m3.m3 #m3nav{position:fixed;left:0;right:0;bottom:0;z-index:2450;height:calc(64px + env(safe-area-inset-bottom));padding:0 2px env(safe-area-inset-bottom);background:var(--m3i);display:flex}
+html body #game.m3.m3 .m3tab{flex:1;min-width:0;border:0;border-radius:0;background:transparent;color:#b9a68a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;box-shadow:none;min-height:0}
+html body #game.m3.m3 .m3tab.on{color:var(--m3gl);box-shadow:inset 0 3px 0 var(--m3gl)}
+html body #game.m3.m3 .m3ti{position:relative;display:flex}
+html body #game.m3.m3 .m3tl{font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html body #game.m3.m3 .m3badge{position:absolute;top:-5px;right:-10px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:99px;background:#c23b2e;color:#fff;font:800 9px/15px Nunito,system-ui,sans-serif;font-style:normal;text-align:center}
+html body #game.m3.m3 .m3dot,#m3opt .m3dot{position:absolute;top:-2px;right:-4px;width:8px;height:8px;border-radius:50%;background:#c23b2e}
+
+/* the section switch */
+html body #game.m3.m3 .m3seg{display:flex;gap:2px;padding:3px;margin:10px 0 8px;border-radius:12px;background:var(--m3l2)}
+html body #game.m3.m3 .m3seg button{flex:1;min-width:0;height:36px;min-height:0;border:0;border-radius:10px;background:transparent;color:#7a6650;font:800 13px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0;padding:0 4px;box-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #game.m3.m3 .m3seg button.on{background:var(--m3c);color:var(--m3i);box-shadow:0 1px 3px rgba(47,34,24,.15)}
+
+/* shared pieces the tabs draw */
+html body #game.m3.m3 #gbody>h2{margin:14px 2px 6px;font:800 13px Nunito,system-ui,sans-serif;color:var(--m3s);text-transform:none;letter-spacing:.02em;text-align:left;border:0;background:none}
+html body #game.m3.m3 #gbody>h2::before,html body #game.m3.m3 #gbody>h2::after{display:none}
+html body #game.m3.m3 #gbody>h2.m3quiet{display:none}
+html body #game.m3.m3 p.sub{font-size:12.5px;line-height:1.45;color:var(--m3s);margin:4px 2px 8px;text-align:left}
+html body #game.m3.m3 .gcard{background:var(--m3c);color:var(--m3i);border:1px solid var(--m3l2);border-radius:16px;box-shadow:none;padding:12px 14px;margin:0 0 8px;text-align:left;outline:0}
+html body #game.m3.m3 .gcard b,html body #game.m3.m3 .gcard h3{color:var(--m3i)}
+html body #game.m3.m3 .gcard small{color:var(--m3s)}
+html body #game.m3.m3 .grow{display:flex;align-items:center;gap:12px;background:var(--m3c);color:var(--m3i);border:1px solid var(--m3l2);border-radius:16px;box-shadow:none;padding:10px 10px 10px 12px;margin:0 0 8px;min-height:0}
+html body #game.m3.m3 .grow.u2ready{border-color:#d9b878;box-shadow:inset 0 0 0 1px #d9b878}
+html body #game.m3.m3 .grow>span{flex:1;min-width:0}
+html body #game.m3.m3 .grow b{font-size:14.5px;font-weight:800;color:var(--m3i);overflow-wrap:anywhere}
+html body #game.m3.m3 .grow small{font-size:12px;line-height:1.4;color:var(--m3s);overflow-wrap:anywhere}
+html body #game.m3.m3 .grow canvas{flex:none}
+html body #game.m3.m3 .grow>button,html body #game.m3.m3 .gcard button:not(.plain):not(.stier),html body #game.m3.m3 button.gbig{min-height:38px;border:0;border-radius:12px;background:var(--m3i);color:#fff7e6;font:800 13px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0;box-shadow:none;padding:0 14px;white-space:nowrap;text-shadow:none}
+html body #game.m3.m3 button.gbig{width:100%;min-height:46px;font-size:15px;margin:6px 0 10px}
+html body #game.m3.m3 .grow>button.u2gold,html body #game.m3.m3 button.u2gold{background:var(--m3i);color:var(--m3gl)}
+html body #game.m3.m3 .grow>button:disabled,html body #game.m3.m3 .grow>button.off,html body #game.m3.m3 button.gbig:disabled{background:transparent;color:#7a6650;box-shadow:inset 0 0 0 1px #d6c39f}
+html body #game.m3.m3 button.plain{min-height:40px;border-radius:12px;background:transparent;color:#4a3a2a;box-shadow:inset 0 0 0 1px #c9b48f;font:800 13px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0;border:0;padding:0 14px}
+html body #game.m3.m3 .xpbar{height:5px;border-radius:5px;background:var(--m3l);overflow:hidden;border:0;box-shadow:none;margin:6px 0 2px}
+html body #game.m3.m3 .xpbar i{background:var(--m3gold);border-radius:5px}
+html body #game.m3.m3 .u2strip,html body #game.m3.m3 .seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px;background:none;border:0;box-shadow:none}
+html body #game.m3.m3 .u2strip::-webkit-scrollbar,html body #game.m3.m3 .seg::-webkit-scrollbar{display:none}
+html body #game.m3.m3 .u2pill,html body #game.m3.m3 .seg>button{flex:none;height:32px;min-height:0;padding:0 11px;border-radius:99px;border:0;box-shadow:inset 0 0 0 1px #e0cfae;background:transparent;color:var(--m3s);font:800 12px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0;white-space:nowrap}
+html body #game.m3.m3 .u2pill.on,html body #game.m3.m3 .seg>button[aria-pressed=true]{background:var(--m3i);color:#fff7e6;box-shadow:none}
+html body #game.m3.m3 .u2toggle{height:34px;border:0;border-radius:99px;padding:0 12px;background:transparent;box-shadow:inset 0 0 0 1px #d6c39f;color:#4a3a2a;font:800 12.5px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+html body #game.m3.m3 .u2toggle.on{background:var(--m3i);color:#fff7e6;box-shadow:none}
+html body #game.m3.m3 .u2craftbar{display:flex;justify-content:flex-end;margin:0 0 8px}
+html body #game.m3.m3 .u2chips span{font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:99px}
+html body #game.m3.m3 .u2chips .up{background:#e4f0dc;color:#2f6a2a}html body #game.m3.m3 .u2chips .down{background:#fbe3dc;color:#8e2f22}
+html body #game.m3.m3 .u2h2sub{font-size:12px;font-weight:700;color:var(--m3s);margin-left:8px}
+html body #game.m3.m3 .m3empty{text-align:center;margin:24px 0}
+
+/* Bag */
+html body #game.m3.m3 .m3chiprow{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:12px 0 6px}
+html body #game.m3.m3 .m3chiprow::-webkit-scrollbar{display:none}
+html body #game.m3.m3 .m3fchip{flex:none;height:32px;min-height:0;padding:0 8px;border:0;border-radius:99px;box-shadow:inset 0 0 0 1px #e0cfae;background:transparent;color:var(--m3s);font:800 12.5px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+html body #game.m3.m3 .m3fchip.on{background:var(--m3i);color:#fff7e6;box-shadow:none}
+html body #game.m3.m3 .m3countrow{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;font-size:12px;font-weight:700;color:var(--m3s)}
+html body #game.m3.m3 .m3sortbtn{display:flex;align-items:center;gap:4px;min-height:36px;border:0;background:transparent;color:var(--m3s);font:800 12px Nunito,system-ui,sans-serif;padding:0;box-shadow:none;text-transform:none;letter-spacing:0}
+html body #game.m3.m3 .m3grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+html body #game.m3.m3 .m3cell{position:relative;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--m3rb);box-shadow:inset 0 0 0 1px var(--m3rl);overflow:visible}
+html body #game.m3.m3 .m3cell img,html body #game.m3.m3 .m3cell canvas,html body #game.m3.m3 .m3cell svg{width:58%!important;height:58%!important;image-rendering:pixelated}
+html body #game.m3.m3 .m3cell.off{opacity:.42}
+html body #game.m3.m3 .m3cell i{position:absolute;font-style:normal;font-weight:800;line-height:1}
+html body #game.m3.m3 .m3eq{top:4px;left:4px;font-size:9px;padding:2px 3px;border-radius:4px;background:var(--m3i);color:#fff7e6}
+html body #game.m3.m3 .m3up{top:4px;right:5px;font-size:10px;color:#2f7d32}
+html body #game.m3.m3 .m3n{bottom:4px;right:5px;font-size:10px;color:var(--m3i)}
+.r0{--m3rb:#efe9dd;--m3rl:#8a807055}.r1{--m3rb:#e4f0dc;--m3rl:#4f8a3c55}.r2{--m3rb:#e1eaf7;--m3rl:#3f6fb855}.r3{--m3rb:#eee3f6;--m3rl:#8a5bb055}
+.r4{--m3rb:#fbe6cc;--m3rl:#c26d1488}.r5{--m3rb:#fadde4;--m3rl:#c23b5a88}.r6{--m3rb:#fbf1cf;--m3rl:#b08a1e99}
+
+/* the item sheet */
+.dexcard.m3sheet{align-items:flex-end;padding:0;background:rgba(47,34,24,.35)}
+.dexcard.m3sheet>.gcard{width:100%;max-width:560px;max-height:84vh;overflow:auto;box-sizing:border-box;margin:0;border:0;border-radius:20px 20px 0 0;background:#fffaf0;color:#2f2218;
+  padding:18px 18px calc(18px + env(safe-area-inset-bottom));text-align:left;box-shadow:0 -8px 24px rgba(47,34,24,.18);font-family:Nunito,system-ui,sans-serif;outline:0}
+.dexcard.m3sheet>.gcard>img:first-child,.dexcard.m3sheet>.gcard>canvas:first-child,.dexcard.m3sheet>.gcard>svg:first-child{width:52px!important;height:52px!important;float:left;margin:0 12px 6px 0;padding:6px;border-radius:14px;background:var(--m3rb,#efe9dd);image-rendering:pixelated;box-sizing:border-box}
+.dexcard.m3sheet h3{margin:2px 0 2px;font:800 18px/1.25 Nunito,system-ui,sans-serif;color:var(--m3r,#2f2218);text-transform:none;letter-spacing:0;text-align:left;overflow-wrap:anywhere}
+.dexcard.m3sheet p{margin:4px 0;font-size:13px;line-height:1.45;color:#4a3a2a;text-align:left;overflow-wrap:anywhere}
+.dexcard.m3sheet p.rar{font-size:12px;font-weight:700;color:#6f5a44;margin-top:0}
+.dexcard.m3sheet .gcard>*:nth-child(5){clear:both}
+.dexcard.m3sheet button{width:100%;min-height:46px;margin:8px 0 0;border:0;border-radius:14px;background:#2f2218;color:#fff7e6;font:800 15px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0;box-shadow:none;text-shadow:none}
+.dexcard.m3sheet button.plain,.dexcard.m3sheet button.off,.dexcard.m3sheet button:disabled{background:transparent;color:#4a3a2a;box-shadow:inset 0 0 0 1px #c9b48f}
+
+/* Hero status */
+html body #game.m3.m3 .m3status{display:flex;flex-direction:column;gap:14px;padding:6px 0 4px}
+html body #game.m3.m3 .m3stTop{display:flex;flex-direction:column;align-items:center;gap:6px}
+html body #game.m3.m3 h2.m3name{margin:0;font:600 24px KPixel,Nunito,monospace;color:var(--m3i);text-align:center;border:0;background:none;overflow-wrap:anywhere}
+html body #game.m3.m3 h2.m3name::before,html body #game.m3.m3 h2.m3name::after{display:none}
+html body #game.m3.m3 .m3chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+html body #game.m3.m3 .m3chip{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;box-shadow:inset 0 0 0 1px #c9b48f;color:#4a3a2a}
+html body #game.m3.m3 .m3chip.dark{background:var(--m3i);color:#fff7e6;box-shadow:none}
+html body #game.m3.m3 .m3doll{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:8px}
+html body #game.m3.m3 .m3col{display:flex;flex-direction:column;gap:12px}
+html body #game.m3.m3 .m3slotw{display:flex;flex-direction:column;align-items:center;gap:3px}
+html body #game.m3.m3 .m3slotw>span{font-size:10.5px;font-weight:700;color:var(--m3s)}
+html body #game.m3.m3 .m3slot{width:56px;height:56px;min-height:0;padding:0;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--m3rb);box-shadow:inset 0 0 0 1px var(--m3rl);color:#a8977c}
+html body #game.m3.m3 .m3slot.empty{background:transparent;box-shadow:inset 0 0 0 1.5px #c9b48f}
+html body #game.m3.m3 .m3slot img,html body #game.m3.m3 .m3slot canvas{width:30px!important;height:30px!important;image-rendering:pixelated}
+html body #game.m3.m3 .m3sprite{position:relative;height:170px;display:flex;align-items:flex-end;justify-content:center}
+html body #game.m3.m3 .m3sprite canvas{position:relative;z-index:1;width:128px;height:128px;image-rendering:pixelated;margin-bottom:14px}
+html body #game.m3.m3 .m3plinth{position:absolute;bottom:8px;width:110px;height:16px;border-radius:50%;background:var(--m3l)}
+html body #game.m3.m3 .m3vitals{display:flex;flex-direction:column;gap:8px}
+html body #game.m3.m3 .m3vital{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px}
+html body #game.m3.m3 .m3vital .m3bar{height:6px}
+html body #game.m3.m3 .m3vital b{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #game.m3.m3 .m3tag{font-size:11px;font-weight:800;color:var(--m3s);letter-spacing:.04em}
+html body #game.m3.m3 .m3stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #game.m3.m3 .m3stat{background:var(--m3c);border:1px solid var(--m3l2);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+html body #game.m3.m3 .m3stat b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+html body #game.m3.m3 .m3big{width:100%;min-height:46px;border:0;border-radius:14px;background:var(--m3i);color:#fff7e6;font:800 15px Nunito,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;text-transform:none;letter-spacing:0;box-shadow:none}
+
+/* Options */
+#m3opt{position:fixed;inset:0;z-index:2550;background:#f6efe1;color:#2f2218;font-family:Nunito,system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#m3opt button{font-family:inherit;cursor:pointer}
+#m3opt .m3icon{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:#6f5a44;display:flex;align-items:center;justify-content:center;padding:0}
+#m3opt .m3otop{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 4px 18px}
+#m3opt h1{margin:0;font:600 24px KPixel,Nunito,monospace;color:#2f2218}
+#m3opt .m3otabs{display:flex;padding:0 6px;border-bottom:1px solid #e6d7bb}
+#m3opt .m3otab{flex:1;min-width:0;height:58px;border:0;background:transparent;color:#9c8566;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+#m3opt .m3otab span:last-child{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#m3opt .m3otab.on{color:#2f2218;box-shadow:inset 0 -3px 0 #c98a2b}
+#m3opt .m3ti{position:relative;display:flex}
+#m3opt .m3olist{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+#m3opt .m3orow{display:flex;align-items:center;gap:6px;min-height:52px;padding:0 4px 0 14px;border-radius:14px}
+#m3opt .m3orow.on{background:#fffaf0;box-shadow:inset 0 0 0 1.5px #d9b878}
+#m3opt .m3olabel{flex:1;min-width:0;min-height:52px;border:0;background:transparent;padding:0;text-align:left;color:#2f2218;font-size:14.5px;font-weight:700;line-height:1.25}
+#m3opt .m3arrow{width:36px;height:40px;flex:none;border:0;background:transparent;color:#8a7458;font-size:13px;padding:0}
+#m3opt .m3oval{min-width:76px;max-width:96px;text-align:center;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#m3opt .m3pips{display:flex;gap:3px;width:76px;justify-content:center}
+#m3opt .m3pips i{width:5px;height:14px;border-radius:2px;background:#e6d7bb}#m3opt .m3pips i.on{background:#c98a2b}
+#m3opt .m3ogo{display:flex;align-items:center;gap:6px;min-height:40px;max-width:52%;border:0;background:transparent;color:#6f5a44;font-size:14px;font-weight:700;padding:0 4px 0 8px}
+#m3opt .m3ogo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#m3opt .m3oinput{width:46%;min-width:0;height:38px;box-sizing:border-box;border:1px solid #d6c39f;border-radius:10px;background:#fffaf0;color:#2f2218;font:700 14px Nunito,system-ui,sans-serif;padding:0 10px;margin-right:6px}
+#m3opt .m3warn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fbe3dc;color:#7c2a1e;font-size:13px;font-weight:700;line-height:1.3}
+#m3opt .m3warn span{flex:1;min-width:0}
+#m3opt .m3warn button{height:36px;padding:0 14px;border:0;border-radius:10px;background:#7c2a1e;color:#fff;font-size:13px;font-weight:800}
+#m3opt .m3ok{margin:2px 4px 6px;font-size:12.5px;font-weight:700;color:#2f6a2a}
+#m3opt .m3ohelp{margin:8px 14px 16px;padding:14px 16px;border-radius:16px;background:#2f2218;color:#fff7e6;display:flex;flex-direction:column;gap:4px;min-height:78px;box-sizing:border-box}
+#m3opt .m3ohelp b{font:500 13px KPixel,Nunito,monospace;color:#f0c26a;letter-spacing:.03em}
+#m3opt .m3ohelp span{font-size:13.5px;line-height:1.45}
+
+/* text size and calm */
+body.m3text-s #game.m3,body.m3text-s #m3opt{zoom:.93}
+body.m3text-l #game.m3,body.m3text-l #m3opt{zoom:1.08}
+body.m3calm #game *,body.m3calm #battle *,body.m3calm #m3opt *,body.m3calm .dexcard *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}
+
+/* the older skins' variables, repainted in parchment and ink inside this menu and its sheets */
+html body #game.m3.m3,html body .dexcard.m3sheet,html body #m3opt{
+  --ui-bg:#fffaf0;--ui-border:#e6d7bb;--ui-outer:transparent;--ui-gold:#c98a2b;--ui-text:#2f2218;--ui-muted:#6f5a44;--ui-shadow:none;
+  --ui-head:Nunito,system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;--ui-small:Nunito,system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;
+  --th-navy:#fffaf0;--th-navy2:#f6efe1;--th-gold:#c98a2b;--th-gold2:#c98a2b;--th-ink:#2f2218;--th-parch:#f6efe1;--th-card:#fffaf0;--th-line:#e6d7bb;--th-brown:#8a6414;--th-brown2:#6f5a44;
+  --u2-parch:#f6efe1;--u2-card:#fffaf0;--u2-line:#e6d7bb;--u2-wood:#2f2218;--u2-wood2:#2f2218;--u2-navy:#fffaf0;--u2-navy2:#f6efe1;--u2-gold:#c98a2b;--u2-gold2:#f0c26a;--u2-gold3:#8a6414;--u2-ink:#2f2218;--u2-mute:#6f5a44;
+  --pa-ink:#2f2218;--pa-soft:#6f5a44;--pa-cream:#fffaf0;--ink:#2f2218;--soft:#6f5a44;--card:#fffaf0;--fill:#ecdfc6;--line:#e6d7bb;--amber:#2f2218;--on:#fff7e6}
+html body #game.m3.m3 #gbody :is(b,small,span,p,h2,h3,h4,button,summary,label,em,strong,a,div,li),
+html body .dexcard.m3sheet :is(b,small,span,p,h3,h4,button,summary,label,em,strong,div,li){font-family:Nunito,system-ui,-apple-system,Roboto,"Segoe UI",sans-serif!important;text-transform:none!important;letter-spacing:normal!important;text-shadow:none!important}
+html body #game.m3.m3 #gbody h2.m3name,html body #game.m3.m3 #gbody .m3name{font-family:KPixel,Nunito,monospace!important;letter-spacing:.02em!important}
+html body #game.m3.m3 #gbody>h2{color:var(--m3s)!important;font-size:13px!important;text-align:left!important;display:block}
+html body #game.m3.m3 #gbody>h2+p.sub{text-align:left!important}
+
+html body #game.m3.m3 .grow>button:disabled,html body #game.m3.m3 .grow>button.off,html body #game.m3.m3 button.gbig:disabled,html body #game.m3.m3 .grow button.off{background:transparent!important;color:#7a6650!important;box-shadow:inset 0 0 0 1px #d6c39f!important;border:0!important}
+html body #game.m3.m3 .grow.u2gr{border-left:1px solid var(--m3l2)!important}
+html body #game.m3.m3 .grow.u2gr.r1{border-color:#d9b878!important;box-shadow:inset 0 0 0 1px #d9b878}
+html body #game.m3.m3 .binderhost button:not(.pocket):not([class*=card]){background:transparent!important;color:#4a3a2a!important;box-shadow:inset 0 0 0 1px #c9b48f!important;border:0!important;border-radius:10px!important;min-height:36px}
+
+/* firmer: the older skins force these with !important */
+html body #game.m3.m3 #gbody .grow>button,html body #game.m3.m3 #gbody button.gbig,html body #game.m3.m3 #gbody .gcard button.gbig{background:#2f2218!important;background-image:none!important;color:#fff7e6!important;border:0!important;box-shadow:none!important;text-shadow:none!important;font:800 13px Nunito,system-ui,sans-serif!important;border-radius:12px!important}
+html body #game.m3.m3 #gbody button.gbig{font-size:15px!important;min-height:46px!important;border-radius:14px!important}
+html body #game.m3.m3 #gbody .grow>button.u2gold,html body #game.m3.m3 #gbody button.gbig.u2gold{color:#f0c26a!important}
+html body #game.m3.m3 #gbody .grow>button:disabled,html body #game.m3.m3 #gbody .grow>button.off,html body #game.m3.m3 #gbody button.gbig:disabled,html body #game.m3.m3 #gbody button.gbig.off,
+html body #game.m3.m3 #gbody button.plain,html body #game.m3.m3 #gbody .teachrow button,html body #game.m3.m3 #gbody .gcard button:not(.gbig):not(.stier):not(.u2pill){background:transparent!important;background-image:none!important;color:#4a3a2a!important;border:0!important;box-shadow:inset 0 0 0 1px #c9b48f!important;text-shadow:none!important;font:800 13px Nunito,system-ui,sans-serif!important;border-radius:12px!important}
+html body #game.m3.m3 #gbody .u2pill,html body #game.m3.m3 #gbody .seg>button,html body #game.m3.m3 #gbody .u2seg button{background:transparent!important;background-image:none!important;color:#6f5a44!important;border:0!important;box-shadow:inset 0 0 0 1px #e0cfae!important;text-shadow:none!important;font:800 12px Nunito,system-ui,sans-serif!important;border-radius:99px!important;min-height:32px!important;height:auto!important;padding:6px 11px!important}
+html body #game.m3.m3 #gbody .u2pill.on,html body #game.m3.m3 #gbody .seg>button[aria-pressed=true],html body #game.m3.m3 #gbody .u2seg button.on{background:#2f2218!important;color:#fff7e6!important;box-shadow:none!important}
+html body #game.m3.m3 #gbody .u2seg{display:flex!important;gap:6px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 8px!important}
+html body #game.m3.m3 #gbody .u2toggle{background:transparent!important;color:#4a3a2a!important;box-shadow:inset 0 0 0 1px #d6c39f!important;border:0!important;font:800 12.5px Nunito,system-ui,sans-serif!important;border-radius:99px!important}
+html body #game.m3.m3 #gbody .u2toggle.on{background:#2f2218!important;color:#fff7e6!important;box-shadow:none!important}
+html body #game.m3.m3 #gbody .u2chips{display:flex!important;flex-wrap:wrap!important;gap:4px!important;margin-top:5px}
+html body #game.m3.m3 #gbody .u2chips span{white-space:nowrap!important;flex:none}
+html body #game.m3.m3 #gbody details.skarr.u2arts,html body #game.m3.m3 #gbody details.gearsec2{background:#fffaf0!important;background-image:none!important;color:#2f2218!important;border:1px solid #ecdfc6!important;border-radius:16px!important;box-shadow:none!important}
+html body #game.m3.m3 #gbody details.skarr.u2arts>summary,html body #game.m3.m3 #gbody details.gearsec2>summary{background:transparent!important;color:#2f2218!important;font:800 13px Nunito,system-ui,sans-serif!important}
+html body #game.m3.m3 #gbody .u2sp{background:#2f2218!important;color:#f0c26a!important;border-radius:99px!important}
+
+/* the item sheet, firmer */
+html body .dexcard.m3sheet>.gcard{background:#fffaf0!important;background-image:none!important;color:#2f2218!important;border:0!important;outline:0!important;text-align:left!important;box-shadow:0 -8px 24px rgba(47,34,24,.18)!important}
+html body .dexcard.m3sheet>.gcard::before,html body .dexcard.m3sheet>.gcard::after,html body .dexcard.m3sheet h3::before,html body .dexcard.m3sheet h3::after{display:none!important}
+html body .dexcard.m3sheet h3{color:var(--m3r,#2f2218)!important;text-align:left!important;font:800 18px/1.25 Nunito,system-ui,sans-serif!important;background:none!important}
+html body .dexcard.m3sheet p,html body .dexcard.m3sheet small{color:#4a3a2a!important;text-align:left!important}
+html body .dexcard.m3sheet p.rar{color:#6f5a44!important;font-size:12px!important;font-weight:700!important}
+html body .dexcard.m3sheet button{background:#2f2218!important;background-image:none!important;color:#fff7e6!important;border:0!important;box-shadow:none!important;text-shadow:none!important;font:800 15px Nunito,system-ui,sans-serif!important;border-radius:14px!important;width:100%!important;min-height:46px!important;margin:8px 0 0!important}
+html body .dexcard.m3sheet button.plain,html body .dexcard.m3sheet button.off,html body .dexcard.m3sheet button:disabled,html body .dexcard.m3sheet button:not(.gbig){background:transparent!important;color:#4a3a2a!important;box-shadow:inset 0 0 0 1px #c9b48f!important}
+html body .dexcard.m3sheet button.gbig:not(:disabled):not(.off){background:#2f2218!important;color:#fff7e6!important;box-shadow:none!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard button{width:100%!important;max-width:none!important;background:transparent!important;background-image:none!important;color:#4a3a2a!important;border:0!important;box-shadow:inset 0 0 0 1px #c9b48f!important;text-shadow:none!important;border-radius:14px!important;font:800 15px Nunito,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:normal!important;min-height:46px!important;margin:8px 0 0!important}
+html body .dexcard.m3sheet.m3sheet.m3sheet.m3sheet>.gcard button.gbig:not(:disabled):not(.off){background:#2f2218!important;color:#fff7e6!important;box-shadow:none!important}
+html body #game.m3.m3 #gbody h2.m3name{font:800 22px Nunito,system-ui,sans-serif!important;letter-spacing:normal!important}
+html body #game.m3.m3 #gbody .gcard.m3rest{display:flex;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:12px 0 4px!important}
+html body #game.m3.m3 #gbody .gcard.m3rest>:not(button){display:none!important}
+html body #game.m3.m3 #gbody .gcard.m3rest>button{flex:1;margin:0!important;min-height:44px}
+html body #game.m3.m3 .m3line b{max-width:none;min-width:0;flex:0 1 auto}
+html body #game.m3.m3 .m3line span{flex:none}
+html body #game.m3.m3 #gbody .u2strip,html body #game.m3.m3 #gbody .seg,html body #game.m3.m3 .m3chiprow{flex-wrap:wrap!important;overflow:visible!important}

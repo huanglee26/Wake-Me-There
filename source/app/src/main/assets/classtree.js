@@ -44,9 +44,8 @@ function ctNodes(main, sub) {
   };
   add("w", "w", X.y, 0, D.name, "Your main class. Free.", 0, [], "main");
   lines(D, "", X.t, X.y, 0, "w", "", false);
-  // Subclass-related line: the Spirit Anchor is the 3rd node, Bonded Path the last
-  var red = [["Adaptable", "Subclass effects +5%", 0], ["Quick Study", "Subclass skills cost 10% less SP", 2], ["Spirit Anchor", "Binds one subclass to your own class. Bind or swap at a guild", 2],
-    ["Twin Arms", "Subclass weapons +10% power", 2], ["Kindred Spirit", "Subclass Misc effects +50%", 3], ["Bonded Path", "Opens the hybrid line", 3]];
+  // Subclass-related line: it ends at the Spirit Anchor (Twin Arms, Kindred Spirit and Bonded Path became Waystones into the hybrid line)
+  var red = [["Adaptable", "Subclass effects +5%", 0], ["Quick Study", "Subclass skills cost 10% less SP", 2], ["Spirit Anchor", "Binds one subclass to your own class. Bind or swap at a guild", 2]];
   red.forEach(function (m, i) { add("r" + (i + 1), "r", X.r, i + 1, m[0], m[1], m[2], [i ? "r" + i : "w"], i === 2 ? "anchor" : ""); });
   add("x3", "x", (X.y + X.r) / 2, 4.5, "Anchor Waystone", "A straight road between " + D.skills[2][0] + " II and the Spirit Anchor. " + st[2] + " +2%", 1, ["y6", "r3"], "way");
   if (sub) {
@@ -54,14 +53,17 @@ function ctNodes(main, sub) {
     // the bound class's own tree, beside yours: its Misc and Main skills at half price, its subclass line saved for a 2nd subclass
     add(sp + "w", "v", X.sy, 3, B.name, "Your bound subclass. Its whole tree opens here, every node at half price.", 0, ["r3"], "sub");
     lines(B, sp, X.st, X.sy, 3, sp + "w", "v", true);
-    red.forEach(function (m, i) { add(sp + "r" + (i + 1), "g", X.sr, i + 4, m[0], "Saved for a 2nd subclass, coming in a later update.", 0, [i ? sp + "r" + i : sp + "w"], "grey"); });
+    ["Adaptable", "Quick Study", "Spirit Anchor", "Twin Arms", "Kindred Spirit", "Bonded Path"].map(function (x) { return [x]; }).forEach(function (m, i) { add(sp + "r" + (i + 1), "g", X.sr, i + 4, m[0], "Saved for a 2nd subclass, coming in a later update.", 0, [i ? sp + "r" + i : sp + "w"], "grey"); });
     var A1 = CT_DATA.classes[pk.split("|")[0]].stats, A2 = CT_DATA.classes[pk.split("|")[1]].stats, s1 = A1[0], s2 = A2[0] !== s1 ? A2[0] : A2[1];
     var hy = [[H.name, "Signature: " + H.sig, 2, 0, "hy"], ["Hybrid stats I", s1 + " +4%, " + s2 + " +4%", 1], [H.s[0][0], H.s[0][1], 2], [H.p[0][0], H.p[0][1], 2],
       ["Hybrid stats II", s1 + " +6%, " + s2 + " +6%", 1], [H.s[1][0], H.s[1][1], 2, CT_MASTER], [H.p[1][0], H.p[1][1], 1],
       ["Signature II", "The signature's numbers rise by half", 2], [H.p[2][0], H.p[2][1], 2, CT_LEGEND], [H.u[0], "Legend ultimate: " + H.u[1] + ". Title: " + H.legend, 3, CT_LEGEND, "leg"]];
-    hy.forEach(function (m, i) { add(hp + "b" + (i + 1), "b", X.r, 7 + i, m[0], m[1], m[2], [i ? hp + "b" + i : "r6"], m[4] || "", m[3]); });
-    // row 9: the hybrid's 3rd node and the subclass's 6th Misc node sit level, so the road runs straight across
-    add(hp + "x6", "x", (X.r + X.st) / 2, 9, "Bond Waystone", "A straight road between " + H.s[0][0] + " and " + B.name + "'s " + (B.stats[1] + " +5%") + ". " + st[0] + " +2%", 1, [hp + "b3", sp + "t6"], "way");
+    hy[0][1] += ". Opens with the Bonded Path Waystone";
+    hy.forEach(function (m, i) { add(hp + "b" + (i + 1), "b", X.r, 7 + i, m[0], m[1], i ? m[2] : 0, i ? [hp + "b" + i] : [], m[4] || "", m[3]); });
+    // three Waystones into the hybrid line, each a straight road. Bonded Path joins the subclass's Misc line to the hybrid's first node and opens the hybrid
+    add(hp + "wb", "x", (X.r + X.st) / 2, 7, "Bonded Path", "Opens the " + H.name + " hybrid. A straight road between " + B.name + "'s " + B.specials[0][0] + " and " + H.name + ".", 3, [sp + "t4", hp + "b1"], "way");
+    add(hp + "wt", "x", (X.y + X.r) / 2, 8.5, "Twin Arms", "Subclass weapons +10% power. A straight road between " + D.skills[3][0] + " II and " + H.s[0][0] + ".", 2, ["y8", hp + "b3"], "way");
+    add(hp + "wk", "x", (X.r + X.st) / 2, 9.5, "Kindred Spirit", "Subclass Misc effects +50%. A straight road between " + B.name + "'s " + B.stats[1] + " +5% and " + H.p[0][0] + ".", 3, [sp + "t6", hp + "b4"], "way");
   }
   return out;
 }
@@ -78,7 +80,7 @@ function ctDraw() {
   if (!CT.open) return;
   var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main && CT_DATA.classes[s.sub] ? s.sub : null;
   var nodes = ctNodes(main, sub), at = {}; nodes.forEach(function (n) { at[n.id] = n; });
-  var owned = ctOwned(s, main), own = function (id) { var n = at[id]; return !!n && (ctFree(n) || owned.indexOf(id) >= 0); };
+  var owned = ctOwned(s, main), own = function (id) { var n = at[id]; if (!n) return false; if (/:b1$/.test(id)) return owned.indexOf(id.replace(/b1$/, "wb")) >= 0; return ctFree(n) || owned.indexOf(id) >= 0; };
   var nb = function (n) { return n.links.concat(nodes.filter(function (m) { return m.links.indexOf(n.id) >= 0; }).map(function (m) { return m.id; })); };
   var spent = 0; nodes.forEach(function (n) { if (!ctFree(n) && owned.indexOf(n.id) >= 0) spent += n.cost; });
   // kits and hybrid lines of subclasses not bound now still count against the cap
@@ -93,6 +95,8 @@ function ctDraw() {
   var why = function (n) {
     if (own(n.id)) return "";
     if (n.kind === "grey") return "Saved for a 2nd subclass";
+    if (n.line === "b" && /:b1$/.test(n.id)) return "Opens with Bonded Path";
+    if (n.line === "b" && !own(n.id.replace(/b\d+$/, "b1"))) return "Needs Bonded Path";
     if (n.need && lv < n.need) return "Needs Lv " + n.need + (n.need === CT_LEGEND ? " (Legend)" : " (Master)");
     if (!nb(n).some(own)) return "Needs " + nb(n).map(function (p) { return at[p] ? at[p].name : ""; }).filter(String).join(" or ");
     if (n.cost > left) return "Needs " + n.cost + " points";
@@ -123,7 +127,7 @@ function ctDraw() {
   if (CT.guide) {
     var gd = el("div", "ctguide");
     [["Lines", "w", "Buy any node connected to one you own, in any direction: up, down or across. The first node of each line is free."],
-     ["Spirit Anchor", "r", "Binds a second class to your own. Bind one subclass at a guild; its tree opens from here. Your hybrid line grows from Bonded Path, or across the Bond Waystone from the subclass's Misc line. Nodes you buy stay yours if you unbind."],
+     ["Spirit Anchor", "r", "Binds a second class to your own. Bind one subclass at a guild; its tree opens from here. Three Waystones lead into your hybrid line: Bonded Path, from the subclass's Misc line, opens the hybrid; Twin Arms and Kindred Spirit join it further down. Nodes you buy stay yours if you unbind."],
      ["Waystones", "x", "Marker stones where two lines meet. Own one to step onto either line without buying the nodes between. 1 point each, and your first stat +2%."],
      ["Subclass tree", "v", "Your bound class's own tree opens beside yours: its Misc and Main skills, every node at half price. Its subclass line is saved for a 2nd subclass in a later update."],
      ["Main class", "y", "Your main class stays yours. A Main Class Change Scroll, sold by Merchants for 10,000 Lumens, lets you pick another (coming in the full version)."]
@@ -136,7 +140,7 @@ function ctDraw() {
   var Y = function (n) { return top + n.row * rowH; };
   var maxRow = 0; nodes.forEach(function (n) { maxRow = Math.max(maxRow, n.row); }); area.style.height = (top + maxRow * rowH + 60) + "px";
   // bands
-  var bands = [["t", 1, 12], ["y", 1, 22], ["r", 1, 6]];
+  var bands = [["t", 1, 12], ["y", 1, 22], ["r", 1, 3]];
   if (sub) bands.push(["st", 4, 15, "v"], ["sy", 4, 25, "v"], ["sr", 4, 9, "g"], ["b", 7, 16, "b", "r"]);
   bands.forEach(function (b) {
     var x = CT_X[b[4] || b[0]], d = el("div", "ctband"); d.style.cssText = "left:" + (x - 19) + "px;top:" + (top + b[1] * rowH - 22) + "px;height:" + ((b[2] - b[1]) * rowH + 44) + "px;background:" + CT_COL[b[3] || b[0]][2];

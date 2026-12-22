@@ -720,7 +720,7 @@ final class Hero {
             if (!catalog().getJSONObject("jobs").has(job)) return err("Pick a job");
             boolean fresh = !h.has("job");
             if (!fresh) h.put("oldJob", h.getString("job"));
-            if (!fresh && !job.equals(h.optString("job")) && !Wallet.spend(c, 100, "Job change")) return err("A new job costs 100 coins");
+            if (!fresh && !job.equals(h.optString("job")) && !Wallet.spend(c, 100, "Job change")) return err("A new job costs 100 Lumens");
             if (!fresh && !job.equals(h.optString("job"))) { // each hero class has its own level: put this one's away, take out the new one's
                 JSONObject jobs = h.optJSONObject("jobs");
                 if (jobs == null) h.put("jobs", jobs = new JSONObject());
@@ -783,7 +783,7 @@ final class Hero {
             if (!kind.equals("item") && !kind.equals("mat") && has(h.getJSONArray("owned"), id)) return err("You have it already");
             if (kind.equals("tome") && has(h.getJSONArray("spells"), it.getString("spell"))) return err("You know that spell");
             int deal = church ? 0 : deals(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon")).optInt(id);
-            if (!Wallet.spend(c, church ? churchPrice(id) : price(h, it, deal), it.getString("name"))) return err("Not enough coins");
+            if (!Wallet.spend(c, church ? churchPrice(id) : price(h, it, deal), it.getString("name"))) return err("Not enough Lumens");
             if (kind.equals("item") || kind.equals("mat")) h.getJSONObject("items").put(id, h.getJSONObject("items").optInt(id) + 1);
             else if (kind.equals("tome")) h.getJSONArray("spells").put(it.getString("spell"));
             else h.getJSONArray("owned").put(id);
@@ -801,7 +801,7 @@ final class Hero {
             JSONArray own = h.optJSONArray("designs"); if (own == null) h.put("designs", own = new JSONArray().put("classic"));
             if (a.optBoolean("buy")) {
                 if (has(own, id)) return err("You already have this design");
-                if (price > 0 && !Wallet.spend(c, price, "Card design")) return err("You need " + price + " coins");
+                if (price > 0 && !Wallet.spend(c, price, "Card design")) return err("You need " + price + " Lumens");
                 own.put(id);
             } else if (!has(own, id)) return err("Buy this design first");
             h.put("design", id); save(c, h);
@@ -908,7 +908,7 @@ final class Hero {
         } else if (action.equals("reset")) {
             boolean none = (h.optJSONArray("tree") == null || h.getJSONArray("tree").length() == 0) && (h.optJSONObject("attr") == null || h.getJSONObject("attr").length() == 0);
             if (none) return err("Nothing to reset");
-            if (!Wallet.spend(c, 100, "Skill tree reset")) return err("A reset costs 100 coins");
+            if (!Wallet.spend(c, 100, "Skill tree reset")) return err("A reset costs 100 Lumens");
             h.remove("tree"); h.remove("attr"); save(c, h);
         } else if (action.equals("rankup")) { // Amateur to full class, a Legendary trial roll, or the god's trial
             return rankUp(c, h);
@@ -948,6 +948,10 @@ final class Hero {
               if (cs != null && cs.length() > 0) { String pick = cs.getJSONObject(0).getString("id"); for (int i = 0; i < cs.length(); i++) if (cs.getJSONObject(i).getString("id").equals(a.optString("cls"))) pick = a.optString("cls");
                 JSONObject ac = h.optJSONObject("allyCls"); if (ac == null) h.put("allyCls", ac = new JSONObject()); ac.put(id, pick); } }
             save(c, h);
+        } else if (action.equals("cs2")) { // v0.45 preview: the new class tree's own save (no effect on battles yet)
+            JSONObject s2 = a.optJSONObject("set");
+            if (s2 == null || s2.toString().length() > 20000) return err("?");
+            h.put("cs2", s2); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
         else if (action.equals("dungeon")) return dungeon(c, h, a);
         else if (action.equals("trade")) return trade(c, h, a);
@@ -1099,7 +1103,7 @@ final class Hero {
         if (gg != null) for (int i = 0; i < gg.length(); i++) { JSONObject gw0 = catalog().getJSONObject("shop").optJSONObject(gg.optString(i)); if (gw0 != null && gw0.optInt("rar") >= 6) return err("A god weapon chose you. It cannot be traded"); }
         if (gc != null) for (Iterator<String> i = gc.keys(); i.hasNext(); ) { String k = i.next(); if (countCards(cards, k) < gc.optInt(k)) return err("You no longer have that card"); }
         int coinsOut = Math.max(0, give.optInt("coins")), coinsIn = Math.max(0, Math.min(100000, get.optInt("coins")));
-        if (coinsOut > 0 && !Wallet.spend(c, coinsOut, "Trade")) return err("Not enough coins");
+        if (coinsOut > 0 && !Wallet.spend(c, coinsOut, "Trade")) return err("Not enough Lumens");
         // give
         if (gi != null) for (Iterator<String> i = gi.keys(); i.hasNext(); ) { String id = i.next(); items.put(id, items.optInt(id) - gi.optInt(id)); }
         if (gg != null) for (int i = 0; i < gg.length(); i++) { // the potential and refining stay with the item's new owner's own progress
@@ -2348,7 +2352,7 @@ final class Hero {
             if (lv >= 10) return err("It is already +10");
             int cost = 40 * (lv + 1) * (rar + 1), ore = 1 + lv / 2;
             if (items.optInt("m_ore") < ore) return err("You need " + ore + " Iron Ore");
-            if (!Wallet.spend(c, cost, "Refining")) return err("You need " + cost + " coins");
+            if (!Wallet.spend(c, cost, "Refining")) return err("You need " + cost + " Lumens");
             items.put("m_ore", items.optInt("m_ore") - ore);
             double chance = Math.max(.15, .95 - lv * .08) + (smith ? .2 : 0) + (legend ? .1 : 0);
             boolean ok = new SecureRandom().nextDouble() < Math.min(.98, chance);
@@ -2630,7 +2634,7 @@ final class Hero {
         for (Iterator<String> k = needs.keys(); k.hasNext(); ) { String m = k.next(); if (items.optInt(m) < needs.getInt(m) * times) return err("You need " + needs.getInt(m) * times + " " + catalog().getJSONObject("shop").getJSONObject(m).getString("name")); }
         if (makes.startsWith("mount:")) { JSONArray ms = h.optJSONArray("mounts"); if (ms != null && has(ms, makes.substring(6))) return err("You already have this mount"); }
         int coins = rc.optInt("coins") * times;
-        if (coins > 0 && !Wallet.spend(c, coins, "Crafting")) return err("You need " + coins + " coins");
+        if (coins > 0 && !Wallet.spend(c, coins, "Crafting")) return err("You need " + coins + " Lumens");
         for (Iterator<String> k = needs.keys(); k.hasNext(); ) { String m = k.next(); items.put(m, items.optInt(m) - needs.getInt(m) * times); }
         JSONObject out = new JSONObject();
         if (makes.startsWith("forge:")) { // a forged piece: Blacksmiths make better ones
@@ -2665,7 +2669,7 @@ final class Hero {
         String[][] need = evo == 0 ? new String[][]{{"m_dust", "2"}, {"m_crystal", "1"}} : new String[][]{{"m_heart", "1"}, {"m_crystal", "2"}};
         int coins = evo == 0 ? 200 : 500;
         for (String[] n : need) if (items.optInt(n[0]) < Integer.parseInt(n[1])) return err("You need " + n[1] + " " + catalog().getJSONObject("shop").getJSONObject(n[0]).getString("name"));
-        if (!Wallet.spend(c, coins, "Monster evolution")) return err("You need " + coins + " coins");
+        if (!Wallet.spend(c, coins, "Monster evolution")) return err("You need " + coins + " Lumens");
         for (String[] n : need) items.put(n[0], items.optInt(n[0]) - Integer.parseInt(n[1]));
         cd.put("evo", evo + 1);
         save(c, h);
@@ -3031,7 +3035,7 @@ final class Hero {
         if (has(tl, skill)) return err("They already know it");
         if (tl.length() >= 4) return err("They can learn at most 4 skills from books");
         int price = Math.max(10, book.optInt("price") / 2);
-        if (!Wallet.spend(c, price, "Teaching " + book.optString("name"))) return err("Teaching costs " + price + " coins");
+        if (!Wallet.spend(c, price, "Teaching " + book.optString("name"))) return err("Teaching costs " + price + " Lumens");
         tl.put(skill); save(c, h);
         return state(c);
     }
@@ -3046,13 +3050,13 @@ final class Hero {
         if (op.equals("buy")) {
             if (has(own, id)) return err("You already have it");
             if (level(h.optInt("xp")) < Integer.parseInt(v[2])) return err("Reach level " + v[2] + " first");
-            if (!Wallet.spend(c, Integer.parseInt(v[3]), v[1])) return err("You need " + v[3] + " coins");
+            if (!Wallet.spend(c, Integer.parseInt(v[3]), v[1])) return err("You need " + v[3] + " Lumens");
             own.put(id);
             if (!id.equals("train")) h.put("ride", id);
         } else if (op.equals("train")) { // a ride to a town: pay the fare and you are there
             if (!has(own, "train")) return err("Get a Train Pass first");
             int km = Math.max(1, Math.min(50, a.optInt("km"))), fare = 10 + km * 2;
-            if (!Wallet.spend(c, fare, "Train fare")) return err("The fare is " + fare + " coins");
+            if (!Wallet.spend(c, fare, "Train fare")) return err("The fare is " + fare + " Lumens");
             JSONObject r = roam(c, new JSONObject().put("lat", a.optDouble("lat")).put("lon", a.optDouble("lon")).put("veh", "train"));
             if (r.has("error")) Wallet.refund(c, fare);
             else p(c).edit().putInt("roamFar", km * 1000 + 3000).commit();

@@ -1,0 +1,223 @@
+/* v0.45 preview: the new class tree (Warrior, Mage, Thief, Cleric and their 6 hybrids).
+ *  A test of how the tree feels on a phone. It has its own save (hero.cs2) and changes nothing in battles yet.
+ *  Lines: main node (white), Misc (teal), Main skills (yellow), Subclass-related (red) with the Spirit Anchor,
+ *  the bound subclass's kit (violet) and the hybrid line (blue). Waystones are straight roads between two lines.
+ *  Buy any node connected to one you own, in any direction. Opened from the Skills tab. */
+var CT = {open: false, sel: null, guide: false, test: false};
+var CT_KEYS = ["W", "M", "T", "C"], CT_JOB = {warrior: "W", mage: "M", thief: "T", cleric: "C"};
+var CT_COL = {w: ["Main node", "#8a7a68", "#ffffff"], t: ["Misc", "#2f8f86", "#d4efea"], y: ["Main skills", "#c9962c", "#f8ebc6"],
+  r: ["Subclass-related", "#c25b4a", "#f6dcd3"], v: ["Subclass kit", "#8a5bb0", "#ece2f4"], b: ["Hybrid line", "#3f6fb8", "#dfe8f6"], x: ["Waystone", "#b8781f", "#fbe7c2"]};
+var CT_MASTER = 30, CT_LEGEND = 60, CT_CAP = 300;
+
+function ctSave() { var h = (G.st || {}).hero || {}; return h.cs2 || {}; }
+function ctStore(s) { var r = gcall("cs2", {set: s}); if (!r.error) ctDraw(); }
+function ctLevel() { return (G.st || {}).level || 1; }
+function ctPoints() { return CT.test ? CT_CAP : Math.min(CT_CAP, Math.min(ctLevel(), 100) * 2); }
+function ctPair(a, b) { var D = CT_DATA.classes; return D[a].ring < D[b].ring ? a + "|" + b : b + "|" + a; }
+function ctKin(a, b) { var d = Math.abs(CT_DATA.classes[a].ring - CT_DATA.classes[b].ring); d = Math.min(d, 20 - d); return d <= 3 ? ["Kin", 1] : d <= 7 ? ["Kith", 3] : ["Stranger", 5]; }
+function ctMain(s) { s = s || ctSave(); if (s.main && CT_DATA.classes[s.main]) return s.main; var j = (((G.st || {}).hero || {}).job || ""); return CT_JOB[j] || "W"; }
+
+/** Every node of the tree for this main class and bound subclass: [id, line, col, row, name, effect, cost, links, kind, need]. */
+function ctNodes(main, sub) {
+  var D = CT_DATA.classes[main], st = D.stats, out = [];
+  var X = {t: 62, y: 142, r: 222, v: 292, v2: 350};
+  var add = function (id, line, x, row, name, fx, cost, links, kind, need) { out.push({id: id, line: line, x: x, row: row, name: name, fx: fx, cost: cost, links: links || [], kind: kind || "", need: need || 0}); };
+  add("w", "w", X.y, 0, D.name, "Your main class. Free.", 0, [], "main");
+  // Misc line
+  var misc = [[st[0] + " +3%", 0], [st[1] + " +3%", 2], [st[2] + " +3%", 2], D.specials[0], [st[0] + " +5%", 2], [st[1] + " +5%", 2],
+    D.real[0] || [st[2] + " +5%", 3], D.specials[1], [st[0] + " +8%", 3], [st[1] + " +8%", 3], D.real[1] || [st[2] + " +8%", 3], [D.cap, "All stats +5%"]];
+  var mcost = [0, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3, 5];
+  misc.forEach(function (m, i) { var fx = typeof m[1] === "string" ? m[1] : "Stat node"; add("t" + (i + 1), "t", X.t, i + 1, m[0], fx, mcost[i], [i ? "t" + i : "w"]); });
+  // Main skills line
+  var S = D.skills, sk = function (i) { return S[i][0]; };
+  var main22 = [[sk(0), S[0][2], 0], [sk(0) + " II", "Rank II: more power, less SP", 2], [sk(1), S[1][2], 2], [sk(1) + " II", "Rank II", 2],
+    [sk(2), S[2][2], 2], [sk(2) + " II", "Rank II", 2], [sk(3), S[3][2], 2], [sk(3) + " II", "Rank II", 2],
+    [sk(0) + " fork", "Evolution fork: choose its new form", 3, CT_MASTER], [sk(1) + " fork", "Evolution fork", 3, CT_MASTER],
+    [sk(4), S[4][2], 3], [sk(4) + " II", "Rank II", 2], [sk(2) + " fork", "Evolution fork", 3, CT_MASTER], [sk(3) + " fork", "Evolution fork", 3, CT_MASTER],
+    [sk(0) + " III", "Rank III", 3], [sk(1) + " III", "Rank III", 3], [sk(2) + " III", "Rank III", 3], [sk(3) + " III", "Rank III", 3],
+    [sk(5), S[5][2], 4, CT_LEGEND], [sk(5) + " II", "Rank II", 3, CT_LEGEND], ["Ultimate+", "Your ultimate gains an added effect", 4, CT_LEGEND], ["Ultimate++", "Your ultimate evolves again", 5, CT_LEGEND]];
+  main22.forEach(function (m, i) { add("y" + (i + 1), "y", X.y, i + 1, m[0], m[1], m[2], [i ? "y" + i : "w"], "", m[3]); });
+  // Subclass-related line: the Spirit Anchor is the 3rd node, Bonded Path the last
+  var red = [["Adaptable", "Subclass effects +5%", 0], ["Quick Study", "Subclass skills cost 10% less SP", 2], ["Spirit Anchor", "Binds one subclass to your own class. Bind or swap at a guild", 2],
+    ["Twin Arms", "Subclass weapons +10% power", 2], ["Kindred Spirit", "Subclass Misc effects +50%", 3], ["Bonded Path", "Opens the hybrid line", 3]];
+  red.forEach(function (m, i) { add("r" + (i + 1), "r", X.r, i + 1, m[0], m[1], m[2], [i ? "r" + i : "w"], i === 2 ? "anchor" : ""); });
+  // Waystones on the main tree
+  add("x1", "x", (X.t + X.y) / 2, 3.5, "First Waystone", "A straight road between " + sk(1) + " and " + D.specials[0][0] + ". " + st[0] + " +2%", 1, ["y3", "t4"], "way");
+  add("x2", "x", (X.t + X.y) / 2, 7.5, "Special Waystone", "A straight road between " + sk(3) + " and " + D.specials[1][0] + ". " + st[1] + " +2%", 1, ["y7", "t8"], "way");
+  add("x3", "x", (X.y + X.r) / 2, 4.5, "Anchor Waystone", "A straight road between " + sk(2) + " II and the Spirit Anchor. " + st[2] + " +2%", 1, ["y6", "r3"], "way");
+  add("x5", "x", (X.t + X.y) / 2, 15.5, "Legend Waystone", "A straight road between " + D.cap + " and " + sk(5) + ". " + st[0] + " +2%", 1, ["t12", "y19"], "way", CT_LEGEND);
+  if (sub) {
+    var B = CT_DATA.classes[sub], kin = ctKin(main, sub), pk = ctPair(main, sub), H = CT_DATA.hybrids[pk], kp = "k:" + sub + ":", hp = "h:" + pk + ":";
+    add(kp + "v0", "v", X.v, 3, B.name, "Your bound subclass. " + kin[0] + ": its kit costs " + (8 + kin[1]) + " points.", 0, ["r3"], "sub");
+    add(kp + "v1", "v", X.v, 4, B.skills[0][0], B.skills[0][2], 2, [kp + "v0"]);
+    add(kp + "v2", "v", X.v, 5, B.skills[1][0], B.skills[1][2], 2, [kp + "v1"]);
+    add(kp + "v3", "v", X.v, 6, B.skills[2][0], B.skills[2][2], kin[1], [kp + "v2"]);
+    add(kp + "v4", "v", X.v2, 4, B.stats[0] + " +3%", B.name + " stat", 2, [kp + "v0"]);
+    add(kp + "v5", "v", X.v2, 5, B.stats[1] + " +3%", B.name + " stat", 2, [kp + "v4"]);
+    add(kp + "x4", "x", (X.v + X.r) / 2, 5.5, "Bond Waystone", "A straight road between " + B.skills[1][0] + " and Bonded Path. " + st[0] + " +2%", 1, [kp + "v2", "r6"], "way");
+    var A1 = CT_DATA.classes[pk.split("|")[0]].stats, A2 = CT_DATA.classes[pk.split("|")[1]].stats, s1 = A1[0], s2 = A2[0] !== s1 ? A2[0] : A2[1];
+    var hy = [[H.name, "Signature: " + H.sig, 2, 0, "hy"], ["Hybrid stats I", s1 + " +4%, " + s2 + " +4%", 1], [H.s[0][0], H.s[0][1], 2], [H.p[0][0], H.p[0][1], 2],
+      ["Hybrid stats II", s1 + " +6%, " + s2 + " +6%", 1], [H.s[1][0], H.s[1][1], 2, CT_MASTER], [H.p[1][0], H.p[1][1], 1],
+      ["Signature II", "The signature's numbers rise by half", 2], [H.p[2][0], H.p[2][1], 2, CT_LEGEND], [H.u[0], "Legend ultimate: " + H.u[1] + ". Title: " + H.legend, 3, CT_LEGEND, "leg"]];
+    hy.forEach(function (m, i) { add(hp + "b" + (i + 1), "b", X.r, 7 + i, m[0], m[1], m[2], [i ? hp + "b" + i : "r6"], m[4] || "", m[3]); });
+  }
+  return out;
+}
+
+function ctOwned(s, main) { var o = (s.own || {})[main] || []; return o; }
+function ctFree(n) { return n.cost === 0 && (n.id === "w" || /^(t1|y1|r1)$/.test(n.id) || n.kind === "sub"); }
+
+function ctOpen() { CT.open = true; CT.sel = null; ctDraw(); }
+function ctClose() { CT.open = false; var o = $("ctree"); if (o) o.remove(); }
+
+function ctDraw() {
+  var old = $("ctree"); var sc = old && old.querySelector(".ctscroll") ? old.querySelector(".ctscroll").scrollTop : 0;
+  if (old) old.remove();
+  if (!CT.open) return;
+  var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main && CT_DATA.classes[s.sub] ? s.sub : null;
+  var nodes = ctNodes(main, sub), at = {}; nodes.forEach(function (n) { at[n.id] = n; });
+  var owned = ctOwned(s, main), own = function (id) { var n = at[id]; return !!n && (ctFree(n) || owned.indexOf(id) >= 0); };
+  var nb = function (n) { return n.links.concat(nodes.filter(function (m) { return m.links.indexOf(n.id) >= 0; }).map(function (m) { return m.id; })); };
+  var spent = 0; nodes.forEach(function (n) { if (!ctFree(n) && owned.indexOf(n.id) >= 0) spent += n.cost; });
+  // kits and hybrid lines of subclasses not bound now still count against the cap
+  var others = {};
+  owned.forEach(function (id) {
+    if (at[id]) return;
+    var m = id.match(/^k:([A-Z]+):/), q = id.match(/^h:([A-Z]+)\|([A-Z]+):/);
+    if (m) others[m[1]] = 1; else if (q) others[q[1] === main ? q[2] : q[1]] = 1;
+  });
+  Object.keys(others).forEach(function (k) { if (!CT_DATA.classes[k] || k === main) return; ctNodes(main, k).forEach(function (n) { if (/^[kh]:/.test(n.id) && owned.indexOf(n.id) >= 0) spent += n.cost; }); });
+  var pts = ctPoints(), left = pts - spent, lv = ctLevel();
+  var why = function (n) {
+    if (own(n.id)) return "";
+    if (n.need && lv < n.need) return "Needs Lv " + n.need + (n.need === CT_LEGEND ? " (Legend)" : " (Master)");
+    if (!nb(n).some(own)) return "Needs " + nb(n).map(function (p) { return at[p] ? at[p].name : ""; }).filter(String).join(" or ");
+    if (n.cost > left) return "Needs " + n.cost + " points";
+    return "";
+  };
+  var o = el("div", ""); o.id = "ctree";
+  // header
+  var hd = el("div", "cthead"), t1 = el("div", "ctrow");
+  var ttl = el("div", ""); ttl.append(el("small", "", "PREVIEW · " + CT_DATA.classes[main].name.toUpperCase()), el("b", "", "Class Tree"));
+  var pp = el("div", "ctpts"); pp.append(el("b", "", spent + " / " + pts), el("small", "", "points" + (CT.test ? " (test)" : "")));
+  t1.append(ttl, pp); hd.append(t1);
+  var t2 = el("div", "ctrow");
+  var mainSel = el("select", "ctsel"); CT_KEYS.forEach(function (k) { var op = el("option", "", "Main: " + CT_DATA.classes[k].name); op.value = k; if (k === main) op.selected = true; mainSel.append(op); });
+  mainSel.onchange = function () { var n = Object.assign({}, s, {main: mainSel.value}); if (n.sub === n.main) delete n.sub; CT.sel = null; ctStore(n); };
+  var subSel = el("select", "ctsel"); var o0 = el("option", "", "Subclass: none"); o0.value = ""; subSel.append(o0);
+  CT_KEYS.forEach(function (k) { if (k === main) return; var op = el("option", "", "Subclass: " + CT_DATA.classes[k].name + " (" + ctKin(main, k)[0] + ")"); op.value = k; if (k === sub) op.selected = true; subSel.append(op); });
+  subSel.onchange = function () {
+    if (subSel.value && !own("r3")) { toast("Buy the Spirit Anchor first"); subSel.value = sub || ""; return; }
+    var n = Object.assign({}, s); if (subSel.value) n.sub = subSel.value; else delete n.sub; CT.sel = null; ctStore(n);
+  };
+  t2.append(mainSel, subSel); hd.append(t2);
+  var t3 = el("div", "ctrow");
+  t3.append(btn(CT.guide ? "Close guide" : "Guide", function () { CT.guide = !CT.guide; ctDraw(); }),
+    btn(CT.test ? "Test points: on" : "Test points: off", function () { CT.test = !CT.test; ctDraw(); }),
+    btn("Close", ctClose));
+  hd.append(t3); o.append(hd);
+  // guide
+  if (CT.guide) {
+    var gd = el("div", "ctguide");
+    [["Lines", "w", "Buy any node connected to one you own, in any direction: up, down or across. The first node of each line is free."],
+     ["Spirit Anchor", "r", "Binds a second class to your own. Bind one subclass at a guild; its skills and your hybrid line grow from here. Nodes you buy stay yours if you unbind."],
+     ["Waystones", "x", "Marker stones where two lines meet. Own one to step onto either line without buying the nodes between. 1 point each, and your first stat +2%."],
+     ["Kinship", "v", "How far a subclass sits from you on the class wheel sets its kit cost. Kin (1 to 3 steps): 9 points. Kith (4 to 7): 11. Stranger (8 to 10): 13."],
+     ["Main class", "y", "Your main class stays yours. A Main Class Change Scroll, sold by Merchants for 10,000 Lumens, lets you pick another (coming in the full version)."]
+    ].forEach(function (g) { var r = el("div", "ctgi"); var dot = el("i", "ctdot " + g[1]); r.append(dot); var tx = el("div", ""); tx.append(el("b", "", g[0]), el("span", "", g[2])); r.append(tx); gd.append(r); });
+    gd.append(el("p", "ctnote", "Preview: the tree is saved, but it does not change battles yet. Points are 2 per level up to 300."));
+    o.append(gd);
+  }
+  // the tree
+  var scr = el("div", "ctscroll"), area = el("div", "ctarea"), rowH = 54, top = 36;
+  var Y = function (n) { return top + n.row * rowH; };
+  var maxRow = 0; nodes.forEach(function (n) { maxRow = Math.max(maxRow, n.row); }); area.style.height = (top + maxRow * rowH + 60) + "px";
+  // bands
+  [["t", 1, 12], ["y", 1, 22], ["r", 1, 6]].forEach(function (b) {
+    var x = {t: 62, y: 142, r: 222}[b[0]], d = el("div", "ctband"); d.style.cssText = "left:" + (x - 19) + "px;top:" + (top + b[1] * rowH - 22) + "px;height:" + ((b[2] - b[1]) * rowH + 44) + "px;background:" + CT_COL[b[0]][2];
+    area.append(d);
+  });
+  if (sub) {
+    var dv = el("div", "ctband"); dv.style.cssText = "left:270px;top:" + (top + 3 * rowH - 24) + "px;width:104px;height:" + (3 * rowH + 48) + "px;background:" + CT_COL.v[2]; area.append(dv);
+    var db = el("div", "ctband"); db.style.cssText = "left:203px;top:" + (top + 7 * rowH - 22) + "px;height:" + (9 * rowH + 44) + "px;background:" + CT_COL.b[2]; area.append(db);
+  }
+  // links
+  nodes.forEach(function (n) { n.links.forEach(function (p) {
+    var A = at[p]; if (!A) return;
+    var x1 = A.x, y1 = Y(A), x2 = n.x, y2 = Y(n), len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+    var lit = own(p) && own(n.id), col = CT_COL[n.line === "x" ? A.line : n.line][1];
+    var sg = el("div", "ctseg"); sg.style.cssText = "left:" + x1 + "px;top:" + (y1 - 2.5) + "px;width:" + len + "px;transform:rotate(" + ang + "deg);background:" + (lit ? "#fff" : col) + ";box-shadow:" + (lit ? "0 0 0 1.5px " + col : "none") + ";opacity:" + (lit ? 1 : .4);
+    area.append(sg);
+  }); });
+  // labels
+  [["Misc", 62, "#2f8f86"], ["Main", 142, "#8a6414"], ["Subclass", 222, "#c25b4a"]].forEach(function (l) { var s0 = el("span", "ctlab", l[0]); s0.style.cssText = "left:" + (l[1] - 30) + "px;top:6px;color:" + l[2]; area.append(s0); });
+  if (sub) { var sl = el("span", "ctlab", CT_DATA.hybrids[ctPair(main, sub)].name); sl.style.cssText = "left:240px;top:" + (top + 8 * rowH - 9) + "px;color:#3f6fb8"; area.append(sl); }
+  // nodes
+  nodes.forEach(function (n) {
+    var c = CT_COL[n.line], o2 = own(n.id), w = why(n), open = !o2 && !w, b = el("button", "ctnode"), big = /main|sub|hy|anchor/.test(n.kind), way = n.kind === "way";
+    var sz = big ? 30 : way ? 18 : 22;
+    b.style.cssText = "left:" + (n.x - 18) + "px;top:" + (Y(n) - 18) + "px";
+    var d = el("span", "ctdot2", n.kind === "main" ? CT_DATA.classes[main].name.slice(0, 2) : n.kind === "sub" ? CT_DATA.classes[sub].name.slice(0, 2) : n.kind === "anchor" ? "S" : n.kind === "leg" ? "★" : "");
+    d.style.cssText = "width:" + sz + "px;height:" + sz + "px;border-radius:" + (way ? "4px" : n.kind === "anchor" ? "8px" : "50%") + ";transform:" + (way ? "rotate(45deg)" : "none") +
+      ";border:3px solid " + c[1] + ";background:" + (o2 ? (n.line === "w" ? "#fff" : c[1]) : open ? "#fffdf7" : "#f1e7d4") + ";color:" + (o2 ? (n.line === "w" ? "#3b2a1c" : "#fff") : c[1]) +
+      ";opacity:" + (o2 || open ? 1 : .45) + ";box-shadow:" + (CT.sel === n.id ? "0 0 0 4px #f5d08a" : "none");
+    b.append(d); b.setAttribute("aria-label", n.name + (o2 ? ", owned" : open ? ", open" : ", locked"));
+    b.onclick = function () { CT.sel = n.id; ctDraw(); };
+    area.append(b);
+  });
+  scr.append(area); o.append(scr);
+  // the selected node
+  var cur = at[CT.sel] || at.r3, card = el("div", "ctcard"), o3 = own(cur.id), w3 = why(cur);
+  var r1 = el("div", "ctrow"); r1.append(el("b", "", cur.name), el("span", "ctchip " + (o3 ? "own" : w3 ? "lock" : "open"), o3 ? "Owned" : w3 ? "Locked" : "Open")); card.append(r1);
+  card.append(el("small", "", CT_COL[cur.line][0] + (cur.cost ? " · " + cur.cost + (cur.cost > 1 ? " points" : " point") : " · free")), el("p", "", cur.fx));
+  var act = btn(o3 ? "Owned" : w3 || "Buy (" + cur.cost + ")", function () {
+    if (o3 || w3) return;
+    var n = Object.assign({}, s), ow = Object.assign({}, n.own || {}); ow[main] = owned.concat([cur.id]); n.own = ow; if (!n.main) n.main = main; ctStore(n);
+  });
+  if (o3 || w3) act.className = "off";
+  var rs = btn("Reset tree", function () { var n = Object.assign({}, s), ow = Object.assign({}, n.own || {}); ow[main] = []; n.own = ow; delete n.sub; CT.sel = null; ctStore(n); });
+  rs.className = "ctghost";
+  var r2 = el("div", "ctrow"); r2.append(act, rs); card.append(r2);
+  o.append(card);
+  document.body.append(o);
+  var ns = o.querySelector(".ctscroll"); if (ns) ns.scrollTop = sc;
+}
+
+// the way in: a card at the top of the Skills tab
+var _ui2SkillsCT = ui2Skills;
+ui2Skills = function (b, st) {
+  _ui2SkillsCT.apply(this, arguments);
+  if (b.querySelector(".ctentry")) return;
+  var cd = el("div", "gcard ctentry");
+  cd.append(el("b", "", "New class tree · preview"), el("p", "sub", "Try the coming class system: Warrior, Mage, Thief and Cleric, the Spirit Anchor, Waystones and 6 hybrids. It has its own save and does not change battles yet."),
+    btn("Open the class tree", ctOpen));
+  var h2 = b.querySelector(":scope > h2"); if (h2) h2.before(cd); else b.prepend(cd);
+};
+
+(function () {
+  var css = document.createElement("style");
+  css.textContent = "#ctree{position:fixed;inset:0;z-index:60;background:#f3e6cc;color:#3b2a1c;font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column}" +
+    "#ctree .cthead{background:#6b4528;color:#fff3dc;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 0 #4e311c}" +
+    "#ctree .ctrow{display:flex;gap:8px;align-items:center;justify-content:space-between}" +
+    "#ctree .cthead small{display:block;font-size:11px;color:#f2cf8f;letter-spacing:.04em}#ctree .cthead b{font-size:20px}" +
+    "#ctree .ctpts{background:#4e311c;border:2px solid #c9862c;border-radius:12px;padding:4px 10px;text-align:right}#ctree .ctpts b{font-size:17px;color:#f5d08a}#ctree .ctpts small{color:#f6e4c4}" +
+    "#ctree .ctsel{flex:1;min-height:38px;border-radius:10px;border:2px solid #c9862c;background:#4e311c;color:#f5d08a;font-weight:800;padding:0 6px}" +
+    "#ctree .cthead button{flex:1;min-height:38px;border-radius:99px;border:2px solid #c9862c;background:#d9973a;color:#3b2a1c;font-weight:800}" +
+    "#ctree .ctguide{background:#fff8ea;border-bottom:2px solid #d8b98a;padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow:auto}" +
+    "#ctree .ctgi{display:flex;gap:10px}#ctree .ctgi b{display:block;font-size:14px}#ctree .ctgi span{font-size:13px;color:#5a3a22}" +
+    "#ctree .ctdot{flex:none;margin-top:3px;width:14px;height:14px;border-radius:50%;border:3px solid}" +
+    "#ctree .ctdot.w{border-color:#8a7a68;background:#fff}#ctree .ctdot.r{border-color:#c25b4a;background:#c25b4a;border-radius:4px}#ctree .ctdot.x{border-color:#b8781f;background:#fbe7c2;border-radius:2px;transform:rotate(45deg);width:11px;height:11px}" +
+    "#ctree .ctdot.v{border-color:#8a5bb0;background:#8a5bb0}#ctree .ctdot.y{border-color:#c9962c;background:#c9962c}" +
+    "#ctree .ctnote{font-size:12px;color:#6e5640;margin:0}" +
+    "#ctree .ctscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#ctree .ctarea{position:relative;width:390px;margin:0 auto}" +
+    "#ctree .ctband{position:absolute;width:38px;border-radius:18px}#ctree .ctseg{position:absolute;height:5px;border-radius:3px;transform-origin:0 50%}" +
+    "#ctree .ctlab{position:absolute;font-size:11px;font-weight:800;background:#f3e6cc;padding:0 5px;border-radius:99px;white-space:nowrap}" +
+    "#ctree .ctnode{position:absolute;width:36px;height:36px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}" +
+    "#ctree .ctdot2{box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}" +
+    "#ctree .ctcard{background:#fff8ea;border-top:2px solid #d8b98a;padding:10px 14px 14px;display:flex;flex-direction:column;gap:4px}" +
+    "#ctree .ctcard b{font-size:16px}#ctree .ctcard small{font-weight:800;color:#6e5640}#ctree .ctcard p{margin:0;font-size:13px;color:#5a3a22}" +
+    "#ctree .ctchip{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:#ead6b0}#ctree .ctchip.own{background:#6f8f5a;color:#fff8ea}#ctree .ctchip.lock{background:#e2d3bd}" +
+    "#ctree .ctcard button{flex:1;min-height:44px;border-radius:12px;border:0;background:#d9973a;color:#3b2a1c;font-weight:800;box-shadow:0 3px 0 #a86f22}" +
+    "#ctree .ctcard button.off{background:#efe3cc;box-shadow:none;color:#6e5640}#ctree .ctcard button.ctghost{flex:none;padding:0 14px;background:#fff8ea;border:2px solid #7a5230;box-shadow:none}";
+  document.head.append(css);
+})();

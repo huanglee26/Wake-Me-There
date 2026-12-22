@@ -267,7 +267,8 @@ Tiers: Basic, Uncommon, Rare, Epic, Legendary. Chance for the first passive, by 
   Dropped only by Mimics; higher-tier Mimics drop it more often. Rates (owner set): Gilded Mimic 100% (guaranteed), tier 5 50%,
   tier 4 25%, tier 3 12%, tier 2 6%, tier 1 3%. Not in normal shops, but on rare occasions a merchant sells one
   (owner decided). Suggested: a travelling merchant who shows up in a town about once every 2 weeks, stays a day, and
-  offers 1 Rune of Change at a high price (about 5,000 coins), one per visit.
+  offers Runes of Change at a high price (about 5,000 coins) in limited stock (owner decided): 1 per visit usually,
+  sometimes 2, rarely 3, shown as "2 left"; once sold out they are gone until the next visit.
 
 ## Rewards back into the RPG
 Duel wins give coins, seal cards and duel-only card backs; duels give card XP to the same card levels; a Card Master side path could unlock a hidden trinket or title.

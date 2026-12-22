@@ -201,6 +201,15 @@ Small, separate from the class overhaul (touches only overworld.js, map-sharp.mj
 - Harness: s121 (cards) and s122 (gallery) clean. s112 shows an old error that is also on main (test out of date).
 - Merge after the class overhaul; it touches only support*.js, index.html (2 script tags after card2.js), game.css (end).
 
+## TCG web prototype (Dec 2026, by the TCG-planning chat)
+`tcg/prototype/` is a playable test of the duel rules (also an artifact on the owner's claude.ai). Plain HTML/JS, no build.
+Quick duel vs a simple AI, two fixed 20-card decks ("Tide and Storm", "Ember and Shade"), 20 support cards with real effects.
+Rules implemented: energy, placing costs by tier, swap 1 energy, move costs and power by cost, damage formula, weakness
+and Break, Ailments (d20 thresholds), marks, reactions (Conduct, Flash Freeze, Steam, Melt, Shatter, Toxic Blast,
+Wildfire), Overcharge, crits on d20, traps (2), relic (1), field, gear with weapon types. Tunable on the start screen:
+energy per turn, starting energy, hand size, KOs to win, whether support cards cost energy (C1 U1 R2 E3 L4, a guess).
+Not yet: Ultimates and charge, Fate rerolls, deck builder, Full mode. Monster stats are rescaled from the game data.
+
 ## Play Protect warning when installing (owner asked to note it, Dec 2026) [NOT STARTED]
 Phones warn when installing the APK. To do, in this order:
 1. Raise targetSdk from 34 to 36 in source/app/build.gradle (Play Protect warns when the target is more than 2 versions

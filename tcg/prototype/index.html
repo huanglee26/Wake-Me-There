@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stat b{color:var(--gold);font-size:14px}
 #endbtn{height:46px;border:0;border-radius:8px;background:var(--gold);color:#2a1d08;font-weight:700;font-size:15px}
 #endbtn:disabled{opacity:.45}
-.center{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.75fr) minmax(0,1.25fr) auto minmax(0,1.5fr) minmax(0,.85fr) minmax(0,1.35fr);grid-template-areas:"fb" "fa" "st" "ya" "yb" "hd";gap:6px;min-height:0;overflow:hidden}
+.center{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.6fr) minmax(0,1.45fr) auto minmax(0,1.7fr) minmax(0,.75fr) minmax(0,1.45fr);grid-template-areas:"fb" "fa" "st" "ya" "yb" "hd";gap:6px;min-height:0;overflow:hidden}
 /* sideways phone: each side's bench sits beside its monsters so the cards can be bigger */
 @media (orientation:landscape){.center{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1.15fr) minmax(0,.9fr);grid-template-areas:"fa fb" "st st" "ya yb" "hd hd"}
  .row.fbench,.row.bench{border-left:1px solid var(--line);padding-left:6px}}
@@ -161,6 +161,55 @@ button{font:inherit;color:inherit;cursor:pointer}
 #log{font-size:13px;color:var(--ink);grid-column:1/-1;max-height:60vh;overflow:auto}
 #log p{margin:3px 0;border-bottom:1px solid #ffffff10;padding-bottom:3px}
 @media (max-width:520px){#sheet .box{grid-template-columns:1fr}#sheet .art{width:110px}}
+
+/* card faces (positions from the game's card template, 204 x 298) */
+.card{position:relative;width:100%;height:100%;container-type:size;border-radius:3.7cqh;filter:drop-shadow(0 .8cqh 1.6cqh #000a);color:#3a2410;font-family:Rajdhani,sans-serif}
+.card>*{position:absolute}
+.card .cart{left:10.16%;top:16.04%;width:79.7%;height:47.3%;background:#1d2636 center/cover no-repeat}
+.card .cparch{left:10.16%;top:68.05%;width:79.9%;height:27.4%;background:url(art/card2/cardparch.jpg) center/100% 100%}
+.card .cnamebg{left:8%;top:6.3%;width:54.9%;height:5.3%;background:url(art/card2/cardname.jpg) center/100% 100%}
+.card .chpbg{left:63.9%;top:6.4%;width:18.4%;height:5.2%;background:#1d2636}
+.card .cframe{inset:0;background:url(art/card2/cardframe.webp) center/100% 100% no-repeat}
+.card .cname{left:9.5%;top:6.3%;width:52.5%;height:5.3%;display:flex;align-items:center;font:700 3.2cqh/1 Cinzel,serif;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.01em}
+.card .chp{left:63.9%;top:6.4%;width:18.4%;height:5.2%;display:flex;align-items:center;justify-content:center;gap:.4cqh;font:700 3.5cqh/1 Rajdhani;color:#f4efe2;white-space:nowrap;overflow:hidden}
+.card .chp small{font-size:2.2cqh;color:#c8d0dc}
+.card .ctype{font-size:2.5cqh;text-transform:uppercase;letter-spacing:.04em}
+.card .cgem{left:calc(88.7% - 4cqh);top:calc(8.96% - 4cqh);width:8cqh;height:8cqh;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 -.7cqh 1cqh #0006,inset 0 .7cqh .7cqh #fff8,0 0 0 .35cqh #5a3a10;font-size:3.6cqh;color:#fff;text-shadow:0 .3cqh 0 #0008}
+.card .clv{left:10.2%;top:16.04%;padding:1cqh 2.3cqh 1cqh 1.7cqh;background:#1d2636;color:#f0e6c8;font:700 2.8cqh/1 Rajdhani;clip-path:polygon(0 0,100% 0,82% 100%,0 100%)}
+.card .cmv{left:13%;width:74%;height:7.6%;display:flex;align-items:center;gap:1.3cqh}
+.card .cmv.m0{top:68.4%}.card .cmv.m1{top:76.6%}
+.card .cmv i{width:2.6cqh;height:2.6cqh;border-radius:50%;flex:none;box-shadow:0 0 0 .3cqh #3a2410}
+.card .cmv b{flex:1;font:700 3.2cqh/1 Rajdhani;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cmv span{font:700 3.3cqh/1 Rajdhani}
+.card .cstats{left:10.16%;width:79.9%;top:84.6%;height:5.4%;display:flex;align-items:center;justify-content:center;font:600 2.6cqh/1 Rajdhani;color:#4a3420;white-space:nowrap}
+.card .cweak{left:22%;width:56%;top:90.2%;height:4.4%;display:flex;align-items:center;justify-content:center;font:600 2.3cqh/1 Rajdhani;color:#4a3420;white-space:nowrap;overflow:hidden}
+.card .corig{font-style:italic}
+.card .ctext{left:13%;width:74%;top:68.4%;height:21.8%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 2.9cqh/1.45 Rajdhani;color:#3a2410;overflow:hidden}
+.card.r-Legendary .cframe{animation:rain 6s linear infinite}
+@keyframes rain{to{filter:saturate(1.5) brightness(1.1) hue-rotate(360deg)}}
+.card .ctags{left:11%;top:22%;width:78%;display:flex;flex-wrap:wrap;gap:.6cqh;justify-content:flex-end}
+.card .ctags .tag{font-size:2.6cqh!important;padding:.2cqh 1cqh!important;border-radius:1cqh}
+.card .clive{left:10.16%;width:79.7%;top:57.3%;height:6%;display:flex;align-items:center;gap:1cqh;padding:0 1.2cqh;background:linear-gradient(transparent,#0b131bcc)}
+.card .clive .hpbar{flex:1;height:1.8cqh;margin:0;border-radius:1cqh}
+.card .clive .pips{font-size:2.6cqh;color:#9fd3ff;letter-spacing:.1cqh}
+/* slots are card-shaped, a little smaller than the space, like cards laid on a table */
+.unit{height:min(94cqh,calc((100cqw - 24px) / 3 * 298 / 204))!important;aspect-ratio:204/298!important;border:0!important;background:none!important;overflow:visible!important;border-radius:3.7cqh;box-shadow:none!important}
+.unit.empty{border:1.5px dashed #ffffff33!important;border-radius:10px}
+.unit.mine .card{filter:drop-shadow(0 0 .6cqh #4f8fd6) drop-shadow(0 .8cqh 1.6cqh #000a)}
+.unit.theirs .card{filter:drop-shadow(0 0 .6cqh #c0504d) drop-shadow(0 .8cqh 1.6cqh #000a)}
+.unit.acted .card{filter:saturate(.4) brightness(.75)}
+.unit.target{outline:3px solid var(--gold);outline-offset:3px;border-radius:10px;animation:pulse2 1s infinite alternate}
+@keyframes pulse2{to{outline-color:#e2b75a55}}
+.unit.over{outline:3px solid #fff!important;outline-offset:3px}
+.bslot{height:min(92cqh,calc((100cqw - 24px) / 3 * 204 / 298))!important;aspect-ratio:298/204!important}
+.bcard{border:0!important;background:none!important;overflow:visible!important}
+.bslot.target{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.hc{background:none!important;border:0!important;overflow:visible!important;aspect-ratio:204/298!important;height:min(92cqh,190px)!important}
+.hc .hk{top:auto;bottom:-2px;left:50%;transform:translateX(-50%);font-size:12px;padding:1px 6px;border:1px solid #c9a24e;z-index:2}
+.hc .hx{top:-4px;right:-2px;font-size:11px;z-index:2}
+.hc.no .card{filter:grayscale(.6) brightness(.65)}
+.ghost{width:110px!important;height:160px!important;background:none!important;border:0!important;box-shadow:none!important}
+.ghost .card{width:100%;height:100%}
 </style>
 <div id="banner" role="status" aria-live="polite"><span id="bantext"></span><button id="bancancel">Cancel</button></div>
 <div id="sheet"><div class="box" id="sheetbox"></div></div>
@@ -603,25 +652,60 @@ function aiTurn() {
 }
 
 // ---- drawing the table ----
+
+// ---- the real card faces: the game's gold card template (frame, name strip, parchment), recoloured by element / rarity ----
+const ELF = {
+  fire: {f: "hue-rotate(-28deg) saturate(1.7) brightness(.95)", g: "radial-gradient(circle at 35% 30%,#ffd0a0,#e8481c 55%,#7a1606)"},
+  ice: {f: "hue-rotate(165deg) saturate(.55) brightness(1.25)", g: "radial-gradient(circle at 35% 30%,#e8fbff,#4ab8f0 55%,#0d4f8a)"},
+  wind: {f: "hue-rotate(55deg) saturate(1.1)", g: "radial-gradient(circle at 35% 30%,#eaffd8,#5cc04a 55%,#1d5a20)"},
+  thunder: {f: "hue-rotate(10deg) saturate(1.6) brightness(1.12)", g: "radial-gradient(circle at 35% 30%,#fffbd0,#f0c12c 55%,#7a5200)"},
+  dark: {f: "hue-rotate(235deg) saturate(.75) brightness(.85)", g: "radial-gradient(circle at 35% 30%,#e8d8ff,#7a4ac8 55%,#2a1050)"},
+  light: {f: "hue-rotate(290deg) saturate(.6) brightness(1.22)", g: "radial-gradient(circle at 35% 30%,#fff,#ffd6f2 50%,#c060a0)"},
+  physical: {f: "none", g: "radial-gradient(circle at 35% 30%,#ffe9c0,#b07a3a 55%,#4a2c10)"}};
+const RARF = {Common: {f: "sepia(.55) saturate(1.25) hue-rotate(-12deg) brightness(.88)", g: "radial-gradient(circle at 35% 30%,#ffe3c0,#b4743a 55%,#4a2a10)"},
+  Uncommon: {f: "grayscale(1) brightness(1.22) contrast(1.05)", g: "radial-gradient(circle at 35% 30%,#fff,#b8c2cc 55%,#4c5660)"},
+  Rare: {f: "saturate(1.35) brightness(1.08)", g: "radial-gradient(circle at 35% 30%,#fff6c8,#e8b020 55%,#7a5200)"},
+  Epic: {f: "hue-rotate(235deg) saturate(.95) brightness(.95)", g: "radial-gradient(circle at 35% 30%,#f0e0ff,#9a5ae0 55%,#3a1270)"},
+  Legendary: {f: "saturate(1.5) brightness(1.1) sepia(.15)", g: "conic-gradient(#ff6a6a,#ffd86a,#7affa0,#6ad8ff,#b46aff,#ff6a6a)"}};
+const ELDOT = {fire: "#ff6a3a", ice: "#7fd4ff", wind: "#7ad66a", thunder: "#ffd84a", dark: "#b48aff", light: "#fff0b0"};
+const TYPESYM = {Weapon: "⚔", Summon: "✦", Trap: "◈", Spell: "✺", Item: "♥", Field: "▲", Trinket: "◆", Combo: "✦"};
+// a monster card; u (optional) adds the live state: current HP, shields, Ailments, marks, gear
+function monFace(m, u, mine) {
+  const E = ELF[m.el] || ELF.physical, hp = u ? Math.max(0, u.hp) : m.hp;
+  const atk = u ? stat(u, "atk") : m.atk, mag = u ? stat(u, "mag") : m.mag, def = u ? stat(u, "def") : m.def;
+  const mv = m.moves.map((x, i) => `<div class="cmv m${i}"><i style="background:${ELDOT[x.el] || "#c9a24e"}"></i><b>${esc(x.name)}</b><span>${x.cost}⚡</span></div>`).join("");
+  let live = "";
+  if (u) {
+    const pct = Math.max(0, u.hp / u.max * 100), cls = pct < 25 ? "crit" : pct < 55 ? "low" : "";
+    const tags = [];
+    if (u.broken) tags.push('<span class="tag br">Broken</span>');
+    if (u.ail) tags.push(`<span class="tag ail">${AILNAME[u.ail]}</span>`);
+    Object.keys(u.marks).forEach(k => tags.push(`<span class="tag mk">${k === "soaked" ? "Soaked" : "Exposed"}</span>`));
+    if (u.tr.length) tags.push(`<span class="tag tr">✦${mine ? u.tr.length : u.seen.length + "/" + u.tr.length}</span>`);
+    if (u.gear) tags.push(`<span class="tag gear">${esc(DATA.support[u.gear.id].name.split(" ")[0])}</span>`);
+    live = `<div class="ctags">${tags.join("")}</div><div class="clive"><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.msh - u.sh))}</span></div>`;
+  }
+  return `<div class="card"><div class="cart" style="background-image:url(art/mon/${m.id}.webp)"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
+  <div class="cframe" style="filter:${E.f}"></div><div class="cname">${esc(m.name)}</div><div class="chp"><small>HP</small>${hp}</div>
+  <div class="cgem" style="background:${E.g}"></div><div class="clv">T${m.tier}</div>${mv}
+  <div class="cstats">ATK ${atk} · MAG ${mag} · DEF ${def}</div><div class="cweak">Weak: ${esc(m.weak.slice(0, 3).join(", "))}</div>${live}</div>`;
+}
+function supFace(c) {
+  const R = RARF[c.rarity] || RARF.Common;
+  return `<div class="card r-${c.rarity}"><div class="cart" style="background-image:url(art/sup/${c.id}.webp)"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
+  <div class="cframe" style="filter:${R.f}"></div><div class="cname">${esc(c.name)}</div><div class="chp ctype">${esc(c.type)}</div>
+  <div class="cgem" style="background:${R.g}"><span>${TYPESYM[c.type] || "✦"}</span></div><div class="clv">COST ${c.cost}</div>
+  <div class="ctext">${esc(c.text)}</div><div class="cweak corig">${esc(c.origin)}</div></div>`;
+}
 function unitHTML(u, mine, i, zone) {
-  if (!u) return `<div class="unit empty" data-z="${zone}" data-i="${i}" data-s="${mine ? "you" : "ai"}">${mine ? "Empty" : ""}</div>`;
-  const pct = Math.max(0, u.hp / u.max * 100), cls = pct < 25 ? "crit" : pct < 55 ? "low" : "";
-  const tags = [`<span class="tag el">${esc(u.c.el === "physical" ? "phys" : u.c.el)}</span>`];
-  if (u.broken) tags.push('<span class="tag br">Broken</span>');
-  if (u.ail) tags.push(`<span class="tag ail">${AILNAME[u.ail]}</span>`);
-  Object.keys(u.marks).forEach(m => tags.push(`<span class="tag mk">${m === "soaked" ? "Soaked" : "Exposed"}</span>`));
-  if (u.tr.length) tags.push(`<span class="tag tr">✦${mine ? u.tr.length : u.seen.length + "/" + u.tr.length}</span>`);
-  if (u.gear) tags.push(`<span class="tag gear">${esc(DATA.support[u.gear.id].name.split(" ")[0])}</span>`);
-  return `<div class="unit ${mine ? "mine" : "theirs"} ${u.acted && mine ? "acted" : ""} ${u._hit ? "hit" : ""}" data-uid="${u.uid}" data-z="${zone}" data-i="${i}" data-s="${mine ? "you" : "ai"}" style="background-image:url(art/mon/${u.id}.webp)">
-    <div class="tags">${tags.join("")}</div>
-    <div class="shade"><div class="nm">${esc(u.c.name)}</div><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div>
-    <div class="meta"><span>${Math.max(0, u.hp)}/${u.max}</span><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.msh - u.sh))}</span></div></div></div>`;
+  const at = `data-z="${zone}" data-i="${i}" data-s="${mine ? "you" : "ai"}"`;
+  if (!u) return `<div class="unit empty" ${at}>${mine ? "Empty" : ""}</div>`;
+  return `<div class="unit ${mine ? "mine" : "theirs"} ${u.acted && mine ? "acted" : ""} ${u._hit ? "hit" : ""}" data-uid="${u.uid}" ${at}>${monFace(u.c, u, mine)}</div>`;
 }
 function benchHTML(u, mine, i) {
   const at = `data-z="bench" data-i="${i}" data-s="${mine ? "you" : "ai"}"`;
   if (!u) return `<div class="bslot" ${at}>${mine ? "Bench" : ""}</div>`;
-  const pct = Math.max(0, u.hp / u.max * 100), cls = pct < 25 ? "crit" : pct < 55 ? "low" : "";
-  return `<div class="bslot full ${mine ? "mine" : "theirs"}" ${at}><div class="bcard" style="background-image:url(art/mon/${u.id}.webp)"><div class="shade"><div class="nm">${esc(u.c.name)}</div><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div><div class="bh">${Math.max(0, u.hp)}/${u.max}</div></div></div></div>`;
+  return `<div class="bslot full ${mine ? "mine" : "theirs"}" ${at}><div class="bcard">${monFace(u.c, u, mine)}</div></div>`;
 }
 function render() {
   const Y = G.you, A = G.ai;
@@ -643,9 +727,8 @@ function render() {
   const n = Y.hand.length;
   $("hand").innerHTML = Y.hand.map((h, i) => {
     const c = cardOf(h), rot = n > 1 ? (i - (n - 1) / 2) * Math.min(9, 40 / n) : 0, dy = Math.abs(i - (n - 1) / 2) * 3.5;
-    const art = h.k === "mon" ? `art/mon/${h.id}.webp` : `art/sup/${h.id}.webp`;
     const can = G.cur === "you" && costOf(h) <= Y.energy;
-    return `<div class="hc ${h.k === "sup" ? "r-" + c.rarity : ""} ${ui.sel === i ? "sel" : ""} ${can ? "" : "no"}" data-h="${i}" style="background-image:url(${art});transform:translateY(${dy}px) rotate(${rot}deg);margin:0 ${n > 6 ? -16 : -9}px"><span class="hk">${costOf(h)}</span><span class="ht">${h.k === "mon" ? "T" + c.tier : esc(c.type)}</span>${h.k === "mon" && h.tr && h.tr.length ? `<span class="hx t${Math.max(...h.tr.map(k => TRAITS[k].t))}">✦${h.tr.length}</span>` : ""}<div class="hn">${esc(c.name)}</div></div>`;
+    return `<div class="hc ${ui.sel === i ? "sel" : ""} ${can ? "" : "no"}" data-h="${i}" data-kind="${h.k === "mon" ? "T" + c.tier : esc(c.type)}" style="transform:translateY(${dy}px) rotate(${rot}deg);margin:0 ${n > 6 ? "-6%" : "-3%"}">${h.k === "mon" ? monFace(c) : supFace(c)}<span class="hk">${costOf(h)}⚡</span>${h.k === "mon" && h.tr && h.tr.length ? `<span class="hx t${Math.max(...h.tr.map(k => TRAITS[k].t))}">✦${h.tr.length}</span>` : ""}</div>`;
   }).join("");
   $("endbtn").disabled = G.cur !== "you" || G.over;
   if (G.cur === "ai") $("ticker").textContent = $("ticker").textContent || G.foeName + " is thinking";
@@ -664,7 +747,7 @@ function markTargets() {
 }
 function slotUnit(s, z, i) { const P = s === "you" ? G.you : G.ai; return P[z][i]; }
 function openSheet(html) { $("sheetbox").innerHTML = html; $("sheet").style.display = "flex"; }
-function closeSheet() { $("sheet").style.display = "none"; }
+function closeSheet() { $("sheet").style.display = "none"; if (!ui.mode) markTargets(); }
 function moveLine(u, mv) {
   const k = mv.kind === "hit" ? "Strike" : mv.kind === "magic" || mv.kind === "drain" || mv.kind === "poison" ? "Cast" : mv.kind === "status" ? "Hex" : "Support";
   const parts = [k];
@@ -800,12 +883,12 @@ document.addEventListener("pointermove", e => {
         go: (s2, z2, j) => { if (s2 === "ai") attackPicker(u, slotUnit(s2, z2, j)); else if (z === "active") swap(G.you, i, j); else swap(G.you, j, i); }};
     }
     D.on = true; ui.mode = {valid: D.plan.valid || (() => false), cb: null}; markTargets();
-    D.ghost = document.createElement("div"); D.ghost.className = "ghost"; D.ghost.style.backgroundImage = D.art; document.body.append(D.ghost);
+    D.ghost = document.createElement("div"); D.ghost.className = "ghost"; const src = (D.hc || D.un).querySelector(".card"); if (src) D.ghost.append(src.cloneNode(true)); document.body.append(D.ghost);
     if (D.hc) D.hc.style.opacity = ".35";
     try { e.target.setPointerCapture && e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId); } catch (x) {}
   }
   e.preventDefault();
-  D.ghost.style.transform = `translate(${e.clientX - 33}px,${e.clientY - 70}px) rotate(-4deg)`;
+  D.ghost.style.transform = `translate(${e.clientX - 55}px,${e.clientY - 120}px) rotate(-4deg)`;
   document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
   const t = slotAt(e.clientX, e.clientY); if (t && t.classList.contains("target")) t.classList.add("over");
   $("app").classList.toggle("dropany", !!(D.plan && D.plan.anywhere && e.clientY < innerHeight * .72));
@@ -822,6 +905,7 @@ document.addEventListener("pointerup", e => {
   if (d.plan.anywhere) { if (e.clientY < innerHeight * .72) d.plan.go(); else render(); return; }
   if (t && d.plan.valid(t.dataset.s, t.dataset.z, +t.dataset.i)) d.plan.go(t.dataset.s, t.dataset.z, +t.dataset.i);
   else render();
+  markTargets();
 });
 document.addEventListener("pointercancel", () => { if (D && D.ghost) D.ghost.remove(); if (D && D.hc) D.hc.style.opacity = ""; D = null; ui.mode = null; render(); });
 document.addEventListener("click", e => {

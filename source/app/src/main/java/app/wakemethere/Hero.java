@@ -948,9 +948,19 @@ final class Hero {
               if (cs != null && cs.length() > 0) { String pick = cs.getJSONObject(0).getString("id"); for (int i = 0; i < cs.length(); i++) if (cs.getJSONObject(i).getString("id").equals(a.optString("cls"))) pick = a.optString("cls");
                 JSONObject ac = h.optJSONObject("allyCls"); if (ac == null) h.put("allyCls", ac = new JSONObject()); ac.put(id, pick); } }
             save(c, h);
-        } else if (action.equals("classtree")) { // v0.45 preview: the new class tree's own save (no effect on battles yet)
+        } else if (action.equals("classtree")) { // v0.45: the new class tree's save; with "live" on, its summary sets stats and skills
             JSONObject s2 = a.optJSONObject("set");
-            if (s2 == null || s2.toString().length() > 20000) return err("?");
+            if (s2 == null || s2.toString().length() > 30000) return err("?");
+            JSONObject sum = s2.optJSONObject("sum");
+            if (sum != null) { // keep only skills the game knows, and sane stat bonuses
+                JSONObject sk = catalog().getJSONObject("skills");
+                JSONArray in = sum.optJSONArray("skills"), ok = new JSONArray();
+                if (in != null) for (int i = 0; i < in.length() && i < 40; i++) if (sk.has(in.optString(i))) ok.put(in.optString(i));
+                sum.put("skills", ok);
+                JSONObject fx = sum.optJSONObject("fx"), fx2 = new JSONObject();
+                if (fx != null) for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"}) if (fx.has(q)) fx2.put(q, Math.max(0, Math.min(2, fx.optDouble(q))));
+                sum.put("fx", fx2);
+            }
             h.put("cs2", s2); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
         else if (action.equals("dungeon")) return dungeon(c, h, a);
@@ -2114,14 +2124,19 @@ final class Hero {
                 .put("def", (int) (job.getInt("def") * k) + gearStat(h, "armor", ar, "def")).put("mdef", (int) (job.getInt("mdef") * k) + gearStat(h, "armor", ar, "mdef"))
                 .put("offhand", offhand(h)).put("spd", job.getInt("spd") + lv / 3).put("dex", dexOf(h.getString("job")) + lv / 2).put("wtype", w == null ? "fist" : w.getString("type")).put("welem", w == null ? "" : w.optString("elem"))
                 .put("job", h.getString("job"));
+        // v0.45: with the class tree in use, its summary gives the skills and stat bonuses instead of the job's skill list, the old tree and trained stats
+        JSONObject cs2 = h.optJSONObject("cs2"), tsum = cs2 != null && cs2.optBoolean("live") ? cs2.optJSONObject("sum") : null;
         JSONArray skills = new JSONArray(), js = job.getJSONArray("skills");
-        for (int i = 0; i < js.length(); i++) if (lv >= js.getJSONArray(i).getInt(0)) skills.put(js.getJSONArray(i).getString(1));
+        if (tsum != null) { JSONArray ts = tsum.optJSONArray("skills"); if (ts != null) for (int i = 0; i < ts.length(); i++) skills.put(ts.getString(i)); }
+        else for (int i = 0; i < js.length(); i++) if (lv >= js.getJSONArray(i).getInt(0)) skills.put(js.getJSONArray(i).getString(1));
         JSONArray sp = h.optJSONArray("spells");
         if (sp != null) for (int i = 0; i < sp.length(); i++) skills.put(sp.getString(i));
         // v0.14: the skill tree and the ascended class add stats (as fractions) and skills
         java.util.Map<String, Double> plus = new java.util.HashMap<String, Double>();
         JSONArray tree = h.optJSONArray("tree"), passives = new JSONArray();
-        if (tree != null) for (int i = 0; i < tree.length(); i++) {
+        if (tsum != null) { JSONObject fx = tsum.optJSONObject("fx"); if (fx != null) for (Iterator<String> it = fx.keys(); it.hasNext(); ) { String q = it.next(); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + fx.optDouble(q)); }
+            s.put("tree", "class").put("subJob", tsum.optString("subJob")); }
+        if (tree != null && tsum == null) for (int i = 0; i < tree.length(); i++) {
             JSONObject n = node(h.getString("job"), tree.optString(i));
             if (n == null) continue;
             if (n.has("skill")) skills.put(n.getString("skill"));
@@ -2130,7 +2145,7 @@ final class Hero {
             if (b != null) for (Iterator<String> it = b.keys(); it.hasNext(); ) { String q = it.next(); plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + b.getDouble(q)); }
         }
         JSONObject cl = cls(h);
-        if (cl != null) {
+        if (cl != null && tsum == null) {
             skills.put(cl.getString("skill"));
             if (cl.has("passive")) passives.put(cl.getString("passive"));
             JSONObject kit = catalog().optJSONObject("kits") == null ? null : catalog().getJSONObject("kits").optJSONObject(cl.getString("id"));
@@ -2146,7 +2161,7 @@ final class Hero {
         }
         int attrSpent = 0;
         { JSONObject at = h.optJSONObject("attr"); // trained stats: +2% per point
-          if (at != null) for (String q : ATTR_STATS) { int n = at.optInt(q); attrSpent += n; if (n > 0) plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + n * ATTR_STEP); }
+          if (at != null) for (String q : ATTR_STATS) { int n = at.optInt(q); attrSpent += n; if (n > 0 && tsum == null) plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + n * ATTR_STEP); }
           s.put("attr", at == null ? new JSONObject() : at); }
         double sb = shrineBonus(h); // shrines visited: a little better at everything
         if (sb > 0) for (String q : new String[]{"hp", "atk", "mag", "def", "mdef"}) plus.put(q, (plus.containsKey(q) ? plus.get(q) : 0) + sb);

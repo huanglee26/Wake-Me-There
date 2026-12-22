@@ -12,7 +12,7 @@ var CT_COL = {w: ["Main node", "#8a7a68", "#ffffff"], t: ["Misc", "#2f8f86", "#d
 var CT_MASTER = 30, CT_LEGEND = 60, CT_CAP = 300;
 
 function ctSave() { var h = (G.st || {}).hero || {}; return h.cs2 || {}; }
-function ctStore(s) { var r = gcall("classtree", {set: s}); if (!r.error) ctDraw(); }
+function ctStore(s) { s = Object.assign({}, s); try { s.sum = ctSummary(s); } catch (e) { console.error("ctSummary", e); } var r = gcall("classtree", {set: s}); if (!r.error) ctDraw(); }
 function ctLevel() { return (G.st || {}).level || 1; }
 function ctPoints() { return CT.test ? CT_CAP : Math.min(CT_CAP, Math.min(ctLevel(), 100) * 2); }
 function ctPair(a, b) { var D = CT_DATA.classes; return D[a].ring < D[b].ring ? a + "|" + b : b + "|" + a; }
@@ -229,9 +229,23 @@ ui2Skills = function (b, st) {
   _ui2SkillsCT.apply(this, arguments);
   if (b.querySelector(".ctentry")) return;
   var cd = el("div", "gcard ctentry");
-  cd.append(el("b", "", "New class tree · preview"), el("p", "sub", "Try the coming class system: all 20 classes, the Spirit Anchor, Waystones and 190 hybrids. It has its own save and does not change battles yet."),
-    btn("Open the class tree", ctOpen));
+  var live = ctLive();
+  var tg = btn(live ? "Class tree in battle: On" : "Class tree in battle: Off", function () {
+    var n = Object.assign({}, ctSave()); n.live = !live; if (!n.main) n.main = ctMain(n); ctStore(n); gstate(); gameDraw();
+    toast(n.live ? "Your class tree now sets your stats and skills" : "Back to your old skill tree");
+  });
+  tg.className = "plain cttoggle" + (live ? " on" : "");
+  cd.append(el("b", "", "New class tree · test"), el("p", "ctnote", live
+      ? "Your stats and skills now come from the class tree. Turn it off to go back to your old skill tree, as it was."
+      : "Try the coming class system: all 20 classes, the Spirit Anchor, Waystones and 190 hybrids. Turn it on to use it in battle; your old skill tree stays as it is."),
+    btn("Open the class tree", ctOpen), tg);
   var h2 = b.querySelector(":scope > h2"); if (h2) h2.before(cd); else b.prepend(cd);
+  // while the class tree is in use, the old skill tree does not count: hide it (it is kept, and comes back when switched off)
+  if (live) {
+    var oh = [].filter.call(b.querySelectorAll(":scope > h2"), function (x) { return /^Skill tree/.test(x.textContent); })[0];
+    if (oh) { var n = oh.nextElementSibling; oh.classList.add("ctold"); while (n && n.tagName !== "H2") { n.classList.add("ctold"); n = n.nextElementSibling; } } // the old tree, its Crossroads and trained stats
+    [].forEach.call(b.querySelectorAll(":scope > .tree"), function (x) { x.classList.add("ctold"); });
+  }
 };
 
 (function () {
@@ -251,6 +265,10 @@ ui2Skills = function (b, st) {
     "#ctree .ctnote{font-size:12px;color:#6e5640;margin:0}" +
     "#ctree .ctwrap{flex:1;position:relative;min-height:0;display:flex}#ctree .ctscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#ctree .ctzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#ctree .ctzoom button{width:40px;height:40px;padding:0;border-radius:50%;background:#6b4528;color:#fff3dc;border:2px solid #d99a3a;font-size:22px;font-weight:800;line-height:1;text-align:center;box-shadow:0 2px 0 #4e311c}#ctree .ctarea{position:relative;width:390px;margin:0 auto}" +
     "#ctree .ctband{position:absolute;width:38px;border-radius:18px}#ctree .ctseg{position:absolute;height:5px;border-radius:3px;transform-origin:0 50%}" +
+    "#game .ctentry .ctnote{font-size:12.5px;line-height:1.45;margin:4px 0 8px;color:#5f4b37}" +
+    "#game .ctentry button.cttoggle{width:100%;margin-top:8px}" +
+    "html body #game.m3.m3 #gbody .gcard.ctentry button.cttoggle.on{background:#2f2218!important;color:#fff7e6!important;box-shadow:none!important}" +
+    "html body #game #gbody .ctold{display:none!important}" +
     "#ctree .ctlab{position:absolute;font-size:11px;font-weight:800;background:#f3e6cc;padding:0 5px;border-radius:99px;white-space:nowrap}" +
     "#ctree .ctlab.two{white-space:pre;text-align:center;line-height:1.1;border-radius:8px;padding:1px 5px;max-width:76px;overflow:hidden;text-overflow:ellipsis}" +
     "#ctree .ctnode{position:absolute;width:36px;height:36px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}" +
@@ -261,4 +279,78 @@ ui2Skills = function (b, st) {
     "#ctree .ctcard button{flex:1;min-height:44px;border-radius:12px;border:0;background:#d9973a;color:#3b2a1c;font-weight:800;box-shadow:0 3px 0 #a86f22}" +
     "#ctree .ctcard button.off{background:#efe3cc;box-shadow:none;color:#6e5640}#ctree .ctcard button.ctghost{flex:none;padding:0 14px;background:#fff8ea;border:2px solid #7a5230;box-shadow:none}";
   document.head.append(css);
+})();
+
+// ---------- v0.45 stage 2: what the tree gives in battle ----------
+/* The summary of a tree: stat bonuses, skills (matched to the game's skills by name), Rank II/III, forks (evolutions) and specials.
+   Saved with the tree; the game uses it only while "Use the class tree in battle" is on (cs2.live), so switching it off gives back
+   the old skill tree, trained stats and job skills exactly as they were. */
+var CT_STAT = {HP: "hp", SP: "sp", ATK: "atk", MAG: "mag", DEF: "def", MDEF: "mdef", SPD: "spd", Crit: "dex", DEX: "dex"};
+function ctJobOf(key) { for (var j in CT_JOB) if (CT_JOB[j] === key && j !== "business") return j; return null; }
+function ctSkillId(name, key) {
+  var sk = gcat().skills, n = name.replace(/’/g, "'").toLowerCase(), job = gcat().jobs[ctJobOf(key)] || {}, mine = (job.skills || []).map(function (p) { return p[1]; });
+  var ids = Object.keys(sk).filter(function (k) { return String(sk[k].name || "").replace(/’/g, "'").toLowerCase() === n; });
+  return ids.filter(function (i) { return mine.indexOf(i) >= 0; })[0] || ids[0] || null;
+}
+function ctSubOf(s, main) { return s.sub && s.sub !== main && CT_DATA.classes[s.sub] && ctOwned(s, main).indexOf("r3") >= 0 ? s.sub : null; }
+function ctSummary(s) {
+  s = s || ctSave();
+  var main = ctMain(s), sub = ctSubOf(s, main), owned = ctOwned(s, main);
+  var nodes = ctNodes(main, sub), at = {}; nodes.forEach(function (n) { at[n.id] = n; });
+  var own = function (id) { var n = at[id]; if (!n) return false; if (/:b1$/.test(id)) return owned.indexOf(id.replace(/b1$/, "wb")) >= 0; return ctFree(n) || owned.indexOf(id) >= 0; };
+  var fx = {}, skills = [], rank = {}, evo = [], specials = [], missing = [];
+  var addFx = function (k, v) { if (k) fx[k] = Math.round(((fx[k] || 0) + v) * 1000) / 1000; };
+  var hp = sub ? "h:" + ctPair(main, sub) + ":" : "";
+  var subMul = (own("r1") ? 1.05 : 1) * (sub && own(hp + "wk") ? 1.5 : 1); // Adaptable, Kindred Spirit
+  nodes.forEach(function (n) {
+    if (!own(n.id) || n.kind === "grey") return;
+    var isSub = /^s:/.test(n.id), key = isSub ? sub : main, C = CT_DATA.classes[key], mul = isSub ? subMul : 1, m;
+    if ((m = n.name.match(/^(HP|SP|ATK|MAG|DEF|MDEF|SPD|Crit|DEX) \+(\d+)%$/))) addFx(CT_STAT[m[1]], m[2] / 100 * mul);
+    else if (n.fx === "All stats +5%") ["hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"].forEach(function (k) { addFx(k, .05 * mul); });
+    else if (n.kind === "way" && (m = n.fx.match(/(HP|SP|ATK|MAG|DEF|MDEF|SPD|Crit|DEX) \+2%$/))) addFx(CT_STAT[m[1]], .02);
+    else if (/^Hybrid stats/.test(n.name)) n.fx.split(", ").forEach(function (p) { var q = p.match(/^(\w+) \+(\d+)%$/); if (q) addFx(CT_STAT[q[1]], q[2] / 100); });
+    // skills from the Main skills line (yours, or the bound subclass's)
+    if (/(^|:)y\d+$/.test(n.id) && C) {
+      var base = n.name.replace(/ (II|III|fork)$/, ""), suf = (n.name.match(/ (II|III|fork)$/) || [])[1];
+      if (C.skills.some(function (x) { return x[0] === base; })) {
+        var id = ctSkillId(base, key);
+        if (!id) { if (!suf && missing.indexOf(base) < 0) missing.push(base); }
+        else if (!suf) { if (skills.indexOf(id) < 0) skills.push(id); }
+        else if (suf === "fork") { if (evo.indexOf(id) < 0) evo.push(id); }
+        else rank[id] = Math.max(rank[id] || 1, suf === "III" ? 3 : 2);
+      }
+    }
+    // specials and real-world nodes of the Misc line (their effects come in a later step)
+    if (/(^|:)t\d+$/.test(n.id) && !/ \+\d+%$/.test(n.name) && n.fx !== "All stats +5%") specials.push((isSub ? key + ":" : "") + n.name);
+  });
+  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing};
+}
+function ctLive() { var s = ctSave(); return !!(s.live && s.sum); }
+// Rank II: more power, less SP. Rank III: more again. A fork evolves the skill. (Only while the tree is in use.)
+var _skillOfCT = skillOf;
+skillOf = function (id) {
+  var x = _skillOfCT.apply(this, arguments);
+  try {
+    if (!ctLive()) return x;
+    var sum = ctSave().sum, r = (sum.rank || {})[id] || 1;
+    if ((sum.evo || []).indexOf(id) >= 0 && !x.evo) { var ev = ((G.st.hero.evolved || []).slice()); G.st.hero.evolved = ev.concat([id]); x = _skillOfCT.apply(this, arguments); G.st.hero.evolved = ev; }
+    if (r > 1) {
+      var pk = r === 3 ? 1.3 : 1.15, sk = r === 3 ? .85 : .9;
+      if (x.pow) x.pow = Math.round(x.pow * (x.kind === "buff" ? 1 : pk) * 100) / 100;
+      if (x.kind === "buff" && x.pow) x.pow = Math.round((1 + (x.pow - 1) * pk) * 100) / 100;
+      if (x.sp) x.sp = Math.max(1, Math.round(x.sp * sk));
+      x.rank = r; x.name = x.name + (r === 3 ? " III" : " II");
+    }
+  } catch (e) {}
+  return x;
+};
+// the bound subclass's skills work at full power, like your own
+if (typeof cbNative === "function") (function () {
+  var _cbn = cbNative;
+  cbNative = function (u, x) {
+    if (_cbn.apply(this, arguments)) return true;
+    try { var sj = ctLive() && u === B.party[0] && ctSave().sum.subJob; if (sj && x.cls && x.cls.indexOf(sj) >= 0) return true;
+      if (sj) return ((gcat().jobs[sj] || {}).skills || []).some(function (p) { return p[1] === x.id; }); } catch (e) {}
+    return false;
+  };
 })();

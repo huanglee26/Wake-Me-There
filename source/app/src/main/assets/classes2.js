@@ -111,7 +111,7 @@ allyAct = function (u) {
 var _skillLongC2 = skillLong;
 skillLong = function (x) {
   var d = _skillLongC2.apply(this, arguments);
-  if (x.cd) d.lines.unshift("Class art: costs no SP; ready again " + x.cd + " turns after you use it.");
+  if (x.cd) d.lines.unshift("Class Art: 0 SP. Cooldown " + x.cd + " turns.");
   return d;
 };
 

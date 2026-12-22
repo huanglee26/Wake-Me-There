@@ -213,8 +213,8 @@ function partyTab(b, st) {
   var setTeam = function (ids) { var r = gcall("team", {ids: ids}); if (r.error) toast(r.error); gameDraw(); };
   var face = function (k, r) { var ri = window.RECRUIT && RECRUIT[k]; return srwCanvas(ri ? ri.srw : srwOf(r.look, r.job), "down", 40); };
   b.append(el("h2", "", "Team " + team.length + " of 3"));
-  b.append(el("p", "sub", "You and up to 3 adventurers fight together, plus your pet and one friend you call. The rest wait on the bench: swap them in during a battle."));
-  if (!joined.length) b.append(el("p", "sub", "No adventurers yet. Finish a mission below to recruit one."));
+  b.append(el("p", "sub", "Party: you and up to 3 allies, plus a pet and one summoned friend. Reserves sit on the bench and can swap in mid-battle."));
+  if (!joined.length) b.append(el("p", "sub", "No allies yet. Complete a Contract below to recruit one."));
   joined.forEach(function (k) {
     var r = rs[k], on = team.indexOf(k) >= 0, row = el("div", "grow" + (on ? " on" : "")), t = el("span"), bond = Math.min(5, Math.floor(((h.bond || {})[k] || 0) / 10));
     t.append(el("b", "", r.name), el("small", "", gcat().jobs[r.job].name + " · Bond " + bond + " · " + (on ? "In the team" : "On the bench")));
@@ -226,7 +226,7 @@ function partyTab(b, st) {
   // the pet: a monster you sealed fights in every battle
   var cards = h.cards || [], pet = h.pet || "";
   b.append(el("h2", "", "Pet"));
-  b.append(el("p", "sub", cards.length ? (h.job === "tamer" ? "A tamer takes two pets. Tap cards to take them along; tap again to leave one home." : "Tap a monster card to take it along. It fights in every battle. Tap it again to leave it home.") : "Seal a weakened monster in battle with a Seal Card. It can then fight beside you."));
+  b.append(el("p", "sub", cards.length ? (h.job === "tamer" ? "Tamers bring 2 pets. Tap a card to assign it; tap again to dismiss." : "Tap a monster card to assign it as your pet. It joins every battle. Tap again to dismiss.") : "Seal a weakened monster with a Seal Card to make it an ally."));
   var cg = el("div", "tiles"), seen = {};
   cards.forEach(function (cd) { var key = cd.id + ":" + (cd.v || 0) + ":" + (cd.s ? 1 : 0); seen[key] = (seen[key] || 0) + 1; });
   Object.keys(seen).forEach(function (key) {
@@ -318,12 +318,12 @@ function heroTab(b, st) {
   ch.className = "plain"; b.append(ch);
 }
 function skillText(x) {
-  var to = {one: "one foe", all: "all foes", self: "yourself", ally: "one ally", party: "your party"}[x.to];
-  if (x.kind === "heal") return "Heals " + to + " · " + x.sp + " SP";
-  if (x.kind === "buff") return "Raises " + ({def: "defense", mag: "magic", spd: "speed"})[x.stat] + " of " + to + " · " + x.sp + " SP";
-  if (x.kind === "revive") return "Brings back a fallen ally · " + x.sp + " SP";
+  var to = {one: "one foe", all: "all foes", self: "self", ally: "one ally", party: "all allies"}[x.to];
+  if (x.kind === "heal") return "Restores HP · " + to + " · " + x.sp + " SP";
+  if (x.kind === "buff") return "Grants " + ({atk: "ATK", def: "DEF", mag: "MAG", mdef: "MDEF", spd: "SPD"})[x.stat] + " up · " + to + " · " + x.sp + " SP";
+  if (x.kind === "revive") return "Revives an ally · " + x.sp + " SP";
   if (x.kind === "steal") return "Steals coins · " + x.sp + " SP";
-  return (x.kind === "magic" ? "Magic" : "Attack") + " · " + x.type + " · " + to + (x.hits ? " · " + x.hits + " hits" : "") + " · " + x.sp + " SP";
+  return (x.kind === "magic" ? "MAG" : "ATK") + " · " + x.type + " · " + to + (x.hits ? " · " + x.hits + " hits" : "") + " · " + x.sp + " SP";
 }
 function skillIco(x) { return x.type && ICO[x.type] ? x.type : x.kind === "heal" ? "heart" : x.kind === "buff" ? "star" : x.kind === "revive" ? "phoenix" : x.kind === "steal" ? "coin" : "sword2"; }
 /** icon: an icon name (art.js), or a canvas such as a monster. */
@@ -339,10 +339,10 @@ function gearRow(icon, name, info, action, fn, off) {
 function itemInfo(id) {
   var it = gcat().shop[id];
   if (it.kind !== "tome" && typeof itemText === "function") return itemText(it);
-  return it.kind === "weapon" ? it.type + " · Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") + (it.elem ? " · " + it.elem : "")
-    : it.kind === "armor" ? "Defense " + it.def + " · Magic defense " + it.mdef
+  return it.kind === "weapon" ? it.type + " · ATK " + it.atk + (it.mag ? " · MAG " + it.mag : "") + (it.elem ? " · " + it.elem : "")
+    : it.kind === "armor" ? "DEF " + it.def + " · MDEF " + it.mdef
     : it.kind === "tome" ? "Teaches " + gcat().skills[it.spell].name + ". " + skillText(gcat().skills[it.spell])
-    : it.heal ? "Heals " + it.heal + " HP" : it.sp ? "Restores " + it.sp + " SP" : it.lure ? "Calls 3 monsters to you on the map" : "Revives a fallen ally";
+    : it.heal ? "Restores " + it.heal + " HP." : it.sp ? "Restores " + it.sp + " SP." : it.lure ? "Lures 3 monsters to you on the map." : "Revives a fallen ally.";
 }
 function itemIcon(id) {
   var it = gcat().shop[id];
@@ -362,7 +362,7 @@ function shopTab(b, st) {
   b.append(el("p", "sub", sh.title + (sh.name ? " · " + sh.name : "") + " · you have " + st.coins + " coins"));
   var dl = shopDeals(sh), nd = Object.keys(dl.deals).length;
   if (nd) b.append(el("p", "dealnote", "This week's deals here: " + nd + " item" + (nd > 1 ? "s" : "") + " on sale. Other shops have other deals"));
-  b.append(el("p", "sub hint", "New wares arrive every week, and every shop stocks different things."));
+  b.append(el("p", "sub hint", "Stock refreshes weekly. Each shop carries its own wares."));
   var grid = el("div", "tiles");
   var stock = dl.stock;
   Object.keys(shop).filter(function (id) { return kinds.indexOf(shop[id].kind) >= 0 && (shop[id].price > 0 || dl.prices[id] > 0) && (!stock || stock.indexOf(id) >= 0); })
@@ -424,7 +424,7 @@ function shopPop(id) {
 function guildTab(b, st) {
   var h = st.hero, kills = h.kills && h.kills.week === st.week ? h.kills : {}, claimed = h.claimed && h.claimed.week === st.week ? h.claimed : {};
   b.append(el("h2", "", "Guild board"));
-  b.append(el("p", "sub", "The same quests for everyone this week. New ones every Monday."));
+  b.append(el("p", "sub", "Weekly Bounties, shared by all. Refreshed every Monday."));
   (st.board || []).forEach(function (q) {
     var n = Math.min(q.n, kills[q.mon] || 0), done = n >= q.n, m = gcat().monsters[q.mon];
     var reward = q.reward === "coins" ? q.amount + " coins" : gcat().shop[q.reward].name + " × " + q.amount;
@@ -434,7 +434,7 @@ function guildTab(b, st) {
   });
   var fs = (window.FR && FR.friends || []).filter(function (f) { return f.hero; });
   b.append(el("h2", "", "Friends this week"));
-  if (!fs.length) b.append(el("p", "sub", "Friends with a hero show here, with their monsters slain this week."));
+  if (!fs.length) b.append(el("p", "sub", "Friends with a hero appear here, with this week's monster tally."));
   fs.forEach(function (f) {
     var hc = f.hero, thisWeek = hc.week === st.week;
     var r = el("div", "grow"), t = el("span");

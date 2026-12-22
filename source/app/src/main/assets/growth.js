@@ -12,7 +12,7 @@ function skillsTab(b, st) {
   // ascension
   var q = st.ascension || {}, ac = el("div", "gcard asc");
   ac.append(el("b", "", s.clsName ? "Ascended: " + s.clsName : "Ascension"));
-  if (s.clsName) ac.append(el("small", "", "Your class has evolved. You got 3 more skill points and a class skill."));
+  if (s.clsName) ac.append(el("small", "", "Class ascended! +3 skill points and a new class skill."));
   else if (!q.open) ac.append(el("small", "", "At level " + (q.level || 10) + " your " + cat.jobs[h.job].name + " can take the ascension quest and evolve into a stronger class."));
   else {
     (q.steps || []).forEach(function (x) { var r = el("div", "qstep" + (x.n >= x.need ? " done" : "")); r.append(el("span", "", x.t), el("i", "", x.n + " / " + x.need)); ac.append(r); });
@@ -54,11 +54,11 @@ function skillsTab(b, st) {
   if (mine.length || Object.keys(at).length) { var rs = btn("Reset the tree (100 coins)", function () { var r = gcall("reset"); if (!r.error) { toast("Skill points returned"); gameDraw(); } }); rs.className = "plain"; b.append(rs); }
   // spells grow with use
   b.append(el("h2", "", "Mastery"));
-  b.append(el("p", "sub", "Hold any skill to see what it does. Use a skill 20 times in battle to master it, then evolve it with Arcane Dust and a Mana Crystal (monsters drop them, and churches sell them)."));
+  b.append(el("p", "sub", "Hold a skill to inspect it. Use it 20 times to master it, then evolve it with Arcane Dust and a Mana Crystal (monster drops; sold at churches)."));
   var ms = h.mastery || {}, ev = h.evolved || [], items = h.items || {};
   s.skills.forEach(function (id) {
     var x = skillOf(id), n = ms[id] || 0, done = ev.indexOf(id) >= 0, ready = !done && n >= 20;
-    var row = gearRow(skillIco(x), x.name + (done ? " (evolved)" : ""), done ? "Evolved: stronger and with a bigger effect" : "Mastery " + Math.min(n, 20) + " / 20" + (ready ? " · ready to evolve into " + (EVO_NAME[id] || x.name + " II") : ""),
+    var row = gearRow(skillIco(x), x.name + (done ? " (evolved)" : ""), done ? "Evolved: greater power and effect" : "Mastery " + Math.min(n, 20) + " / 20" + (ready ? " · ready to evolve into " + (EVO_NAME[id] || x.name + " II") : ""),
       done ? "" : "Evolve", function () { var r = gcall("evolve", {skill: id}); if (!r.error) { toast(x.name + " evolved into " + (EVO_NAME[id] || x.name + " II") + "!"); gameDraw(); } },
       !ready || !items.m_dust || !items.m_crystal);
     row.append(bBar("xpbar", Math.min(n, 20), 20));
@@ -69,7 +69,7 @@ function skillsTab(b, st) {
   var party = h.party || [];
   if (party.length) {
     b.append(el("h2", "", "Adventurers' ascension"));
-    b.append(el("p", "sub", "Win 30 battles with an adventurer and bring a Monster Heart: they take a new title and a stronger ultimate."));
+    b.append(el("p", "sub", "Ally Ascension: win 30 battles together and offer a Monster Heart. Grants a new title and a stronger ultimate."));
     party.forEach(function (k) {
       var r = (st.recruits || {})[k], wins = (h.bond || {})[k] || 0, done = (h.allyAsc || []).indexOf(k) >= 0; if (!r) return;
       var row = gearRow(srwCanvas(RECRUIT[k] ? RECRUIT[k].srw : 1, "down", 32), done ? ASC_TITLE[k] || r.name : r.name, done ? "Ascended" : "Battles together " + Math.min(wins, 30) + " / 30",
@@ -117,7 +117,7 @@ function bagTab(b, st) {
   var pw = function (it) { return (it.atk || 0) + (it.mag || 0) + (it.def || 0) + (it.mdef || 0); };
   list.sort(function (a, c) { return BAG.sort === "name" ? a.it.name.localeCompare(c.it.name) : BAG.sort === "n" ? c.n - a.n : BAG.sort === "power" ? pw(c.it) - pw(a.it) || (c.it.rar || 0) - (a.it.rar || 0) : (c.it.rar || 0) - (a.it.rar || 0) || a.it.name.localeCompare(c.it.name); });
   so.prepend(el("span", "sub", list.length ? list.length + " kinds of things" : "Nothing here yet")); b.append(so);
-  if (!list.length) b.append(el("p", "sub", "Monsters drop items, from Normal to Mythical."));
+  if (!list.length) b.append(el("p", "sub", "Monster drops range from Normal to Mythical."));
   var g = el("div", "tiles bag");
   list.forEach(function (x) {
     var t = el("div", "tile " + RAR_CLS[x.it.rar || 0]), ti = el("div", "ti");
@@ -134,21 +134,21 @@ function bagTab(b, st) {
 }
 function itemText(it) {
   if (it.d) return it.d;
-  if (it.kind === "weapon") return it.type + " · Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") + (it.elem ? " · " + it.elem : "");
-  if (it.kind === "armor") return "Defense " + it.def + " · Magic defense " + it.mdef;
-  if (it.kind === "mat") return "A material for evolving spells and for ascension";
-  if (it.spirit) return "Sends your spirit on a journey. You get 2 free every day";
-  if (it.all) return "Heals the whole party fully";
-  if (it.heal && it.sp) return "Heals HP and SP fully";
-  if (it.heal) return "Heals " + it.heal + " HP";
-  if (it.sp) return "Restores " + it.sp + " SP";
-  if (it.revive) return "Revives a fallen ally";
-  if (it.cure) return "Cures every status";
-  if (it.dmg) return "Deals " + it.dmg + " " + it.type + " damage to " + (it.to === "all" ? "every monster" : "one monster");
-  if (it.buff) return "Raises " + STAT_NAME[it.buff] + " in battle";
-  if (it.escape) return "Escapes any battle but a boss";
-  if (it.lure) return "Calls monsters to you";
-  if (it.seal) return "Seals a weakened monster into a card";
+  if (it.kind === "weapon") return it.type + " · ATK " + it.atk + (it.mag ? " · MAG " + it.mag : "") + (it.elem ? " · " + it.elem : "");
+  if (it.kind === "armor") return "DEF " + it.def + " · MDEF " + it.mdef;
+  if (it.kind === "mat") return "Reagent for spell evolution and ascension.";
+  if (it.spirit) return "Begins a Spirit Journey. 2 granted daily.";
+  if (it.all) return "Fully restores HP to all allies.";
+  if (it.heal && it.sp) return "Fully restores HP and SP.";
+  if (it.heal) return "Restores " + it.heal + " HP.";
+  if (it.sp) return "Restores " + it.sp + " SP.";
+  if (it.revive) return "Revives a fallen ally.";
+  if (it.cure) return "Dispels all ailments.";
+  if (it.dmg) return "Deals " + it.dmg + " " + ((window.EL_NAME && EL_NAME[it.type]) || it.type) + " damage to " + (it.to === "all" ? "all foes." : "one foe.");
+  if (it.buff) return "Grants " + ({atk: "ATK", mag: "MAG", def: "DEF", mdef: "MDEF", spd: "SPD", hp: "HP", sp: "SP"}[it.buff] || STAT_NAME[it.buff]) + " up in battle.";
+  if (it.escape) return "Guaranteed escape. No effect on bosses.";
+  if (it.lure) return "Lures nearby monsters.";
+  if (it.seal) return "Seals a weakened monster into a card.";
   return "";
 }
 function bagCard(x, eq) {

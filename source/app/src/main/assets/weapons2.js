@@ -3,27 +3,27 @@
  *  and some weapons change the basic attack further (Masamune cuts three times, Ragnarok cleaves everyone ...).
  *  God weapons keep their secret in the shop and bag until you own one. */
 var BASIC_TYPE = {
-  sword:  {name: "Slash", pow: 1.0, proc: {ch: .15, hits: 2, pow: .75, txt: "Follow-up!"}, d: "a clean slash; 15% chance of a follow-up cut"},
-  axe:    {name: "Cleave", pow: 1.3, prio: -10, d: "a heavy chop: 130% damage, but you act a little later"},
-  spear:  {name: "Thrust", pow: 1.1, proc: {ch: .3, pierce: 1, txt: "Pierce!"}, d: "110% damage; 30% chance to break a shield even without a weak spot"},
-  dagger: {name: "Stab", pow: .6, hits: 2, d: "two quick stabs at 60% each"},
-  bow:    {name: "Shot", pow: 1.0, prio: 10, d: "a shot that never misses and flies first (+10 speed)"},
-  staff:  {name: "Arcane Bolt", pow: .9, magic: true, d: "a bolt of magic: uses your Magic, 90%"},
-  hammer: {name: "Smash", pow: 1.2, brk: 1, d: "120% damage; breaks an extra shield on a weak spot"},
-  whip:   {name: "Lash", pow: .55, all: true, d: "lashes every foe at 55%"},
-  gun:    {name: "Fire", pow: 1.15, proc: {ch: .15, pow: 1.6, txt: "Headshot!"}, d: "115% damage; 15% chance of a headshot for 60% more"},
-  fist:   {name: "Combo", pow: .4, hits: 3, d: "three punches at 40% each"}};
+  sword:  {name: "Slash", pow: 1.0, proc: {ch: .15, hits: 2, pow: .75, txt: "Follow-up!"}, d: "Deals 100% ATK. 15% chance of a follow-up strike."},
+  axe:    {name: "Cleave", pow: 1.3, prio: -10, d: "Deals 130% ATK. Low Priority (SPD -10)."},
+  spear:  {name: "Thrust", pow: 1.1, proc: {ch: .3, pierce: 1, txt: "Pierce!"}, d: "Deals 110% ATK. 30% chance to shred a shield, weakness or not."},
+  dagger: {name: "Stab", pow: .6, hits: 2, d: "2 hits at 60% ATK."},
+  bow:    {name: "Shot", pow: 1.0, prio: 10, d: "Deals 100% ATK. Never misses. High Priority (SPD +10)."},
+  staff:  {name: "Arcane Bolt", pow: .9, magic: true, d: "Deals 90% MAG damage."},
+  hammer: {name: "Smash", pow: 1.2, brk: 1, d: "Deals 120% ATK. Shreds +1 shield on a weakness."},
+  whip:   {name: "Lash", pow: .55, all: true, d: "Deals 55% ATK to all foes."},
+  gun:    {name: "Fire", pow: 1.15, proc: {ch: .15, pow: 1.6, txt: "Headshot!"}, d: "Deals 115% ATK. 15% chance of a Headshot (+60%)."},
+  fist:   {name: "Combo", pow: .4, hits: 3, d: "3 hits at 40% ATK."}};
 var BASIC_SPECIAL = {
-  w_excal: {name: "Holy Slash", pow: 1.15, type: "light", d: "light-bound, 115%"},
-  w_masamune: {name: "Iaido", pow: .55, hits: 3, prio: 15, d: "three lightning cuts at 55%, moves first"},
-  w_gungnir: {name: "Gungnir Thrust", pow: 1.2, pierce: 1, d: "always breaks a shield"},
-  w_moonbow: {name: "Moon Shot", night: {hits: 2}, d: "two arrows at night"},
-  w_archstaff: {name: "Archbolt", pow: 1.3, magic: true, d: "a 130% magic bolt"},
-  w_yggdrasil: {name: "World Root", heal: .05, magic: true, d: "a magic bolt that heals the party 5%"},
-  w_ragnarok: {name: "Ragnarok Cleave", pow: .8, all: true, d: "cleaves every foe at 80%"},
-  w_railgun: {name: "Rail Shot", pow: 1.4, pierce: 2, d: "140%, breaks 2 shields"},
-  w_dragonlash: {name: "Dragon Lash", pow: .7, all: true, type: "fire", d: "fire lash on every foe at 70%"},
-  w_starhammer: {name: "Starfall Smash", pow: 1.3, brk: 2, d: "130%, breaks 2 extra shields on a weak spot"},
+  w_excal: {name: "Holy Slash", pow: 1.15, type: "light", d: "Deals 115% ATK as Light."},
+  w_masamune: {name: "Iaido", pow: .55, hits: 3, prio: 15, d: "3 hits at 55% ATK. High Priority."},
+  w_gungnir: {name: "Gungnir Thrust", pow: 1.2, pierce: 1, d: "Always shreds a shield."},
+  w_moonbow: {name: "Moon Shot", night: {hits: 2}, d: "Fires 2 arrows at night."},
+  w_archstaff: {name: "Archbolt", pow: 1.3, magic: true, d: "Deals 130% MAG damage."},
+  w_yggdrasil: {name: "World Root", heal: .05, magic: true, d: "Deals MAG damage. Restores 5% HP to all allies."},
+  w_ragnarok: {name: "Ragnarok Cleave", pow: .8, all: true, d: "Deals 80% ATK to all foes."},
+  w_railgun: {name: "Rail Shot", pow: 1.4, pierce: 2, d: "Deals 140% ATK. Shreds 2 shields."},
+  w_dragonlash: {name: "Dragon Lash", pow: .7, all: true, type: "fire", d: "Deals 70% ATK as Fire to all foes."},
+  w_starhammer: {name: "Starfall Smash", pow: 1.3, brk: 2, d: "Deals 130% ATK. Shreds +2 shields on a weakness."},
   g_kusanagi: {name: "Grass Cutter", pow: .8, all: true, type: "wind", god: true},
   g_mjolnir: {name: "Thunder Strike", pow: 1.3, type: "thunder", st: "stun", ch: .2, god: true},
   g_rastaff: {name: "Sunbeam", pow: 1.3, magic: true, type: "fire", st: "burn", ch: .35, god: true},
@@ -78,9 +78,9 @@ itemText = function (it) {
   if (!it || it.kind !== "weapon") return t;
   var id = Object.keys(gcat().shop).filter(function (k) { return gcat().shop[k] === it; })[0], sp = BASIC_SPECIAL[id], base = BASIC_TYPE[it.type];
   if (sp && sp.god && !((G.st.hero.owned || []).indexOf(id) >= 0)) return t + " · Basic attack: ???";
-  if (sp && sp.d) return t + " · Basic attack: " + sp.name + ", " + sp.d;
+  if (sp && sp.d) return t + " · Basic Attack: " + sp.name + ". " + sp.d;
   if (sp && sp.god) return t + " · Basic attack: " + sp.name;
-  return base ? t + " · Basic attack: " + base.name + ", " + base.d : t;
+  return base ? t + " · Basic Attack: " + base.name + ". " + base.d : t;
 };
 // the Attack button can be held to read what it does
 var _cmdsW2 = cmds;

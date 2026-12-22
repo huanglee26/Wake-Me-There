@@ -16,8 +16,8 @@ Object.assign(STATUS, {
   exposed: {name: "Exposed", icon: "skull", color: "#ff9a6a"},
   enraged: {name: "Enraged", icon: "fist", color: "#ff4a3a"}});
 Object.assign(STATUS_TURNS, {soaked: 3, exposed: 3, enraged: 3});
-if (window.ST_DO) Object.assign(ST_DO, {soaked: "is drenched: thunder conducts, ice freezes, fire turns to steam", exposed: "takes 30% more damage",
-  enraged: "rages at the one who enraged it, hits 25% harder and cannot flee"});
+if (window.ST_DO) Object.assign(ST_DO, {soaked: "is drenched: Thunder conducts, Ice freezes, Fire turns to steam", exposed: "takes 30% more damage",
+  enraged: "targets its provoker, deals 25% more damage, cannot flee"});
 var CB_ROUND_ST = ["soaked", "exposed", "enraged"]; // these wear off at the start of each round
 var _addStCB = addSt;
 addSt = function (u, s, ch, turns) {
@@ -286,18 +286,18 @@ bdraw = function () {
 var _skillLongCB = skillLong;
 skillLong = function (x) {
   var d = _skillLongCB.apply(this, arguments);
-  if (x.implant) d.lines.push(x.implant === "rnd" ? "Gives the foe a new elemental weak spot." : "Makes the foe weak to " + ((window.EL_NAME && EL_NAME[x.implant]) || x.implant) + ".");
-  if (x.pierce) d.lines.push("Breaks " + x.pierce + " shield point" + (x.pierce > 1 ? "s" : "") + " even without a weak spot.");
-  if (x.multi) d.lines.push("Several elements at once: every weak spot it finds breaks a shield.");
-  if (x.exec) d.lines.push("Double damage on a broken foe.");
-  if (x.conduct) d.lines.push("Double damage on a soaked foe (and it conducts).");
-  if (x.catalyst) d.lines.push("Sets off every status on the foe: +60% damage for each, then clears them.");
-  if (x.enrage) d.lines.push("Enrages the foes: they target you, hit harder and cannot flee.");
+  if (x.implant) d.lines.push(x.implant === "rnd" ? "Grants the foe a random elemental weakness." : "Grants the foe a weakness to " + ((window.EL_NAME && EL_NAME[x.implant]) || x.implant) + ".");
+  if (x.pierce) d.lines.push("Shreds " + x.pierce + " shield" + (x.pierce > 1 ? "s" : "") + ", weakness or not.");
+  if (x.multi) d.lines.push("Multi-element: each weakness struck shreds a shield.");
+  if (x.exec) d.lines.push("Deals double damage to Broken foes.");
+  if (x.conduct) d.lines.push("Deals double damage to Soaked foes and conducts.");
+  if (x.catalyst) d.lines.push("Detonates all ailments on the foe: +60% damage each, then dispels them.");
+  if (x.enrage) d.lines.push("Inflicts Enraged: foes target you, deal more damage, cannot flee.");
   if (x.d && !d.lines.length) d.lines.push(x.d);
-  if (x.cls && x.cls.length) d.lines.push("Best for: " + x.cls.map(function (j) {
+  if (x.cls && x.cls.length) d.lines.push("Affinity: " + x.cls.map(function (j) {
     if (gcat().jobs[j]) return gcat().jobs[j].name;
     var cs = gcat().classes || {}, hit = null; Object.keys(cs).forEach(function (k) { (cs[k] || []).forEach(function (c) { if (c.id === j) hit = c.name; }); }); return hit || j;
-  }).join(", ") + ". Others use it at 60%.");
+  }).join(", ") + ". Other classes: 60% power.");
   return d;
 };
 

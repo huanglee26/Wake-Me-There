@@ -58,8 +58,8 @@ heroTab = function (b, st) {
     var m = gcat().monsters[pet.id] || {}, ok = (pet.evo || 0) >= 1 && (pet.lv || 1) >= 30;
     var kind = /sea|water/.test(m.area || "") ? "swims like a Sea Turtle" : (m.tier || 1) >= 4 ? "flies like a Griffin" : "runs like a Dire Wolf";
     var cv = monsterCanvas(pet.id, pet.v || 0); cv.style.cssText = "width:32px;height:32px;image-rendering:pixelated";
-    var row = gearRow(cv, "Ride " + (m.name || "your pet"), ok ? "Your pet carries you: it " + kind : "When your pet is level 30 and evolved once, it can carry you (now level " + (pet.lv || 1) + ")",
-      st.hero.petRide === pet.id ? "Riding" : "Ride", function () { var r = gcall("mount", {id: "pet"}); if (!r.error) { toast((m.name || "Your pet") + " carries you now"); gameDraw(); } }, !ok);
+    var row = gearRow(cv, "Ride " + (m.name || "your pet"), ok ? "Mount ready: " + kind + "." : "Mountable at Lv 30 after 1 evolution (now Lv " + (pet.lv || 1) + ").",
+      st.hero.petRide === pet.id ? "Riding" : "Ride", function () { var r = gcall("mount", {id: "pet"}); if (!r.error) { toast("Mounted: " + (m.name || "your pet")); gameDraw(); } }, !ok);
     var n = h2.nextElementSibling; while (n && n.tagName !== "H2") n = n.nextElementSibling;
     if (n) n.before(row); else b.append(row);
   } catch (e) {}
@@ -70,10 +70,10 @@ setInterval(function () {
   var h = G.st && G.st.hero, got = h && h.welcomeNew;
   if (!got || !got.length || h.packNew || document.querySelector(".dexcard.pack, .dexcard.welcome") || (window.B && B && !$("battle").hidden) || !$("game") || $("game").hidden) return;
   var shop = gcat().shop, box = el("div", "dexcard welcome"), inner = el("div", "gcard"), g = el("div", "drew");
-  inner.append(el("h3", "", "Welcome gift"), el("p", "", "Two trinkets to start you off. Wear them in the Hero tab, under Gear → Trinkets."));
+  inner.append(el("h3", "", "Welcome Gift"), el("p", "", "2 trinkets for your journey. Equip them in Hero › Gear › Trinkets."));
   got.forEach(function (id) { var it = shop[id]; if (!it) return; var d = el("div"); d.append(gearIco(id, itemIcon(id), 32), el("span", "", it.name), el("small", "", it.d || "")); g.append(d); });
   inner.append(g);
-  var wear = btn("Wear them", function () { box.remove(); got.forEach(function (id) { gcall("equip", {id: id}); }); gcall("welcomeseen"); toast("Trinkets on!"); gameDraw(); });
+  var wear = btn("Equip Both", function () { box.remove(); got.forEach(function (id) { gcall("equip", {id: id}); }); gcall("welcomeseen"); toast("Trinkets equipped"); gameDraw(); });
   wear.className = "gbig"; inner.append(wear);
   var later = btn("Later", function () { box.remove(); gcall("welcomeseen"); gameDraw(); }); later.className = "plain"; inner.append(later);
   box.append(inner); document.body.append(box);

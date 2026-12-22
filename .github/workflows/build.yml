@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: source
@@ -50,3 +52,13 @@ jobs:
         with:
           name: WakeMeTest
           path: source/app/build/outputs/apk/beta/*.apk
+      - name: Put the APKs on the test-builds branch (test branches only, never main)
+        if: github.ref != 'refs/heads/main'
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/tb && cp source/app/build/outputs/apk/release/*.apk source/app/build/outputs/apk/beta/*.apk /tmp/tb/
+          cd /tmp/tb && git init -q && git checkout -q -b test-builds && git add *.apk
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test build of ${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" test-builds

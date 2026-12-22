@@ -4,12 +4,13 @@
 var EL_NAME = {fire: "Fire", ice: "Ice", thunder: "Thunder", wind: "Wind", earth: "Earth", water: "Water", light: "Light", dark: "Dark",
   sword: "Sword", dagger: "Dagger", axe: "Axe", spear: "Spear", bow: "Bow", staff: "Staff", gun: "Gun", whip: "Whip", fist: "Fist", weapon: "Weapon"};
 var EL_COL = {fire: "#c2410c", ice: "#0e7490", thunder: "#a16207", wind: "#15803d", earth: "#7c4a1e", water: "#1d4ed8", light: "#a16207", dark: "#5b21b6"};
-var ST_DO = {poison: "loses HP each turn", burn: "burns each turn and hits weaker", sleep: "falls asleep until hit", freeze: "is frozen for a turn",
-  stun: "loses its next turn", blind: "often misses", silence: "cannot cast spells", charm: "may attack its own side", slow: "acts less often"};
+var ST_DO = {poison: "loses HP each turn", burn: "takes fire damage each turn; ATK down", sleep: "skips turns until struck", freeze: "skips 1 turn",
+  stun: "skips its next turn", blind: "attacks often miss", silence: "cannot cast spells", charm: "may strike its own allies", slow: "SPD down; acts less often"};
+var STAT_TAG = {hp: "HP", sp: "SP", atk: "ATK", mag: "MAG", def: "DEF", mdef: "MDEF", spd: "SPD", dex: "DEX"};
 
-/** Everything a skill does, in plain words. */
+/** Everything a skill does, as a short RPG skill card. */
 function skillLong(x) {
-  var to = {one: "one foe", all: "all foes", self: "yourself", ally: "one ally", party: "your whole party", rnd: "random foes"}[x.to] || "one foe";
+  var to = {one: "one foe", all: "all foes", self: "self", ally: "one ally", party: "all allies", rnd: "random foes"}[x.to] || "one foe";
   var tags = [], lines = [];
   var kind = {hit: "Physical", magic: "Magic", heal: "Healing", buff: "Support", status: "Status", steal: "Steal", revive: "Revive", cure: "Cure"}[x.kind] || "Skill";
   tags.push({t: kind});
@@ -18,21 +19,21 @@ function skillLong(x) {
   var pct = function (p) { return Math.round(p * 100) + "%"; };
   var boosted = function (p) { return [1, 2, 3].map(function (b) { return Math.round(p * (1 + b * .7) * 100) + "%"; }).join(" / "); };
   if (x.kind === "hit" || x.kind === "magic") {
-    lines.push("Hits " + to + (x.hits ? " " + x.hits + " times" : "") + " for " + pct(x.pow || 1) + " of your " + (x.kind === "magic" ? "magic" : "attack") + (x.hits ? " each" : "") + ".");
-    lines.push("Boosted with 1 / 2 / 3 BP: " + boosted(x.pow || 1) + (x.hits ? " each hit" : "") + ".");
-    if (x.kind === "magic" && x.type && EL_NAME[x.type.split(",")[0]]) lines.push("Strong against foes weak to " + x.type.split(",").map(function (t) { return EL_NAME[t]; }).join(" and ") + ".");
-  } else if (x.kind === "heal") { lines.push("Heals " + to + " for " + pct((x.pow || 1) * 2.2) + " of your magic, plus 10."); lines.push("Boosted with 1 / 2 / 3 BP: " + boosted((x.pow || 1) * 2.2) + " of your magic."); }
-  else if (x.kind === "buff") { lines.push("Raises the " + (STAT_NAME[x.stat] || x.stat) + " of " + to + " by " + pct((x.pow || 1) - 1) + " for 3 turns."); lines.push("Boosted with 1 / 2 / 3 BP: lasts 4 / 5 / 6 turns."); }
-  else if (x.kind === "steal") lines.push("A light hit on " + to + " that also takes some of its coins.");
-  else if (x.kind === "revive") lines.push("Brings a fallen ally back with some HP.");
-  else if (x.kind === "cure") lines.push("Clears bad effects from " + to + ".");
-  else if (x.kind === "status") { lines.push("Does no damage but tries to affect " + to + "."); lines.push("Boosting makes its effect stronger: ×1.7 / ×2.4 / ×3.1 power."); }
-  if (x.st) lines.push((x.ch >= 1 ? "Always" : pct(x.ch || .3) + " chance:") + " the target " + (ST_DO[x.st] || "is hit by " + x.st) + " (" + (STATUS[x.st] ? STATUS[x.st].name : x.st) + ") for " + ((window.STATUS_TURNS || {})[x.st] || 2) + " turn" + (((window.STATUS_TURNS || {})[x.st] || 2) > 1 ? "s" : "") + ".");
-  if (x.drain) lines.push("You heal for half the damage you deal.");
-  if (x.poison) lines.push("Poisons what it hits.");
-  if (x.brk) lines.push("Breaks " + x.brk + " shield point" + (x.brk > 1 ? "s" : "") + ": a broken foe takes more damage.");
-  if (x.reveal) lines.push("Shows the foe's weaknesses.");
-  if (x.evo) lines.push("Evolved: stronger with a bigger effect.");
+    lines.push("Deals " + pct(x.pow || 1) + " " + (x.kind === "magic" ? "MAG" : "ATK") + " damage to " + to + (x.hits ? ", " + x.hits + " hits" : "") + ".");
+    lines.push("Boost (1 / 2 / 3 BP): " + boosted(x.pow || 1) + (x.hits ? " per hit" : "") + ".");
+    if (x.kind === "magic" && x.type && EL_NAME[x.type.split(",")[0]]) lines.push("Strikes " + x.type.split(",").map(function (t) { return EL_NAME[t]; }).join(" and ") + " weaknesses.");
+  } else if (x.kind === "heal") { lines.push("Restores HP to " + to + ": " + pct((x.pow || 1) * 2.2) + " MAG + 10."); lines.push("Boost (1 / 2 / 3 BP): " + boosted((x.pow || 1) * 2.2) + " MAG."); }
+  else if (x.kind === "buff") { lines.push("Grants " + to + " " + (STAT_TAG[x.stat] || STAT_NAME[x.stat] || x.stat) + " +" + pct((x.pow || 1) - 1) + " for 3 turns."); lines.push("Boost (1 / 2 / 3 BP): lasts 4 / 5 / 6 turns."); }
+  else if (x.kind === "steal") lines.push("A light strike on " + to + " that steals coins.");
+  else if (x.kind === "revive") lines.push("Revives a fallen ally with partial HP.");
+  else if (x.kind === "cure") lines.push("Dispels ailments from " + to + ".");
+  else if (x.kind === "status") { lines.push("No damage. Targets " + to + "."); lines.push("Boost (1 / 2 / 3 BP): effect ×1.7 / ×2.4 / ×3.1."); }
+  if (x.st) lines.push("Inflicts " + (STATUS[x.st] ? STATUS[x.st].name : x.st) + " (" + (x.ch >= 1 ? "100%" : pct(x.ch || .3)) + ", " + ((window.STATUS_TURNS || {})[x.st] || 2) + " turn" + (((window.STATUS_TURNS || {})[x.st] || 2) > 1 ? "s" : "") + "): target " + (ST_DO[x.st] || "is afflicted") + ".");
+  if (x.drain) lines.push("Absorbs 50% of damage dealt as HP.");
+  if (x.poison) lines.push("Inflicts Poison on hit.");
+  if (x.brk) lines.push("Shreds " + x.brk + " shield" + (x.brk > 1 ? "s" : "") + ". Broken foes take more damage.");
+  if (x.reveal) lines.push("Reveals the foe's weaknesses.");
+  if (x.evo) lines.push("Evolved: greater power and effect.");
   return {name: x.name, tags: tags, lines: lines};
 }
 var TIP = {el: null, t: 0, shown: false};

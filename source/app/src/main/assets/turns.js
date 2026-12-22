@@ -220,9 +220,9 @@ nextRound = function () { if (B && !B.planning) B.party.forEach(function (u) { i
 var _skillLongT = skillLong;
 skillLong = function (x) {
   var d = _skillLongT.apply(this, arguments);
-  if (isSupport(x)) d.lines.push("Support: moves first this round, +15 speed (up to +50 with 3 BP).");
-  else if (isQuick(x)) d.lines.push("Quick: +25 speed this round.");
-  if (canOver(x)) d.lines.push("Can be overcharged: drag up past 3 BP when you have all 6 for a huge blow (+2 shield breaks).");
+  if (isSupport(x)) d.lines.push("Priority: Support. SPD +15 this round (+50 at 3 BP).");
+  else if (isQuick(x)) d.lines.push("Priority: Quick. SPD +25 this round.");
+  if (canOver(x)) d.lines.push("Overcharge: at 6 BP, drag past 3 BP for a massive blow (Shreds +2 shields).");
   return d;
 };
 
@@ -262,20 +262,60 @@ function turnOrder() {
   return list.filter(function (u, i) { return list.indexOf(u) === i || u.side === "foe"; });
 }
 function shortName(u) { var n = String(u.name || "").replace(/^(Elite |Alpha |Rare |Ultra |Shiny )/, ""); return n.split(" ")[0].slice(0, 8); }
+// v0.43: the turn order panel. The one acting (or taking orders) is shown large with its level and name;
+// the coming turns follow as portrait cards with HP %, blue for your side, red for foes.
+function tordPic(u, n) {
+  u._tp = u._tp || [];
+  if (u._tp[n]) return u._tp[n];
+  var cv = null, mon = u.side === "foe" ? u.id : u.mon;
+  try {
+    if (mon && typeof monsterHD === "function") { cv = monsterHD(mon, u.v || 0); cv.classList.add("tbust"); if (u.shiny && typeof shinyIt === "function") shinyIt(cv, true); }
+    else if (typeof srwCanvas === "function") { cv = srwCanvas(srwOf(u.look, u.job), "down", 40); cv.classList.add("tsrw"); }
+  } catch (e) { cv = null; }
+  if (!cv) cv = el("i", "tnone", String(u.name || "?").charAt(0));
+  cv.classList.add("tpic");
+  return (u._tp[n] = cv);
+}
+function tordPct(u) { return Math.max(0, Math.min(100, Math.round(100 * u.hp / Math.max(1, u.mhp)))); }
+function tordLv(u) { return u.side === "hero" ? (G.st && G.st.level) || u.lv : u.lv; }
+function tordFrame(u, n, cls) {
+  var f = el("div", "tpf " + (cls || "")); f.append(tordPic(u, n)); return f;
+}
 var _bdrawT = bdraw;
 bdraw = function () {
   _bdrawT.apply(this, arguments);
   var bt = $("battle"); if (!bt || !B) return;
   var bar = $("torder"); if (!bar) { bar = el("div"); bar.id = "torder"; bt.append(bar); }
   if (B.over) { bar.hidden = true; return; }
-  bar.hidden = false; bar.replaceChildren();
-  var order = turnOrder().slice(0, 8);
-  bar.append(el("b", "", B.planning ? "Order" : "Next"));
-  order.forEach(function (u, i) {
-    var c = el("span", "to " + (u.side === "foe" ? "foe" : "ally") + (u === B.now && !B.planning ? " now" : "") + (u.elite ? " elite" : ""), shortName(u));
+  var order = turnOrder(), now = B.now && B.now.hp > 0 ? B.now : order[0];
+  if (!now) { bar.hidden = true; return; }
+  bar.hidden = false; bar.replaceChildren(); bar.classList.toggle("planning", !!B.planning);
+  var seen = {}, key = function (u) { var k = (u.side === "foe" ? "f" : "a") + (u.side === "foe" ? B.foes : B.party).indexOf(u); seen[k] = (seen[k] || 0) + 1; return seen[k]; };
+  // the one acting now
+  var side = now.side === "foe" ? "tfoe" : "tally", big = el("div", "tnow " + side + (now.boss ? " boss" : "") + (now.elite ? " elite" : ""));
+  big.append(tordFrame(now, 0, "big"));
+  var info = el("div", "tinfo"), nm = el("div", "tname");
+  var lv = tordLv(now); if (lv) nm.append(el("span", "tlv", String(lv)));
+  nm.append(el("span", "tnm", String(now.name || "")));
+  info.append(nm); big.append(info);
+  if (typeof stChips === "function") { var sts = el("div", "tsts"); try { stChips(sts, now); } catch (e) {} if (sts.children.length) big.append(sts); }
+  bar.append(big);
+  // the turns after it
+  var q = el("div", "tq"), list = order.slice(), skip = !B.planning && list[0] === now;
+  if (skip) list.shift();
+  list.slice(0, 9).forEach(function (u) {
+    var s = u.side === "foe" ? "tfoe" : "tally", c = el("div", "tc " + s + (u.elite ? " elite" : "") + (u.boss ? " boss" : "") + (B.planning && u === now ? " me" : ""));
     if (u.side !== "foe" && u.cmd && cmdPrio(u.cmd) > 0) c.classList.add("fast");
-    bar.append(c);
+    c.append(tordFrame(u, key(u)));
+    var pc = el("b", "tpct"), pf = el("i"); pf.style.width = tordPct(u) + "%"; pc.append(pf, el("span", "", tordPct(u) + "%")); c.append(pc);
+    q.append(c);
   });
+  bar.append(q);
+  // only whole cards: drop the ones that would be cut off at the edge
+  try {
+    var edge = q.getBoundingClientRect().right + 1;
+    for (var k = q.children.length - 1; k > 0 && q.children[k].getBoundingClientRect().right > edge; k--) q.children[k].remove();
+  } catch (e) {}
 };
 // heroes glow when their ultimate is ready (Limit 100% or more)
 var _bdrawUlt = bdraw;

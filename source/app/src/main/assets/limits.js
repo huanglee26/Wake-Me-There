@@ -42,7 +42,7 @@ cmds = function () {
   if (!u || !lb || !JOB_LIMIT[u.job]) return;
   var x = limitOf(u.job), roman = "";
   var t = lb.querySelector(".icot"); if (!t) return;
-  t.lastChild.textContent = (u.lim >= 100 ? "Limit ready: " : "Limit: ") + x.name + roman + (u.lim >= 100 ? "!" : " · " + Math.floor(u.lim || 0) + "%");
+  t.lastChild.textContent = (u.lim >= 100 ? "Limit Ready: " : "Limit: ") + x.name + roman + (u.lim >= 100 ? "!" : " · " + Math.floor(u.lim || 0) + "%");
 };
 
 // ---------- ground and air: walkers stand on their shadow, flyers keep hovering over theirs ----------

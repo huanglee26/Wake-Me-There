@@ -3,7 +3,7 @@
 // ---------- the stall icon: a striped awning in the shop's colour, a counter, and a hanging sign with what it sells ----------
 var SHOP_LOOK = {
   arms:  {a: "#c8463c", b: "#f4e3c1", sign: "w_isword", label: "Armory"},
-  tomes: {a: "#6b46b0", b: "#efe4fb", sign: "tome", label: "Spell library"},
+  tomes: {a: "#6b46b0", b: "#efe4fb", sign: "tome", label: "Spell Library"},
   items: {a: "#2f8f4e", b: "#e6f6e9", sign: "i_potion", label: "Apothecary"},
   church: {a: "#d9c27e", b: "#fbf6e6", sign: "m_dust", label: "Church"},
   all:   {a: "#c99316", b: "#fff2c4", sign: null, label: "Merchant"}
@@ -48,7 +48,7 @@ if (typeof shopTab === "function") {
   var _shopTab0 = shopTab;
   shopTab = function (b, st) {
     var sh = G.shop, k = sh && SHOP_LOOK[sh.sells] ? sh.sells : "all";
-    var hd = el("div", "shophero"); hd.append(shopCanvas(k), el("small", "", "Safe zone · monsters stay 100 m away"));
+    var hd = el("div", "shophero"); hd.append(shopCanvas(k), el("small", "", "Sanctuary · no monsters within 100 m"));
     b.append(hd);
     return _shopTab0(b, st);
   };

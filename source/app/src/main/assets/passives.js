@@ -1,24 +1,24 @@
 "use strict";
 /* Passive skills: learned at the end of every skill tree path, and one gift for each ascended class. They work on their own in battle. */
 var PASSIVE_TEXT = {
-  secondwind: "Once a battle, when your HP drops below 25%, you heal 30%",
-  counter: "20% chance to strike back when hit by a blow",
-  firststrike: "Much faster in the first round: you usually act first",
-  keen: "10% more chance to land a critical hit (double damage)",
-  echo: "12% chance that a spell strikes a second time",
-  leech: "Heals you for 6% of the damage you deal",
-  thorns: "Attackers who hit you with blows take 15% of it back",
-  nimble: "Dodge more often (+6 dexterity in battle)",
-  momentum: "Start every battle with 1 more BP",
-  resolve: "40% chance to shake off a bad status at the start of your turn",
-  executioner: "30% more damage to foes below 30% HP",
-  guardian: "While you stand, your allies take 10% less damage",
-  manaflow: "Regain 5% SP at the start of each of your turns",
-  elemental: "15% more damage with fire, ice, thunder, wind, light and dark",
-  laststand: "Class gift: once a battle, a hit that would knock you out leaves you at 1 HP",
-  doubleturn: "Class gift: 10% chance each round to act twice",
-  aura: "Class gift: while you stand, your whole party deals 10% more damage",
-  sanctuary: "Class gift: your whole party heals 5% at the start of each round"};
+  secondwind: "Once per battle: below 25% HP, restores 30% HP.",
+  counter: "20% chance to counter physical attacks.",
+  firststrike: "SPD +25 in round 1. Usually acts first.",
+  keen: "Critical rate +10% (crits deal double damage).",
+  echo: "12% chance for spells to strike twice.",
+  leech: "Absorbs 6% of damage dealt as HP.",
+  thorns: "Reflects 15% of physical damage taken.",
+  nimble: "Evasion up (DEX +6 in battle).",
+  momentum: "Begin each battle with +1 BP.",
+  resolve: "40% chance to dispel an ailment at turn start.",
+  executioner: "Deals +30% damage to foes below 30% HP.",
+  guardian: "While standing: allies take 10% less damage.",
+  manaflow: "Restores 5% SP at turn start.",
+  elemental: "Fire, Ice, Thunder, Wind, Light and Dark damage +15%.",
+  laststand: "Class Trait: once per battle, survive a lethal hit with 1 HP.",
+  doubleturn: "Class Trait: 10% chance each round to act twice.",
+  aura: "Class Trait: while standing, all allies deal +10% damage.",
+  sanctuary: "Class Trait: all allies restore 5% HP each round."};
 var PASSIVE_NAME = {laststand: "Last Stand", doubleturn: "Double Turn", aura: "Battle Aura", sanctuary: "Sanctuary"};
 function passiveName(p) { return PASSIVE_NAME[p] || (gcat().passives || {})[p] || p; }
 
@@ -41,7 +41,7 @@ skillsTab = function (b, st) {
   });
   var ps = (st.stats && st.stats.passives) || [];
   if (ps.length) {
-    var card = el("div", "gcard"); card.append(el("b", "", "Your passive skills"));
+    var card = el("div", "gcard"); card.append(el("b", "", "Active Passives"));
     ps.forEach(function (p) { card.append(el("small", "", passiveName(p) + ": " + PASSIVE_TEXT[p])); });
     var tree = b.querySelector(".tree"); if (tree) b.insertBefore(card, tree); else b.append(card);
   }

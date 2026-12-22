@@ -2328,7 +2328,6 @@ html body #game .gcard.xphalf b{color:#ffb07a!important}
 #torder .to{font:600 10px/1 var(--ui-small);padding:3px 6px;border-radius:9px;background:#16243dcc;border:1px solid #4a6a9a;color:#e8eef8;text-shadow:none}
 #torder .to.foe{background:#3d1620cc;border-color:#b0505a;color:#ffd8d8}
 #torder .to.now{background:#c9952e;border-color:#ffe08a;color:#2a1a06}
-#torder .to.fast::after{content:" ⚡";font-size:9px}
 #torder .to.elite{border-color:#ffd23f}
 /* ===================== v0.36: menu redesign (reference layout) ===================== */
 :root{--u2-parch:#f4e6c7;--u2-card:#fffaf0;--u2-line:#d8c094;--u2-wood:#6e4d30;--u2-wood2:#4f351f;--u2-navy:#1d2636;--u2-navy2:#141b26;--u2-gold:#e4a938;--u2-gold2:#f5c65c;--u2-gold3:#9e6b17;--u2-ink:#2b2117;--u2-mute:#6c5740;
@@ -2502,3 +2501,57 @@ body .dexcard.welcome .drew small{font:500 12px var(--ui-small)!important;color:
 @keyframes c2holo{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 .tcg2.shiny .c2foil{animation:c2foilmove 4s ease-in-out infinite alternate;background-size:250% 250%!important;opacity:.35!important}
 @keyframes c2foilmove{from{background-position:0% 0%}to{background-position:100% 100%}}
+
+/* ---------- v0.43: turn order panel (the acting unit large, the coming turns as slanted portrait cards) ---------- */
+html body #battle #torder{position:absolute!important;z-index:7;top:38px;left:8px;right:8px;max-width:none;height:64px;display:flex;flex-wrap:nowrap;align-items:flex-end;gap:6px;pointer-events:none;
+  font-family:var(--ui-small);color:#eef3ff;text-shadow:0 1px 2px #000}
+html body #battle #torder[hidden]{display:none!important}
+#torder .tnow{flex:0 1 auto;display:flex;align-items:flex-end;gap:0;height:64px;max-width:44%;min-width:0;padding:0}
+#torder .tpf{position:relative;overflow:hidden;flex:0 0 auto;width:32px;height:42px;border:1.5px solid #5f9cf0;border-radius:3px;
+  background:linear-gradient(160deg,#25406e,#0d1830);box-shadow:0 2px 4px #0009}
+#torder .tfoe .tpf{border-color:#e0545e;background:linear-gradient(160deg,#6a2430,#24090f)}
+#torder .elite .tpf,#torder .boss .tpf{border-color:#ffd23f}
+#torder .tpf .tpic{position:absolute;image-rendering:auto}
+#torder .tpf canvas.tbust{left:-22%;top:-4%;width:144%!important;height:auto!important;max-width:none}
+#torder .tpf canvas.tsrw{left:-12%;top:6%;width:124%!important;height:auto!important;image-rendering:pixelated;max-width:none}
+#torder .tpf .tnone{inset:0;display:grid;place-items:center;font:700 16px var(--ui-small);font-style:normal}
+#torder .tpf.big{width:54px;height:62px;border-width:2px;border-radius:4px;z-index:1}
+#torder .tnow.tally .tpf.big{border-color:#ffd76a;box-shadow:0 0 10px #ffd76a66,0 2px 6px #000a}
+#torder .tnow.tfoe .tpf.big{border-color:#ff6a72;box-shadow:0 0 10px #ff4a5a66,0 2px 6px #000a}
+#torder .tnow{position:relative}
+#torder .tsts{position:absolute;left:58px;top:0;display:flex;gap:2px;max-width:calc(100% - 62px);overflow:hidden}
+#torder .tsts canvas{width:14px;height:14px;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #000)}
+#torder .tsts i{font:600 8px/14px var(--ui-small);padding:0 3px;background:#000a;border-radius:3px;font-style:normal}
+#torder .tinfo{flex:1 1 auto;min-width:0;margin:0 0 8px -2px;padding:6px 8px 6px 10px;background:linear-gradient(90deg,#0b1428ee,#0b142899 85%,transparent);
+  border-radius:0 4px 4px 0}
+#torder .tname{display:flex;align-items:center;gap:5px;font:700 12px/1.1 var(--ui-small);white-space:nowrap}
+#torder .tnm{overflow:hidden;text-overflow:ellipsis}
+#torder .tlv{flex:0 0 auto;display:grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border:1.5px solid #ffd76a;border-radius:4px;background:#3a1a12;
+  color:#ffe9a6;font:700 9px/1 var(--ui-small)}
+#torder .tfoe .tlv{border-color:#ff7a80;background:#4a1018}
+#torder .thp{height:5px;margin:4px 0 3px;background:#0008;border:1px solid #ffffff33;border-radius:2px;overflow:hidden}
+#torder .thp i{display:block;height:100%;background:linear-gradient(#8bf08a,#3fbf4c)}
+#torder .tfoe .thp i{background:linear-gradient(#ff8a8a,#d9363f)}
+#torder .tlow{margin-top:5px;display:flex;justify-content:space-between;gap:6px;font:600 9px/1 var(--ui-small);white-space:nowrap}
+#torder .ttag{color:#ffd76a;letter-spacing:.08em;text-transform:uppercase}
+#torder .tfoe .ttag{color:#ff9aa0}
+#torder .thpn{color:#bfe9bf}
+#torder .tfoe .thpn{color:#ffc0c0}
+#torder .tq{flex:1 1 auto;min-width:0;display:flex;align-items:flex-end;gap:4px;overflow:hidden;padding:0 4px 0 2px;height:64px}
+#torder .tc{flex:0 0 auto;margin:0;padding:0;min-width:0;width:auto;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+#torder .tc:first-child .tpf{width:36px;height:46px}
+#torder .tc.me .tpf{border-color:#ffd76a;box-shadow:0 0 8px #ffd76a88}
+#torder .tc.fast::after{content:"";position:absolute;top:-2px;right:-3px;width:9px;height:9px;background:#ffd76a;clip-path:polygon(0 0,100% 50%,0 100%,30% 50%);filter:drop-shadow(0 0 2px #000)}
+#torder .tpct{position:relative;display:block;width:34px;height:12px;background:#e9eef6;border-radius:1px;overflow:hidden;box-shadow:0 1px 2px #000a}
+#torder .tpct i{position:absolute;left:0;bottom:0;height:3px;background:#3fbf4c}
+#torder .tfoe .tpct i{background:#d9363f}
+#torder .tpct span{position:absolute;inset:0 0 2px;display:grid;place-items:center;font:700 8.5px/1 var(--ui-small);color:#1a2233;text-shadow:none}
+#torder .tfoe .tpct{background:#f6dede}
+/* portrait: across the top, under the round counter */
+@media(max-aspect-ratio:1/1){html body #battle #torder{top:38px;left:8px;right:8px}}
+/* landscape: above the command panel on the right, which moves down to make room */
+@media(min-aspect-ratio:1/1){
+  html body #battle #torder{top:34px;left:auto;right:10px;width:40vw;min-width:300px}
+  html body.dqb #battle #cmds{top:104px!important}
+  html body #battle #cmds{margin-top:0}
+}

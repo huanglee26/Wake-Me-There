@@ -13,7 +13,7 @@ function accIco(id, size) {
 var _gearIcoAcc = gearIco;
 gearIco = function (id, fallback, size) { return ACC_IX[id] != null ? accIco(id, size) : _gearIcoAcc(id, fallback, size); };
 
-var STAT_SHORT = {hp: "HP", sp: "SP", atk: "Attack", mag: "Magic", def: "Defense", mdef: "Magic defense", spd: "Speed", dex: "Dexterity"};
+var STAT_SHORT = {hp: "HP", sp: "SP", atk: "ATK", mag: "MAG", def: "DEF", mdef: "MDEF", spd: "SPD", dex: "DEX"};
 function accBonus(it) {
   return Object.keys(STAT_SHORT).filter(function (k) { return it[k]; }).map(function (k) { return "+" + it[k] + " " + STAT_SHORT[k]; }).join(" · ");
 }
@@ -31,7 +31,7 @@ bagCard = function (x, eq) {
   var inner = document.querySelector(".dexcard:last-of-type .gcard"); if (!inner) return;
   [].forEach.call(inner.querySelectorAll("button.gbig"), function (b) { if (/Equip/.test(b.textContent)) b.remove(); });
   var h = G.st.hero, on = h.acc === x.id || h.acc2 === x.id;
-  var b = btn(on ? "Take it off" : (h.acc && h.acc2 ? "Wear (replaces " + (gcat().shop[h.acc2] || {}).name + ")" : "Wear it"), function () {
+  var b = btn(on ? "Unequip" : (h.acc && h.acc2 ? "Equip (replaces " + (gcat().shop[h.acc2] || {}).name + ")" : "Equip"), function () {
     var r = gcall("equip", {id: x.id}); if (r.error) return toast(r.error);
     inner.parentNode.remove(); gstate(); gameDraw();
   });
@@ -48,12 +48,12 @@ heroTab = function (b, st) {
 function accSection(b, st) {
   var h = st.hero, shop = gcat().shop, own = (h.owned || []).filter(function (id) { return shop[id] && shop[id].kind === "accessory"; });
   var box = el("details", "gearsec2 accsec"); box.open = true;
-  box.append(el("summary", "", "Trinkets · " + [h.acc, h.acc2].filter(Boolean).length + " of 2 worn"));
+  box.append(el("summary", "", "Trinkets · " + [h.acc, h.acc2].filter(Boolean).length + "/2 equipped"));
   var slots = el("div", "accslots");
   [h.acc, h.acc2].forEach(function (id, i) {
     var s = el("div", "accslot" + (id ? "" : " empty"));
     if (id && shop[id]) { s.append(accIco(id, 32), el("b", "", shop[id].name), el("small", "", accBonus(shop[id]))); s.onclick = function () { bagCard({id: id, it: shop[id], n: 1, gear: true}, true); }; }
-    else s.append(el("b", "", "Empty"), el("small", "hint", "Rings, charms and amulets go here"));
+    else s.append(el("b", "", "Empty"), el("small", "hint", "Trinket slot: rings, charms, amulets"));
     slots.append(s);
   });
   box.append(slots);
@@ -66,6 +66,6 @@ function accSection(b, st) {
       g.append(t);
     });
     box.append(g);
-  } else if (!own.length) box.append(el("p", "sub hint", "Trinkets are sold by armorers and merchants, and the rarest drop from monsters."));
+  } else if (!own.length) box.append(el("p", "sub hint", "Sold by armorers and merchants. The rarest drop from monsters."));
   b.append(box);
 }

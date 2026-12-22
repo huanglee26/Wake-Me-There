@@ -120,7 +120,7 @@ in small steps (owner's request).
   Floors: crits never better than 10+ (55%); statuses never better than 2+ (natural 1 still fails).
   Item effects also count in RPG battles if the same gear exists there (crit chance and status chance up by 5% per step).
 - Fate: each player may reroll one die per match; the Master Seal badge gives a second reroll.
-- Dice art: the CC0 Ultimate Game Component Pack d20 now; the Fantasy Dice pack only after its licence is checked.
+- Dice art: Fantasy Dices Pack by Aeynit (CC-BY 4.0, credit required); the CC0 component pack dice are a fallback.
   Rolls take under 1 second, with a "skip animation" setting.
 
 ### Card wording (owner's text rule, 22 Dec 2026; same rule as the RPG text pass)

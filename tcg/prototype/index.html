@@ -72,9 +72,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .strip{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1.3fr);gap:6px;align-items:stretch;min-height:34px}
 #field{border-radius:7px;background:#5a3a14;border:1px solid #c8862e;color:#ffd9a0;display:flex;align-items:center;padding:0 8px;font-size:12px;overflow:hidden;white-space:nowrap;cursor:pointer}
 #field.none{background:var(--bg2);border-color:var(--line);color:var(--mut)}
-#d20{border-radius:9px;border:1px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 17px/1 Rajdhani;color:var(--gold);background:#2a2110}
+#d20{position:relative;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 17px/1 Rajdhani;color:#fff;overflow:visible}
+#d20 img{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);object-fit:contain}
+#d20 span{position:relative;background:#0b131bcc;border-radius:50%;min-width:26px;height:26px;display:grid;place-items:center;border:1.5px solid #f1e8d2;font-size:15px}
+#d20 small{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;color:var(--mut)}
 #d20 small{font-size:9px;color:var(--mut);font-weight:600}
-#d20.roll{animation:roll .45s}
+#d20 img.roll{animation:roll .5s}
 @keyframes roll{0%{transform:rotate(0) scale(.7)}100%{transform:rotate(360deg) scale(1)}}
 #ticker{font-size:12px;color:var(--mut);display:flex;align-items:center;overflow:hidden;line-height:1.2;cursor:pointer}
 #hand{display:flex;justify-content:center;align-items:flex-start;padding-top:8px;overflow:hidden;min-height:0;container-type:size}
@@ -118,7 +121,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="center">
     <div class="row fbench" id="fbench" style="grid-area:fb"></div>
     <div class="row foe" id="factive" style="grid-area:fa"></div>
-    <div class="strip" style="grid-area:st"><div id="field" class="none">No field</div><div id="d20"><small>d20</small><span id="d20n">–</span></div><div id="ticker">Your turn</div></div>
+    <div class="strip" style="grid-area:st"><div id="field" class="none">No field</div><div id="d20"><img src="art/dice/d20.webp" alt=""><span id="d20n">–</span><small>d20</small></div><div id="ticker">Your turn</div></div>
     <div class="row" id="yactive" style="grid-area:ya"></div>
     <div class="row bench" id="ybench" style="grid-area:yb"></div>
     <div id="hand" style="grid-area:hd"></div>
@@ -142,8 +145,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #banner{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#e2b75a;color:#2a1d08;font-weight:700;border-radius:20px;padding:6px 14px;display:none;gap:10px;align-items:center;z-index:20;box-shadow:0 4px 18px #0008;max-width:90vw}
 #banner button{border:0;background:#2a1d08;color:#f1e8d2;border-radius:12px;padding:3px 10px;font-size:13px}
 #sheet{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:30;padding:12px}
-#sheet .box{background:var(--bg2);border:1px solid #c9a24e66;border-radius:14px;max-width:640px;width:100%;max-height:100%;overflow:auto;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:12px}
+#sheet .box{background:var(--bg2);border:1px solid #c9a24e66;border-radius:14px;max-width:720px;width:100%;max-height:100%;overflow:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:12px;align-items:start}
 #sheet .art{width:150px;aspect-ratio:3/4;border-radius:9px;background:#0b131b center/cover;border:1.5px solid #c9a24e}
+.bigcard{width:min(46vw,250px);aspect-ratio:204/298;justify-self:center}
+.bigcard .card{filter:drop-shadow(0 6px 14px #000c)}
+@media (max-width:520px){.bigcard{width:min(70vw,240px)}}
 #sheet h2{font:700 19px/1.15 Cinzel,serif;margin:0 0 4px}
 #sheet .sub{color:var(--mut);font-size:13px;margin-bottom:6px}
 #sheet .stats{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;margin-bottom:6px}
@@ -160,7 +166,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .oc input{width:20px;height:20px}
 #log{font-size:13px;color:var(--ink);grid-column:1/-1;max-height:60vh;overflow:auto}
 #log p{margin:3px 0;border-bottom:1px solid #ffffff10;padding-bottom:3px}
-@media (max-width:520px){#sheet .box{grid-template-columns:1fr}#sheet .art{width:110px}}
+@media (max-width:520px){#sheet .box{grid-template-columns:1fr}}
 
 /* card faces (positions from the game's card template, 204 x 298) */
 .card{position:relative;width:100%;height:100%;container-type:size;border-radius:3.7cqh;filter:drop-shadow(0 .8cqh 1.6cqh #000a);color:#3a2410;font-family:Rajdhani,sans-serif}
@@ -234,8 +240,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #rollov h2{font:700 30px Cinzel,serif;color:var(--gold);margin:0 0 14px}
 #rollov .dice{display:flex;align-items:center;justify-content:center;gap:28px}
 #rollov figure{margin:0}#rollov figcaption{margin-top:6px;font-weight:700}
-#rollov img{width:96px;height:96px;image-rendering:pixelated}
-#rollov img.tumble{animation:tumble .18s linear infinite}
+#rollov .die{position:relative;width:120px;height:120px}#rollov .die img{width:100%;height:100%;object-fit:contain}#rollov .die b{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#0b131bd9;border:2px solid #f1e8d2;display:grid;place-items:center;font:700 26px/1 Rajdhani;color:#fff}
+#rollov img.tumble{animation:tumble .3s linear infinite}
 @keyframes tumble{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-10px)}100%{transform:rotate(360deg) translateY(0)}}
 #rollov .vs{font:700 22px Cinzel,serif;color:var(--mut)}
 #rollmsg{min-height:22px;margin:14px 0}
@@ -260,12 +266,12 @@ button{font:inherit;color:inherit;cursor:pointer}
       <label for="r-first">Who goes first <select id="r-first"><option value="dice" selected>Dice roll</option><option value="you">You</option><option value="ai">Opponent</option></select></label>
     </div>
     <button id="go">Start duel</button>
-    <p class="note">Test build: rules from the design notes, some numbers are first guesses you can change above. Drag cards from your hand onto the table, drag your monsters onto foes to attack or onto the bench to swap; tapping still works too. Best played with the phone sideways.</p>
+    <p class="note">Dice art: Fantasy Dices Pack by Aeynit (CC-BY 4.0, opengameart.org). Test build: rules from the design notes, some numbers are first guesses you can change above. Drag cards from your hand onto the table, drag your monsters onto foes to attack or onto the bench to swap; tapping still works too. Best played with the phone sideways.</p>
   </div>
 </div>
 <div id="rollov" role="dialog" aria-label="Dice roll for the first turn">
   <div class="rin"><h2>Who goes first?</h2>
-    <div class="dice"><figure><img id="ydie" src="art/dice/d1.png" alt="Your die"><figcaption>You</figcaption></figure><span class="vs">vs</span><figure><img id="fdie" src="art/dice/d1.png" alt="Opponent's die"><figcaption id="rollfoe">Opponent</figcaption></figure></div>
+    <div class="dice"><figure><div class="die"><img id="ydie" src="art/dice/d6_you.webp" alt="Your die"><b id="ydn">?</b></div><figcaption>You</figcaption></figure><span class="vs">vs</span><figure><div class="die"><img id="fdie" src="art/dice/d6_foe.webp" alt="Opponent's die"><b id="fdn">?</b></div><figcaption id="rollfoe">Opponent</figcaption></figure></div>
     <p id="rollmsg" aria-live="polite">Roll to see who starts</p><button id="rollbtn">Roll the dice</button></div>
 </div>
 <div id="over"><h2 id="overt">Victory</h2><p id="overs"></p><div class="acts"><button class="pri" id="again">Play again</button></div></div>
@@ -344,7 +350,7 @@ function stat(u, k) {
 const nm = P => P === G.you ? "You" : G.foeName;
 const other = P => P === G.you ? G.ai : G.you;
 function say(t) { G.log.push(t); $("ticker").textContent = t; }
-function showRoll(n, label) { $("d20n").textContent = n; $("d20").querySelector("small").textContent = label; const b = $("d20"); b.classList.remove("roll"); void b.offsetWidth; b.classList.add("roll"); }
+function showRoll(n, label) { $("d20n").textContent = n; $("d20").querySelector("small").textContent = label; const b = $("d20").querySelector("img"); b.classList.remove("roll"); void b.offsetWidth; b.classList.add("roll"); }
 
 function mkUnit(h, owner) {
   const id = h.id, c = DATA.monsters[id], tr = activeTraits(h.tr);
@@ -543,13 +549,16 @@ function onPlaced(P, u) {
   if (has(u, "rain") && foes.length) { reveal(u, "rain"); mark(foes[rnd(foes.length)], "soaked"); }
   if (has(u, "dread") && foes.length) { reveal(u, "dread"); foes.forEach(f => { if (!f.ail) { f.ail = "slow"; f.ailT = 2; } }); say(u.c.name + "'s Dread Aura slows its foes."); }
 }
+// swapping costs 1 energy; moving a benched monster into an empty active slot is free
+function swapCost(P, ai, bi) { return P.active[ai] && P.bench[bi] ? 1 : 0; }
 function swap(P, ai, bi) {
-  if (P.energy < 1) return;
-  P.energy -= 1; const a = P.active[ai], b = P.bench[bi];
+  const cost = swapCost(P, ai, bi);
+  if (P.energy < cost) return;
+  P.energy -= cost; const a = P.active[ai], b = P.bench[bi];
   P.active[ai] = b; P.bench[bi] = a;
   if (b) onPlaced(P, b);
   if (b && G.field && SUP[G.field.id].field.soakAll) b.marks.soaked = 1;
-  say(nm(P) + " swaps " + (b ? b.c.name + " in" : "") + (a ? (b ? " for " : "") + a.c.name : "") + ".");
+  say(a && b ? nm(P) + (P === G.you ? " swap " : " swaps ") + b.c.name + " in for " + a.c.name + "." : b ? b.c.name + " steps up from the bench." : a.c.name + " moves to the bench.");
   render();
 }
 
@@ -767,7 +776,7 @@ function traitHTML(list, all, seen, mine) {
 }
 function unitSheet(u, mine, zone, idx) {
   const c = u.c, P = G.you;
-  let html = `<div class="art" style="background-image:url(art/mon/${u.id}.webp)"></div><div><h2>${esc(c.name)}</h2>
+  let html = `<div class="bigcard">${monFace(c, u, mine)}</div><div><h2>${esc(c.name)}</h2>
   <div class="sub">Tier ${c.tier} · ${esc(c.role)} · ${esc(c.el)} · Weak: ${esc(u.weak.join(", ") || "none")}</div>
   <div class="stats"><span>HP <b>${Math.max(0, u.hp)}/${u.max}</b></span><span>ATK <b>${stat(u, "atk")}</b></span><span>MAG <b>${stat(u, "mag")}</b></span><span>DEF <b>${stat(u, "def")}</b></span><span>Shields <b>${u.sh}/${u.msh}</b></span></div>`;
   html += traitHTML(u.tr, u.all, u.seen, mine);
@@ -779,13 +788,13 @@ function unitSheet(u, mine, zone, idx) {
   });
   if (myTurn) html += `<label class="oc" for="ocb"><input type="checkbox" id="ocb"> Overcharge (+2 energy: power ×1.5, +1 Break)</label>`;
   html += `<div class="acts">`;
-  if (G.cur === "you" && mine && P.energy >= 1) html += zone === "active" ? `<button id="swapb">Swap with bench (1 ⚡)</button>` : `<button id="swapb">Move to an active slot (1 ⚡)</button>`;
+  if (G.cur === "you" && mine) { if (zone === "active" && P.energy >= 1 && P.bench.some(Boolean)) html += `<button id="swapb">Swap with bench (1 ⚡)</button>`; else if (zone === "bench") html += `<button id="swapb">Move to an active slot (${P.active.includes(null) ? "free" : "1 ⚡"})</button>`; }
   html += `<button id="closeb">Close</button></div></div>`;
   openSheet(html);
   $("closeb").onclick = closeSheet;
   const sb = $("swapb"); if (sb) sb.onclick = () => {
     if (zone === "active") setMode("Choose a bench slot", (s, z) => s === "you" && z === "bench", (s, z, i) => swap(P, idx, i));
-    else setMode("Choose an active slot", (s, z) => s === "you" && z === "active", (s, z, i) => swap(P, i, idx));
+    else setMode("Choose an active slot", (s, z, i) => s === "you" && z === "active" && P.energy >= swapCost(P, i, idx), (s, z, i) => swap(P, i, idx));
   };
   document.querySelectorAll(".mv[data-mv]").forEach(b => b.onclick = () => {
     const mi = +b.dataset.mv, mv = c.moves[mi], over = $("ocb") && $("ocb").checked;
@@ -800,11 +809,11 @@ function handSheet(i) {
   ui.sel = i; render();
   let html, playable = G.cur === "you" && cost <= P.energy;
   if (h.k === "mon") {
-    html = `<div class="art" style="background-image:url(art/mon/${h.id}.webp)"></div><div><h2>${esc(c.name)}</h2><div class="sub">Monster · Tier ${c.tier} · ${esc(c.el)} · deck cost ${points(h)} · placing costs ${cost} ⚡</div>
+    html = `<div class="bigcard">${monFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">Monster · Tier ${c.tier} · ${esc(c.el)} · deck cost ${points(h)} · placing costs ${cost} ⚡</div>
     <div class="stats"><span>HP <b>${c.hp}</b></span><span>ATK <b>${c.atk}</b></span><span>MAG <b>${c.mag}</b></span><span>DEF <b>${c.def}</b></span><span>Shields <b>${c.sh}</b></span></div>
     <div class="sub">Weak: ${esc(c.weak.join(", "))}</div>${traitHTML(activeTraits(h.tr), h.tr, [], true)}${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`;
   } else {
-    html = `<div class="art" style="background-image:url(art/sup/${h.id}.webp)"></div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)} · deck cost ${c.cost} · play cost ${cost} ⚡</div><div class="eff">${esc(c.text)}</div>`;
+    html = `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)} · deck cost ${c.cost} · play cost ${cost} ⚡</div><div class="eff">${esc(c.text)}</div>`;
   }
   html += `<div class="acts">${playable ? '<button class="pri" id="playb">Play</button>' : `<span class="sub">${G.cur === "you" ? "Not enough energy" : "Wait for your turn"}</span>`}<button id="closeb">Close</button></div></div>`;
   openSheet(html);
@@ -835,7 +844,7 @@ function playPlan(i) {
 // quick move picker after dragging a monster onto a foe
 function attackPicker(u, foe) {
   const P = G.you;
-  let html = `<div class="art" style="background-image:url(art/mon/${u.id}.webp)"></div><div><h2>${esc(u.c.name)} → ${esc(foe.c.name)}</h2><div class="sub">Choose a move</div>`;
+  let html = `<div class="bigcard">${monFace(u.c, u, true)}</div><div><h2>${esc(u.c.name)} → ${esc(foe.c.name)}</h2><div class="sub">Choose a move</div>`;
   u.c.moves.forEach((mv, mi) => {
     const cost = moveCost(u, mv), dis = u.acted || cost > P.energy || !canUse(u, mv) || u.skip || SKIP.includes(u.ail);
     html += `<button class="mv" data-pm="${mi}" ${dis ? "disabled" : ""}><span><b>${esc(mv.name)}</b><small>${esc(moveLine(u, mv))}</small></span><span class="cost">${cost} ⚡</span></button>`;
@@ -851,7 +860,7 @@ function attackPicker(u, foe) {
 }
 function supSheet(id, extra) {
   const c = DATA.support[id];
-  openSheet(`<div class="art" style="background-image:url(art/sup/${id}.webp)"></div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(c.text)}</div>${extra || ""}<div class="acts"><button id="closeb">Close</button></div></div>`);
+  openSheet(`<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(c.text)}</div>${extra || ""}<div class="acts"><button id="closeb">Close</button></div></div>`);
   $("closeb").onclick = closeSheet;
 }
 
@@ -878,8 +887,8 @@ document.addEventListener("pointermove", e => {
       const s = D.un.dataset.s, z = D.un.dataset.z, i = +D.un.dataset.i, u = slotUnit(s, z, i);
       if (!u) { D = null; return; }
       D.u = u; D.z = z; D.i = i; D.art = `url(art/mon/${u.id}.webp)`;
-      const canSwap = G.you.energy >= 1;
-      D.plan = {valid: (s2, z2, j) => (z === "active" && s2 === "ai" && z2 === "active" && !!slotUnit(s2, z2, j) && !u.acted) || (canSwap && s2 === "you" && z2 !== z && z2 !== undefined),
+      const okSwap = (z2, j) => { if (z2 === z || z2 === undefined) return false; const ai = z === "active" ? i : j, bi = z === "active" ? j : i; if (!G.you.active[ai] && !G.you.bench[bi]) return false; return G.you.energy >= swapCost(G.you, ai, bi); };
+      D.plan = {valid: (s2, z2, j) => (z === "active" && s2 === "ai" && z2 === "active" && !!slotUnit(s2, z2, j) && !u.acted) || (s2 === "you" && okSwap(z2, j)),
         go: (s2, z2, j) => { if (s2 === "ai") attackPicker(u, slotUnit(s2, z2, j)); else if (z === "active") swap(G.you, i, j); else swap(G.you, j, i); }};
     }
     D.on = true; ui.mode = {valid: D.plan.valid || (() => false), cb: null}; markTargets();
@@ -977,8 +986,8 @@ function begin(first) {
 function rollForFirst(done) {
   const ov = $("rollov"), ys = $("ydie"), fs = $("fdie"), msg = $("rollmsg"), btn = $("rollbtn");
   $("rollfoe").textContent = G.foeName; ov.style.display = "flex"; msg.textContent = "Roll to see who starts"; btn.style.display = "";
-  const face = (img, n) => { img.src = "art/dice/d" + n + ".png"; img.alt = "Die showing " + n; };
-  face(ys, 1); face(fs, 1);
+  const face = (img, n) => { (img.id === "ydie" ? $("ydn") : $("fdn")).textContent = n; img.alt = "Die showing " + n; };
+  $("ydn").textContent = "?"; $("fdn").textContent = "?";
   btn.onclick = () => {
     btn.style.display = "none"; msg.textContent = "Rolling…";
     const a = 1 + rnd(6), b = 1 + rnd(6); let t = 0;

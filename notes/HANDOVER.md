@@ -208,7 +208,7 @@ Rules implemented: energy, placing costs by tier, swap 1 energy, move costs and 
 and Break, Ailments (d20 thresholds), marks, reactions (Conduct, Flash Freeze, Steam, Melt, Shatter, Toxic Blast,
 Wildfire), Overcharge, crits on d20, traps (2), relic (1), field, gear with weapon types. Tunable on the start screen:
 energy per turn, starting energy, hand size, KOs to win, whether support cards cost energy (C1 U1 R2 E3 L4, a guess).
-Also: every card on the table and in the hand is drawn as the real card face (the game's gold template from art/card2, recoloured by element or rarity, with live HP, shields and tags on the art); slots are card-shaped and slightly smaller than the space; active cards upright, benched cards whole and lying sideways (in landscape each bench sits beside its monsters); dice roll for the first turn (CC0 pixel d6 from tcg/assets/components, higher roll starts, ties reroll); drag and drop (hand cards onto slots and targets; your monster onto a foe opens a move picker; onto the bench swaps),
+Also: every card on the table and in the hand is drawn as the real card face (the game's gold template from art/card2, recoloured by element or rarity, with live HP, shields and tags on the art); slots are card-shaped and slightly smaller than the space; active cards upright, benched cards whole and lying sideways (in landscape each bench sits beside its monsters); dice roll for the first turn (Fantasy Dices Pack d6, blue for you and red for the foe; higher roll starts, ties reroll); tapping a card opens the full card face like the binder; dragging a benched monster into an empty active slot is free (swapping with an occupied slot costs 1 energy); drag and drop (hand cards onto slots and targets; your monster onto a foe opens a move picker; onto the bench swaps),
 taps still work; auto end turn after 15 s without input (countdown on the button, can be turned off); floating damage,
 heal, miss, Ailment and BREAK numbers; monster Traits (hidden passives) rolled per card with the tier odds from
 tcg-design.md (start screen: game rates or boosted for testing), extra slots, best 2 active, foe Traits show ??? until
@@ -239,3 +239,9 @@ Phones warn when installing the APK. To do, in this order:
   are in, but were only tested in the harness.
 - [TO CHECK] Phone checks still owed: smooth joystick walking, class arts at Lv 30+, buying crossroads nodes, status icons, step counter
   ("read X min ago" line should say "just now" after walking).
+
+## Licence found: Fantasy Dices Pack (Dec 2026)
+The pack in tcg/assets/fantasy-dice.zip.enc is "Fantasy Dices Pack" by Aeynit, listed on opengameart.org as CC-BY 4.0
+(the author also says it can be used in any project, commercial or not). It may now be used openly, with credit:
+"Dice: Fantasy Dices Pack by Aeynit (CC-BY 4.0), opengameart.org/content/fantasy-dices-pack". Put that line in the app's
+credits/about screen wherever the dice appear. The TCG prototype already uses three of them (tcg/prototype/art/dice).

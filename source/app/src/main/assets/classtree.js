@@ -80,7 +80,8 @@ function ctDraw() {
   var old = $("ctree"), os = old && old.querySelector(".ctscroll"), sc = os ? [os.scrollTop, os.scrollLeft] : null;
   if (old) old.remove();
   if (!CT.open) return;
-  var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main && CT_DATA.classes[s.sub] ? s.sub : null;
+  // a subclass counts only once this class's Spirit Anchor is allocated; otherwise it is none
+  var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main && CT_DATA.classes[s.sub] && ctOwned(s, main).indexOf("r3") >= 0 ? s.sub : null;
   var nodes = ctNodes(main, sub), at = {}; nodes.forEach(function (n) { at[n.id] = n; });
   var owned = ctOwned(s, main), own = function (id) { var n = at[id]; if (!n) return false; if (/:b1$/.test(id)) return owned.indexOf(id.replace(/b1$/, "wb")) >= 0; return ctFree(n) || owned.indexOf(id) >= 0; };
   var nb = function (n) { return n.links.concat(nodes.filter(function (m) { return m.links.indexOf(n.id) >= 0; }).map(function (m) { return m.id; })); };
@@ -112,7 +113,7 @@ function ctDraw() {
   t1.append(ttl, pp); hd.append(t1);
   var t2 = el("div", "ctrow");
   var mainSel = el("select", "ctsel"); CT_KEYS.forEach(function (k) { var op = el("option", "", "Main: " + CT_DATA.classes[k].name); op.value = k; if (k === main) op.selected = true; mainSel.append(op); });
-  mainSel.onchange = function () { var n = Object.assign({}, s, {main: mainSel.value}); if (n.sub === n.main) delete n.sub; CT.sel = null; ctStore(n); };
+  mainSel.onchange = function () { var n = Object.assign({}, s, {main: mainSel.value}); delete n.sub; CT.sel = null; ctStore(n); }; // a new main starts with no subclass
   var subSel = el("select", "ctsel"); var o0 = el("option", "", "Subclass: none"); o0.value = ""; subSel.append(o0);
   CT_KEYS.forEach(function (k) { if (k === main) return; var op = el("option", "", "Subclass: " + CT_DATA.classes[k].name + ""); op.value = k; if (k === sub) op.selected = true; subSel.append(op); });
   subSel.onchange = function () {

@@ -36,35 +36,4 @@ function deckToggle(cd) {
   if (k.length >= DECK_MAX) return toast("Your summon deck is full (" + DECK_MAX + "). Take one out first");
   k.push(key); deckSave(k); toast("Added to your summon deck");
 }
-// the deck at the top of the card binder
-var _binderDrawDeck = binderDraw;
-binderDraw = function (host) {
-  _binderDrawDeck.apply(this, arguments);
-  var cards = (G.st.hero && G.st.hero.cards) || []; if (!cards.length) return;
-  var box = el("div", "deckrow"), chosen = deckKeys().length > 0;
-  box.append(el("b", "", "Summon deck"), el("small", "", chosen ? "These cards answer the Summon command in battle. Touch one to take it out." : "Your four strongest answer the Summon command. Open a card and add it to choose your own."));
-  var row = el("div", "deckslots"), list = deckCards();
-  for (var i = 0; i < DECK_MAX; i++) (function (cd) {
-    var s = el("div", "deckslot" + (cd ? "" : " empty"));
-    if (cd) {
-      var a = monsterCanvas(cd.id, cd.v || 0); if (cd.s) shinyIt(a, true); s.append(a, el("small", "", "Lv " + (cd.lv || 1)));
-      s.onclick = function () { if (chosen) { deckToggle(cd); binderDraw(host); } else cardInfo(cd, 1); };
-    }
-    row.append(s);
-  })(list[i]);
-  box.append(row);
-  var bar = host.querySelector(".bindbar"); if (bar) bar.before(box); else host.prepend(box);
-};
-// a button on every card to put it in or take it out of the deck
-var _cardInfoDeck = cardInfo;
-cardInfo = function (cd, count) {
-  _cardInfoDeck.apply(this, arguments);
-  var inner = document.querySelector(".dexcard:last-of-type .cardinfo"); if (!inner || window.B && B && !B.over) return;
-  var b = btn(inDeck(cd) ? "Take out of summon deck" : "Add to summon deck", function () {
-    deckToggle(cd); b.textContent = inDeck(cd) ? "Take out of summon deck" : "Add to summon deck";
-    var host = document.querySelector(".binderhost"); if (host) binderDraw(host);
-  });
-  b.className = "deckbtn";
-  var close = [].filter.call(inner.querySelectorAll(":scope > button"), function (x) { return /close|back/i.test(x.textContent); })[0];
-  if (close) close.before(b); else inner.append(b);
-};
+// v0.45: the summon deck is gone; Summon in battle opens the whole binder (menu3.js)

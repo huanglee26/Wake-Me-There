@@ -1,4 +1,4 @@
-# Wake Me There: handover notes (Dec 2026, v0.32 to v0.40)
+# Wake Me There: handover notes (Dec 2026, v0.32 to v0.42)
 
 ## How the project is run
 - Android WebView app. `source/app/src/main/assets/index.html` loads the game scripts in order; later files wrap earlier
@@ -76,6 +76,39 @@
      -3% defense. Personality lines trigger with the effect so players can tell it happened.
    - Settings screen: "Music & Voices" with the slots, a test play button, and a reset per slot. Silence when a slot is empty.
 
+## The owner's design rules (follow these in every change)
+- Core rule: "you be what you want to be". Hard work should be properly rewarded, in the game and in real life.
+- Class ladder: Amateur -> Base -> Advanced -> Legendary (two versions, one per path, reached by chance after tougher
+  real-life quests) -> a hidden god per class (both a god companion and a god form). Ultimates evolve with class changes,
+  not with uses. No maximum level; past the level of the next class, XP is halved until the class change is taken
+  (idle auto-battles give no XP then). Class changes bring new skills, a passive, a special ability and a stat boost.
+  Skill trees branch across their parts (crossroads) for build variety. Recruits change class too.
+- God weapons and god classes stay hidden in the UI and in release notes.
+- World levels: weak monsters near towns, stronger in forests and empty areas; legendary roamers Lv 60+; special variants
+  above their base. No strong monsters near towns for low-level players.
+- Balance: caught cards fight at most 5 levels above the hero; much stronger monsters are harder to seal; foes flee at 5%,
+  stopped by Enrage, Taunt or a Taunt Bell. Enemy moves fit their kind, plus 1 or 2 random ones.
+- Books (tomes, scrolls, martial manuals) teach skills at full strength to their own classes and weaker to others.
+- Battles: the player can control recruits; turn order by speed, support skills move first (+15 to +50 by BP); some skills
+  overcharge with 6 BP; XP is shared with recruits and cards. Basic attacks depend on the weapon.
+- Art: the owner makes monster art with Gemini (pixel sprite plus HD painting). Workflow: Claude gives a list of monsters,
+  the owner generates them. Shiny variants are recolours. Never copy the Dragon Quest slime design.
+- Gemini patches the owner sends are ideas only: take the useful parts, never paste them whole.
+
+## Other plans (not yet scheduled)
+5. Custom sprites for the hero and recruits: the owner will make them with Gemini in the monster style (64x64 pixel sprite,
+   dark 1-px outline, muted earthy palette, three-quarter view facing right, flat magenta background, plus a matching HD
+   waist-up portrait). Cut the background, shrink to 64x64 and snap to the pixel grid like the monster art. One sprite per
+   class for the hero first; looks from character creation can become recolours later.
+6. Play Protect warnings when installing: raise targetSdk from 34 to 36; drop permissions the app does not need
+   (UPDATE_PACKAGES_WITHOUT_USER_ACTION first, then check SYSTEM_ALERT_WINDOW, camera, full-screen intent); appeal if still
+   flagged. Google requires developer verification for sideloaded apps everywhere from 2027: the owner must verify in the
+   Android Developer Console (free hobbyist account exists) and register the package name and signing key. Only the owner
+   can do this.
+7. Support cards in normal RPG battles too (up to 2 equipped, one use per battle), an origin stamp on each card (where and
+   when it dropped), shiny support cards, card dust from duplicates. Idea stage.
+8. TCG dice: core rule or an optional "Dice Duel" mode is still undecided.
+
 ## Plans still open
 - Polish: better crossroads node names, a new look per class, rare weapons for recruits, phone checks of class arts,
   crossroads purchases and new status icons.
@@ -84,3 +117,7 @@
 - Monster pop-in: water and desert monsters still wait for the map to draw their ground.
 - Trading card game: assets in `tcg/` (CC0 component pack; fantasy dice pack encrypted with ART_KEY until its licence is checked).
 - Seasons and long-term rewards.
+- Round 3 leftovers worth checking on a phone: crafting, monster evolution, element combos, day and night, mounts and terrain
+  are in, but were only tested in the harness.
+- Phone checks still owed: smooth joystick walking, class arts at Lv 30+, buying crossroads nodes, status icons, step counter
+  ("read X min ago" line should say "just now" after walking).

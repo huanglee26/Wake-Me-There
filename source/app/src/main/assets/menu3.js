@@ -186,7 +186,7 @@ function cardsTab(b, st) {
 function m3Skills(b, st) {
   m3Views(b, "skills", [["Class tree", /^Skill tree/], ["Arts", null], ["Trials", /^(Mastery|Adventurers)/]], function (x) {
     if (x.matches(".ctentry")) return 0;
-    if (x.matches("details.skarr")) return 1;
+    if (x.matches(".skarr")) return 1;
     if (x.matches(".gcard.ladder, .gcard.asc, .gcard.xphalf")) return 2;
     return null;
   });
@@ -397,3 +397,96 @@ function m3Pop(fn, mon) {
 if (typeof teachCard === "function") teachCard = m3Pop(teachCard, false);
 if (typeof dqFoeCard === "function") dqFoeCard = m3Pop(dqFoeCard, true);
 if (typeof dexCard === "function") dexCard = m3Pop(dexCard, true);
+
+// ---------- Arts: the battle menu, page by page, as it looks in battle. Tap two arts to swap them. ----------
+var M3ART = {pick: -1};
+skArrange = function (b) {
+  var me = typeof unitFromHero === "function" ? unitFromHero(G.st) : null;
+  if (!me || !(me.skills || []).length) return;
+  var key = skKey(me), list = skOrdered(me), box = el("div", "skarr m3arts");
+  function render() {
+    box.textContent = "";
+    var head = el("div", "m3artshead");
+    head.append(el("b", "", "Battle menu"), el("small", "", M3ART.pick >= 0 ? "Now tap where it goes" : "Tap an art, then another, to swap them"));
+    box.append(head);
+    for (var p = 0; p * 4 < list.length; p++) {
+      box.append(el("div", "m3artpage", "Page " + (p + 1)));
+      var grid = el("div", "m3artgrid");
+      list.slice(p * 4, p * 4 + 4).forEach(function (id, k) {
+        var i = p * 4 + k, x = skillOf(id), t = el("button", "m3art" + (i === M3ART.pick ? " pick" : M3ART.pick >= 0 ? " drop" : ""));
+        var gi = el("span", "gi"), ic = skillIco(x); gi.append(typeof ic === "string" ? ico(ic, 22) : ic); t.append(gi);
+        var tx = el("span", "m3arttx"); tx.append(el("b", "", x.name), el("small", "", x.sp ? x.sp + " SP" : "Free")); t.append(tx);
+        t.onclick = function () {
+          if (M3ART.pick < 0) M3ART.pick = i;
+          else if (M3ART.pick === i) M3ART.pick = -1;
+          else { var a = list[M3ART.pick]; list[M3ART.pick] = list[i]; list[i] = a; M3ART.pick = -1; skSave(key, list); }
+          render();
+        };
+        if (typeof holdTip === "function") holdTip(t, function () { return x; });
+        grid.append(t);
+      });
+      box.append(grid);
+    }
+    var rs = btn("Reset order", function () { list = (me.skills || []).slice(); M3ART.pick = -1; skSave(key, list); render(); }); rs.className = "plain m3artreset";
+    box.append(rs);
+  }
+  M3ART.pick = -1; render();
+  b.append(box);
+};
+
+// ---------- Summon: your whole binder pops up; tap the card to call ----------
+var _heroCmdM3 = heroCmd;
+heroCmd = function (kind) {
+  var r = _heroCmdM3.apply(this, arguments);
+  if (kind === "summon" && B && B.menu === "summon") { try { m3Summon(); } catch (e) { console.error("summon", e); } }
+  return r;
+};
+function m3Summon() {
+  var old = document.querySelector(".dexcard"); if (old) old.remove();
+  var box = el("div", "dexcard"), inner = el("div", "gcard m3summon"), done = false;
+  var close = function (back) { box.remove(); if (back && !done && B && B.menu === "summon") heroCmd("back"); };
+  inner.append(el("h3", "", "Summon"));
+  // a friend's hero (once a day per summon)
+  var left = G.st.summons || 0, friends = !B.called && left > 0 ? (window.FR && FR.friends || []).filter(function (f) { return f.hero; }) : [];
+  if (friends.length) {
+    inner.append(el("p", "m3sumlab", "Friends · " + left + " left today"));
+    friends.forEach(function (f) {
+      var x = btn(f.hero.name + " · Lv " + f.hero.lv, function () { done = true; close(false); B.called = true; bSummon(f.uid); });
+      x.className = "m3sumfriend"; inner.append(x);
+    });
+  }
+  // the cards, in your binder's order, the best of each kind
+  var cards = (G.st.hero && G.st.hero.cards) || [], best = {};
+  cards.forEach(function (c) { var k = cardKey(c); if (!best[k] || (c.lv || 1) > (best[k].lv || 1)) best[k] = c; });
+  var order = typeof binderSlots === "function" ? binderSlots(cards).filter(Boolean) : [];
+  Object.keys(best).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+  var out = B.party.filter(function (u) { return u.pet; })[0], canCall = order.length && (!B.petIn || !B.cardSwapped);
+  if (canCall) {
+    if (B.petIn && out) inner.append(el("p", "", out.name + " is out. Pick a card to send in its place (once a battle)."));
+    inner.append(el("p", "m3sumlab", "Your cards · " + order.length));
+    var grid = el("div", "m3sumgrid");
+    order.forEach(function (k) {
+      var cd = best[k]; if (!cd) return;
+      var m = gcat().monsters[cd.id] || {}, t = el("button", "m3sumcard v" + (cd.v || 0) + (cd.s ? " shiny" : ""));
+      var a = monsterCanvas(cd.id, cd.v || 0); if (cd.s && typeof shinyIt === "function") shinyIt(a, true);
+      t.append(a, el("b", "", monPrefix(cd.v, cd.s) + (m.name || cd.id)), el("small", "", "Lv " + (cd.lv || 1)));
+      if (out && out.mon + ":" + (out.v || 0) + ":" + (out.shiny ? 1 : 0) === k) { t.disabled = true; t.classList.add("isout"); }
+      t.onclick = function () {
+        done = true; close(false);
+        if (B.petIn && out) { // the card out goes back to its card
+          B.party = B.party.filter(function (u) { return u !== out; }); B.queue = (B.queue || []).filter(function (u) { return u !== out; });
+          B.cardSwapped = true; blog(out.name + " returns to its card");
+          var hz = $("heroes"); if (hz) hz.replaceChildren(); // the party row redraws with the new card
+        }
+        callCard(cd);
+      };
+      grid.append(t);
+    });
+    inner.append(grid);
+  } else if (B.petIn) inner.append(el("p", "", (out ? out.name : "A card") + " is fighting at your side. You can switch a card once a battle."));
+  else inner.append(el("p", "", "Seal monsters in battle to collect cards, then summon them here."));
+  var c = btn("Back", function () { close(true); }); c.className = "plain"; inner.append(c);
+  box.append(inner); box.onclick = function (e) { if (e.target === box) close(true); };
+  document.body.append(box);
+  m3Sheet();
+}

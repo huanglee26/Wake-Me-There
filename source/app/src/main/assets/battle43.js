@@ -209,7 +209,7 @@ bdraw = function () {
   _bdrawName43.apply(this, arguments);
   if (!B) return;
   var full = {};
-  B.party.concat(B.bench || []).forEach(function (u) { if (u.name) full[u.name] = shortHeroName(u.name); });
+  B.party.concat(B.bench || []).forEach(function (u) { if (u.name && !u.mon) full[u.name] = shortHeroName(u.name); }); // a summoned card keeps its whole name
   ["heroes", "party"].forEach(function (id) {
     var box = $(id); if (!box) return;
     var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), n;

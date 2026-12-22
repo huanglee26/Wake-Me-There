@@ -852,7 +852,7 @@ function cmds() {
     var friendsWithHero = (window.FR && FR.friends || []).filter(function (f) { return f.hero; });
     var seals = sealKinds().reduce(function (n, k) { return n + k[1]; }, 0);
     add("Seal (" + seals + ")", function () { var ks = sealKinds(); B.sealWith = ks.length === 1 ? ks[0][0] : null; B.menu = "seal"; bdraw(); }, null, seals <= 0 || !bAlive(B.foes).some(function (f) { return !f.boss; }));
-    var cards = B.petIn ? 0 : (G.st.hero.cards || []).length, helpers = B.called ? 0 : friendsWithHero.length && (G.st.summons || 0) > 0 ? 1 : 0;
+    var cards = B.petIn && B.cardSwapped ? 0 : (G.st.hero.cards || []).length /* v0.45: the card out can be switched once a battle */, helpers = B.called ? 0 : friendsWithHero.length && (G.st.summons || 0) > 0 ? 1 : 0;
     add("Summon", function () { heroCmd("summon"); }, null, !cards && !helpers);
     if ((B.bench || []).length) add(icoText("friends", "Swap"), function () { B.menu = "swap"; B.swapOut = null; bdraw(); });
     add(icoText("person", "Run"), function () { heroCmd("run"); }, null, B.fight.how === "boss" && false);

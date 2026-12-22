@@ -28,6 +28,8 @@ function b45() {
     var hmax = 0; minis.forEach(function (m) { hmax = Math.max(hmax, m.offsetHeight); });
     if (hmax) minis.forEach(function (m) { m.style.minHeight = Math.round(hmax) + "px"; });
   }
+  // going down and getting back up: a puff of dust as one falls, a spring as one rises
+  b45Down(heroes);
   // the command panel: one frame for every menu
   b45Cmds();
   // a big foe's labels slide up over its own sprite rather than onto the party
@@ -185,3 +187,13 @@ floatTxt = function (u, s, color) {
   b45Float(u, s, "tag", color);
   if (/Critical|Shatter/i.test(s) && typeof dqImpact === "function") dqImpact(u);
 };
+
+function b45Down(hz) {
+  if (!hz || !B) return;
+  B.party.forEach(function (u, i) {
+    var d = hz.children[B.party.length - 1 - i]; if (!d) return;
+    var down = u.hp <= 0, was = d.dataset.down === "1";
+    if (down && !was) { d.dataset.down = "1"; try { setTimeout(function () { fxOn(u, "puff", {size: 90}); }, 420); } catch (e) {} }
+    else if (!down && was) { d.dataset.down = ""; d.classList.add("rise"); setTimeout(function () { d.classList.remove("rise"); }, 650); }
+  });
+}

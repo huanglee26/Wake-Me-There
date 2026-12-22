@@ -655,6 +655,10 @@ final class Hero {
                         for (int q = 0; q < more.length(); q++) nodes.put(more.get(q));
                     }
                 }
+                { // v0.45: the 12 class tree skills the game did not have yet (War Cry, Dragoon's Leap, Arcane Nova, ...)
+                    JSONObject add = new JSONObject(CT_SKILLS).getJSONObject("skills"), skTo = c.getJSONObject("skills");
+                    for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); skTo.put(k, add.get(k)); }
+                }
                 { // v0.32: sixty-three more monsters
                     JSONObject m6 = new JSONObject(Catalog6.JSON).getJSONObject("monsters"), mTo = c.getJSONObject("monsters");
                     for (Iterator<String> i = m6.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, m6.get(k)); }
@@ -2112,6 +2116,9 @@ final class Hero {
     }
 
     /** Stats with level and gear, and the skills known now. */
+    /** v0.45: class tree skills new to the game; their special parts (leap, crit, pets, life, extra, thorns) are run by skills45.js. */
+    static final String CT_SKILLS = "{\"skills\":{\"ct_warcry\":{\"name\":\"War Cry\",\"kind\":\"buff\",\"stat\":\"atk\",\"pow\":1.1,\"sp\":10,\"to\":\"party\",\"d\":\"Grants all allies ATK +10% for 3 turns\",\"cls\":[\"warrior\"]},\"ct_leap\":{\"name\":\"Dragoon's Leap\",\"kind\":\"hit\",\"type\":\"spear\",\"pow\":3.0,\"sp\":18,\"to\":\"one\",\"leap\":true,\"d\":\"Leaps out of reach; lands next turn for heavy ATK damage\",\"cls\":[\"warrior\"]},\"ct_nova\":{\"name\":\"Arcane Nova\",\"kind\":\"magic\",\"type\":\"arcane\",\"pow\":1.3,\"sp\":24,\"to\":\"all\",\"d\":\"Deals non-elemental MAG damage to all foes\",\"cls\":[\"mage\"]},\"ct_shadowcut\":{\"name\":\"Shadow Cut\",\"kind\":\"hit\",\"type\":\"dagger\",\"pow\":1.6,\"sp\":14,\"to\":\"one\",\"crit\":true,\"d\":\"Strikes from hiding for a guaranteed critical\",\"cls\":[\"thief\"]},\"ct_gale\":{\"name\":\"Gale Arrow\",\"kind\":\"hit\",\"type\":\"bow,wind\",\"pow\":0.9,\"sp\":14,\"to\":\"one\",\"defpierce\":0.3,\"d\":\"Deals bow and Wind damage that pierces DEF\",\"cls\":[\"archer\"]},\"ct_hundred\":{\"name\":\"Hundred Arrows\",\"kind\":\"hit\",\"type\":\"bow\",\"pow\":1.5,\"sp\":26,\"to\":\"all\",\"d\":\"Deals heavy ATK damage to all foes\",\"cls\":[\"archer\"]},\"ct_alphacall\":{\"name\":\"Alpha Call\",\"kind\":\"buff\",\"stat\":\"atk\",\"pow\":1.0,\"sp\":20,\"to\":\"self\",\"pets\":true,\"d\":\"All your monsters strike at once\",\"cls\":[\"tamer\"]},\"ct_smoke\":{\"name\":\"Smoke Bomb\",\"kind\":\"status\",\"st\":\"blind\",\"ch\":0.75,\"sp\":12,\"to\":\"all\",\"d\":\"Inflicts Blind on all foes\",\"cls\":[\"apothecary\"]},\"ct_life\":{\"name\":\"Elixir of Life\",\"kind\":\"heal\",\"pow\":9,\"sp\":30,\"to\":\"ally\",\"life\":true,\"d\":\"Fully restores one ally, or revives a fallen ally at full HP\",\"cls\":[\"apothecary\"]},\"ct_reload\":{\"name\":\"Reload Rush\",\"kind\":\"buff\",\"stat\":\"spd\",\"pow\":1.0,\"sp\":16,\"to\":\"self\",\"extra\":true,\"d\":\"Grants an extra turn at once (not twice in a row)\",\"cls\":[\"gunner\"]},\"ct_anvil\":{\"name\":\"Anvil Guard\",\"kind\":\"buff\",\"stat\":\"def\",\"pow\":1.4,\"sp\":12,\"to\":\"self\",\"thorns\":0.1,\"d\":\"Grants self DEF up for 3 turns; reflects 10% of physical damage\",\"cls\":[\"smith\"]},\"ct_meteorhammer\":{\"name\":\"Meteor Hammer\",\"kind\":\"hit\",\"type\":\"hammer\",\"pow\":1.7,\"sp\":28,\"to\":\"all\",\"st\":\"stun\",\"ch\":0.2,\"d\":\"Deals crushing damage to all foes; may inflict Stun\",\"cls\":[\"smith\"]}}}";
+
     static JSONObject stats(JSONObject h) throws JSONException {
         JSONObject job = catalog().getJSONObject("jobs").getJSONObject(h.getString("job")), shop = catalog().getJSONObject("shop");
         int lv = level(h.optInt("xp"));

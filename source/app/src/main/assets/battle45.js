@@ -144,6 +144,10 @@ function b45Cmds() {
   for (var i = slots; i < want; i++) body.append(el("span", "b45gap"));
   c.replaceChildren(head, body);
   if (pager || back) { var foot = el("div", "b45foot"); if (pager) foot.append(pager); if (back) foot.append(back); c.append(foot); }
+  // a skill's name in its own span, so a long one ends in "…" and the cost always shows
+  [].forEach.call(body.querySelectorAll(":scope > button > .icot"), function (ic) {
+    [].slice.call(ic.childNodes).forEach(function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) { var sp = el("span", "b45name", n.nodeValue); ic.replaceChild(sp, n); } });
+  });
   // the gold cursor: the first button you can use
   var bs = [].slice.call(body.querySelectorAll(":scope > button"));
   if (bs.length && !body.querySelector(":scope > button.sel")) {
@@ -152,3 +156,32 @@ function b45Cmds() {
     mark(bs.filter(function (b) { return !b.disabled; })[0] || bs[0]);
   }
 }
+
+// ---------- damage numbers: drawn over each fighter's sprite, above the battle (z 5600: over the battle at 5200, under pop-ups at 6000) (the old ones sat inside hidden cards or faded at once) ----------
+function b45Anchor(u) {
+  if (!B || !u) return null;
+  if (u.side === "foe") { var d = $("foes").children[B.foes.indexOf(u)]; return d && (d.querySelector(".em") || d); }
+  var hz = $("heroes"), i = B.party.indexOf(u); return hz && i >= 0 ? hz.children[B.party.length - 1 - i] : null;
+}
+function b45Float(u, text, cls, color) {
+  var a = b45Anchor(u); if (!a) return;
+  var q = a.getBoundingClientRect(); if (!q.width) return;
+  var now = Date.now(); if (!u._numT || now - u._numT > 450) u._numK = 0; u._numT = now; var k = u._numK++; // several at once stack upward
+  var d = el("div", "b45num " + (cls || ""), text);
+  if (color) d.style.color = color;
+  d.style.left = Math.round(q.left + q.width / 2) + "px";
+  d.style.top = Math.round(q.top + q.height * (u.side === "foe" ? .38 : .3) - k * 26) + "px";
+  document.body.append(d);
+  setTimeout(function () { d.remove(); }, 1150);
+}
+var _floatNum45 = floatNum;
+floatNum = function (u, n, cls) {
+  if (!B) return _floatNum45.apply(this, arguments);
+  b45Float(u, (cls === "heal" ? "+" : "") + n, cls === "heal" ? "heal" : cls === "weak" ? "weak" : cls || "hit");
+};
+var _floatTxt45 = floatTxt;
+floatTxt = function (u, s, color) {
+  if (!B) return _floatTxt45.apply(this, arguments);
+  b45Float(u, s, "tag", color);
+  if (/Critical|Shatter/i.test(s) && typeof dqImpact === "function") dqImpact(u);
+};

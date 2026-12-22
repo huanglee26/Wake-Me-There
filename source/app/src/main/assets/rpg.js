@@ -269,7 +269,8 @@ nextTurn = function () {
   }
   if (u.jumping) { // Kaya lands
     var jt = bAlive(B.foes); u.jumping = false;
-    if (jt.length) { runEffect(u, {name: "Jump", kind: "hit", type: "spear", pow: 2.6, to: "one"}, [jt[Math.floor(Math.random() * jt.length)]]); }
+    if (jt.length) { runEffect(u, u.leap || {name: "Jump", kind: "hit", type: "spear", pow: 2.6, to: "one"}, [jt[Math.floor(Math.random() * jt.length)]]); }
+    u.leap = null; // v0.45: Dragoon's Leap lands with its own name and power
     bdraw(); return setTimeout(nextTurn, 800);
   }
   if (!u.boosted) u.bp = Math.min(6, u.bp + 1);

@@ -921,7 +921,7 @@ function cmds() {
     } else B.party.forEach(function (u) {
       var pk = B.pick || {}, hpT = Math.max(0, u.hp) + "/" + u.mhp + " HP", spT = u.msp ? Math.max(0, u.sp || 0) + "/" + u.msp + " SP" : "";
       var lab = el("span", "tgname"); lab.append(el("b", "", u.name), el("small", "", pk.sp && !pk.heal && spT ? spT : pk.sp && pk.heal && spT ? hpT + " · " + spT : hpT)); // an Ether shows SP
-      add(lab, function () { bAct([u]); }, "tgbtn", B.pick && ((B.pick.kind === "revive" || B.pick.revive ? u.hp > 0 : u.hp <= 0) || (pk.sp && !pk.heal && !u.msp)));
+      add(lab, function () { bAct([u]); }, "tgbtn", B.pick && !B.pick.life && ((B.pick.kind === "revive" || B.pick.revive ? u.hp > 0 : u.hp <= 0) || (pk.sp && !pk.heal && !u.msp))); // Elixir of Life: anyone
     });
     add("Back", function () { heroCmd("back"); }, "wide");
   }

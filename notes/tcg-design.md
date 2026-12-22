@@ -37,6 +37,19 @@ Card art: the gold-template front (`card2.js`, `art/card2/`) and ten painted bac
 ## Refined battle rules (owner approved Dec 2026: follow common TCG conventions; dice for crits and status chances)
 Notes only: nothing here is built yet. Align with the RPG rule that extra turns replace support priority.
 
+### Deck points (owner approved Dec 2026)
+Every card has a point cost; a deck must fit the mode's budget.
+- Quick: 20 cards, 40 points. Full: 40 cards, 80 points.
+- Support, item and gear cards by rarity: Common 1, Uncommon 2, Rare 3, Epic 5, Legendary 8.
+- Monster cards add up: tier 1 / 2 / 3 / 4 / 5 (Alpha) = 1 / 2 / 3 / 5 / 8; Legendary roamer or boss = 10;
+  Rare variant +1, Ultra variant +2; +1 per evolution stage; each chosen Epic passive +1, Legendary passive +2
+  (only the 2 passives picked in preparation count); shiny +0.
+  Example: tier-3 Ultra with one Epic passive = 3 + 2 + 1 = 6.
+- The copy caps still apply (at most 1 Legendary in Quick, 2 in Full, 3 Epic).
+
+### Placing monsters costs energy (owner approved)
+Tier 1 and 2 free; tier 3 = 1 energy; tier 4 = 2; tier 5 = 3; Legendary roamer or boss = 4. Stops big monsters arriving on turn 1.
+
 ### Moves
 Every move has: cost, type, power, keywords. Base power by cost: 1 = 30, 2 = 50, 3 = 80, 4 = 110. Each keyword "costs"
 10 to 20 power, so moves with strong effects hit softer. Types: Strike (uses ATK), Cast (uses MAG), Hex (statuses, little

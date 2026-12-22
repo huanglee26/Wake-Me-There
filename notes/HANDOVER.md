@@ -13,7 +13,7 @@
   The owner's AI-generated monster art (art/mon, map, hd, bust, wide, cardbg, card2) is public.
 - Keep god weapon and god class details out of the UI and release notes.
 
-## What was added (v0.32 to v0.38)
+## DONE: what was added (v0.32 to v0.42, all released)
 - v0.32: Limit gauge to 200% filled by BP; Limit menu; weather buffs top right; vehicles and travel mode; idle auto-battler;
   113 new monsters (260 in all) with water and desert/volcano spawns; navy, gold and parchment theme; the owner's pixel and HD
   monster art with real shiny/rare/ultra recolours and card backgrounds; pedometer fixes; Excel enemy list.
@@ -37,8 +37,8 @@
 - v0.41: idle auto-battle XP cut (a third of a foe per fight, half after 2 h, none when a class change waits); idle also gives coins, materials, potions.
 - v0.40: refining fix (Hero.gearStat: each level adds 10% of base, at least +2; was 6% and rounded away); Bag card shows refined stats.
 
-## Next up (agreed with the owner, Dec 2026). Full details in `notes/tcg-design.md`
-1. Hidden passives on every monster (decided; build next):
+## Next up (agreed with the owner, Dec 2026). Status labels: [DONE], [PARTLY DONE], [NOT STARTED]. Full details in `notes/tcg-design.md`
+1. [NOT STARTED] Hidden passives on every monster (decided; build next):
    - Rolled when a monster appears; wild foes use theirs; kept by the sealed card for life (RPG fights and TCG).
    - Kinds: self buff, party buff, environment, foe debuff, double-edged. Tiers Basic to Legendary; tier chances by monster tier
      are in the doc (low rates; roamers/bosses 63.5% Rare, 30% Epic, 5% Legendary, 1.5% Basic/Uncommon).
@@ -48,11 +48,11 @@
      Appraisal Scroll; rare Rune of Change reroll (may land lower); cards owned before the update roll once.
    - Suggested storage: on each card entry in h.cards as `pas: [{id, t}]`, `pasSeen`; catalog of passives as a new Catalog10;
      client effects alongside acc2.js trinket fx (same hooks: battle start, nextRound, doAction, hurt).
-2. Trading card game, phase 1 (decided): both modes (Quick 20-card / 6 KOs, Full 40-card / 10 KOs); monster cards plus item
+2. [PARTLY DONE: card data, card fronts/backs, binder, summon deck and assets exist; no duel screen or rules yet] Trading card game, phase 1 (decided): both modes (Quick 20-card / 6 KOs, Full 40-card / 10 KOs); monster cards plus item
    and gear cards at launch; AI opponents only (town card masters, map duelists, guild challenges). Dice still undecided.
-3. Support cards later: battle drops (very low), the Card Parlour shop, rarities Common to Legendary, classes weapon,
+3. [NOT STARTED; full 60-card list is in tcg-design.md] Support cards later: battle drops (very low), the Card Parlour shop, rarities Common to Legendary, classes weapon,
    special summon (one round), trap, spell, field, player trinket, combo. First set about 60 cards.
-4. Music and voicelines from the player's own files (owner's request, Dec 2026; the game has no music now):
+4. [NOT STARTED] Music and voicelines from the player's own files (owner's request, Dec 2026; the game has no music now):
    - Music slots per situation: title/menu, overworld day, overworld night, town, dungeon, travel/vehicle, battle, elite/Alpha
      battle, boss, legendary roamer, victory, defeat, card duel. Each slot takes one track or a small playlist (shuffle, loop).
    - Pick files with Android's file picker (ACTION_OPEN_DOCUMENT, audio/*), keep access with takePersistableUriPermission,
@@ -95,22 +95,22 @@
 - Gemini patches the owner sends are ideas only: take the useful parts, never paste them whole.
 
 ## Other plans (not yet scheduled)
-5. Custom sprites for the hero and recruits: the owner will make them with Gemini in the monster style (64x64 pixel sprite,
+5. [NOT STARTED; Gemini prompt given to the owner, waiting for art] Custom sprites for the hero and recruits: the owner will make them with Gemini in the monster style (64x64 pixel sprite,
    dark 1-px outline, muted earthy palette, three-quarter view facing right, flat magenta background, plus a matching HD
    waist-up portrait). Cut the background, shrink to 64x64 and snap to the pixel grid like the monster art. One sprite per
    class for the hero first; looks from character creation can become recolours later.
-6. Play Protect warnings when installing: raise targetSdk from 34 to 36; drop permissions the app does not need
+6. [NOT STARTED] Play Protect warnings when installing: raise targetSdk from 34 to 36; drop permissions the app does not need
    (UPDATE_PACKAGES_WITHOUT_USER_ACTION first, then check SYSTEM_ALERT_WINDOW, camera, full-screen intent); appeal if still
    flagged. Google requires developer verification for sideloaded apps everywhere from 2027: the owner must verify in the
    Android Developer Console (free hobbyist account exists) and register the package name and signing key. Only the owner
    can do this.
-7. Support cards in normal RPG battles too (up to 2 equipped, one use per battle), an origin stamp on each card (where and
+7. [NOT STARTED] Support cards in normal RPG battles too (up to 2 equipped, one use per battle), an origin stamp on each card (where and
    when it dropped), shiny support cards, card dust from duplicates. Idea stage.
-8. TCG dice: core rule or an optional "Dice Duel" mode is still undecided.
+8. [UNDECIDED] TCG dice: core rule or an optional "Dice Duel" mode is still undecided.
 
 ## Older roadmap from v0.20 (agreed with the owner, then the work went to other features; none of it is built yet)
 Planned order: character depth, then world and economy, then action battles (balance action fights after the other systems exist).
-9. Character depth (was "v0.21"):
+9. [NOT STARTED] Character depth (was "v0.21"):
    - Subclass: pick a second class at level 20; use one of its skills and half of its passives (combos like Knight with Thief
      skills). Must fit the current ladder (Amateur/Base/Advanced/Legendary/god) and class kits in Catalog8.
    - Habit talents: perks that grow from real life. Walking a lot raises stamina, many trips raise travel luck, night play
@@ -118,26 +118,26 @@ Planned order: character depth, then world and economy, then action battles (bal
    - Personality bonds with recruits: a friendship level, a short story per character, and a duo tech at max bond.
      (Today h.bond only counts wins with a recruit, used for their ascension.) Ties in with the personalities in item 4.
    - Hero journal: a page of milestones and records.
-10. World and economy (was "v0.22"):
+10. [NOT STARTED] World and economy (was "v0.22"):
    - Market board: list items for coins, buy from friends, prices that move with supply (Firebase friends exist).
    - Bounties posted at shops for monsters near real places; a guild hall friends build up together.
    - Housing: a room decorated with furniture from the dioramas; small rest bonuses.
    - Coin sinks (repairs, rent, guild upkeep) so gold keeps its value.
-11. Action battle prototype (was "v0.23"): an "Action battles" option in Settings beside turn-based; a 2.5D arena that looks
+11. [NOT STARTED] Action battle prototype (was "v0.23"): an "Action battles" option in Settings beside turn-based; a 2.5D arena that looks
     like the real terrain; joystick, four skills on cooldowns and a dodge roll; weaknesses, statuses, gear effects and
     passives still count.
-12. Action battles, full (was "v0.24"): tag team with a party member; monsters that swim or fly with the terrain; bosses with
+12. [NOT STARTED] Action battles, full (was "v0.24"): tag team with a party member; monsters that swim or fly with the terrain; bosses with
     attack zones to run out of; a third-person tilted map for exploration.
 
 ## Plans still open
-- Polish: better crossroads node names, a new look per class, rare weapons for recruits, phone checks of class arts,
+- [PARTLY DONE: crossroads, class kits and recruit classes are in] Polish: better crossroads node names, a new look per class, rare weapons for recruits, phone checks of class arts,
   crossroads purchases and new status icons.
-- Real-life gameplay: more walking, place and streak quests; tougher trials for the two Legendary versions per class;
+- [PARTLY DONE: daily/weekly/monthly quests, roads and road bosses, trip streaks, shrines, titles, achievement recruits, the Legendary trial roll and the god's trial (rankUp) are in; god companion and god form not yet] Real-life gameplay: more walking, place and streak quests; tougher trials for the two Legendary versions per class;
   the hidden god per class (companion and god form), kept hidden in the UI.
-- Monster pop-in: water and desert monsters still wait for the map to draw their ground.
-- Trading card game: assets in `tcg/` (CC0 component pack; fantasy dice pack encrypted with ART_KEY until its licence is checked).
-- Seasons and long-term rewards.
-- Round 3 leftovers worth checking on a phone: crafting, monster evolution, element combos, day and night, mounts and terrain
+- [PARTLY DONE: land monsters fixed in v0.37] Monster pop-in: water and desert monsters still wait for the map to draw their ground.
+- [DONE: assets kept] Trading card game: assets in `tcg/` (CC0 component pack; fantasy dice pack encrypted with ART_KEY until its licence is checked).
+- [PARTLY DONE: season track and the tower exist (v0.20); seasonal TCG ladder and long-term rewards not yet] Seasons and long-term rewards.
+- [DONE, phone check owed] Round 3 leftovers worth checking on a phone: crafting, monster evolution, element combos, day and night, mounts and terrain
   are in, but were only tested in the harness.
-- Phone checks still owed: smooth joystick walking, class arts at Lv 30+, buying crossroads nodes, status icons, step counter
+- [TO CHECK] Phone checks still owed: smooth joystick walking, class arts at Lv 30+, buying crossroads nodes, status icons, step counter
   ("read X min ago" line should say "just now" after walking).

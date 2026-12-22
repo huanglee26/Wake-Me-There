@@ -34,6 +34,70 @@ Card art: the gold-template front (`card2.js`, `art/card2/`) and ten painted bac
   rarity (rare: an extra effect line; ultra: a third move; shiny: foil and a tiny bonus, never pay-to-win),
   the seal badge as a once-a-match ability (e.g. Master Seal: redraw your hand once).
 
+## Refined battle rules (owner approved Dec 2026: follow common TCG conventions; dice for crits and status chances)
+Notes only: nothing here is built yet. Align with the RPG rule that extra turns replace support priority.
+
+### Moves
+Every move has: cost, type, power, keywords. Base power by cost: 1 = 30, 2 = 50, 3 = 80, 4 = 110. Each keyword "costs"
+10 to 20 power, so moves with strong effects hit softer. Types: Strike (uses ATK), Cast (uses MAG), Hex (statuses, little
+or no damage), Support (heal, buff, cleanse), Ultimate (needs full charge).
+
+### Energy
+One shared pool, like most digital TCGs: +1 a turn, max 6; unused energy carries over (still max 6).
+
+### Damage
+Damage = move power + attack stat - target defence (minimum 10, rounded to 5). Weakness x1.5, resistance x0.5.
+Card stats stay small (ATK about 10 to 40) so the move matters most.
+
+### Shields, Break, Momentum
+- Shield pips from the card data (usually 1 to 4). A weakness hit removes 1; Break X removes X.
+- At 0 the monster is Broken: it skips its next action and takes x1.5 damage until the end of its owner's next turn,
+  then its shields refill.
+- Momentum: the first weakness hit or Break each turn gives one of your monsters a free extra action. Once per turn.
+
+### Statuses and marks
+- One status per monster, lasting 2 turns: burn, poison, sleep, freeze, stun, blind, silence, slow, charm.
+- Marks are separate and last until used: Soaked, Exposed, Enraged. Reactions use up the mark (Conduct, Flash Freeze,
+  Steam, Melt, Wildfire, Toxic Blast, Nightmare, Judged, as in the RPG).
+
+### Ultimates and Overcharge
+- Charge meter of 3 per monster: +1 when it deals or takes damage or triggers a reaction. At 3 its Ultimate unlocks.
+  Only Ultra and evolved cards have an Ultimate; others gain a third move at evolution.
+- Overcharge: pay +2 energy on any move for x1.5 power and +1 Break.
+
+### Opponent's turn
+No Quick moves (keeps mobile matches fast, like Hearthstone). Interaction on the opponent's turn comes from face-down
+trap cards (support cards), like secrets and traps in other TCGs.
+
+### Skill cards
+Later set: class skills from tomes become attachable cards that add a move, like tools / technical machines in other
+TCGs. Full strength on monsters whose role or element fits the skill, reduced (power -20) otherwise.
+
+### Dice (core rule, only for chance effects)
+Everything else is fixed, so luck only touches crits and statuses.
+- Status and debuff chances use a d6, printed on the card as a threshold, e.g. "Burn 4+".
+  Mapping from the card data chance: 80%+ = 2+, 65% = 3+, 50% = 4+, 33% = 5+, 17% = 6.
+  Roll once per target and once per hit for Multi moves.
+  Modifiers: target resists the element or the status (e.g. fire monsters vs burn, ice vs freeze) -1 to the roll;
+  bosses and Legendary roamers -1; the target already has a status = no new status (marks are always applied, no roll).
+- Crits use a d20, only for moves with the Keen keyword or monsters with a crit passive: crit on 20 (5%).
+  Keen widens it to 18 to 20 (15%); each crit source (Lucky Charm card, crit passives, trinket gear) widens by 1,
+  capped at 15 to 20 (30%). A crit deals x1.5 damage and +1 Break.
+- Natural 1 on the d20 for a Keen move: no crit, nothing else bad (no fumbles).
+- Fate: each player may reroll one die per match; the Master Seal badge gives a second reroll.
+- Dice art: the CC0 Ultimate Game Component Pack dice now; the Fantasy Dice pack only after its licence is checked.
+  Dice roll on screen, quick (under 1 second), with a "skip animation" setting.
+
+### Keywords printed on cards
+Pierce (ignores defence) · Break X · Drain (heals 50% of damage) · Multi X (hits X times, each can break and each rolls) ·
+Charge (skip a turn, next move x2) · Execute (x2 under 25% HP) · Implant (adds a weakness) · Reveal (shows weaknesses and
+hidden passives) · Taunt (foes must attack this) · Catalyst (next reaction on the target x2) · Keen (crit on 18 to 20).
+These match the effect names in the card data (pierce, brk, drain, multi, charge, exec, implant, reveal, enrage, catalyst).
+
+### Roles and passives
+Roles always on (guardian covers neighbours, healer heals at end of turn, hunter targets the weakest, and so on).
+Up to 2 passives chosen in preparation. Card layout: moves in the middle, role and passive icons at the bottom.
+
 ## Opponents (decided: start with AI)
 1. Phase 1, AI: wandering duelists on the map, card masters in towns, guild-board duel challenges. Difficulty follows the player's deck strength.
 2. Phase 2 (later): friends seen on the map, turn by turn through Firebase.
@@ -163,8 +227,7 @@ Tiers: Basic, Uncommon, Rare, Epic, Legendary. Chance for the first passive, by 
 Duel wins give coins, seal cards and duel-only card backs; duels give card XP to the same card levels; a Card Master side path could unlock a hidden trinket or title.
 
 ## Still open
-- Dice: core rules or an optional "Dice Duel" mode (d6 bonus rolls, d20 crits). The CC0 component pack has dice now;
-  the fantasy dice pack (encrypted in `tcg/`) needs its licence checked first.
+- Dice: DECIDED, see "Refined battle rules" (dice for crits and status chances only).
 
 ## Build order proposal
 1. Duel screen and rules engine with monster cards only, quick mode, one AI duelist in town.

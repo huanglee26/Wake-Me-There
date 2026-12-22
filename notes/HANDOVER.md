@@ -113,7 +113,7 @@
    can do this.
 7. [NOT STARTED] Support cards in normal RPG battles too (up to 2 equipped, one use per battle), an origin stamp on each card (where and
    when it dropped), shiny support cards, card dust from duplicates. Idea stage.
-8. [UNDECIDED] TCG dice: core rule or an optional "Dice Duel" mode is still undecided.
+8. [DECIDED] TCG dice: core rule for crits (d20) and status chances (d6); see tcg-design.md "Refined battle rules".
 
 ## Older roadmap from v0.20 (agreed with the owner, then the work went to other features; none of it is built yet)
 Planned order: character depth, then world and economy, then action battles (balance action fights after the other systems exist).

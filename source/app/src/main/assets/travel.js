@@ -282,18 +282,20 @@ function idleBar(on) {
   if (!b) { b = el("div"); b.id = "idlebar"; b.append(el("i", "spin"), el("b", "", "Auto-battling while you rest"), el("small", "", "Small XP, Lumens and materials · tap anywhere to take over")); document.body.append(b); }
   b.hidden = false;
 }
+// v0.45: a small banner that fades on its own, not a window to close every time
 function idleCard(got) {
-  var box = el("div", "dexcard"), inner = el("div", "gcard idlecard"), h = Math.floor(got.mins / 60), m = got.mins % 60;
-  inner.append(el("h3", "", "While you were away"),
-    el("p", "", "Your party auto-battled " + got.fights + " time" + (got.fights === 1 ? "" : "s") + " in " + (h ? h + " h " : "") + m + " min."),
-    el("p", "idlexp", got.capped ? "No XP: take your class change first" : "+" + got.xp.toLocaleString() + " XP"));
-  var shop = (typeof gcat === "function" && gcat().shop) || {}, loot = got.loot || {};
-  var parts = ["+" + (got.coins || 0).toLocaleString() + " Lumens"].concat(Object.keys(loot).map(function (k) { return loot[k] + "× " + ((shop[k] || {}).name || k); }));
-  inner.append(el("p", "idleloot", parts.join(" · ")), el("p", "sub", "Auto-battles give a little XP, Lumens and materials. Up to 8 hours count; the first 2 hours pay best."));
-  if (got.lvTo > got.lvFrom) inner.append(el("p", "idlelv", "Level " + got.lvFrom + " → " + got.lvTo + "!"));
-  var ok = btn("Nice", function () { box.remove(); }); inner.append(ok);
-  box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
-  document.body.append(box);
+  if ((got.mins || 0) < 30) return; // only after 30 minutes or more away (the rewards still count)
+  var old = $("idlenote"); if (old) old.remove();
+  var h = Math.floor(got.mins / 60), m = got.mins % 60, shop = (typeof gcat === "function" && gcat().shop) || {}, loot = got.loot || {};
+  var n = Object.keys(loot).reduce(function (a, k) { return a + loot[k]; }, 0);
+  var b = el("div", ""); b.id = "idlenote";
+  b.append(el("b", "", "While you were away"),
+    el("span", "", got.fights + " auto-battle" + (got.fights === 1 ? "" : "s") + " in " + (h ? h + " h " : "") + m + " min · +" + (got.coins || 0).toLocaleString() + " Lumens" + (n ? " · " + n + " material" + (n === 1 ? "" : "s") : "")),
+    el("small", "", got.lvTo > got.lvFrom ? "Level " + got.lvFrom + " → " + got.lvTo + "!" : got.capped ? "No XP until you take your class change" : "+" + (got.xp || 0).toLocaleString() + " XP"));
+  b.title = Object.keys(loot).map(function (k) { return loot[k] + "× " + ((shop[k] || {}).name || k); }).join(", ");
+  b.onclick = function () { b.remove(); };
+  document.body.append(b);
+  setTimeout(function () { b.classList.add("out"); setTimeout(function () { b.remove(); }, 500); }, 3000);
   if (typeof gameDraw === "function" && G.open) try { gameDraw(); } catch (e) {}
 }
 

@@ -76,3 +76,77 @@ if (typeof skillLong === "function") (function () {
 // Gale Arrow: the foe's DEF counts for less while it lands
 var _bStat45 = bStat;
 bStat = function (u, k) { var v = _bStat45.apply(this, arguments); return B && B.defPierce && u && u.side === "foe" && (k === "def" || k === "mdef") ? v * (1 - B.defPierce) : v; };
+
+// ---------- v0.45 stage 2: the class specials (Misc line), while the class tree is in use ----------
+function ctSpecials() { try { if (!ctLive()) return []; return (ctSave().sum.specials || []).map(function (q) { return q.replace(/^[A-Z]+:/, "").replace(/’/g, "'"); }); } catch (e) { return []; } }
+function ctSp(name) { return ctSpecials().indexOf(name) >= 0; }
+function ctHero(u) { return !!(u && B && u === B.party[0] && !u.mon && !u.pet && !u.ai); }
+function ctNight() { var hr = new Date().getHours(); return hr >= 18 || hr < 6; }
+function ctBond(u) { if (u && (u.pet || u.mon) && !u.bonded && ctSp("Monster Bond")) { u.bonded = true; ["atk", "mag", "def", "mdef"].forEach(function (k) { u[k] = Math.round(u[k] * 1.1); }); u.mhp = Math.round(u.mhp * 1.1); u.hp = Math.round(u.hp * 1.1); } }
+// at the start of a battle: Mana Flow, Evasion, Monster Bond
+var _battleStart45 = battleStart;
+battleStart = function (fight) {
+  var r = _battleStart45.apply(this, arguments);
+  try {
+    var h = B && B.party[0]; if (!h || !ctLive()) return r;
+    if (ctSp("Mana Flow")) { h.pas = h.pas || {}; h.pas.manaflow = true; }
+    if (ctSp("Evasion")) h.evade = (h.evade || 0) + .05;
+    B.party.forEach(ctBond);
+  } catch (e) {}
+  return r;
+};
+var _callCard45 = callCard;
+callCard = function (cd) { var r = _callCard45.apply(this, arguments); try { B.party.forEach(ctBond); } catch (e) {} return r; };
+// Item Lore takes over the Apothecary's item bonus while the tree is in use (so it never counts twice)
+if (typeof hasPassive === "function") (function () {
+  var _hp = hasPassive;
+  hasPassive = function (p) { if (p === "herbalist" && typeof ctLive === "function" && ctLive()) return ctSp("Item Lore"); return _hp.apply(this, arguments); };
+})();
+// Seal Sense: seal chance +10%
+var _sealChance45 = sealChance;
+sealChance = function (f, pow) { var c = _sealChance45.apply(this, arguments); return c < 1 && ctSp("Seal Sense") ? Math.min(.97, c + .1) : c; };
+// your actions: Healer's Grace, Blood Thirst, Armour Piercer, Quick Reload, Light Fingers
+var _doAction45b = doAction;
+doAction = function (u, x, targets, boost) {
+  if (!B || !x || !ctHero(u) || x.item || !ctLive()) return _doAction45b.apply(this, arguments);
+  var types = []; try { types = x.kind === "attack" ? hitTypes(u, {kind: "attack"}) : String(x.type || "").split(","); } catch (e) {}
+  var gun = types.indexOf("gun") >= 0, hp0 = u.hp, sp0 = u.sp;
+  if ((x.kind === "heal" || x.kind === "cure") && ctSp("Healer's Grace")) B.healBoost = u;
+  if (gun && ctSp("Armour Piercer")) B.defPierce = Math.max(B.defPierce || 0, .1);
+  if (x.kind === "steal" && ctSp("Light Fingers")) B.stealBoost = .15;
+  try { var r = _doAction45b.apply(this, arguments); }
+  finally { B.healBoost = null; B.stealBoost = 0; if (gun && ctSp("Armour Piercer") && B.defPierce === .1) B.defPierce = 0; }
+  if (ctSp("Blood Thirst") && u.hp > hp0 && u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + Math.round((u.hp - hp0) * .2)); // drains heal 20% more
+  if (gun && x.sp && !u.quickReload && ctSp("Quick Reload")) { u.quickReload = true; u.sp = Math.min(u.msp, u.sp + (sp0 - u.sp)); floatTxt(u, "Quick Reload", "#ffd23f"); }
+  return r;
+};
+var _bStat45b = bStat;
+bStat = function (u, k) { var v = _bStat45b.apply(this, arguments); return B && B.healBoost === u && k === "mag" ? v * 1.1 : v; };
+// damage: Element Mastery, First Arrow, Night Power (yours); Holy Ward, Iron Will, Counter (taken); Eagle Eye (criticals)
+var _hurt45b = hurt;
+hurt = function (src, t, d, o) {
+  o = o || {};
+  if (!B || !ctLive() || o.eagle) return _hurt45b.apply(this, arguments);
+  var types = o.types || [];
+  if (ctHero(src) && !o.counter) {
+    if (o.weak && ctSp("Element Mastery")) d *= 1.1;
+    if (B.round === 1 && ctSp("First Arrow")) d *= 1.2;
+    if (ctNight() && ctSp("Night Power")) d *= 1.1;
+  }
+  if (ctHero(t)) {
+    if (types.indexOf("dark") >= 0 && ctSp("Holy Ward")) d *= .75;
+    if (ctSp("Iron Will") && !t.ironWill && d >= t.hp && t.hp > 1) { t.ironWill = true; d = t.hp - 1; setTimeout(function () { floatTxt(t, "Iron Will", "#ffd23f"); }, 200); }
+  }
+  B.critOn = null;
+  var hp0 = t ? t.hp : 0, dealt = _hurt45b.call(this, src, t, d, o);
+  // Iron Will also catches a blow made lethal by a critical or a weak spot
+  if (ctHero(t) && t.hp <= 0 && hp0 > 1 && ctSp("Iron Will") && !t.ironWill) { t.ironWill = true; t.hp = 1; t.st = {}; floatTxt(t, "Iron Will", "#ffd23f"); }
+  if (ctHero(src) && B.critOn === t && dealt > 0 && t.hp > 0 && ctSp("Eagle Eye")) _hurt45b.call(this, src, t, dealt * .15, {eagle: true, types: []});
+  if (ctHero(t) && ctSp("Counter") && o.phys && !o.counter && !o.thorns && t.hp > 0 && src && src.hp > 0 && src.side !== t.side && Math.random() < .1) {
+    floatTxt(t, "Counter", "#ffd23f");
+    hurt(t, src, bStat(t, "atk") * 100 / (100 + bStat(src, "def") * 4) * .8, {phys: true, counter: true, types: [t.wtype || "sword"]});
+  }
+  return dealt;
+};
+var _floatTxt45b = floatTxt;
+floatTxt = function (u, s, color) { if (B && /Critical/i.test(s)) B.critOn = u; return _floatTxt45b.apply(this, arguments); };

@@ -590,7 +590,7 @@ function doAction(u, x, targets, boost) {
     }
     if (x.poison && t.hp > 0) t.poison = 3;
     if (x.kind === "steal" && t.hp > 0) {
-      if (Math.random() < .55) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; said += ": stole " + got + " Lumens!"; }
+      if (Math.random() < .55 + (B.stealBoost || 0)) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; said += ": stole " + got + " Lumens!"; } // v0.45: Light Fingers
       else said += ": nothing to steal";
     }
   });

@@ -964,6 +964,9 @@ final class Hero {
                 JSONObject fx = sum.optJSONObject("fx"), fx2 = new JSONObject();
                 if (fx != null) for (String q : new String[]{"hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"}) if (fx.has(q)) fx2.put(q, Math.max(0, Math.min(2, fx.optDouble(q))));
                 sum.put("fx", fx2);
+                JSONArray spIn = sum.optJSONArray("specials"), spOk = new JSONArray();
+                if (spIn != null) for (int i = 0; i < spIn.length() && i < 40; i++) { String q = spIn.optString(i); if (q.length() <= 48) spOk.put(q); }
+                sum.put("specials", spOk);
             }
             h.put("cs2", s2); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
@@ -1164,7 +1167,17 @@ final class Hero {
     static int price(JSONObject h, JSONObject it) throws JSONException { return price(h, it, 0); }
     static int price(JSONObject h, JSONObject it, int dealPct) throws JSONException {
         double p = it.getInt("price") * (100 - dealPct) / 100.0;
-        return (int) Math.ceil(h.optString("job").matches("merchant|business") ? p * .85 : p);
+        boolean haggle = ctLive(h) ? ctSp(h, "Haggler") : h.optString("job").matches("merchant|business"); // v0.45: with the class tree, the Haggler special
+        return (int) Math.ceil(haggle ? p * .85 : p);
+    }
+    /** v0.45: is the class tree in use, and does it have this special (yours or your subclass's)? */
+    static boolean ctLive(JSONObject h) { JSONObject cs = h.optJSONObject("cs2"); return cs != null && cs.optBoolean("live") && cs.optJSONObject("sum") != null; }
+    static boolean ctSp(JSONObject h, String name) {
+        if (!ctLive(h)) return false;
+        JSONArray sp = h.getJSONObject("cs2").getJSONObject("sum").optJSONArray("specials");
+        if (sp == null) return false;
+        for (int i = 0; i < sp.length(); i++) { String q = sp.optString(i).replace('\u2019', '\''); if (q.equals(name) || q.endsWith(":" + name)) return true; }
+        return false;
     }
 
     /** v0.29b: churches sell the rare materials that skills and monsters need to evolve. Their prices are set here. */
@@ -1654,6 +1667,12 @@ final class Hero {
             }
             double pg = potSum(h, "gold"), px = potSum(h, "xp"); // potentials: more coins and experience
             if (pg > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + pg)));
+            if (ctSp(h, "Lucky Coin")) fight.put("coins", (int) Math.round(fight.getInt("coins") * 1.25)); // v0.45 class specials
+            if (ctSp(h, "Herb Finder") && new Random().nextDouble() < .4) { // gathers a common Reagent after battle
+                JSONObject shopH = catalog().getJSONObject("shop"); java.util.List<String> mats = new java.util.ArrayList<String>();
+                for (Iterator<String> i = shopH.keys(); i.hasNext(); ) { String k = i.next(); JSONObject m = shopH.getJSONObject(k); if ("mat".equals(m.optString("kind")) && m.optInt("rar") == 0) mats.add(k); }
+                if (!mats.isEmpty()) { String g = mats.get(new Random().nextInt(mats.size())); JSONObject dr = fight.optJSONObject("drops"); if (dr == null) fight.put("drops", dr = new JSONObject()); dr.put(g, dr.optInt(g) + 1); }
+            }
             if (px > 0) fight.put("xp", (int) Math.round(fight.getInt("xp") * (1 + px)));
             JSONObject potw = h.optJSONObject("potw");
             if (potw == null) h.put("potw", potw = new JSONObject());
@@ -2358,11 +2377,12 @@ final class Hero {
         if (action.equals("forgeseal")) { // a Blacksmith forges one Smith's Seal a day; a Legendary Blacksmith adds an Appraisal Seal
             if (!smith) return err("Only a Blacksmith can forge seals");
             if (level(h.optInt("xp")) < 5) return err("Reach level 5 to forge seals");
-            if (day().equals(h.optString("sealDay"))) return err("You forged today. Come back tomorrow");
+            int perDay = ctSp(h, "Seal Forger") ? 2 : 1; // v0.45: Seal Forger forges one more a day
+            if (day().equals(h.optString("sealDay")) && h.optInt("sealN", 1) >= perDay) return err("You forged today. Come back tomorrow");
             if (items.optInt("m_ore") < 2) return err("You need 2 Iron Ore");
             items.put("m_ore", items.optInt("m_ore") - 2).put("i_smithseal", items.optInt("i_smithseal") + 1);
             if (legend) items.put("i_appseal", items.optInt("i_appseal") + 1);
-            h.put("sealDay", day());
+            h.put("sealN", day().equals(h.optString("sealDay")) ? h.optInt("sealN", 1) + 1 : 1).put("sealDay", day());
             save(c, h);
             return state(c).put("forged", legend ? "Smith's Seal and Appraisal Seal" : "Smith's Seal");
         }
@@ -2376,7 +2396,7 @@ final class Hero {
             if (items.optInt("m_ore") < ore) return err("You need " + ore + " Iron Ore");
             if (!Wallet.spend(c, cost, "Refining")) return err("You need " + cost + " Lumens");
             items.put("m_ore", items.optInt("m_ore") - ore);
-            double chance = Math.max(.15, .95 - lv * .08) + (smith ? .2 : 0) + (legend ? .1 : 0);
+            double chance = Math.max(.15, .95 - lv * .08) + (smith ? .2 : 0) + (legend ? .1 : 0) + (ctSp(h, "Master Refiner") ? .1 : 0); // v0.45: Master Refiner
             boolean ok = new SecureRandom().nextDouble() < Math.min(.98, chance);
             if (ok) ref.put(id, lv + 1);
             save(c, h);

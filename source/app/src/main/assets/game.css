@@ -2608,3 +2608,7 @@ html body #battle #foes .foe .wk:not(.wkc) i{width:15px!important;height:15px!im
 html body #battle #foes .foe .wk:not(.wkc) i span{font-size:10px!important}
 html body #battle #foes .foe .wk:not(.wkc) i canvas{width:12px!important;height:12px!important}
 html body #battle #foes .foe .wk > .wkhide{display:none!important}
+
+/* v0.44: monsters fade in on the map instead of popping in */
+.thing.mon{animation:owfadein .7s ease-out}
+@keyframes owfadein{from{opacity:0}to{opacity:1}}

@@ -171,6 +171,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rules select{font:inherit;font-size:16px;background:#0f1a24;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px}
 #go{border:0;border-radius:10px;background:var(--gold);color:#2a1d08;font-weight:700;font-size:18px;padding:12px 26px}
 #start .note{font-size:12px;margin-top:10px}
+#rollov{position:fixed;inset:0;z-index:48;background:#0b131bf0;display:none;align-items:center;justify-content:center;text-align:center}
+#rollov h2{font:700 30px Cinzel,serif;color:var(--gold);margin:0 0 14px}
+#rollov .dice{display:flex;align-items:center;justify-content:center;gap:28px}
+#rollov figure{margin:0}#rollov figcaption{margin-top:6px;font-weight:700}
+#rollov img{width:96px;height:96px;image-rendering:pixelated}
+#rollov img.tumble{animation:tumble .18s linear infinite}
+@keyframes tumble{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-10px)}100%{transform:rotate(360deg) translateY(0)}}
+#rollov .vs{font:700 22px Cinzel,serif;color:var(--mut)}
+#rollmsg{min-height:22px;margin:14px 0}
+#rollbtn{border:0;border-radius:10px;background:var(--gold);color:#2a1d08;font-weight:700;font-size:18px;padding:12px 26px;min-height:44px}
 #over{position:fixed;inset:0;z-index:45;background:#000c;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center}
 #over h2{font:700 40px Cinzel,serif;color:var(--gold);margin:0}
 @media (max-width:600px){.rules{grid-template-columns:1fr}}
@@ -188,11 +198,16 @@ button{font:inherit;color:inherit;cursor:pointer}
       <label for="r-sup">Support cards cost energy <select id="r-sup"><option value="1" selected>Yes (by rarity)</option><option value="0">No</option></select></label>
       <label for="r-odds">Trait odds <select id="r-odds"><option value="test" selected>Boosted (for testing)</option><option value="game">Game rates</option></select></label>
       <label for="r-idle">Auto end turn when idle <select id="r-idle"><option value="15" selected>After 15 s</option><option value="0">Off</option></select></label>
-      <label for="r-first">Who goes first <select id="r-first"><option value="you" selected>You</option><option value="ai">Opponent</option><option value="coin">Coin flip</option></select></label>
+      <label for="r-first">Who goes first <select id="r-first"><option value="dice" selected>Dice roll</option><option value="you">You</option><option value="ai">Opponent</option></select></label>
     </div>
     <button id="go">Start duel</button>
     <p class="note">Test build: rules from the design notes, some numbers are first guesses you can change above. Drag cards from your hand onto the table, drag your monsters onto foes to attack or onto the bench to swap; tapping still works too. Best played with the phone sideways.</p>
   </div>
+</div>
+<div id="rollov" role="dialog" aria-label="Dice roll for the first turn">
+  <div class="rin"><h2>Who goes first?</h2>
+    <div class="dice"><figure><img id="ydie" src="art/dice/d1.png" alt="Your die"><figcaption>You</figcaption></figure><span class="vs">vs</span><figure><img id="fdie" src="art/dice/d1.png" alt="Opponent's die"><figcaption id="rollfoe">Opponent</figcaption></figure></div>
+    <p id="rollmsg" aria-live="polite">Roll to see who starts</p><button id="rollbtn">Roll the dice</button></div>
 </div>
 <div id="over"><h2 id="overt">Victory</h2><p id="overs"></p><div class="acts"><button class="pri" id="again">Play again</button></div></div>
 
@@ -846,17 +861,41 @@ function newGame() {
   const foeKey = pick === "A" ? "B" : "A";
   G = {rules: r, turn: 1, log: [], field: null, over: false, foeName: foeKey === "B" ? "Kael the Ember" : "Marisol of the Tide"};
   G.you = mkPlayer(pick, "you"); G.ai = mkPlayer(foeKey, "ai");
-  let first = $("r-first").value; if (first === "coin") first = Math.random() < .5 ? "you" : "ai";
+  let first = $("r-first").value;
+  $("start").style.display = "none"; $("over").style.display = "none";
+  if (first === "dice") return rollForFirst(f => begin(f));
+  begin(first);
+}
+function begin(first) {
+  const r = G.rules;
   G.cur = first; G.firstSkipDraw = first;
   draw(G.you, r.hand); draw(G.ai, r.hand);
   // make sure each opening hand has a monster
   [G.you, G.ai].forEach(P => { if (!P.hand.some(h => h.k === "mon")) { const j = P.deck.findIndex(h => h.k === "mon"); if (j >= 0) { P.deck.push(P.hand.shift()); P.hand.push(P.deck.splice(j, 1)[0]); shuffle(P.deck); } } });
   say((first === "you" ? "You go" : G.foeName + " goes") + " first.");
   startTurn(first === "you" ? G.you : G.ai, true);
-  G.otherFirstPending = true;
-  $("start").style.display = "none"; $("over").style.display = "none";
   render();
   if (G.cur === "ai") setTimeout(aiTurn, 800);
+}
+// dice roll for the first turn: each side rolls a d6, the higher roll starts, ties roll again
+function rollForFirst(done) {
+  const ov = $("rollov"), ys = $("ydie"), fs = $("fdie"), msg = $("rollmsg"), btn = $("rollbtn");
+  $("rollfoe").textContent = G.foeName; ov.style.display = "flex"; msg.textContent = "Roll to see who starts"; btn.style.display = "";
+  const face = (img, n) => { img.src = "art/dice/d" + n + ".png"; img.alt = "Die showing " + n; };
+  face(ys, 1); face(fs, 1);
+  btn.onclick = () => {
+    btn.style.display = "none"; msg.textContent = "Rolling…";
+    const a = 1 + rnd(6), b = 1 + rnd(6); let t = 0;
+    ys.classList.add("tumble"); fs.classList.add("tumble");
+    const spin = setInterval(() => { face(ys, 1 + rnd(6)); face(fs, 1 + rnd(6)); if (++t > 12) {
+      clearInterval(spin); ys.classList.remove("tumble"); fs.classList.remove("tumble"); face(ys, a); face(fs, b);
+      if (a === b) { msg.textContent = "Both rolled " + a + ". Roll again!"; btn.textContent = "Roll again"; btn.style.display = ""; return; }
+      const first = a > b ? "you" : "ai";
+      msg.textContent = (first === "you" ? "You rolled higher: you go first." : G.foeName + " rolled higher and goes first.");
+      say("Dice for first turn: you " + a + ", " + G.foeName + " " + b + ".");
+      setTimeout(() => { ov.style.display = "none"; btn.textContent = "Roll the dice"; done(first); }, 1400);
+    } }, 90);
+  };
 }
 $("go").onclick = newGame;
 $("again").onclick = () => { $("over").style.display = "none"; $("start").style.display = "flex"; drawStart(); };

@@ -123,6 +123,22 @@ These match the effect names in the card data (pierce, brk, drain, multi, charge
 Roles always on (guardian covers neighbours, healer heals at end of turn, hunter targets the weakest, and so on).
 Up to 2 passives chosen in preparation. Card layout: moves in the middle, role and passive icons at the bottom.
 
+## AI opponents and progression (owner decided Dec 2026; "proposed" items await confirmation)
+- Roaming NPC duelists (decided): wander the map with a fixed, pre-made Quick deck each.
+  Proposed: decks themed by area (coast = water, mountains = earth, cities = mixed), deck strength near the player's
+  TCG level, a short cooldown before the same NPC can be challenged again.
+- Duelist Leaders (decided): stronger, higher-quality decks, based in major cities around the world.
+  Proposed: Full-mode decks built around one strategy each (reactions, Break, statuses, big monsters); a harder
+  "rematch" version after the first win; beating a Leader gives a city crest shown in the player's TCG profile.
+- Rewards for a win (decided):
+  1. TCG XP, which raises a separate TCG level.
+  2. Pick a card from the AI's deck. Proposed: 3 random cards from that deck are shown and the player keeps 1;
+     a Leader's Legendary can appear only on the first win.
+  3. A TCG node: a point for a TCG-only tree of small passive boosts.
+     Proposed nodes (keep each small): +5 HP to your monsters; start with 1 extra card; -1 to one status number;
+     +1 Fate reroll per match (once, capstone); first monster placed costs 1 less energy; +1 deck point (max +5 total).
+     Proposed pacing: 1 node per TCG level and 1 per first win over a Leader.
+
 ## Opponents (decided: start with AI)
 1. Phase 1, AI: wandering duelists on the map, card masters in towns, guild-board duel challenges. Difficulty follows the player's deck strength.
 2. Phase 2 (later): friends seen on the map, turn by turn through Firebase.

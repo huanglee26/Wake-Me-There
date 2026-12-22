@@ -184,10 +184,10 @@ function creator(b) {
   c.append(looks);
   c.append(el("h2", "", "Job"));
   var jobs = el("div", "jobs");
-  var about = {warrior: "Swords, axes, spears. Tough", mage: "Fire, ice, thunder. Strong magic", thief: "Daggers, bows. Fast, steals", cleric: "Heals and holy light",
-    archer: "Bows. Acts first, never misses", vampire: "Drains life. Strong at night, weak to light", tamer: "Whips. Two pets, and they hit harder",
-    merchant: "Coin attacks. 15% off in shops, better loot", apothecary: "Brews potions. Items heal 50% more", gunner: "Guns. Huge damage that pierces armor",
-    business: "Earns 25% more coins. Invests, bribes", smith: "Hammers. Refines gear better, opens potentials, forges seals"};
+  var about = {warrior: "Sword, axe, spear · High HP and DEF", mage: "Fire, Ice, Thunder · High MAG", thief: "Dagger, bow · High SPD · Steals", cleric: "Restores HP · Light magic",
+    archer: "Bow · Priority · Never misses", vampire: "Absorbs HP · Stronger at night · Weak to Light", tamer: "Whip · Two pets that hit harder",
+    merchant: "Coin arts · Shop prices -15% · Better loot", apothecary: "Brews potions · Item healing +50%", gunner: "Gun · Heavy damage that pierces DEF",
+    business: "Battle coins +25% · Invests, bribes", smith: "Hammer · Better refines · Opens potentials · Forges seals"};
   Object.keys(gcat().jobs).forEach(function (j) {
     var x = el("button"); x.append(el("b", "", gcat().jobs[j].name), el("small", "", about[j]));
     x.setAttribute("aria-pressed", G.job === j); x.onclick = function () { G.job = j; gameDraw(); };

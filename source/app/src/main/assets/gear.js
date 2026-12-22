@@ -16,29 +16,29 @@ var _itemIconGear = itemIcon;
 itemIcon = function (id) { var it = gcat().shop[id]; return it && it.gen ? (it.kind === "weapon" ? it.type : "shield") : _itemIconGear(id); };
 
 var EL_LABEL = {fire: "Fire", ice: "Ice", thunder: "Thunder", wind: "Wind", light: "Light", dark: "Dark"};
-var ST_LABEL = {burn: "burn", poison: "poison", stun: "stun", freeze: "freeze"};
+var ST_LABEL = {burn: "Burn", poison: "Poison", stun: "Stun", freeze: "Frozen"};
 /** One special effect, in plain words. */
 function fxText(e) {
   var p = Math.round(e.v * 100) + "%";
   switch (e.k) {
-    case "elem": return "+" + p + " " + EL_LABEL[e.el] + " damage";
-    case "drain": return "Heals you for " + p + " of the damage you deal";
-    case "stat": return "+" + p + " " + (STAT_NAME[e.s] || e.s);
-    case "bp": return "Start each battle with +" + e.v + " BP";
-    case "gold": return "+" + p + " coins from battles";
-    case "xp": return "+" + p + " experience";
-    case "st": return p + " chance to " + ST_LABEL[e.s] + " what you hit";
-    case "regen": return "Heals " + p + " HP at the start of each turn";
-    case "crit": return p + " chance to hit for double";
-    case "guard": return "Takes " + p + " less damage";
+    case "elem": return EL_LABEL[e.el] + " damage +" + p;
+    case "drain": return "Absorbs " + p + " of damage dealt as HP";
+    case "stat": return ((window.STAT_TAG || {})[e.s] || STAT_NAME[e.s] || e.s) + " +" + p;
+    case "bp": return "Starts each battle with +" + e.v + " BP";
+    case "gold": return "Battle coins +" + p;
+    case "xp": return "EXP +" + p;
+    case "st": return "Inflicts " + ST_LABEL[e.s] + " on hit (" + p + ")";
+    case "regen": return "Restores " + p + " HP each turn";
+    case "crit": return "Critical chance +" + p;
+    case "guard": return "Damage taken -" + p;
   }
   return "";
 }
 var _itemTextGear = itemText;
 itemText = function (it) {
   if (!it.gen) return _itemTextGear(it);
-  var base = it.kind === "weapon" ? it.type + " · Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") : "Defense " + it.def + " · Magic defense " + it.mdef;
-  return base + " · by " + it.maker;
+  var base = it.kind === "weapon" ? it.type + " · ATK " + it.atk + (it.mag ? " · MAG " + it.mag : "") : "DEF " + it.def + " · MDEF " + it.mdef;
+  return base + " · Forged by " + it.maker;
 };
 
 // ---------- the Bag card: effects, potentials, refining, scrapping ----------

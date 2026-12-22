@@ -1,10 +1,12 @@
-/* v0.45 preview: the new class tree (Warrior, Mage, Thief, Cleric and their 6 hybrids).
+/* v0.45: the new class tree (the 11 current classes and their 55 hybrids).
  *  A test of how the tree feels on a phone. It has its own save (hero.cs2) and changes nothing in battles yet.
  *  Lines: main node (white), Misc (teal), Main skills (yellow), Subclass-related (red) with the Spirit Anchor,
  *  the bound subclass's kit (violet) and the hybrid line (blue). Waystones are straight roads between two lines.
  *  Buy any node connected to one you own, in any direction. Opened from the Skills tab. */
 var CT = {open: false, sel: null, guide: false, test: false, zoom: 1};
-var CT_KEYS = ["W", "M", "T", "C"], CT_JOB = {warrior: "W", mage: "M", thief: "T", cleric: "C"};
+// the 11 current classes in wheel order; Businessman joins Merchant (v0.45 stage 2)
+var CT_KEYS = Object.keys(CT_DATA.classes).sort(function (a, b) { return CT_DATA.classes[a].ring - CT_DATA.classes[b].ring; });
+var CT_JOB = {warrior: "W", mage: "M", thief: "T", cleric: "C", archer: "AR", vampire: "VA", tamer: "TA", merchant: "ME", business: "ME", apothecary: "AP", gunner: "GU", smith: "BS"};
 var CT_COL = {w: ["Main node", "#8a7a68", "#ffffff"], t: ["Misc", "#2f8f86", "#d4efea"], y: ["Main skills", "#c9962c", "#f8ebc6"],
   r: ["Subclass-related", "#c25b4a", "#f6dcd3"], v: ["Subclass tree", "#8a5bb0", "#ece2f4"], g: ["2nd subclass (later)", "#a39a8e", "#e9e2d6"], b: ["Hybrid line", "#3f6fb8", "#dfe8f6"], x: ["Waystone", "#b8781f", "#fbe7c2"]};
 var CT_MASTER = 30, CT_LEGEND = 60, CT_CAP = 300;
@@ -58,7 +60,7 @@ function ctNodes(main, sub) {
     var hy = [[H.name, "Signature: " + H.sig, 2, 0, "hy"], ["Hybrid stats I", s1 + " +4%, " + s2 + " +4%", 1], [H.s[0][0], H.s[0][1], 2], [H.p[0][0], H.p[0][1], 2],
       ["Hybrid stats II", s1 + " +6%, " + s2 + " +6%", 1], [H.s[1][0], H.s[1][1], 2, CT_MASTER], [H.p[1][0], H.p[1][1], 1],
       ["Signature II", "The signature's numbers rise by half", 2], [H.p[2][0], H.p[2][1], 2, CT_LEGEND], [H.u[0], "Legend ultimate: " + H.u[1] + ". Title: " + H.legend, 3, CT_LEGEND, "leg"]];
-    hy[0][1] += ". Opens with the Bonded Path Waystone";
+    hy[0][1] = hy[0][1].replace(/\.$/, "") + ". Opens with the Bonded Path Waystone"; // the signature already ends with a full stop
     hy.forEach(function (m, i) { add(hp + "b" + (i + 1), "b", X.r, 7 + i, m[0], m[1], i ? m[2] : 0, i ? [hp + "b" + i] : [], m[4] || "", m[3]); });
     // three Waystones into the hybrid line, each a straight road. Bonded Path joins the subclass's Misc line to the hybrid's first node and opens the hybrid
     add(hp + "wb", "x", (X.r + X.st) / 2, 7, "Bonded Path", "Opens the " + H.name + " hybrid. A straight road between " + B.name + "'s " + B.specials[0][0] + " and " + H.name + ".", 3, [sp + "t4", hp + "b1"], "way");
@@ -226,7 +228,7 @@ ui2Skills = function (b, st) {
   _ui2SkillsCT.apply(this, arguments);
   if (b.querySelector(".ctentry")) return;
   var cd = el("div", "gcard ctentry");
-  cd.append(el("b", "", "New class tree · preview"), el("p", "sub", "Try the coming class system: Warrior, Mage, Thief and Cleric, the Spirit Anchor, Waystones and 6 hybrids. It has its own save and does not change battles yet."),
+  cd.append(el("b", "", "New class tree · preview"), el("p", "sub", "Try the coming class system: all 11 classes, the Spirit Anchor, Waystones and 55 hybrids. It has its own save and does not change battles yet."),
     btn("Open the class tree", ctOpen));
   var h2 = b.querySelector(":scope > h2"); if (h2) h2.before(cd); else b.prepend(cd);
 };

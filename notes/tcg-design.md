@@ -74,24 +74,36 @@ Later set: class skills from tomes become attachable cards that add a move, like
 TCGs. Full strength on monsters whose role or element fits the skill, reduced (power -20) otherwise.
 
 ### Dice (core rule, only for chance effects)
-Everything else is fixed, so luck only touches crits and statuses.
-- Status and debuff chances use a d6, printed on the card as a threshold, e.g. "Burn 4+".
-  Mapping from the card data chance: 80%+ = 2+, 65% = 3+, 50% = 4+, 33% = 5+, 17% = 6.
-  Roll once per target and once per hit for Multi moves.
-  Modifiers: target resists the element or the status (e.g. fire monsters vs burn, ice vs freeze) -1 to the roll;
-  bosses and Legendary roamers -1; the target already has a status = no new status (marks are always applied, no roll).
-- Crits use a d20, only for moves with the Keen keyword or monsters with a crit passive: crit on 20 (5%).
-  Keen widens it to 18 to 20 (15%); each crit source (Lucky Charm card, crit passives, trinket gear) widens by 1,
-  capped at 15 to 20 (30%). A crit deals x1.5 damage and +1 Break.
-- Natural 1 on the d20 for a Keen move: no crit, nothing else bad (no fumbles).
+Everything else is fixed, so luck only touches crits and statuses. Both use a d20, so items can lower the number needed
+in small steps (owner's request).
+- Status and debuff chances: the card prints the number needed, e.g. "Burn 11+".
+  From the card data chance: 80% = 5+, 65% = 8+, 50% = 11+, 33% = 14+, 17% = 17+.
+  Roll once per target, and once per hit for Multi moves. Target resists the element or status: +3 to the number needed;
+  bosses and Legendary roamers: +3. A target that already has a status gets no new one. Marks always apply, no roll.
+  Natural 1 always fails.
+- Crits: normal moves crit only on 20. Keen moves crit on 18+. A crit deals x1.5 damage and +1 Break. No fumbles.
+- Threshold items (owner's decision): gear and trinket cards lower the number needed; higher rarity lowers it more.
+
+  | Rarity | Crit items (lower the crit number) | Debuff items (lower the status number) |
+  |---|---|---|
+  | Common | -1 (Whetstone) | -1 (Hex Ink) |
+  | Uncommon | -2 (Hawk-Eye Charm) | -2 (Witch's Thread) |
+  | Rare | -3 (Assassin's Fang: Keen 18 -> 15) | -3 (Cursed Idol) |
+  | Epic | -5 (Duelist's Monocle) | -5 (Mangkukulam's Doll) |
+  | Legendary | -8 (Eye of the Hunter: Keen 18 -> 10) | -8 (Mark of Sitan) |
+
+  Example names only. Stacking: one threshold item per monster (it uses the gear slot); crit or debuff passives add -1
+  each, and Lucky Charm (support card) -1 for the whole side.
+  Floors: crits never better than 10+ (55%); statuses never better than 2+ (natural 1 still fails).
+  Item effects also count in RPG battles if the same gear exists there (crit chance and status chance up by 5% per step).
 - Fate: each player may reroll one die per match; the Master Seal badge gives a second reroll.
-- Dice art: the CC0 Ultimate Game Component Pack dice now; the Fantasy Dice pack only after its licence is checked.
-  Dice roll on screen, quick (under 1 second), with a "skip animation" setting.
+- Dice art: the CC0 Ultimate Game Component Pack d20 now; the Fantasy Dice pack only after its licence is checked.
+  Rolls take under 1 second, with a "skip animation" setting.
 
 ### Keywords printed on cards
 Pierce (ignores defence) · Break X · Drain (heals 50% of damage) · Multi X (hits X times, each can break and each rolls) ·
 Charge (skip a turn, next move x2) · Execute (x2 under 25% HP) · Implant (adds a weakness) · Reveal (shows weaknesses and
-hidden passives) · Taunt (foes must attack this) · Catalyst (next reaction on the target x2) · Keen (crit on 18 to 20).
+hidden passives) · Taunt (foes must attack this) · Catalyst (next reaction on the target x2) · Keen (crit on 18+).
 These match the effect names in the card data (pierce, brk, drain, multi, charge, exec, implant, reveal, enrage, catalyst).
 
 ### Roles and passives

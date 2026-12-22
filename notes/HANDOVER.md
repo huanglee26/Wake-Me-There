@@ -52,8 +52,8 @@
      client effects alongside acc2.js trinket fx (same hooks: battle start, nextRound, doAction, hurt).
 2. [PARTLY DONE: card data, card fronts/backs, binder, summon deck and assets exist; no duel screen or rules yet] Trading card game, phase 1 (decided): both modes (Quick 20-card / 6 KOs, Full 40-card / 10 KOs); monster cards plus item
    and gear cards at launch; AI opponents only (town card masters, map duelists, guild challenges). Dice still undecided.
-3. [NOT STARTED; full 60-card list is in tcg-design.md] Support cards later: battle drops (very low), the Card Parlour shop, rarities Common to Legendary, classes weapon,
-   special summon (one round), trap, spell, field, player trinket, combo. First set about 60 cards.
+3. [NOT STARTED; full 100-card list (10 per world region) is in tcg-design.md] Support cards later: battle drops (very low), the Card Parlour shop, rarities Common to Legendary, classes weapon,
+   special summon (one round), trap, spell, field, player trinket, combo. Full set: 100 lore cards, 10 per world region.
 4. [NOT STARTED] Music and voicelines from the player's own files (owner's request, Dec 2026; the game has no music now):
    - Music slots per situation: title/menu, overworld day, overworld night, town, dungeon, travel/vehicle, battle, elite/Alpha
      battle, boss, legendary roamer, victory, defeat, card duel. Each slot takes one track or a small playlist (shuffle, loop).

@@ -1,11 +1,12 @@
 /* v0.44: support cards on the gold card template, plus text that always fits its place on every card.
  *  c2fit shrinks a text box's font until the text fits (it waits until the card is on screen to measure). */
-function c2fit(box, min, lines) {
+function c2fit(box, min, lines, done) {
   var tries = 0;
   var over = function () { return lines ? box.scrollHeight > box.clientHeight + 1 : box.scrollWidth > box.clientWidth + 1; };
   var fit = function () {
     var fs = parseFloat(getComputedStyle(box).fontSize) || 10;
     while (over() && fs > min) { fs -= .3; box.style.setProperty("font-size", fs + "px", "important"); }
+    if (done) done();
   };
   (function go() {
     if (!box.isConnected) { if (++tries < 120) requestAnimationFrame(go); return; }
@@ -48,7 +49,9 @@ function supportFront(sc) {
   var ty = el("div", "c2hp c2type", sc.type); card.append(ty); c2fit(ty, 6);
   var gem = el("div", "c2gem"); gem.style.background = R.gem; var ic = SUP_ICO[sc.type]; gem.append(ico(window.ICO && ICO[ic] ? ic : "star", 16)); card.append(gem);
   card.append(el("div", "c2lv", "COST " + sc.cost));
-  var tx = el("div", "c2stext", sc.text); card.append(tx); c2fit(tx, 5.5, true);
+  // the effect text sits on the parchment's ruled lines: one text line per band (up to 3); a single line goes in the middle band
+  var tx = el("div", "c2stext"), txi = el("span", "", sc.text); tx.append(txi); card.append(tx);
+  c2fit(tx, 5.5, true, function () { tx.classList.toggle("one", txi.getClientRects().length <= 1); });
   var og = el("div", "c2weak c2origin", sc.origin); card.append(og); c2fit(og, 5);
   if (sc.rarity === "Epic" || sc.rarity === "Legendary") card.append(el("div", "c2holo " + (sc.rarity === "Legendary" ? "s" : "u")));
   if (sc.rarity === "Legendary") card.append(el("div", "c2foil"));

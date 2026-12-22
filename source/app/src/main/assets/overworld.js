@@ -154,7 +154,10 @@ function dashMake() {
     ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { b.addEventListener(ev, function () { DASH.on = false; b.classList.remove("on"); }); });
     document.body.append(b);
   }
+  // v0.45: hidden until it has found a free spot, so it never sits on other buttons for a moment
+  b.style.visibility = "hidden";
   b.hidden = false;
+  requestAnimationFrame(ovPlace); setTimeout(ovPlace, 250);
 }
 
 // ---------- travel: back to your real place, or to a safe town within reach ----------
@@ -237,7 +240,7 @@ function ovFree(el, spots) {
   }
 }
 function ovRect(id) { var e = $(id); if (!e) return null; var r = e.getBoundingClientRect(); return r.width ? r : null; }
-setInterval(function () {
+function ovPlace() {
   if (!document.body.classList.contains("adventure")) return;
   var joy = ovRect("joy"), loc = ovRect("locate");
   // dash: left of the locate button, else above the pad's right edge, else above the pad
@@ -262,7 +265,10 @@ setInterval(function () {
     function (m, W, H) { return [12, H * .35]; },
     function (m, W, H) { return [12, H * .5]; }
   ]); }
-}, 800);
+  var d = $("dashbtn"); if (d && !d.hidden) d.style.visibility = "";
+}
+setInterval(ovPlace, 800);
+addEventListener("resize", function () { setTimeout(ovPlace, 100); });
 
 // ---- v0.29b: north stays up while exploring, and sprite sizes follow the zoom smoothly (no jump after a pinch) ----
 (function () {

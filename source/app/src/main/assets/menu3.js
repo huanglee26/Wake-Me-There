@@ -70,7 +70,7 @@ function m3() {
     nav.append(x);
   });
   game.append(nav);
-  var fn = {hero: m3Hero, party: m3Party, cards: m3Cards, skills: m3Skills, bag: m3BagFix, craft: m3Craft, guild: m3Guild}[G.tab];
+  var fn = {hero: m3Hero, party: m3Party, skills: m3Skills, craft: m3Craft, guild: m3Guild}[G.tab];
   if (fn) fn(b, st);
 }
 function m3Head(st) {
@@ -151,8 +151,9 @@ function m3Hero(b, st) {
   b.querySelector(".m3head").after(box);
   var cur2 = m3Views(b, "hero", [["Status", null], ["Gear", /^Gear/], ["Style", /^(Mount|Titles|Passport|Look)/]], function (x) {
     if (x === box) return 0;
-    if (x.matches(".gcard:not(.u2loadout)") && /Use (Potion|Ether)|HP comes back/.test(x.textContent)) { x.classList.add("m3rest"); return 0; }
-    if (x.matches(".u2loadout") || x.matches(".u2gear") || (x.tagName === "H2" && /^Stats/.test(x.textContent)) || x.matches(".statgrid")) return x.matches(".u2gear") ? 1 : 9;
+    if (x.matches(".gcard") && /Use (Potion|Ether)|HP comes back/.test(x.textContent)) { x.classList.add("m3rest"); return 0; }
+    if (x.matches(".u2gear")) return 1;
+    if ((x.tagName === "H2" && /^Stats/.test(x.textContent)) || x.matches(".statgrid")) return 9; // the status screen shows these
     if (x.matches("button.plain") && /look|job/i.test(x.textContent)) return 2;
     return null;
   });
@@ -180,7 +181,6 @@ function cardsTab(b, st) {
   if (!keep.length) b.append(el("p", "sub", "Seal a weakened monster in battle to start your binder."));
   keep.forEach(function (x) { b.append(x); });
 }
-function m3Cards(b, st) {}
 
 // ---------- Skills ----------
 function m3Skills(b, st) {
@@ -242,7 +242,6 @@ bagTab = function (b, st) {
   });
   b.append(g);
 };
-function m3BagFix(b, st) {}
 /** Turns the newest item card into a sheet at the bottom of the screen. */
 function m3Sheet() {
   var all = document.querySelectorAll(".dexcard"), box = all[all.length - 1]; if (!box) return;

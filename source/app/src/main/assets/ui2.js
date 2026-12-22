@@ -8,7 +8,8 @@
  *          connectors and lock badges, readable Training, gold Evolve when ready.
  *  Bag: one scrolling row of filters, "N items", no rarity words on the cards, an EQ badge.
  *  Craft: Craftable only, green or red ingredient chips, gold Make when you can.
- *  Guild: claimed / claimable / locked season tiers, claimable quests first, All / Found / Missing in the bestiary. */
+ *  Guild: claimed / claimable / locked season tiers, claimable quests first, All / Found / Missing in the bestiary.
+ *  v0.45: the banner, header bars, tab badges, loadout card and Bag styling moved to menu3.js and left this file. */
 var UI2 = {gear: "weapons", wtype: "all", off: false, rec: "all", craftOnly: false, dex: "all"};
 try { var _u2 = JSON.parse(localStorage.getItem("wmt.ui2") || "{}"); Object.assign(UI2, _u2); } catch (e) {}
 function ui2Save() { try { localStorage.setItem("wmt.ui2", JSON.stringify(UI2)); } catch (e) {} }
@@ -31,28 +32,10 @@ function ui2() {
   var b = $("gbody"), st = G.st || {};
   if (!b || !st.hero || st["new"] || G.creating) return;
   b.classList.add("u2");
-  // ---------- global ----------
-  if (st.xpHalved && !b.querySelector(".u2banner")) { var bn = el("div", "u2banner", "⚠ XP halved · your next class is waiting (Skills tab)"); b.prepend(bn); }
-  [].forEach.call(b.querySelectorAll(".gcard.xphalf"), function (x) { x.remove(); });
-  var head = b.querySelector(".ghead");
-  if (head) {
-    var cur = st.cur || {}, s = st.stats || {};
-    [["hp", cur.hp != null ? cur.hp : s.hp, s.hp], ["sp", cur.sp != null ? cur.sp : s.sp, s.sp]].forEach(function (v) {
-      var p = head.querySelector(".pill." + v[0]); if (!p || p.querySelector("i")) return;
-      var f = el("i"); f.style.width = Math.max(0, Math.min(100, Math.round(v[1] / Math.max(1, v[2]) * 100))) + "%"; p.prepend(f); p.classList.add("u2bar");
-    });
-  }
-  var tabs = $("gtabs");
-  if (tabs) {
-    var badge = function (i, n) { var t = tabs.children[i]; if (!t || !n || t.querySelector(".u2badge")) return; t.append(el("i", "u2badge", n > 99 ? "99+" : String(n))); };
-    badge(1, readyRecruits(st));
-    badge(2, (st.stats || {}).points || 0);
-  }
   var tab = G.tab;
   if (tab === "hero") ui2Hero(b, st);
   else if (tab === "party") ui2Party(b, st);
   else if (tab === "skills") ui2Skills(b, st);
-  else if (tab === "bag") ui2Bag(b, st);
   else if (tab === "craft") ui2Craft(b, st);
   else if (tab === "guild") ui2Guild(b, st);
 }
@@ -65,26 +48,6 @@ function readyRecruits(st) {
 // ---------- Hero ----------
 function ui2Hero(b, st) {
   var h = st.hero, s = st.stats || {}, shop = gcat().shop;
-  // the loadout card
-  var lo = el("div", "u2dark u2loadout");
-  var lv = el("div", "u2title"); lv.append(el("span", "", "CURRENT LOADOUT"), el("span", "", "LV " + st.level + " " + (s.rankName || s.clsName || "").toUpperCase())); lo.append(lv);
-  var grid = el("div", "u2slots");
-  [["Weapon", h.weapon, "weapons"], ["Armor", h.armor, "armor"], ["Trinket 1", h.acc, "trinkets"], ["Trinket 2", h.acc2, "trinkets"]].forEach(function (sl) {
-    var it = sl[1] && shop[sl[1]], rr = it ? Math.max(0, it.rar || 0) : -1;
-    var c = el("button", "u2slot" + (it ? " filled r" + rr : ""));
-    c.append(el("small", "", sl[0]));
-    var icn = el("span", "u2slotico"); try { icn.append(it ? ico(itemIcon(sl[1]), 28) : document.createTextNode("＋")); } catch (e) { icn.textContent = "◆"; } c.append(icn);
-    c.append(el("b", "", it ? it.name : "Empty"));
-    c.onclick = function () { ui2Set("gear", sl[2]); var g = b.querySelector(".u2gear"); if (g) g.scrollIntoView({behavior: "smooth"}); };
-    grid.append(c);
-  });
-  lo.append(grid, el("div", "u2totals", "Total: ATK " + (s.atk || 0) + " · DEF " + (s.def || 0) + " · MDEF " + (s.mdef || 0)));
-  var potions = b.querySelector(":scope > .gcard"); // the HP card with the potion buttons stays, right under the loadout
-  (potions || b.querySelector(".tabs")).after(lo);
-  if (potions) lo.after(potions);
-  // stats: an even grid (Power fills the gap left by Speed)
-  var sg = b.querySelector(".statgrid");
-  if (sg && sg.children.length % 2 === 1) { var pw = el("div", "statchip"); pw.append(ico("star", 16), el("span", "", "Power"), el("b", "", String((s.atk || 0) + (s.mag || 0) + (s.def || 0) + (s.mdef || 0)))); sg.append(pw); }
   // gear in one place
   var wH = h2By(b, /^Weapon/), aH = h2By(b, /^Armor/), acc = b.querySelector(".accsec");
   if (!wH) return;
@@ -222,20 +185,6 @@ function ui2Skills(b, st) {
     var x = g.querySelector(":scope > button"), m = (g.textContent.match(/Mastery (\d+) \/ (\d+)/) || []);
     if (!x || !m.length) return;
     var ready = +m[1] >= +m[2]; g.classList.toggle("u2ready", ready); x.classList.toggle("u2gold", ready && !x.disabled);
-  });
-}
-
-// ---------- Bag ----------
-function ui2Bag(b, st) {
-  var seg = b.querySelector(".seg.cats"); if (seg) seg.classList.add("u2scroll");
-  var ks = b.querySelector(".bagsort .sub"); if (ks) ks.textContent = ks.textContent.replace(/kinds? of things?/, "items");
-  [].forEach.call(b.querySelectorAll(".tiles.bag .tile"), function (t) {
-    var pr = t.querySelector(".pr"); if (!pr || t.dataset.u2) return; t.dataset.u2 = 1;
-    var parts = pr.textContent.split(" · ").filter(function (p) {
-      if (/^Equipped$/i.test(p.trim())) { t.append(el("i", "u2eq", "EQ")); return false; }
-      return RAR_NAMES[p.trim().toLowerCase()] == null;
-    });
-    pr.textContent = parts.join(" · ");
   });
 }
 

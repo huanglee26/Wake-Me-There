@@ -151,7 +151,7 @@ Up to 2 passives chosen in preparation. Card layout: moves in the middle, role a
 Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
 - Each side: 3 active monsters (middle rows, large: HP, shield pips, charge dots, Ailment and mark tags, small gear icon)
   and 3 bench slots behind them (max 6 monsters on the table; more stay in hand or deck until a slot frees up).
-- Trap slots: 3 per side, face-down (the opponent sees that traps are set, not which).
+- Trap slots: 2 per side in Quick, 3 in Full, face-down (the opponent sees that traps are set, not which).
 - Relic slots (trinket cards, always on): 1 per player in Quick, 2 in Full. A new relic can replace an old one.
 - Deck: your bottom-right (opponent top-left), card back with a cards-left counter, red under 5. Empty deck loses.
 - Grave: your bottom-left (opponent top-right), top card face up, tap to browse; revive cards pull from it.
@@ -164,7 +164,12 @@ Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
 - Look: wooden table and cloth playmat in the card-front gold and parchment style; each Duelist Leader has a playmat
   themed on their region (the 10 lore regions), unlocked as a cosmetic by beating them. Reactions and Breaks flash
   across the table; knocked-out monsters break into pixels like in RPG battles; Epic/Legendary cards keep their holo.
-- Still open: landscape support; whether each playmat changes the music (after the music feature exists).
+- Playmats change the music (owner decided): each region playmat sets the duel track; with the player-music feature,
+  the "card duel" slot can be set per playmat, otherwise a default per region.
+- Landscape (proposed): opponent's row on top, yours at the bottom, as in portrait; deck, Grave and relics in a column on
+  the left of each side; traps on the right of each side; the centre strip runs across the middle with the Field on the
+  left, d20 in the middle and End turn on the right; the hand fans in the bottom-right corner over the table and lifts on
+  tap. Monster cards get wider stat bars since there is more width.
 
 ## AI opponents and progression (all approved by the owner, Dec 2026)
 - Roaming NPC duelists (decided): wander the map with a fixed, pre-made Quick deck each.

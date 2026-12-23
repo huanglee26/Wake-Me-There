@@ -186,6 +186,7 @@ function ctDraw() {
   if (!CT.browse) { // v0.45: the Main class is picked on the class clock
     var mb = el("button", "ctsel ctmainbtn", "Main: " + CT_DATA.classes[main].name); mb.onclick = ctMainClock; mainSel = mb;
   }
+  if (!CT.browse) { var sb = el("button", "ctsel ctmainbtn", "Subclass: " + (sub ? CT_DATA.classes[sub].name : "none")); sb.onclick = ctSubClock; subSel = sb; } // v0.45: the class clock
   if (CT.browse) t2.append(mainSel); else t2.append(mainSel, subSel); hd.append(t2);
   var t3 = el("div", "ctrow");
   t3.append(btn(CT.guide ? "Close guide" : "Guide", function () { CT.guide = !CT.guide; ctDraw(); }),
@@ -547,9 +548,9 @@ function ctClock(o) {
   CT_KEYS.forEach(function (k, i) { var p = pos(i, 98), t = el("span", "cktick"); t.style.left = (p[0] - 2) + "px"; t.style.top = (p[1] - 2) + "px"; wrap.append(t); });
   var hp = pos(si, 44), hand = el("span", "ckhand"); hand.style.left = hp[0] + "px"; hand.style.top = (hp[1] - 3) + "px"; hand.style.transform = "rotate(" + (-90 + si * 18) + "deg)"; wrap.append(hand);
   CT_KEYS.forEach(function (k, i) {
-    var on = k === o.sel, star = k === o.star, sz = on ? 38 : 30, p = pos(i, R), b = el("button", "ckn" + (on ? " on" : "") + (CT_REALW[k] ? " real" : "") + (star ? " star" : ""), star ? "★" : "");
-    if (!star) b.append(ctIcon(k)); // v0.45: class icons
-    b.style.left = (p[0] - sz / 2) + "px"; b.style.top = (p[1] - sz / 2) + "px"; b.style.width = b.style.height = sz + "px"; if (!star) b.style.background = ctClockCol(i);
+    var on = k === o.sel, star = k === o.star, sz = on ? 38 : 30, p = pos(i, R), b = el("button", "ckn" + (on ? " on" : "") + (CT_REALW[k] ? " real" : "") + (star ? " star" : ""), "");
+    b.append(ctIcon(k)); if (star) b.append(el("i", "ckbadge ckstar", "★")); // v0.45: class icons; your main wears a star
+    b.style.left = (p[0] - sz / 2) + "px"; b.style.top = (p[1] - sz / 2) + "px"; b.style.width = b.style.height = sz + "px"; b.style.background = ctClockCol(i);
     b.setAttribute("aria-label", CT_DATA.classes[k].name + (star ? ", your main class" : "")); b.setAttribute("aria-pressed", on ? "true" : "false");
     var bd = o.badge && o.badge(k); if (bd && !on) b.append(el("i", "ckbadge", bd));
     b.onclick = function () { if (!star) o.onPick(k); };
@@ -665,4 +666,37 @@ function ctGlyph(name, colour, size) {
   whenArt(function () { var px = tilePx("onebit", d[0]); if (!px) return; var g = cv.getContext("2d"), img = g.createImageData(16, 16), t = rgb(colour);
     px.forEach(function (c, k) { if (c) img.data.set([t[0], t[1], t[2], 255], k * 4); }); g.putImageData(img, 0, 0); });
   return cv;
+}
+/** v0.45: the Subclass picker on the class clock (the mockup's "Class wheel: pick a subclass"): your main is the star; the middle shows the hybrid. */
+function ctSubClock() {
+  var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main ? s.sub : null, pick = sub || CT_KEYS[(CT_KEYS.indexOf(main) + 1) % 20], sh = el("div", "ckcover");
+  var draw = function () {
+    sh.innerHTML = ""; var box = el("div", "ckbox"), H = CT_DATA.hybrids[ctPair(main, pick)] || {}, kin = ctKin(main, pick)[0];
+    box.append(el("h3", "", "Subclass"), el("p", "ctnote", "Tap a class to see the hybrid it makes with " + CT_DATA.classes[main].name + ". Binding needs the Spirit Anchor" + (ctRules(s) ? ", a guild, and one change a day." : ".")));
+    box.append(ctClock({sel: pick, star: main, onPick: function (k) { pick = k; draw(); },
+      badge: function (k) { return k === sub ? "✓" : ""; },
+      kicker: function (k) { return (k === sub ? "YOUR SUBCLASS · " : "") + kin.toUpperCase(); },
+      desc: function () { return H.role || ""; }}));
+    // the hybrid this pair makes, then the subclass itself
+    var hc = el("div", "ckcard"), top = el("div", "cktop");
+    top.append(el("b", "", H.name || "")); hc.append(top);
+    var row = function (a, b) { if (!b) return; var r = el("div", "ckline"); r.append(el("b", "", a), el("span", "", b)); hc.append(r); };
+    row("Hybrid", CT_DATA.classes[main].name + " + " + CT_DATA.classes[pick].name); row("Role", H.role); row("Signature", H.sig); row("Leads with", H.lead);
+    row("Passives", (H.p || []).map(function (q) { return String(q[0]).replace(/’/g, "'"); }).join(" · ")); row("Kinship", kin + " (how close the two classes sit on the wheel)");
+    box.append(hc, ctClassCard(pick));
+    var btns = el("div", "ckbtns");
+    var go = btn(pick === sub ? "Close" : "Bind " + CT_DATA.classes[pick].name, function () {
+      if (pick === sub) return sh.remove();
+      var own2 = ((s.own || {})[main] || []).indexOf("r3") >= 0;
+      if (!own2) return toast("Allocate the Spirit Anchor first");
+      if (ctRules(s) && !ctAtGuild()) return toast("Bind a subclass at a guild in a town");
+      sh.remove(); var n = Object.assign({}, s); n.sub = pick; CT.sel = null; ctStore(n);
+    });
+    go.className = "ckgo"; btns.append(go);
+    if (sub && pick === sub) { var ub = btn("Unbind", function () { if (ctRules(s) && !ctAtGuild()) return toast("Unbind a subclass at a guild in a town"); sh.remove(); var n = Object.assign({}, s); delete n.sub; CT.sel = null; ctStore(n); }); ub.className = "plain"; btns.append(ub); }
+    else { var cl = btn("Cancel", function () { sh.remove(); }); cl.className = "plain"; btns.append(cl); }
+    box.append(btns); sh.append(box);
+  };
+  sh.onclick = function (e) { if (e.target === sh) sh.remove(); };
+  draw(); document.body.append(sh);
 }

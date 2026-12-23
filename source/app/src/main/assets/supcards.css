@@ -141,3 +141,4 @@ html body .dexcard .rollline{margin:2px 0 6px;font-size:12px;text-align:center}
 html body .dexcard .pastools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px;justify-content:center}
 html body .dexcard .pastools button.pastool{min-height:0!important;padding:7px 12px!important;border-radius:999px!important;background:#5a3e8a!important;color:#fff!important;border:0!important;font:700 12.5px/1.1 Nunito,system-ui,sans-serif!important;box-shadow:none!important}
 html body .dexcard .pastools button.pastool.off{opacity:.5}
+html body .dueledit .dedmode{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 8px}

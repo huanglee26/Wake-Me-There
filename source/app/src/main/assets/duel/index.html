@@ -335,6 +335,14 @@ html,body,#sheet,#sheet .box{touch-action:pan-x pan-y}
 .card .clv{left:10.2%;top:16.04%;padding:1cqh 2.3cqh 1cqh 1.7cqh;background:#1d2636;color:#f0e6c8;font:700 2.8cqh/1 Rajdhani;clip-path:polygon(0 0,100% 0,82% 100%,0 100%)}
 .card .cmv{left:13%;width:74%;height:7.6%;display:flex;align-items:center;gap:1.3cqh}
 .card .cmv.m0{top:68.4%}.card .cmv.m1{top:76.6%}
+/* v0.49: card versions in duels: Ultra cards carry a third move; Rare and Ultra frames shine; shiny cards are foil */
+.card.m3 .cmv{height:5.4%}.card.m3 .cmv.m0{top:66.8%}.card.m3 .cmv.m1{top:72.6%}.card.m3 .cmv.m2{top:78.4%}
+.card.m3 .cmv b,.card.m3 .cmv span{font-size:2.8cqh}
+.card.var1{box-shadow:0 0 0 .5cqh #d8e4f0,0 0 2cqh #c8d8ff99}
+.card.var2{box-shadow:0 0 0 .6cqh #ffd36a,0 0 3cqh #ffb83c}
+.card .cfoil{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;mix-blend-mode:color-dodge;opacity:.26;
+  background:linear-gradient(115deg,#0000 30%,#ff6ad5 40%,#6ae0ff 46%,#fff36a 52%,#7dff8a 58%,#0000 68%);background-size:300% 300%;animation:foil 4s linear infinite}
+@keyframes foil{to{background-position:-250% 0}}
 .card .cmv i{width:2.6cqh;height:2.6cqh;border-radius:50%;flex:none;box-shadow:0 0 0 .3cqh #3a2410}
 .card .cmv b{flex:1;font:700 3.2cqh/1 Rajdhani;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .card .cmv span{font:700 3.3cqh/1 Rajdhani}
@@ -771,7 +779,7 @@ function mkPlayer(deckKey, side) {
 }
 function units(P) { return P.active.filter(Boolean); }
 function cardOf(h) { return h.k === "mon" ? DATA.monsters[h.id] : DATA.support[h.id]; }
-function costOf(h) { const PP = G && (G.you.hand.includes(h) ? G.you : G.ai.hand.includes(h) ? G.ai : null); return h.k === "mon" ? Math.max(0, (PLACE[DATA.monsters[h.id].tier] || 0) - (PP && PP.placeDisc ? 1 : 0)) : (G.rules.sup ? SUPE[DATA.support[h.id].rarity] : 0) + (h.id === "sandals_of_hermes" ? 1 : 0); }
+function costOf(h) { const PP = G && (G.you.hand.includes(h) ? G.you : G.ai.hand.includes(h) ? G.ai : null); return h.k === "mon" ? Math.max(0, (DATA.monsters[h.id].legend ? 4 : PLACE[DATA.monsters[h.id].tier] || 0) - (PP && PP.placeDisc ? 1 : 0)) : (G.rules.sup ? SUPE[DATA.support[h.id].rarity] : 0) + (h.id === "sandals_of_hermes" ? 1 : 0); }
 function points(h) { return h.k === "mon" ? ({1: 1, 2: 2, 3: 3, 4: 5, 5: 8})[DATA.monsters[h.id].tier] : DATA.support[h.id].cost; }
 function relicFx(P, k) { return P.relics.reduce((s, id) => s + ((SUP[id].relic || {})[k] || 0), 0); }
 
@@ -1535,9 +1543,10 @@ function monFace(m, u, mine) {
     const brk = u.broken ? `<div class="cbroken"><span>BROKEN</span><small>${u.skip ? "skips next turn" : "shields back next turn"}</small></div>` : "";
     live = crack + brk + `<div class="ctags">${tags.join("")}</div><div class="clive"><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.msh - u.sh))}</span></div>`;
   }
-  return `<div class="cardbox"><div class="card"><div class="cart" style="background-image:url(${monArt(m.id)})"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
+  const vcls = (m.moves.length > 2 ? " m3" : "") + (m.v === 2 ? " var2" : m.v === 1 ? " var1" : "") + (m.shiny ? " foil" : "");
+  return `<div class="cardbox"><div class="card${vcls}"><div class="cart" style="background-image:url(${monArt(m.id)})"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
   <div class="cframe" style="filter:${E.f}"></div><div class="cname">${esc(m.name)}</div><div class="chp"><small>HP</small>${hp}</div>
-  <div class="cgem" style="background:${E.g}"></div><div class="clv">T${m.tier}</div>${mv}
+  <div class="cgem" style="background:${E.g}"></div><div class="clv">${m.legend ? "Legend" : "T" + m.tier}${m.v === 2 ? " · Ultra" : m.v === 1 ? " · Rare" : ""}</div>${m.shiny ? '<div class="cfoil"></div>' : ""}${mv}
   <div class="cstats">ATK ${atk} · MAG ${mag} · DEF ${def}</div><div class="cweak">Weak: ${esc(m.weak.slice(0, 3).join(", "))}</div>${live}</div></div>`;
 }
 function supFace(c) {

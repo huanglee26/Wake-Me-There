@@ -145,6 +145,8 @@ function worldTick2() {
   if (w.lair && w.lair.lat) list.push({id: "lair", lat: w.lair.lat, lon: w.lair.lon, make: function () { return thingEl("lair", (window.mapSprite || monsterCanvas)(w.lair.boss), "Boss lair"); }});
   if (w.merchant && w.merchant.lat) list.push({id: "merchant", lat: w.merchant.lat, lon: w.merchant.lon, make: function () {
     return thingEl("merchant", srwCanvas(28, "down", 40, false), "Merchant"); }});
+  (w.duelists || []).forEach(function (q) { if (q.done || !q.lat) return; // v0.49: wandering duelists
+    list.push({id: "dl:" + q.id, lat: q.lat, lon: q.lon, make: function () { return thingEl("duelistm", duelistIcon(q), q.name.split(" ")[0] + " · Lv " + q.lv); }}); });
   WD.shops.forEach(function (s) { list.push({id: s.id, lat: s.lat, lon: s.lon, make: function () { return thingEl("shopm " + s.sells, shopCanvas(s.sells), s.title); }}); });
   (WD.duns || []).forEach(function (g) { list.push({id: g.id, lat: g.lat, lon: g.lon, make: function () { return thingEl("dunm " + g.theme, dungeonIcon(g.theme), DG_NAME[g.theme]); }}); });
   map.things(list, worldTap);
@@ -200,6 +202,16 @@ function worldTap(id) {
     if (nearB.length) go("Raid together · " + nearB.map(function (x) { return x.name || "Friend"; }).join(", "), function () {
       if (dl > 120) return toast("Walk within about 100 m"); card.hidden = true;
       lvInvite("coop", nearB, {what: bm.name + " (raid)", foes: [{id: w.lair.boss, lv: Math.max(5, (G.st.level || 1) + 2), boss: true}], area: "boss"});
+    });
+  } else if (String(id).indexOf("dl:") === 0) { // v0.49: a wandering duelist
+    var q = (w.duelists || []).filter(function (x) { return "dl:" + x.id === id; })[0]; if (!q) return;
+    var dq = Math.round(metresApart(o, q));
+    row(duelistIcon(q), q.name, "Wandering duelist · cards Lv " + q.lv + " · " + q.region + " · " + dq + " m away");
+    box.append(el("p", "sub", "Win to pick 1 of 3 cards from their deck. They move on once beaten, and new duelists come tomorrow."));
+    go(dq <= 150 ? "Duel" : "Walk to them (" + dq + " m)", function () {
+      if (dq > 150) return toast("Walk within about 150 m");
+      var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) { toast(prob + " Edit your deck in Cards → Duel."); return; }
+      card.hidden = true; duelStart({id: q.id, name: q.name, title: q.title, lv: q.lv, mat: q.mat, back: q.back, needs: [], mon: q.mon, sup: q.sup}, d);
     });
   } else if (id === "merchant") {
     var dm = Math.round(metresApart(o, w.merchant));
@@ -358,3 +370,16 @@ function lureCard() {
 }
 $("gpop").onclick = function (e) { if (e.target === this) this.hidden = true; };
 if (read("worldOn", false)) setTimeout(function () { gcat(); gstate(); if (G.st && G.st.hero && G.st.hero.job) worldOn(); }, 3500);
+
+/** v0.49: a wandering duelist's map marker: a fanned hand of three card backs. */
+function duelistIcon(q) {
+  var cv = document.createElement("canvas"), x = cv.getContext("2d"); cv.width = 44; cv.height = 44; cv.className = "duelistico";
+  var col = {oceanwave: "#2f6fa8", burgundy: "#7a1f2b", clover: "#2f7a3a", tarot: "#4a2f7a"}[q.back] || "#5a3e8a";
+  [-18, 0, 18].forEach(function (a, i) {
+    x.save(); x.translate(22, 30); x.rotate(a * Math.PI / 180);
+    x.fillStyle = "#2a1a0a"; x.fillRect(-9, -22, 18, 26); x.fillStyle = col; x.fillRect(-8, -21, 16, 24);
+    x.strokeStyle = "#ffd36a"; x.lineWidth = 1.2; x.strokeRect(-6, -19, 12, 20); x.fillStyle = "#ffd36a"; x.beginPath(); x.arc(0, -9, 2.4, 0, 7); x.fill();
+    x.restore();
+  });
+  return cv;
+}

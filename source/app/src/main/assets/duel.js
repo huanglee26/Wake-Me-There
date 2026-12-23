@@ -43,28 +43,38 @@ var DUEL_OPPS = [
 ];
 var DUEL_PTS_MON = {1: 1, 2: 2, 3: 3, 4: 5, 5: 8}, DUEL_PTS_SUP = {Common: 1, Uncommon: 2, Rare: 3, Epic: 5, Legendary: 8};
 var DUEL_MAX = 20, DUEL_MIN = 10, DUEL_PTS = 40, DUEL_SUP_COPIES = 3;
+/** v0.49: the two modes from the design notes: Quick (10-20 cards, 40 points, 6 KOs) and Full (30-40 cards, 80 points, 10 KOs).
+ *  Copy caps: at most 1 Legendary support card in Quick (2 in Full), at most 3 Epic. */
+function duelLim(d) { return d && d.mode === "full" ? {mode: "full", name: "Full", min: 30, max: 40, pts: 80, ko: 10, leg: 2, epic: 3, mons: 18} : {mode: "quick", name: "Quick", min: 10, max: 20, pts: 40, ko: 6, leg: 1, epic: 3, mons: 10}; }
+function duelIsLegend(id) { var m = gcat().monsters[id] || {}; return !!(m.region && (m.tier || 1) >= 4); }
 
 function duelTier(id) { var m = gcat().monsters[id] || {}; return Math.max(1, Math.min(5, m.tier || 1)); }
 function duelCardKey(c) { return c.id + "@" + (c.at || 0); }
-function duelMonPts(c) { // v0.48: each active Epic passive +1, Legendary +2 (design notes)
-  var p = DUEL_PTS_MON[duelTier(c.id)] || 1;
+function duelMonPts(c) { // v0.48: each active Epic passive +1, Legendary +2; v0.49: Rare variant +1, Ultra +2, +1 per evolution, legends 10 (design notes)
+  var p = duelIsLegend(c.id) ? 10 : DUEL_PTS_MON[duelTier(c.id)] || 1;
+  p += (c.v === 2 ? 2 : c.v === 1 ? 1 : 0) + (c.evo || 0);
   if (window.pasDuel) pasDuel(c).forEach(function (k) { var t = (PAS[k] || {}).t; if (t === 3) p += 1; else if (t === 4) p += 2; });
   return p;
 }
 
 /** A game monster as a duel card: stats rescaled to the duel's range (the same formula the test decks used). */
-function duelMon(id, lv, key, roll) {
+function duelMon(id, lv, key, roll, card) {
   var c = cardMonster(id, lv || 1); if (!c) return null;
+  card = card || {};
+  // v0.49: card versions count in duels: Rare +8% stats, Ultra +15% and a third move, +5% per evolution; shiny is foil with +5 HP
+  var vm = (card.v === 2 ? 1.15 : card.v === 1 ? 1.08 : 1) * (1 + .05 * (card.evo || 0));
+  if (vm !== 1) ["hp", "atk", "mag", "def"].forEach(function (k) { c[k] = Math.round(c[k] * vm); });
   if (roll && window.rollMul) { var rc = {roll: roll}; ["hp", "atk", "mag", "def"].forEach(function (k) { c[k] = Math.round(c[k] * rollMul(rc, k)); }); } // v0.48: rolled stats
   var tier = duelTier(id), st = function (v) { return Math.min(45, Math.round(5 + v / 3.5)); };
   var mv = (c.moves || []).map(duelMove).filter(Boolean), dmg = mv.filter(function (m) { return ["hit", "magic", "drain", "poison", "steal"].indexOf(m.kind) >= 0; });
   var pick = [];
   if (dmg.length) pick.push(dmg[0]);
-  mv.forEach(function (m) { if (pick.length < 2 && pick.indexOf(m) < 0) pick.push(m); });
+  var nMoves = card.v === 2 ? 3 : 2;
+  mv.forEach(function (m) { if (pick.length < nMoves && pick.indexOf(m) < 0) pick.push(m); });
   if (!pick.length) pick.push({name: "Strike", kind: "hit", el: "", cost: 1, target: "one", fx: []});
-  return {id: key || id, art: id, name: c.name, el: tcgElem(id), tier: tier, lv: lv || 1,
-    hp: Math.round((70 + 25 * tier + Math.min(70, c.hp / 12)) / 10) * 10, atk: st(c.atk), mag: st(c.mag), def: st(c.def),
-    sh: Math.max(1, Math.min(4, c.shields || 2)), weak: (c.weak || []).slice(0, 4), moves: pick};
+  return {id: key || id, art: id, name: c.name, el: tcgElem(id), tier: tier, lv: lv || 1, role: c.role || "",
+    hp: Math.round((70 + 25 * tier + Math.min(70, c.hp / 12)) / 10) * 10 + (card.v === 2 ? 20 : card.v === 1 ? 10 : 0) + (card.s ? 5 : 0), atk: st(c.atk), mag: st(c.mag), def: st(c.def),
+    sh: Math.max(1, Math.min(4, c.shields || 2)), weak: (c.weak || []).slice(0, 4), moves: pick, v: card.v || 0, shiny: !!card.s, legend: duelIsLegend(id)};
 }
 function duelMove(m) {
   var kind = {summon: "hit"}[m.kind] || m.kind;
@@ -94,9 +104,9 @@ function duelDecks() {
 }
 function duelDecksPut(D) { try { localStorage.setItem("wmt.duelDecks", JSON.stringify(D)); } catch (e) {} }
 function duelDeckName() { var D = duelDecks(); return D.list[D.act].name; }
-function duelDeckLoad() { var D = duelDecks(), d = D.list[D.act]; return duelDeckClean({mon: (d.mon || []).slice(), sup: (d.sup || []).slice()}); }
-function duelDeckSave(d, name) { var D = duelDecks(), cur = D.list[D.act]; D.list[D.act] = {name: name || cur.name, mon: d.mon.slice(), sup: d.sup.slice()}; duelDecksPut(D); }
-function duelDeckNew(d, name) { var D = duelDecks(); if (D.list.length >= DUEL_DECKS_MAX) return false; D.list.push({name: name || "Deck " + (D.list.length + 1), mon: d.mon.slice(), sup: d.sup.slice()}); D.act = D.list.length - 1; duelDecksPut(D); return true; }
+function duelDeckLoad() { var D = duelDecks(), d = D.list[D.act], x = duelDeckClean({mon: (d.mon || []).slice(), sup: (d.sup || []).slice()}); x.mode = d.mode || "quick"; return x; }
+function duelDeckSave(d, name) { var D = duelDecks(), cur = D.list[D.act]; D.list[D.act] = {name: name || cur.name, mode: d.mode || "quick", mon: d.mon.slice(), sup: d.sup.slice()}; duelDecksPut(D); }
+function duelDeckNew(d, name) { var D = duelDecks(); if (D.list.length >= DUEL_DECKS_MAX) return false; D.list.push({name: name || "Deck " + (D.list.length + 1), mode: d.mode || "quick", mon: d.mon.slice(), sup: d.sup.slice()}); D.act = D.list.length - 1; duelDecksPut(D); return true; }
 /** Drops cards you no longer own. */
 function duelDeckClean(d) {
   var keys = {}; duelOwnedMon().forEach(function (c) { keys[duelCardKey(c)] = 1; });
@@ -108,22 +118,28 @@ function duelPoints(d) {
   return d.mon.reduce(function (a, k) { return a + (byKey[k] ? duelMonPts(byKey[k]) : 0); }, 0) + d.sup.reduce(function (a, id) { var sc = supById(id); return a + (sc ? DUEL_PTS_SUP[sc.rarity] : 0); }, 0);
 }
 /** Best monsters first (level, then tier), then support cards, within 20 cards and 40 points. */
-function duelAuto() {
-  var mons = duelOwnedMon().sort(function (a, b) { return (b.lv || 1) - (a.lv || 1) || duelTier(b.id) - duelTier(a.id); });
-  var d = {mon: [], sup: []}, pts = 0, own = duelOwnedSup();
-  mons.forEach(function (c) { if (d.mon.length < 10 && pts + duelMonPts(c) <= DUEL_PTS - 6) { d.mon.push(duelCardKey(c)); pts += duelMonPts(c); } });
+function duelAuto(mode) {
+  var L = duelLim({mode: mode}), mons = duelOwnedMon().sort(function (a, b) { return (b.lv || 1) - (a.lv || 1) || duelTier(b.id) - duelTier(a.id); });
+  var d = {mode: L.mode, mon: [], sup: []}, pts = 0, own = duelOwnedSup(), rc = {Legendary: 0, Epic: 0};
+  mons.forEach(function (c) { if (d.mon.length < L.mons && pts + duelMonPts(c) <= L.pts - L.pts * .15) { d.mon.push(duelCardKey(c)); pts += duelMonPts(c); } });
   Object.keys(own).sort(function (a, b) { return DUEL_PTS_SUP[supById(a).rarity] - DUEL_PTS_SUP[supById(b).rarity]; }).forEach(function (id) {
-    for (var i = 0; i < own[id]; i++) { var p = DUEL_PTS_SUP[supById(id).rarity]; if (d.mon.length + d.sup.length < DUEL_MAX && pts + p <= DUEL_PTS) { d.sup.push(id); pts += p; } }
+    var rr = supById(id).rarity;
+    for (var i = 0; i < own[id]; i++) { var p = DUEL_PTS_SUP[rr]; if (rr === "Legendary" && rc.Legendary >= L.leg || rr === "Epic" && rc.Epic >= L.epic) break;
+      if (d.mon.length + d.sup.length < L.max && pts + p <= L.pts) { d.sup.push(id); pts += p; if (rc[rr] != null) rc[rr]++; } }
   });
-  mons.forEach(function (c) { var k = duelCardKey(c); if (d.mon.indexOf(k) < 0 && d.mon.length + d.sup.length < DUEL_MAX && pts + duelMonPts(c) <= DUEL_PTS) { d.mon.push(k); pts += duelMonPts(c); } });
+  mons.forEach(function (c) { var k = duelCardKey(c); if (d.mon.indexOf(k) < 0 && d.mon.length + d.sup.length < L.max && pts + duelMonPts(c) <= L.pts) { d.mon.push(k); pts += duelMonPts(c); } });
   return d;
 }
 function duelDeckProblem(d) {
   var n = d.mon.length + d.sup.length;
   if (d.mon.length < 5) return "A deck needs at least 5 monster cards. Seal more monsters in battle.";
-  if (n < DUEL_MIN) return "A deck needs at least " + DUEL_MIN + " cards.";
-  if (n > DUEL_MAX) return "A deck holds at most " + DUEL_MAX + " cards.";
-  if (duelPoints(d) > DUEL_PTS) return "Over " + DUEL_PTS + " deck points.";
+  var L = duelLim(d), rc = {Legendary: 0, Epic: 0};
+  d.sup.forEach(function (id) { var sc = supById(id); if (sc && rc[sc.rarity] != null) rc[sc.rarity]++; });
+  if (n < L.min) return "A " + L.name + " deck needs at least " + L.min + " cards.";
+  if (n > L.max) return "A " + L.name + " deck holds at most " + L.max + " cards.";
+  if (duelPoints(d) > L.pts) return "Over " + L.pts + " deck points.";
+  if (rc.Legendary > L.leg) return "At most " + L.leg + " Legendary support card" + (L.leg > 1 ? "s" : "") + " in a " + L.name + " deck.";
+  if (rc.Epic > L.epic) return "At most " + L.epic + " Epic support cards in a deck.";
   return "";
 }
 
@@ -153,7 +169,7 @@ function duelView(host) {
   DD.list.forEach(function (x, i) { var b = btn(x.name, function () { var D2 = duelDecks(); D2.act = i; duelDecksPut(D2); duelView(host); }); b.className = "deckchip" + (i === DD.act ? " on" : ""); tabs.append(b); });
   if (DD.list.length < DUEL_DECKS_MAX) { var nb = btn("+ New deck", function () { duelDeckNew({mon: [], sup: []}); duelView(host); duelEditor(host, true); }); nb.className = "deckchip add"; tabs.append(nb); }
   dk.append(tabs);
-  dk.append(el("p", "duelh", DD.list[DD.act].name + " · " + (d.mon.length + d.sup.length) + " cards · " + duelPoints(d) + " / " + DUEL_PTS + " points"));
+  dk.append(el("p", "duelh", DD.list[DD.act].name + " · " + (d.mon.length + d.sup.length) + " cards · " + duelPoints(d) + " / " + duelLim(d).pts + " points · " + duelLim(d).name));
   var row = el("div", "duelrow"), byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
   d.mon.slice(0, 6).forEach(function (k) { var c = byKey[k]; if (c) row.append(tcgCard(c, .32)); });
   d.sup.slice(0, 4).forEach(function (id) { var sc = supById(id); if (sc) row.append(supportCard(duelSc(sc), .32)); });
@@ -161,7 +177,7 @@ function duelView(host) {
   if (prob) dk.append(el("p", "duelwarn", prob));
   var acts = el("div", "duelacts");
   var ed = btn("Edit deck", function () { duelEditor(host); }); ed.className = "plain";
-  var au = btn("Build for me", function () { duelDeckSave(duelAuto()); duelView(host); }); au.className = "plain";
+  var au = btn("Build for me", function () { duelDeckSave(duelAuto(d.mode)); duelView(host); }); au.className = "plain";
   acts.append(ed, au); dk.append(acts);
   host.append(dk);
   // the duelists
@@ -186,7 +202,8 @@ function duelEditor(host, fresh) {
   function head(par) {
     var prob = duelDeckProblem(d), n = d.mon.length + d.sup.length, pts = duelPoints(d);
     var bar = el("div", "dedstat");
-    bar.append(el("span", n > DUEL_MAX ? "bad" : "", n + " / " + DUEL_MAX + " cards"), el("span", pts > DUEL_PTS ? "bad" : "", pts + " / " + DUEL_PTS + " points"), el("span", "", d.mon.length + " monsters"));
+    var L = duelLim(d);
+    bar.append(el("span", n > L.max ? "bad" : "", n + " / " + L.max + " cards"), el("span", pts > L.pts ? "bad" : "", pts + " / " + L.pts + " points"), el("span", "", d.mon.length + " monsters"));
     par.append(bar); if (prob) par.append(el("p", "duelwarn", prob));
   }
   function row(art, name, meta, count, onRemove, onTap) {
@@ -201,6 +218,10 @@ function duelEditor(host, fresh) {
     inner.replaceChildren(); inner.append(el("h3", "", "Edit deck"));
     var nm = document.createElement("input"); nm.className = "dedname"; nm.value = deckName; nm.maxLength = 20; nm.setAttribute("aria-label", "Deck name");
     nm.oninput = function () { deckName = nm.value; }; inner.append(nm);
+    var ms = el("div", "dedmode");
+    [["quick", "Quick · 20 cards · 6 KOs"], ["full", "Full · 40 cards · 10 KOs"]].forEach(function (q) {
+      var b = btn(q[1], function () { d.mode = q[0]; draw(); }); b.className = "dedchip" + ((d.mode || "quick") === q[0] ? " on" : ""); ms.append(b); });
+    inner.append(ms);
     head(inner);
     // monsters
     var hm = el("div", "dedhead"); hm.append(el("p", "duelh", "Monsters · " + d.mon.length));
@@ -227,7 +248,7 @@ function duelEditor(host, fresh) {
     if (!ls.children.length) ls.append(el("p", "sub", "No support cards yet. Tap Add."));
     inner.append(ls);
     var acts = el("div", "duelacts dedfoot");
-    var auto = btn("Build for me", function () { d = duelAuto(); draw(); }); auto.className = "plain";
+    var auto = btn("Build for me", function () { d = duelAuto(d.mode); draw(); }); auto.className = "plain";
     var sv = btn("Save deck", function () { duelDeckSave(d, (deckName || "").trim() || "Deck"); box.remove(); duelView(host); }); sv.className = "gbig";
     var sn = btn("Save as new deck", function () {
       var D = duelDecks(); if (D.list.length >= DUEL_DECKS_MAX) return toast("You can keep up to " + DUEL_DECKS_MAX + " decks");
@@ -286,15 +307,15 @@ function duelEditor(host, fresh) {
 function duelStart(o, d) {
   var byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
   var data = {monsters: {}, support: {}, decks: {you: {name: "Your deck", mon: [], sup: d.sup.slice()}, foe: {name: o.name, mon: [], sup: o.sup.slice()}}};
-  d.mon.forEach(function (k, i) { var c = byKey[k]; if (!c) return; var key = "y" + i + "_" + c.id, m = duelMon(c.id, c.lv || 1, key, c.roll); if (m) { if (window.pasDuel) { m.tr = pasDuel(c); m.seen = pasSeen(c).filter(function (k) { return m.tr.indexOf(k) >= 0; }); m.at = c.at; } data.monsters[key] = m; data.decks.you.mon.push(key); } });
+  d.mon.forEach(function (k, i) { var c = byKey[k]; if (!c) return; var key = "y" + i + "_" + c.id, m = duelMon(c.id, c.lv || 1, key, c.roll, c); if (m) { if (window.pasDuel) { m.tr = pasDuel(c); m.seen = pasSeen(c).filter(function (k) { return m.tr.indexOf(k) >= 0; }); m.at = c.at; } data.monsters[key] = m; data.decks.you.mon.push(key); } });
   o.mon.forEach(function (id, i) { var key = "f" + i + "_" + id, m = duelMon(id, o.lv, key); if (m) { if (window.pasRoll) { var R = pasRng(o.id + ":" + i + ":" + id); m.tr = pasBest(pasRoll(m.tier, false, false, R), 2); m.seen = []; } data.monsters[key] = m; data.decks.foe.mon.push(key); } });
   d.sup.concat(o.sup).forEach(function (id) { var sc = supById(id); if (sc) data.support[id] = sc; });
   var mat = "guildhall", table = "guild"; try { mat = localStorage.getItem("tcg.mat") || o.mat; table = localStorage.getItem("tcg.table") || "guild"; } catch (e) {}
   window.DUEL_SETUP = {data: data, foeName: o.name, opp: o.id, backY: G.st.hero.design || "classic", backF: o.back, mat: o.mat || mat, table: table,
-    rules: {ko: 6, sup: true, traps: 2, relics: 1}};
+    rules: {ko: duelLim(d).ko, sup: true, traps: 2, relics: 1}, mode: duelLim(d).mode};
   var ov = el("div", "duelov"), fr = document.createElement("iframe");
   fr.src = "duel/index.html"; fr.title = "Card duel"; ov.append(fr); document.body.append(ov);
-  DUEL_NOW = {opp: o, ov: ov};
+  DUEL_NOW = {opp: o, ov: ov, mode: duelLim(d).mode};
 }
 var DUEL_NOW = null;
 window.duelDone = function (res) { setTimeout(function () { duelFinish(res); }, 0); }; // after the duel page's own click is over
@@ -303,7 +324,9 @@ function duelFinish(res) {
   if (cur && cur.ov) cur.ov.remove();
   if (!cur) return;
   if (res && res.rev && Object.keys(res.rev).length) gcall("pasreveal", {reveal: res.rev}); // v0.48: passives your cards showed in the duel
-  var r = gcall("supduel", {opp: cur.opp.id, won: !!(res && res.won), kos: (res && res.kos) || 0});
+  var r = gcall("supduel", {opp: cur.opp.id, won: !!(res && res.won), kos: (res && res.kos) || 0, mode: cur.mode || "quick"});
+  if (r.error) toast(r.error);
+  else if (res && res.won && cur.opp.id.indexOf("w:") === 0 && window.WD && WD.data) (WD.data.duelists || []).forEach(function (q) { if (q.id === cur.opp.id) q.done = true; }); // the wanderer moves on
   if (r.error) return;
   var R = r.duel || {}, inner = el("div", "gcard duelres"), box;
   inner.append(el("h3", "", res && res.won ? "Victory!" : "Defeat"), el("p", "sub", "+" + (R.xp || 0) + " duel XP · +" + (R.coins || 0) + " Lumens" + (R.lvUp ? " · Duelist Lv " + duelLv(r.hero.tcgxp) + "!" : "")));

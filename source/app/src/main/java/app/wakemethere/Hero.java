@@ -2197,7 +2197,9 @@ final class Hero {
             s.edit().putString("lair", lair.toString()).putString("merchant", merchant.toString()).commit();
         }
         lair.put("boss", boss()).put("e", catalog().getJSONObject("monsters").getJSONObject(boss()).getString("e"));
-        return state(c).put("world", new JSONObject().put("spawns", spawns).put("lair", lair).put("merchant", merchant).put("slot", slot));
+        String md0 = String.valueOf(h.opt("mapDuel")); JSONArray duelists = SupCards.mapDuelists(h, la, lo); // v0.49: wandering duelists
+        if (!md0.equals(String.valueOf(h.opt("mapDuel")))) save(c, h);
+        return state(c).put("world", new JSONObject().put("spawns", spawns).put("lair", lair).put("merchant", merchant).put("slot", slot).put("duelists", duelists));
     }
 
     // ---------- spirit journey: hunt in other parts of the world ----------

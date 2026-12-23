@@ -10,7 +10,7 @@ var RT_FX = {}; // effect sheets: art/fx/<name>.png, square frames in a row
 ["slash", "hit", "bighit", "fire", "ice", "bolt", "earth", "light", "dark", "poison", "heal", "buff", "boom", "puff", "frost", "magic", "shield", "nova", "flare", "ring"].forEach(function (n) {
   var i = new Image(); i.onload = function () { RT_FX[n] = {img: i, n: Math.max(1, Math.round(i.width / i.height))}; }; i.src = "art/fx/" + n + ".png";
 });
-var RT_RANGED = /bow|gun|staff|wand|rod|tome|book|orb|whip|boomerang|sling|harp|fan|card/;
+var RT_REACH = {bow: 200, gun: 210, staff: 175, whip: 96, spear: 74}; // v0.52: how far each weapon reaches; anything else is close quarters (54)
 var RT_FXOF = {fire: "fire", ice: "ice", thunder: "bolt", lightning: "bolt", wind: "puff", earth: "earth", water: "frost", light: "light", holy: "light", dark: "dark", shadow: "dark", poison: "poison"};
 
 // the turn engine waits while a real-time battle runs
@@ -61,6 +61,7 @@ function rtStart() {
   $("rtauto").classList.toggle("on", RT.auto); $("rtflee").dataset.sure = ""; $("rtflee").textContent = "Flee";
   $("rtunits").replaceChildren(); $("rtfx").replaceChildren(); $("rtbanner").className = "";
   box.className = (window.DG && DG.run ? DG.run.theme : "cave"); box.hidden = false; $("battle").classList.remove("rtend");
+  RT.atkHold = false; RT.atkTap = false;
   RT.on = true; RT.t = 0; RT.W = W; RT.H = H; RT.units = []; RT.over = false; RT.endAt = 0; RT.boss = null;
   // the party: up to four heroes you can steer, then the monster cards (they fight on their own)
   var heroes = B.party.filter(function (u) { return !u.pet; }).slice(0, 4), helpers = B.party.filter(function (u) { return u.pet; });
@@ -108,7 +109,7 @@ function rtUnit(u, side, x, y) {
   d.append(el("div", "rtshadow"), cv, hp, el("b", "rtmark"));
   if (side === "foe" && u.msh) { var sh = el("div", "rtsh"); d.append(sh); }
   $("rtunits").append(d);
-  var range = side === "foe" ? (u.mag > u.atk * 1.2 ? 150 : 52 + (big ? 30 : 0)) : RT_RANGED.test(String(u.wtype || "")) || (u.mag > u.atk * 1.2 && !u.mon) ? 165 : 54;
+  var wt = String(u.wtype || "").split(",")[0], range = side === "foe" || u.mon ? (u.mag > u.atk * 1.2 ? 150 : 52 + (big ? 30 : 0)) : RT_REACH[wt] || 54;
   return {u: u, side: side, el: d, cv: cv, x: x, y: y, r: big ? 44 : side === "foe" ? 28 : 26, size: size, range: range, atkCd: .6 + Math.random() * .6, wind: 0, cds: {}, focus: null, face: side === "foe" ? -1 : 1, spAcc: 0};
 }
 function rtNextWave() {
@@ -189,20 +190,40 @@ function rtAlly(m, dt, foes, team) {
   } else if (tg) {
     // skills first, when they fight on their own (yours wait for your tap unless Auto is on)
     if (!me && m.steer || m.u.pet || (m === RT.ctl && RT.auto)) { if (rtAiSkill(m, foes, team)) return; }
-    var inR = rtMoveTo(m, tg.x - Math.sign(tg.x - m.x || 1) * (m.range * .8), tg.y, dt, m.range > 100 ? 18 : 6) || Math.hypot(tg.x - m.x, tg.y - m.y) < m.range + tg.r;
-    if (inR && Math.hypot(tg.x - m.x, tg.y - m.y) < m.range + tg.r + 6) { m.face = tg.x < m.x ? -1 : 1; rtBasic(m, tg, dt); }
+    var holdOn = me ? RT.atkHold || RT.atkTap : true; // the hero you steer strikes only when you press Attack (or with Auto)
+    if (!holdOn) { m.wind = 0; return rtSp(m, dt); }
+    var d0 = Math.hypot(tg.x - m.x, tg.y - m.y) || 1, ux = (m.x - tg.x) / d0, uy = (m.y - tg.y) / d0;
+    if (m.range > 100) { // keep your distance: stand at about four fifths of your reach, step back if a foe comes too close
+      var want = m.range * .8, gx = tg.x + ux * want, gy = tg.y + uy * want;
+      if (d0 > m.range + tg.r || d0 < m.range * .35) rtMoveTo(m, gx, gy, dt, 6);
+    } else if (d0 > m.range + tg.r) rtMoveTo(m, tg.x + ux * (m.range * .7), tg.y + uy * (m.range * .3), dt, 4);
+    if (Math.hypot(tg.x - m.x, tg.y - m.y) < m.range + tg.r + 6) { m.face = tg.x < m.x ? -1 : 1; if (rtBasic(m, tg, dt) && me) RT.atkTap = false; }
   }
+  rtSp(m, dt);
+}
+function rtSp(m, dt) {
   // SP comes back slowly as you fight
   m.spAcc += dt; if (m.spAcc > 1.5 && m.u.msp) { m.spAcc = 0; m.u.sp = Math.min(m.u.msp, (m.u.sp || 0) + Math.max(1, Math.round(m.u.msp * .03))); }
 }
 function rtBasic(m, tg, dt) {
-  m.atkCd -= dt; if (m.atkCd > 0) return;
+  m.atkCd -= dt; if (m.atkCd > 0) return false;
   m.atkCd = rtInterval(m);
-  rtAnim(m, "lunge");
   var x = {kind: "hit", pow: 1};
   if (m.u.mon) x.kind = m.u.mag > m.u.atk ? "magic" : "hit";
-  rtHit(m, tg, x, m.u.mon ? null : m.u.wtype);
+  if (m.range > 100) { rtAnim(m, "cast"); rtShot(m, tg, m.u.mon ? "orb" : String(m.u.wtype || "").split(",")[0], function () { rtHit(m, tg, x, m.u.mon ? null : m.u.wtype); }); }
+  else { rtAnim(m, "lunge"); rtHit(m, tg, x, m.u.mon ? null : m.u.wtype); }
   if (m.u.msp) m.u.sp = Math.min(m.u.msp, (m.u.sp || 0) + 1);
+  return true;
+}
+/** v0.52: a shot that flies across the field: an arrow, a bullet, or a ball of magic. The blow lands when it arrives. */
+function rtShot(m, tg, kind, land) {
+  var d = el("div", "rtshot " + (kind === "bow" ? "arrow" : kind === "gun" ? "bullet" : "orb")), fx = $("rtfx");
+  var y0 = m.y - (m.size || 50) * .5, y1 = tg.y - (tg.size || 50) * .5, dist = Math.hypot(tg.x - m.x, y1 - y0), ang = Math.atan2(y1 - y0, tg.x - m.x) * 180 / Math.PI;
+  var ms = Math.max(90, dist / (kind === "gun" ? 1.4 : kind === "bow" ? .9 : .6));
+  if (m.side === "foe") d.classList.add("foe");
+  fx.append(d);
+  try { d.animate([{transform: "translate(" + m.x + "px," + y0 + "px) rotate(" + ang + "deg)"}, {transform: "translate(" + tg.x + "px," + y1 + "px) rotate(" + ang + "deg)"}], {duration: ms, easing: "linear", fill: "forwards"}); } catch (e) {}
+  setTimeout(function () { d.remove(); if (RT.on && tg.u.hp > 0 && m.u.hp > 0) land(); }, ms);
 }
 /** A hero or card fighting on its own picks a skill: heal the hurt, raise the fallen, else strike. */
 function rtAiSkill(m, foes, team) {
@@ -227,7 +248,7 @@ function rtUse(m, id, x) {
   var tg = m.focus && m.focus.u.hp > 0 ? m.focus : rtNearest(m, foes);
   if (x.kind === "hit" || x.kind === "magic" || x.kind === "steal" || x.kind === "status") {
     var list = x.to === "all" ? foes : x.to === "rnd" ? [foes[Math.floor(Math.random() * foes.length)]] : tg ? [tg] : [];
-    if (x.kind === "hit" && tg && x.to !== "all") { m.x = tg.x - Math.sign(tg.x - m.x || 1) * (tg.r + m.r + 4); m.y = tg.y; } // a dash to the foe
+    if (x.kind === "hit" && tg && x.to !== "all" && m.range < 100) { m.x = tg.x - Math.sign(tg.x - m.x || 1) * (tg.r + m.r + 4); m.y = tg.y; } // a dash to the foe
     list.forEach(function (t, k) { if (!t) return; setTimeout(function () { if (RT.on && t.u.hp > 0) rtSkillHit(m, t, x); }, k * 90); });
   } else if (x.kind === "heal" || x.kind === "cure") {
     var who = x.to === "party" ? team : [team.slice().sort(function (a, b) { return a.u.hp / a.u.mhp - b.u.hp / b.u.mhp; })[0]];
@@ -320,7 +341,9 @@ function rtFoe(m, dt, team) {
   if (m.wind > 0) { // the blow is coming: step out of reach to dodge it
     m.wind -= dt;
     if (m.wind <= 0) {
-      if (Math.hypot(tg.x - m.x, tg.y - m.y) < m.range + tg.r + 18) rtHit(m, tg, {kind: m.u.mag > m.u.atk * 1.2 ? "magic" : "hit", pow: 1, type: m.u.e});
+      var fx0 = {kind: m.u.mag > m.u.atk * 1.2 ? "magic" : "hit", pow: 1, type: m.u.e};
+      if (m.range > 100) rtShot(m, tg, "orb", function () { rtHit(m, tg, fx0); }); // a spell you can see coming
+      else if (Math.hypot(tg.x - m.x, tg.y - m.y) < m.range + tg.r + 18) rtHit(m, tg, fx0);
       else rtFloat(tg, "Dodged", "miss");
       m.el.classList.remove("windup");
     }
@@ -398,9 +421,12 @@ function rtPartyBars() {
 function rtSkills() {
   var box = $("rtskills"), m = RT.ctl; if (!box || !m) return;
   var ids = (m.u.skills || []).filter(function (id) { return rtSkill(id); }).slice(0, 4);
-  if (box._for !== m || box.children.length !== ids.length) {
+  if (box._for !== m || box.querySelectorAll(".rtsk").length !== ids.length) {
     box._for = m; box.replaceChildren();
-    if (!ids.length) box.append(el("p", "rtnone", m.u.name.split(" ")[0] + " fights with basic attacks"));
+    var atk = el("button", "rtatk"); atk.append(el("b", "", "Attack"), el("small", "", "Hold to keep striking"));
+    var on = function (e) { e.preventDefault(); RT.atkHold = true; RT.atkTap = true; atk.classList.add("on"); }, off = function () { RT.atkHold = false; atk.classList.remove("on"); };
+    atk.addEventListener("pointerdown", on); ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { atk.addEventListener(ev, off); });
+    box.append(atk);
     ids.forEach(function (id) {
       var x = rtSkill(id), b = el("button", "rtsk"); b._id = id;
       b.append(el("b", "", x.name), el("small", "", (x.sp ? x.sp + " SP" : "Free")), el("i", "rtcd"));

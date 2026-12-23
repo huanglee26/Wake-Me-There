@@ -185,7 +185,8 @@ function cardsTab(b, st) {
 
 // ---------- Skills ----------
 function m3Skills(b, st) {
-  m3Views(b, "skills", [["Class tree", /^Skill tree/], ["Arts", null], ["Trials", /^(Mastery|Adventurers)/]], function (x) {
+  m3Views(b, "skills", [["Class tree", /^Skill tree/], ["Arts", null], ["Trials", /^(Mastery|Adventurers)/], ["Browse", null]], function (x) {
+    if (x.matches(".ctbrowse")) return 3;
     if (x.matches(".ctentry")) return 0;
     if (x.matches(".skarr")) return 1;
     if (x.matches(".gcard.ladder, .gcard.asc, .gcard.xphalf")) return 2;

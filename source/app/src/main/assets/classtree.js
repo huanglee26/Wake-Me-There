@@ -111,7 +111,8 @@ function ctAtGuild() {
     return (map.townsNear ? map.townsNear() || [] : []).some(function (p) { return (p.cls === "city" || p.cls === "town") && metresApart(o, p) < 1500; });
   } catch (e) { return false; }
 }
-function ctClose() { CT.open = false; var o = $("ctree"); if (o) o.remove(); }
+function ctBrowse() { CT.browse = {main: ctMain(), sub: null}; CT.open = true; CT.sel = null; ctDraw(); }
+function ctClose() { CT.open = false; CT.browse = null; var o = $("ctree"); if (o) o.remove(); }
 
 function ctDraw() {
   var old = $("ctree"), os = old && old.querySelector(".ctscroll"), sc = os ? [os.scrollTop, os.scrollLeft] : null;
@@ -119,6 +120,9 @@ function ctDraw() {
   if (!CT.open) return;
   // a subclass counts only once this class's Spirit Anchor is allocated; otherwise it is none
   var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main && CT_DATA.classes[s.sub] && ctOwned(s, main).indexOf("r3") >= 0 ? s.sub : null;
+  if (CT.browse) { // v0.45: Browse looks at any class's tree and any hybrid line; nothing is allocated here
+    s = {own: {}, main: CT.browse.main}; main = CT.browse.main; sub = CT.browse.sub && CT.browse.sub !== main && CT_DATA.classes[CT.browse.sub] ? CT.browse.sub : null;
+  }
   var nodes = ctNodes(main, sub), at = {}; nodes.forEach(function (n) { at[n.id] = n; });
   var owned = ctOwned(s, main), own = function (id) { var n = at[id]; if (!n) return false; if (/:b1$/.test(id)) return owned.indexOf(id.replace(/b1$/, "wb")) >= 0; return ctFree(n) || owned.indexOf(id) >= 0; };
   var nb = function (n) { return n.links.concat(nodes.filter(function (m) { return m.links.indexOf(n.id) >= 0; }).map(function (m) { return m.id; })); };
@@ -152,8 +156,8 @@ function ctDraw() {
   // header
   var hd = el("div", "cthead"), t1 = el("div", "ctrow");
   var ttl = el("div", ""); var rkN = ["Novice", "Class", "Master", "Legend", "Legend"][Math.min(4, ((G.st || {}).stats || {}).rank || 0)];
-  ttl.append(el("small", "", (ctRules(s) ? rkN.toUpperCase() : "PREVIEW") + " · " + CT_DATA.classes[main].name.toUpperCase()), el("b", "", "Class Tree")); // v0.45: while in use, the header shows your rank
-  var pp = el("div", "ctpts"); pp.append(el("b", "", spent + " / " + pts), el("small", "", "points" + (CT.test ? " (test)" : (G.st || {}).ctMiles ? " · +" + Math.min(100, G.st.ctMiles) + " real life" : "")));
+  ttl.append(el("small", "", (CT.browse ? "BROWSE" : ctRules(s) ? rkN.toUpperCase() : "PREVIEW") + " · " + CT_DATA.classes[main].name.toUpperCase()), el("b", "", "Class Tree")); // v0.45: while in use, the header shows your rank
+  var pp = el("div", "ctpts"); if (CT.browse) pp.append(el("b", "", "Browse"), el("small", "", "20 classes")); else pp.append(el("b", "", spent + " / " + pts), el("small", "", "points" + (CT.test ? " (test)" : (G.st || {}).ctMiles ? " · +" + Math.min(100, G.st.ctMiles) + " real life" : "")));
   t1.append(ttl, pp); hd.append(t1);
   var t2 = el("div", "ctrow");
   var mainSel = el("select", "ctsel");
@@ -162,12 +166,14 @@ function ctDraw() {
     var op = el("option", "", "Main: " + CT_DATA.classes[k].name + (ctRules(s) && k !== main && !ctKnown(k) ? " (Scroll)" : "")); op.value = k; if (k === main) op.selected = true; mainSel.append(op);
   });
   mainSel.onchange = function () {
+    if (CT.browse) { CT.browse = {main: mainSel.value, sub: null}; CT.sel = null; ctDraw(); return; }
     if (ctRules(s)) { var k = mainSel.value; mainSel.value = main; ctMainChange(k); return; }
     var n = Object.assign({}, s, {main: mainSel.value}); delete n.sub; CT.sel = null; ctStore(n); // a new main starts with no subclass
   };
   var subSel = el("select", "ctsel"); var o0 = el("option", "", "Subclass: none"); o0.value = ""; subSel.append(o0);
   CT_KEYS.forEach(function (k) { if (k === main) return; var op = el("option", "", "Subclass: " + CT_DATA.classes[k].name + ""); op.value = k; if (k === sub) op.selected = true; subSel.append(op); });
   subSel.onchange = function () {
+    if (CT.browse) { CT.browse.sub = subSel.value || null; CT.sel = null; ctDraw(); return; }
     if (subSel.value && !own("r3")) { toast("Allocate the Spirit Anchor first"); subSel.value = sub || ""; return; }
     if (ctRules(s) && !ctAtGuild()) { toast("Bind a subclass at a guild in a town"); subSel.value = sub || ""; return; } // v0.45
     var n = Object.assign({}, s); if (subSel.value) n.sub = subSel.value; else delete n.sub; CT.sel = null; ctStore(n);
@@ -277,7 +283,9 @@ function ctDraw() {
       m3Ask("Reset the tree", "Return every point of your " + CT_DATA.classes[main].name + " tree for 500 Lumens?", "Reset · 500", function () { var r = gcall("ctreset", {}); if (!r.error) go(); });
     });
     rs.className = "ctghost";
-    var r2 = el("div", "ctrow"); r2.append(act, rs); card.append(r2);
+    var r2 = el("div", "ctrow"); r2.append(act, rs);
+    if (CT.browse) { r2 = el("p", "ctnote", "Browse only. Allocate in your own Class tree."); } // v0.45
+    card.append(r2);
       return card;
   };
   o.append(mkCard());
@@ -290,6 +298,9 @@ var _ui2SkillsCT = ui2Skills;
 ui2Skills = function (b, st) {
   _ui2SkillsCT.apply(this, arguments);
   if (b.querySelector(".ctentry")) return;
+  var bw = el("div", "gcard ctbrowse"); // v0.45: the Browse tab: every class's tree and hybrid line, to plan ahead
+  bw.append(el("h3", "", "Browse classes"), el("p", "ctnote", "Look at any of the 20 class trees and their hybrid lines. Nothing is allocated here."));
+  var bb = btn("Browse the class trees", ctBrowse); bb.className = "gbig"; bw.append(bb); b.append(bw);
   var cd = el("div", "gcard ctentry");
   var live = ctLive();
   var tg = btn(live ? "Class tree in battle: On" : "Class tree in battle: Off", function () {

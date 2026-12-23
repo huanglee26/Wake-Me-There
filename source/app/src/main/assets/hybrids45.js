@@ -543,3 +543,16 @@ skillLong = function (x) {
   } catch (e) {}
   return r;
 };
+
+// v0.45: a battle's end goes to the server once; if the end runs again (a called card's last hit), it reuses that answer
+// so the result screen keeps its Lumens, XP and card level-ups instead of "That battle is over".
+(function () {
+  var _gcallOnce = gcall;
+  gcall = function (action, args) {
+    if (action === "end" && B && args && B.fight && args.token === B.fight.token) {
+      if (B.endAnswer && !B.endAnswer.error) return B.endAnswer;
+      var r = _gcallOnce.apply(this, arguments); if (r && !r.error) B.endAnswer = r; return r;
+    }
+    return _gcallOnce.apply(this, arguments);
+  };
+})();

@@ -213,15 +213,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bslot{height:min(92cqh,calc((100cqw - 24px) / 3 * 204 / 298))!important;aspect-ratio:298/204!important}
 .bcard{border:0!important;background:none!important;overflow:visible!important}
 .bslot.target{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
-.hc{background:none!important;border:0!important;overflow:visible!important;aspect-ratio:204/298!important;height:min(80cqh,190px)!important;position:relative;z-index:1}
+.hc{background:none!important;border:0!important;overflow:visible!important;aspect-ratio:204/298!important;height:var(--hh)!important;position:relative;z-index:1}
+#hand{--hh:min(72cqh,130px)}
+@media (orientation:landscape){#hand{--hh:min(80cqh,190px)}}
 .hc.sel{z-index:6}
-.hc{margin:0 calc(min(80cqh,190px) * 204 / 298 * -.22)}
-.hc[data-n="7"],.hc[data-n="8"],.hc[data-n="9"],.hc[data-n="10"]{margin:0 calc(min(80cqh,190px) * 204 / 298 * -.38)}
+.hc{margin:0 calc(var(--hh) * 204 / 298 * -.22)}
+.hc[data-n="7"],.hc[data-n="8"],.hc[data-n="9"],.hc[data-n="10"]{margin:0 calc(var(--hh) * 204 / 298 * -.38)}
 .card .ctags .tag.gear{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .hc .hk{top:-6px;bottom:auto;left:-4px;transform:none;font-size:12px;padding:1px 6px;border:1px solid #c9a24e;z-index:2}
 .hc .hx{top:-4px;right:-2px;font-size:11px;z-index:2}
 .hc.no .card{filter:grayscale(.6) brightness(.65)}
-.ghost{width:110px!important;height:160px!important;background:none!important;border:0!important;box-shadow:none!important}
+.ghost{width:var(--gw,110px)!important;height:var(--gh,160px)!important;background:none!important;border:0!important;box-shadow:none!important}
 .ghost .cardbox{width:100%;height:100%}
 </style>
 <div id="banner" role="status" aria-live="polite"><span id="bantext"></span><button id="bancancel">Cancel</button></div>
@@ -1003,12 +1005,12 @@ document.addEventListener("pointermove", e => {
         go: (s2, z2, j) => { if (s2 === "ai") attackPicker(u, slotUnit(s2, z2, j)); else if (z === "active") swap(G.you, i, j); else swap(G.you, j, i); }};
     }
     D.on = true; ui.mode = {valid: D.plan.valid || (() => false), cb: null}; markTargets();
-    D.ghost = document.createElement("div"); D.ghost.className = "ghost"; const src = (D.hc || D.un).querySelector(".cardbox"); if (src) D.ghost.append(src.cloneNode(true)); document.body.append(D.ghost); fitCards();
+    D.ghost = document.createElement("div"); D.ghost.className = "ghost"; { const r0 = (D.hc || D.un); const gw = Math.max(70, Math.min(110, r0.offsetWidth || 90)); D.gw = gw; D.gh = gw * 298 / 204; D.ghost.style.setProperty("--gw", gw + "px"); D.ghost.style.setProperty("--gh", D.gh + "px"); } const src = (D.hc || D.un).querySelector(".cardbox"); if (src) D.ghost.append(src.cloneNode(true)); document.body.append(D.ghost); fitCards();
     if (D.hc) D.hc.style.opacity = ".35";
     try { e.target.setPointerCapture && e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId); } catch (x) {}
   }
   e.preventDefault();
-  D.ghost.style.transform = `translate(${e.clientX - 55}px,${e.clientY - 80}px) rotate(-4deg)`;
+  D.ghost.style.transform = `translate(${e.clientX - D.gw / 2}px,${e.clientY - D.gh / 2}px) rotate(-4deg)`;
   document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
   const t = slotAt(e.clientX, e.clientY); if (t && t.classList.contains("target")) t.classList.add("over");
   $("app").classList.toggle("dropany", !!(D.plan && D.plan.anywhere && e.clientY < innerHeight * .72));

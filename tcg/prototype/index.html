@@ -621,12 +621,12 @@ function playCard(P, hi, target) {
     P.energy -= cost; P.hand.splice(hi, 1); const nu = mkUnit(h, P.side); P[zone][idx] = nu;
     if (zone === "active") onPlaced(P, nu);
     if (G.field && SUP[G.field.id].field.soakAll && zone === "active") P[zone][idx].marks.soaked = 1;
-    say(nm(P) + " places " + DATA.monsters[h.id].name + (zone === "bench" ? " on the bench." : "."));
+    say(nm(P) + (P === G.you ? " place " : " places ") + DATA.monsters[h.id].name + (zone === "bench" ? " on the bench." : "."));
   } else {
     if (b.trap && P.traps.length >= G.rules.traps) return false;
     if (h.id === "sandals_of_hermes" && P.extraUsed) return false;
     P.energy -= cost; P.hand.splice(hi, 1);
-    say(nm(P) + (b.trap ? " sets a trap." : " plays " + s.name + "."));
+    say(nm(P) + (b.trap ? (P === G.you ? " set a trap." : " sets a trap.") : (P === G.you ? " play " : " plays ") + s.name + "."));
     if (b.trap) P.traps.push(h.id);
     else if (b.relic) { if (P.relics.length >= G.rules.relics) P.grave.push({k: "sup", id: P.relics.shift()}); P.relics.push(h.id); }
     else if (b.field) { if (G.field) G[G.field.owner].grave.push({k: "sup", id: G.field.id}); G.field = {id: h.id, owner: P.side}; if (b.field.soakAll) [G.you, G.ai].forEach(Q => units(Q).forEach(u => u.marks.soaked = 1)); }
@@ -1006,7 +1006,7 @@ document.addEventListener("pointermove", e => {
     try { e.target.setPointerCapture && e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId); } catch (x) {}
   }
   e.preventDefault();
-  D.ghost.style.transform = `translate(${e.clientX - 55}px,${e.clientY - 120}px) rotate(-4deg)`;
+  D.ghost.style.transform = `translate(${e.clientX - 55}px,${e.clientY - 80}px) rotate(-4deg)`;
   document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
   const t = slotAt(e.clientX, e.clientY); if (t && t.classList.contains("target")) t.classList.add("over");
   $("app").classList.toggle("dropany", !!(D.plan && D.plan.anywhere && e.clientY < innerHeight * .72));

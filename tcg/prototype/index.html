@@ -657,7 +657,12 @@ function rollTraits(mon) {
 // the 2 best Traits are active in a duel
 function activeTraits(tr) { return (tr || []).slice().sort((a, b) => TRAITS[b].t - TRAITS[a].t).slice(0, 2); }
 const has = (u, k) => u && u.tr && u.tr.includes(k);
-function reveal(u, k) { if (u.owner === "ai" && !u.seen.includes(k)) { u.seen.push(k); say(u.c.name + "'s Trait revealed: " + TRAITS[k].n + "."); } }
+// a hidden Trait shows itself the first time it acts; your own cards' reveals go back to the game after the duel
+function reveal(u, k) {
+  if (u.seen.includes(k)) return;
+  u.seen.push(k); say((u.owner === "you" ? "Your " : "") + u.c.name + "'s Trait revealed: " + TRAITS[k].n + ".");
+  if (u.owner === "you" && u.c.at) { G.rev = G.rev || {}; (G.rev[u.c.at] = G.rev[u.c.at] || []).push(k); }
+}
 function stat(u, k) {
   const P = u.owner === "you" ? G.you : G.ai; let v = u.c[k] + (u.buff[k] || 0);
   if (k === "atk") { v += ((u.gear || {}).atk || 0) + (has(u, "claws") ? 3 : 0) + (has(u, "berserk") ? 8 : 0) + (P.rally || 0); v += units(P).filter(a => a !== u && has(a, "pack")).length * 2; }
@@ -744,7 +749,7 @@ function nextRoll() {
 
 function mkUnit(h, owner) {
   const id = h.id, c = DATA.monsters[id], tr = activeTraits(h.tr);
-  const u = {uid: Math.random().toString(36).slice(2), id, c, owner, hp: c.hp, max: c.hp, sh: c.sh, broken: 0, ail: null, ailT: 0, marks: {}, buff: {}, gear: null, acted: false, skip: 0, weak: c.weak.slice(), tr, all: h.tr || [], seen: [], used: {}};
+  const u = {uid: Math.random().toString(36).slice(2), id, c, owner, hp: c.hp, max: c.hp, sh: c.sh, broken: 0, ail: null, ailT: 0, marks: {}, buff: {}, gear: null, acted: false, skip: 0, weak: c.weak.slice(), tr, all: h.tr || [], seen: c.seen ? c.seen.slice() : owner === "you" ? (h.tr || []).slice() : [], used: {}};
   if (has(u, "sturdy")) { u.max += 10; u.hp += 10; }
   if (has(u, "shell")) u.sh += 1;
   u.msh = u.sh;
@@ -752,7 +757,7 @@ function mkUnit(h, owner) {
 }
 function mkPlayer(deckKey, side) {
   const d = DATA.decks[deckKey];
-  const cards = d.mon.map(id => ({k: "mon", id, tr: rollTraits(DATA.monsters[id])})).concat(d.sup.map(id => ({k: "sup", id})));
+  const cards = d.mon.map(id => ({k: "mon", id, tr: DATA.monsters[id].tr ? DATA.monsters[id].tr.slice() : rollTraits(DATA.monsters[id])})).concat(d.sup.map(id => ({k: "sup", id})));
   const theme = [...new Set(d.mon.map(id => DATA.monsters[id].el))];
   return {side, deckKey, deck: shuffle(cards), hand: [], grave: [], active: [null, null, null], bench: [null, null, null], traps: [], relics: [], energy: 0, ko: 0, extraUsed: false, theme};
 }
@@ -1622,7 +1627,7 @@ function moveLine(u, mv) {
 }
 function traitHTML(list, all, seen, mine) {
   if (!all || !all.length) return '<div class="sub">Traits: none</div>';
-  return '<div class="traits">' + all.map(k => { const T = TRAITS[k], on = list.includes(k), show = mine || seen.includes(k);
+  return '<div class="traits">' + all.map(k => { const T = TRAITS[k], on = list.includes(k), show = seen ? seen.includes(k) : mine;
     return `<div class="trt t${T.t} ${on ? "" : "off"}"><b>${show ? esc(T.n) : "???"}</b> <small>${TIERN[T.t]}${on ? "" : " · not active (max 2)"}</small>${show ? `<br><small>${esc(T.d)}</small>` : ""}</div>`; }).join("") + "</div>";
 }
 function unitSheet(u, mine, zone, idx) {
@@ -1664,7 +1669,7 @@ function handSheet(i) {
   if (h.k === "mon") {
     html = `<div class="bigcard">${monFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">Monster · Tier ${c.tier} · ${esc(c.el)} · deck cost ${points(h)} · placing costs ${cost} ⚡</div>
     <div class="stats"><span>HP <b>${c.hp}</b></span><span>ATK <b>${c.atk}</b></span><span>MAG <b>${c.mag}</b></span><span>DEF <b>${c.def}</b></span><span>Shields <b>${c.sh}</b></span></div>
-    <div class="sub">Weak: ${esc(c.weak.join(", "))}</div>${traitHTML(activeTraits(h.tr), h.tr, [], true)}${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`;
+    <div class="sub">Weak: ${esc(c.weak.join(", "))}</div>${traitHTML(activeTraits(h.tr), h.tr, DATA.monsters[h.id] && DATA.monsters[h.id].seen ? DATA.monsters[h.id].seen : null, true)}${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`;
   } else {
     html = `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)} · deck cost ${c.cost} · play cost ${cost} ⚡</div><div class="eff">${esc(SUPTXT[c.id] || c.text)}</div>`;
   }

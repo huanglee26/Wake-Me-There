@@ -148,9 +148,9 @@ function binderOpen(host, group, key) {
     if (h.pet === key) r = gcall("pet", {key: ""});
     else if (tamer && h.pet2 === key) r = gcall("pet", {key: "", slot: 2});
     else if (pack && h.pet3 === key) r = gcall("pet", {key: "", slot: 3});
-    else if (tamer && h.pet && !h.pet2) r = gcall("pet", {key: key, slot: 2});
-    else if (pack && h.pet && h.pet2 && !h.pet3) r = gcall("pet", {key: key, slot: 3});
-    else r = gcall("pet", {key: key});
+    else if (tamer && h.pet && !h.pet2) r = gcall("pet", {at: window.PAS_AT || 0, key: key, slot: 2});
+    else if (pack && h.pet && h.pet2 && !h.pet3) r = gcall("pet", {at: window.PAS_AT || 0, key: key, slot: 3});
+    else r = gcall("pet", {at: window.PAS_AT || 0, key: key});
     if (r && r.error) return toast(r.error);
     inner.parentNode.remove(); gameDraw();
   });

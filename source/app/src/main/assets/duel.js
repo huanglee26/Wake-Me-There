@@ -46,7 +46,11 @@ var DUEL_MAX = 20, DUEL_MIN = 10, DUEL_PTS = 40, DUEL_SUP_COPIES = 3;
 
 function duelTier(id) { var m = gcat().monsters[id] || {}; return Math.max(1, Math.min(5, m.tier || 1)); }
 function duelCardKey(c) { return c.id + "@" + (c.at || 0); }
-function duelMonPts(c) { return DUEL_PTS_MON[duelTier(c.id)] || 1; }
+function duelMonPts(c) { // v0.48: each active Epic passive +1, Legendary +2 (design notes)
+  var p = DUEL_PTS_MON[duelTier(c.id)] || 1;
+  if (window.pasDuel) pasDuel(c).forEach(function (k) { var t = (PAS[k] || {}).t; if (t === 3) p += 1; else if (t === 4) p += 2; });
+  return p;
+}
 
 /** A game monster as a duel card: stats rescaled to the duel's range (the same formula the test decks used). */
 function duelMon(id, lv, key) {
@@ -165,10 +169,11 @@ function duelEditor(host) {
     bar.append(el("span", n > DUEL_MAX ? "bad" : "", n + " / " + DUEL_MAX + " cards"), el("span", pts > DUEL_PTS ? "bad" : "", pts + " / " + DUEL_PTS + " points"), el("span", "", d.mon.length + " monsters"));
     par.append(bar); if (prob) par.append(el("p", "duelwarn", prob));
   }
-  function row(art, name, meta, count, onRemove) {
+  function row(art, name, meta, count, onRemove, onTap) {
     var r = el("div", "dedrow"), a = el("div", "dedart"); a.style.backgroundImage = "url(" + art + ")";
     var t = el("div", "dedtxt"); t.append(el("b", "", name), el("small", "", meta));
     r.append(a, t); if (count > 1) r.append(el("span", "dedn", "×" + count));
+    if (onTap) r.onclick = function (e) { if (!e.target.closest(".dedx")) onTap(); };
     var x = btn("Remove", onRemove); x.className = "dedx"; x.setAttribute("aria-label", "Remove " + name); x.textContent = "✕"; r.append(x);
     return r;
   }
@@ -180,7 +185,10 @@ function duelEditor(host) {
     var lm = el("div", "dedlist");
     d.mon.slice().sort(function (a, b) { return ((byKey[b] || {}).lv || 1) - ((byKey[a] || {}).lv || 1); }).forEach(function (k) {
       var c = byKey[k]; if (!c) return; var mn = (cardMonster(c.id, c.lv || 1) || {}).name || c.id;
-      lm.append(row("art/hd/" + c.id + ".webp", mn, "Lv " + (c.lv || 1) + " · " + duelMonPts(c) + " pt", 1, function () { d.mon.splice(d.mon.indexOf(k), 1); draw(); }));
+      var pz = window.pasDuel ? pasDuel(c) : [], ps = window.pasSeen ? pasSeen(c) : [];
+      var pt = pz.length ? " · ✦ " + pz.map(function (q) { return ps.indexOf(q) >= 0 ? PAS[q].n : "???"; }).join(", ") : "";
+      lm.append(row("art/hd/" + c.id + ".webp", mn, "Lv " + (c.lv || 1) + " · " + duelMonPts(c) + " pt" + pt, 1, function () { d.mon.splice(d.mon.indexOf(k), 1); draw(); },
+        function () { cardInfo(c, 1); var bx = document.querySelector(".dexcard:last-of-type"); if (bx) { bx.style.zIndex = 9999; var mo = new MutationObserver(function () { if (!bx.isConnected) { mo.disconnect(); draw(); } }); mo.observe(document.body, {childList: true}); } }));
     });
     if (!lm.children.length) lm.append(el("p", "sub", "No monsters yet. Tap Add."));
     inner.append(lm);
@@ -243,8 +251,8 @@ function duelEditor(host) {
 function duelStart(o, d) {
   var byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
   var data = {monsters: {}, support: {}, decks: {you: {name: "Your deck", mon: [], sup: d.sup.slice()}, foe: {name: o.name, mon: [], sup: o.sup.slice()}}};
-  d.mon.forEach(function (k, i) { var c = byKey[k]; if (!c) return; var key = "y" + i + "_" + c.id, m = duelMon(c.id, c.lv || 1, key); if (m) { data.monsters[key] = m; data.decks.you.mon.push(key); } });
-  o.mon.forEach(function (id, i) { var key = "f" + i + "_" + id, m = duelMon(id, o.lv, key); if (m) { data.monsters[key] = m; data.decks.foe.mon.push(key); } });
+  d.mon.forEach(function (k, i) { var c = byKey[k]; if (!c) return; var key = "y" + i + "_" + c.id, m = duelMon(c.id, c.lv || 1, key); if (m) { if (window.pasDuel) { m.tr = pasDuel(c); m.seen = pasSeen(c).filter(function (k) { return m.tr.indexOf(k) >= 0; }); m.at = c.at; } data.monsters[key] = m; data.decks.you.mon.push(key); } });
+  o.mon.forEach(function (id, i) { var key = "f" + i + "_" + id, m = duelMon(id, o.lv, key); if (m) { if (window.pasRoll) { var R = pasRng(o.id + ":" + i + ":" + id); m.tr = pasBest(pasRoll(m.tier, false, false, R), 2); m.seen = []; } data.monsters[key] = m; data.decks.foe.mon.push(key); } });
   d.sup.concat(o.sup).forEach(function (id) { var sc = supById(id); if (sc) data.support[id] = sc; });
   var mat = "guildhall", table = "guild"; try { mat = localStorage.getItem("tcg.mat") || o.mat; table = localStorage.getItem("tcg.table") || "guild"; } catch (e) {}
   window.DUEL_SETUP = {data: data, foeName: o.name, opp: o.id, backY: G.st.hero.design || "classic", backF: o.back, mat: o.mat || mat, table: table,
@@ -259,6 +267,7 @@ function duelFinish(res) {
   var cur = DUEL_NOW; DUEL_NOW = null;
   if (cur && cur.ov) cur.ov.remove();
   if (!cur) return;
+  if (res && res.rev && Object.keys(res.rev).length) gcall("pasreveal", {reveal: res.rev}); // v0.48: passives your cards showed in the duel
   var r = gcall("supduel", {opp: cur.opp.id, won: !!(res && res.won), kos: (res && res.kos) || 0});
   if (r.error) return;
   var R = r.duel || {}, inner = el("div", "gcard duelres"), box;

@@ -38,7 +38,7 @@ s=s.replace(old,'''  const foeKey = SETUP ? "foe" : pick === "A" ? "B" : "A"; FO
 old='''  $("overt").textContent = winner === G.you ? "Victory" : "Defeat"; $("overs").textContent = why; $("over").style.display = "flex";'''
 assert old in s
 s=s.replace(old,old+'''
-  G.result = {won: winner === G.you, kos: G.you.ko, foeKos: G.ai.ko, turns: G.turn, why};
+  G.result = {won: winner === G.you, kos: G.you.ko, foeKos: G.ai.ko, turns: G.turn, why, rev: G.rev || {}};
   if (SETUP) { $("again").textContent = "Continue"; document.body.classList.remove("ingame"); }''',1)
 old='''$("again").onclick = () => { $("over").style.display = "none"; $("start").style.display = "flex"; drawStart(); };'''
 assert old in s

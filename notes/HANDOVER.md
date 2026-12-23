@@ -300,6 +300,28 @@ Small, separate from the class overhaul (touches only overworld.js, map-sharp.mj
   - Full-size originals: tcg/art/binders/, tcg/art/cardbacks/, tcg/art/support/<rarity>/.
   - Harness: s124 (covers and sigils), s127 (gallery, 111), s128 (8 new covers, picker; 21 sigils) clean.
 
+## Branch v0.47-supcards (23 Dec 2026, by the TCG chat; not merged, not released)
+Main + v0.44-cards merged in, plus owned support cards (rates approved by the owner, 23 Dec 2026):
+- Server `SupCards.java` (card table built from support-data.js: rarity and region per id). Owned cards stack in
+  `h.sup` {id: copies}; `h.dust` Card Dust; `h.supPity`; `h.supNew` (latest drops, cleared by "supseen"); `h.parlour`.
+- Drops after a won battle (`Hero.end` calls `SupCards.battleDrop`, result `supDrop`): per foe that did not flee, tier
+  1-5 = 0.5/0.8/1.2/1.8/2.5%; rare x1.5, ultra x2, Elite x2, Alpha x3, shiny x3; bosses 15%, legendary roamers (TIER5 or
+  monsters with a region) 50%; at most 1 card a battle. Rarity by band: T1-2 70/22/6.5/1.3/0.2, T3 55/28/12/4/1,
+  T4-5 40/30/19/9/2, bosses/roamers 0/0/60/32/8. 60% of drops come from the lore region you stand in
+  (`SupCards.regionAt`, rough boxes). Safety net: after 150 won battles with no drop, the next one drops.
+  Auto-battles: 0.1% a fight, Common/Uncommon only (`idleDrops`, idle result `supDrops`).
+- Card Parlour (actions supinfo, suppack, supbuy, supdust, supcraft, supseen): booster pack 1,500 Lumens = 3 cards, at
+  least one Uncommon+; 3 cards a day per hero (same all day; C 300, U 900, R 2,500, E 7,000; never Legendary), each once;
+  spare copies -> dust (C5 U15 R40 E100 L300; the last copy stays); make any card from dust (C30 U90 R240 E600 L1800).
+- Client `supcards.js` + `supcards.css` (cozy palette): the Cards tab has "Monster cards | Support cards"; the support
+  binder uses the same covers and 3x3 pockets as the monster binder, all 111 cards in region order (missing ones greyed),
+  stacks show x2, x3; filter by land / owned / missing; tap a card for copies, dust and make; Card Parlour window; a
+  flip reveal (card back -> face, rarity glow) for drops, packs, purchases and made cards; the battle result names the
+  drop. The old "Support card set" gallery button is gone (binderCovers takes a callback now).
+- Harness: s130 (packs, dust, binder, Parlour, reveal), s133 (drop line and reveal), plus a Java check of the rates
+  (tier 1 about 0.5%, roamer 50%, safety net at 150) and the region boxes. Not yet: cards in RPG battles, the Parlour in
+  towns (it opens from the binder), duel use of owned cards.
+
 ## TCG web prototype (Dec 2026, by the TCG-planning chat)
 `tcg/prototype/` is a playable test of the duel rules (also an artifact on the owner's claude.ai). Plain HTML/JS, no build.
 Quick duel vs a simple AI, two fixed 20-card decks ("Tide and Storm", "Ember and Shade"), 20 support cards with real effects.

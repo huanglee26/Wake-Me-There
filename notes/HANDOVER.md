@@ -155,7 +155,7 @@ Harness after the merge: s130, s133, s124, s127, s128, s74, s86, s82 clean (s124
 
 ## v0.46 (released 23 Dec 2026, code 52; built on branch `v0.45-classtree`, merged into main)
 v0.45 (code 51, 22 Dec) went out earlier with only the first class tree preview, the new menu and Lumens. Everything below
-shipped in v0.46 (notes/v0.46.md). v0.47 / code 53 released 23 Dec 2026. v0.48 / code 54 released 23 Dec 2026 (branch v0.48-updates merged: card duels, duel rules for all 111 support cards, hidden passives, saved decks, tavern lighting, update notifications). Next release: 0.49 / code 55. The owner republished
+shipped in v0.46 (notes/v0.46.md). v0.47 / code 53 released 23 Dec 2026. v0.48 / code 54 released 23 Dec 2026 (branch v0.48-updates merged: card duels, duel rules for all 111 support cards, hidden passives, saved decks, tavern lighting, update notifications). v0.49 / code 55 released 23 Dec 2026 (branch v0.49-updates merged: Traits part 2, rolled stats, Full mode, card versions, wandering and boss duelists, duel skills, friend card duels, NPC sprites, RPG wording pass). Next release: 0.50 / code 56. The owner republished
 `firebase/rules.json` (with the 9 Wave 2 jobs) on 23 Dec 2026.
 
 ### Class system (classtree.js, classtree-data.js, hybrids45.js, hybrids-data.js, CatalogHy.java, CatalogW2.java)

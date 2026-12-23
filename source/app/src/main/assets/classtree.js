@@ -236,7 +236,7 @@ function ctDraw() {
   labs.forEach(function (l) { l = [l[0], l[1] - dx, l[2]]; var two = l[0].indexOf("\n") >= 0, s0 = el("span", "ctlab" + (two ? " two" : ""), l[0]); s0.style.cssText = "left:" + l[1] + "px;top:" + (two ? 3 : 6) + "px;color:" + l[2] + ";transform:translateX(-50%)"; area.append(s0); });
   if (sub) { var sl = el("span", "ctlab", CT_DATA.hybrids[ctPair(main, sub)].name); sl.style.cssText = "left:" + (222 - dx) + "px;transform:translateX(-50%);top:" + (top + (16 - dr) * rowH + 26) + "px;color:#3f6fb8"; area.append(sl); }
   // nodes
-  var dots = {};
+  var dots = {}, frames = {};
   drawN.forEach(function (n) {
     var c = CT_COL[n.line], o2 = own(n.id), w = why(n), open = !o2 && !w, b = el("button", "ctnode"), big = /main|sub|hy|anchor/.test(n.kind), way = n.kind === "way";
     var sz = big ? 32 : way ? 20 : 26;
@@ -245,15 +245,22 @@ function ctDraw() {
     if ((n.kind === "main" && main) || (n.kind === "sub" && sub)) { d.textContent = ""; d.classList.add("cticon"); d.append(ctIcon(n.kind === "main" ? main : sub)); } // v0.45: class icons
     d.style.cssText = "width:" + sz + "px;height:" + sz + "px;border-radius:" + (way ? "4px" : n.kind === "anchor" ? "8px" : "50%") + ";transform:" + (way ? "rotate(45deg)" : "none") +
       ";border:3px solid " + c[1] + ";background:" + (o2 ? (n.line === "w" ? "#fff" : c[1]) : open ? "#fffdf7" : "#f1e7d4") + ";color:" + (o2 ? (n.line === "w" ? "#3b2a1c" : "#fff") : c[1]) +
-      ";opacity:" + (o2 || open ? 1 : .45) + ";box-shadow:" + (CT.sel === n.id ? "0 0 0 4px #f5d08a" : "none");
+      ";opacity:" + (o2 || open ? 1 : .6) + ";box-shadow:none";
     if (!d.classList.contains("cticon") && n.kind !== "leg" && n.kind !== "anchor" || n.kind === "anchor" || n.kind === "leg") { // v0.45: node icons
       try { var gl = ctGlyphName(n, main, sub); if (gl) { d.textContent = ""; d.classList.add("ctg"); var gcv = ctGlyph(gl, o2 ? (n.line === "w" ? "#3b2a1c" : "#ffffff") : c[1], Math.round(sz * (way ? .55 : .62))); if (way) gcv.style.transform = "rotate(-45deg)"; d.append(gcv); } } catch (e) {}
     }
     dots[n.id] = d;
-    b.append(d); b.setAttribute("aria-label", n.name + (o2 ? ", allocated" : open ? ", open" : ", locked"));
+    b.append(d);
+    // v0.45: pixel frames (Gemini) around the node: the colour fill and icon sit inside the rim
+    var fk = n.kind === "leg" ? "legend" : n.kind === "anchor" ? "anchor" : way ? "way" : (n.kind === "grey" || (!o2 && !open)) ? "locked" : big ? "big" : "small";
+    var fs = Math.round((way ? sz * 1.414 : sz) / (way ? .78 : .74)), fr = el("img", "ctframe" + (CT.sel === n.id ? " sel" : "")); fr.alt = ""; fr.src = "ctframes/" + fk + ".png";
+    fr.style.cssText = "width:" + fs + "px;height:" + fs + "px;transform:translate(-50%," + (fk === "legend" ? -55 : -50) + "%)";
+    fr.onerror = function () { fr.remove(); d.style.borderWidth = "3px"; };
+    d.style.borderWidth = "0"; frames[n.id] = fr; b.append(fr); b.setAttribute("aria-label", n.name + (o2 ? ", allocated" : open ? ", open" : ", locked"));
     b.onclick = function () {
       if (dots[CT.sel]) dots[CT.sel].style.boxShadow = "none";
-      CT.sel = n.id; d.style.boxShadow = "0 0 0 4px #f5d08a";
+      if (frames[CT.sel]) frames[CT.sel].classList.remove("sel");
+      CT.sel = n.id; if (frames[n.id]) frames[n.id].classList.add("sel"); else d.style.boxShadow = "0 0 0 4px #f5d08a";
       var nc = mkCard(); o.querySelector(".ctcard").replaceWith(nc);
     };
     area.append(b);

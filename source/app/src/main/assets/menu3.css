@@ -413,3 +413,8 @@ html body #game.m3.m3 #gbody .gcard.tform .tfrow button{min-height:56px;text-tra
 #ctree .ctnode .ctdot2{filter:drop-shadow(0 2px 0 #00000026)}
 #ctree .ctnode .ctdot2::after{content:"";position:absolute;inset:2px;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff66;pointer-events:none}
 #ctree .ctnode .ctdot2{position:relative}
+/* v0.45: node frames */
+#ctree .ctnode{overflow:visible}
+#ctree .ctnode img.ctframe{position:absolute;left:50%;top:50%;image-rendering:pixelated;pointer-events:none;z-index:2}
+#ctree .ctnode img.ctframe.sel{filter:drop-shadow(0 0 3px #ffd23f) drop-shadow(0 0 2px #fff6c8)}
+#ctree .ctnode .ctdot2::after{display:none}

@@ -78,8 +78,24 @@ function duelMove(m) {
 // ---------- your deck ----------
 function duelOwnedMon() { return ((G.st && G.st.hero && G.st.hero.cards) || []).slice(); }
 function duelOwnedSup() { var s = (G.st && G.st.hero && G.st.hero.sup) || {}, out = {}; DUEL_SUP_OK.forEach(function (id) { if (s[id] > 0) out[id] = Math.min(DUEL_SUP_COPIES, s[id]); }); return out; }
-function duelDeckLoad() { try { var d = JSON.parse(localStorage.getItem("wmt.duelDeck") || "null"); if (d && d.mon && d.sup) return duelDeckClean(d); } catch (e) {} return duelAuto(); }
-function duelDeckSave(d) { try { localStorage.setItem("wmt.duelDeck", JSON.stringify(d)); } catch (e) {} }
+// v0.48: several saved decks (up to 6) in "wmt.duelDecks" = {act, list: [{name, mon, sup}]}; the old single deck becomes Deck 1
+var DUEL_DECKS_MAX = 6;
+function duelDecks() {
+  var D = null;
+  try { D = JSON.parse(localStorage.getItem("wmt.duelDecks") || "null"); } catch (e) {}
+  if (!D || !D.list || !D.list.length) {
+    var old = null; try { old = JSON.parse(localStorage.getItem("wmt.duelDeck") || "null"); } catch (e) {}
+    var first = old && old.mon && old.sup ? old : duelAuto();
+    D = {act: 0, list: [{name: "Deck 1", mon: first.mon, sup: first.sup}]};
+  }
+  D.act = Math.max(0, Math.min(D.list.length - 1, D.act || 0));
+  return D;
+}
+function duelDecksPut(D) { try { localStorage.setItem("wmt.duelDecks", JSON.stringify(D)); } catch (e) {} }
+function duelDeckName() { var D = duelDecks(); return D.list[D.act].name; }
+function duelDeckLoad() { var D = duelDecks(), d = D.list[D.act]; return duelDeckClean({mon: (d.mon || []).slice(), sup: (d.sup || []).slice()}); }
+function duelDeckSave(d, name) { var D = duelDecks(), cur = D.list[D.act]; D.list[D.act] = {name: name || cur.name, mon: d.mon.slice(), sup: d.sup.slice()}; duelDecksPut(D); }
+function duelDeckNew(d, name) { var D = duelDecks(); if (D.list.length >= DUEL_DECKS_MAX) return false; D.list.push({name: name || "Deck " + (D.list.length + 1), mon: d.mon.slice(), sup: d.sup.slice()}); D.act = D.list.length - 1; duelDecksPut(D); return true; }
 /** Drops cards you no longer own. */
 function duelDeckClean(d) {
   var keys = {}; duelOwnedMon().forEach(function (c) { keys[duelCardKey(c)] = 1; });
@@ -132,8 +148,11 @@ function duelView(host) {
   var bar = el("div", "duelxp"), bi = el("i"); bi.style.width = Math.round((xp - prev) / (next - prev) * 100) + "%"; bar.append(bi); head.append(bar);
   host.append(head);
   // your deck
-  var dk = el("div", "dueldeck");
-  dk.append(el("p", "duelh", "Your deck · " + (d.mon.length + d.sup.length) + " cards · " + duelPoints(d) + " / " + DUEL_PTS + " points"));
+  var dk = el("div", "dueldeck"), DD = duelDecks(), tabs = el("div", "deckchips");
+  DD.list.forEach(function (x, i) { var b = btn(x.name, function () { var D2 = duelDecks(); D2.act = i; duelDecksPut(D2); duelView(host); }); b.className = "deckchip" + (i === DD.act ? " on" : ""); tabs.append(b); });
+  if (DD.list.length < DUEL_DECKS_MAX) { var nb = btn("+ New deck", function () { duelDeckNew({mon: [], sup: []}); duelView(host); duelEditor(host, true); }); nb.className = "deckchip add"; tabs.append(nb); }
+  dk.append(tabs);
+  dk.append(el("p", "duelh", DD.list[DD.act].name + " · " + (d.mon.length + d.sup.length) + " cards · " + duelPoints(d) + " / " + DUEL_PTS + " points"));
   var row = el("div", "duelrow"), byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
   d.mon.slice(0, 6).forEach(function (k) { var c = byKey[k]; if (c) row.append(tcgCard(c, .32)); });
   d.sup.slice(0, 4).forEach(function (id) { var sc = supById(id); if (sc) row.append(supportCard(duelSc(sc), .32)); });
@@ -157,11 +176,11 @@ function duelView(host) {
     go.className = "gbig"; go.disabled = !open || !!prob;
     card.append(face, txt, go); host.append(card);
   });
-  host.append(el("p", "sub", "Win a duel to pick 1 of 3 cards from your foe's deck (up to 3 rewarded wins a day each). Only support cards with duel rules can join a deck; more arrive in later updates."));
+  host.append(el("p", "sub", "Win a duel to pick 1 of 3 cards from your foe's deck (up to 3 rewarded wins a day each). You can keep up to 6 decks: tap a deck to use it."));
 }
 /** v0.48: the deck editor shows only your deck as a short list; "Add" opens a picker with your cards. */
-function duelEditor(host) {
-  var d = duelDeckLoad(), box, inner = el("div", "gcard dueledit");
+function duelEditor(host, fresh) {
+  var d = duelDeckLoad(), box, inner = el("div", "gcard dueledit"), deckName = duelDeckName();
   var byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
   function head(par) {
     var prob = duelDeckProblem(d), n = d.mon.length + d.sup.length, pts = duelPoints(d);
@@ -178,7 +197,10 @@ function duelEditor(host) {
     return r;
   }
   function draw() {
-    inner.replaceChildren(); inner.append(el("h3", "", "Edit deck")); head(inner);
+    inner.replaceChildren(); inner.append(el("h3", "", "Edit deck"));
+    var nm = document.createElement("input"); nm.className = "dedname"; nm.value = deckName; nm.maxLength = 20; nm.setAttribute("aria-label", "Deck name");
+    nm.oninput = function () { deckName = nm.value; }; inner.append(nm);
+    head(inner);
     // monsters
     var hm = el("div", "dedhead"); hm.append(el("p", "duelh", "Monsters · " + d.mon.length));
     var am = btn("+ Add", function () { picker("mon"); }); am.className = "dedadd"; hm.append(am); inner.append(hm);
@@ -205,9 +227,21 @@ function duelEditor(host) {
     inner.append(ls);
     var acts = el("div", "duelacts dedfoot");
     var auto = btn("Build for me", function () { d = duelAuto(); draw(); }); auto.className = "plain";
-    var sv = btn("Save deck", function () { duelDeckSave(d); box.remove(); duelView(host); }); sv.className = "gbig";
-    var cl = btn("Cancel", function () { box.remove(); }); cl.className = "plain";
-    acts.append(sv, auto, cl); inner.append(acts);
+    var sv = btn("Save deck", function () { duelDeckSave(d, (deckName || "").trim() || "Deck"); box.remove(); duelView(host); }); sv.className = "gbig";
+    var sn = btn("Save as new deck", function () {
+      var D = duelDecks(); if (D.list.length >= DUEL_DECKS_MAX) return toast("You can keep up to " + DUEL_DECKS_MAX + " decks");
+      var base = (deckName || "").trim() || "Deck"; duelDeckNew(d, base === duelDeckName() ? base + " (copy)" : base); box.remove(); duelView(host); toast("Saved as a new deck");
+    }); sn.className = "plain";
+    var dl = null;
+    if (duelDecks().list.length > 1) { dl = btn("Delete deck", function () {
+      if (!confirm("Delete " + duelDeckName() + "? This can't be undone.")) return;
+      var D = duelDecks(); D.list.splice(D.act, 1); D.act = Math.max(0, D.act - 1); duelDecksPut(D); box.remove(); duelView(host);
+    }); dl.className = "plain dedel"; }
+    var cl = btn("Cancel", function () { // a new deck left empty is not kept
+      if (fresh) { var D = duelDecks(), cur = D.list[D.act]; if (cur && !cur.mon.length && !cur.sup.length && D.list.length > 1) { D.list.splice(D.act, 1); D.act = Math.max(0, D.act - 1); duelDecksPut(D); } }
+      box.remove(); if (host) duelView(host);
+    }); cl.className = "plain";
+    acts.append(sv, sn, auto, cl); if (dl) acts.append(dl); inner.append(acts);
   }
   // the picker: your cards not yet in the deck (support cards up to their copies), with type filters
   function picker(kind) {

@@ -126,3 +126,14 @@ html body .dexcard .pastg button.pastgb{min-height:0!important;min-width:0!impor
 html body .dexcard .pastg button.pastgb.on{background:#e0a020!important;color:#2a1a08!important;border:1.5px solid #b87a08!important}
 html body .dexcard .pasnote{margin:4px 0 0;font-size:11.5px}
 html body .pasfoe{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin:4px 0}
+
+/* v0.48: saved decks */
+.deckchips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+html body .duelhost .deckchip,html body .deckchip{flex:none;min-height:0!important;padding:6px 12px!important;border-radius:999px!important;background:#f3e6cc!important;border:1px solid #d9b98a!important;color:#4a3420!important;font:700 13px/1.1 Nunito,system-ui,sans-serif!important;box-shadow:none!important;text-shadow:none!important}
+html body .duelhost .deckchip.on,html body .deckchip.on{background:#7a5a34!important;color:#fff8ea!important;border-color:#7a5a34!important}
+html body .duelhost .deckchip.add,html body .deckchip.add{background:transparent!important;border-style:dashed!important}
+html body .dueledit .dedname{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:8px 12px;border-radius:10px;border:1.5px solid #d9b98a;background:#fffaf0;color:#3a2716;font:700 16px Nunito,system-ui,sans-serif;text-align:center}
+html body .dueledit .dedfoot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html body .dueledit .dedfoot button{width:100%!important;margin:0!important;min-height:44px}
+html body .dueledit .dedfoot .dedel{grid-column:1/-1}
+html body .dueledit .dedel{color:#9a3a24!important;border-color:#d9a08a!important}

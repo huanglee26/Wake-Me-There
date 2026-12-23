@@ -146,7 +146,7 @@ function worldTick2() {
   if (w.merchant && w.merchant.lat) list.push({id: "merchant", lat: w.merchant.lat, lon: w.merchant.lon, make: function () {
     return thingEl("merchant", srwCanvas(28, "down", 40, false), "Merchant"); }});
   (w.duelists || []).forEach(function (q) { if (q.done || !q.lat) return; // v0.49: wandering duelists
-    list.push({id: "dl:" + q.id, lat: q.lat, lon: q.lon, make: function () { return thingEl("duelistm", duelistIcon(q), q.name.split(" ")[0] + " · Lv " + q.lv); }}); });
+    list.push({id: "dl:" + q.id, lat: q.lat, lon: q.lon, make: function () { return thingEl("duelistm", duelistSprite(q, 40), q.name.split(" ")[0] + " · Lv " + q.lv); }}); });
   WD.shops.forEach(function (s) { list.push({id: s.id, lat: s.lat, lon: s.lon, make: function () { return thingEl("shopm " + s.sells, shopCanvas(s.sells), s.title); }}); });
   (WD.duns || []).forEach(function (g) { list.push({id: g.id, lat: g.lat, lon: g.lon, make: function () { return thingEl("dunm " + g.theme, dungeonIcon(g.theme), DG_NAME[g.theme]); }}); });
   map.things(list, worldTap);
@@ -206,7 +206,7 @@ function worldTap(id) {
   } else if (String(id).indexOf("dl:") === 0) { // v0.49: a wandering duelist
     var q = (w.duelists || []).filter(function (x) { return "dl:" + x.id === id; })[0]; if (!q) return;
     var dq = Math.round(metresApart(o, q));
-    row(duelistIcon(q), q.name, "Wandering duelist · cards Lv " + q.lv + " · " + q.region + " · " + dq + " m away");
+    row(duelistSprite(q, 44), q.name, "Wandering duelist · cards Lv " + q.lv + " · " + q.region + " · " + dq + " m away");
     box.append(el("p", "sub", "Win to pick 1 of 3 cards from their deck. They move on once beaten, and new duelists come tomorrow."));
     go(dq <= 150 ? "Duel" : "Walk to them (" + dq + " m)", function () {
       if (dq > 150) return toast("Walk within about 150 m");
@@ -382,4 +382,11 @@ function duelistIcon(q) {
     x.restore();
   });
   return cv;
+}
+/** v0.49: a wandering duelist walks the map as one of the NPC characters (card duelists, card sharps, travellers...). */
+var DUELIST_LOOKS = ["duelist", "gambler", "traveler", "bard", "noble", "ranger", "mage_npc", "dancer", "courier", "pilgrim"];
+function duelistSprite(q, tall) {
+  if (typeof npcCanvas !== "function") return duelistIcon(q);
+  var h = 0; String(q.id + q.name).split("").forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) | 0; });
+  return npcCanvas(DUELIST_LOOKS[Math.abs(h) % DUELIST_LOOKS.length], "down", tall || 40, true);
 }

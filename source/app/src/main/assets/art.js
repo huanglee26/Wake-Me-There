@@ -5,7 +5,7 @@
 var ART = {sheets: {}, waiting: [], ready: false};
 (function load() {
   var names = {onebit: "art/onebit.png", chars: "art/chars.png", town: "art/town.png", dungeon: "art/dungeon.png", raven: "art/raven.png",
-    slime: "art/spr/slime.png", srw: "art/srw.png", gear: "art/gear.png", guns: "art/guns.png", snow: "art/snow.png", hex: "art/hex.png", hexterrain: "art/hexterrain.png", props3d: "art/props3d.png", mountains3d: "art/mountains3d.png", owhouses: "art/owhouses.png", owhouses2: "art/owhouses2.png"}, left = Object.keys(names).length + 1;
+    slime: "art/spr/slime.png", srw: "art/srw.png", npc: "art/npc.png", gear: "art/gear.png", guns: "art/guns.png", snow: "art/snow.png", hex: "art/hex.png", hexterrain: "art/hexterrain.png", props3d: "art/props3d.png", mountains3d: "art/mountains3d.png", owhouses: "art/owhouses.png", owhouses2: "art/owhouses2.png"}, left = Object.keys(names).length + 1;
   var done = function () { if (--left === 0) { ART.ready = true; var w = ART.waiting; ART.waiting = []; w.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", done); else done(); // the colour helpers in game.js are loaded by then
   Object.keys(names).forEach(function (k) {
@@ -361,7 +361,7 @@ function srwCanvas(n, dir, tall, live) {
   return cv;
 }
 function srwDraw(cv) {
-  var g = ART.sheets.srw; if (!g) return;
+  var g = ART.sheets[cv._sheet || "srw"]; if (!g) return;
   var k = cv._n - 1, x = cv.getContext("2d");
   x.clearRect(0, 0, 16, 20); x.imageSmoothingEnabled = false;
   x.drawImage(g.canvas, (k % 8) * 48 + cv._f * 16, Math.floor(k / 8) * 80 + cv._d * 20, 16, 20, 0, 0, 16, 20);
@@ -455,5 +455,17 @@ function arenaCanvas(area, foes, seed, w, h, night) {
     if (kind === "spirit") { g.fillStyle = "#1a0f3a88"; g.fillRect(0, 0, cv.width, cv.height); }
     if (night) { g.fillStyle = "#0a1030aa"; g.fillRect(0, 0, cv.width, cv.height); }
   });
+  return cv;
+}
+
+// ---------- v0.49: NPC walkers (art/npc.png, drawn for the game by tools/npc/gen.py; same layout as srw.png) ----------
+var NPC_LOOKS = [{n: 1, id: "villager_m", name: "Villager"}, {n: 2, id: "villager_f", name: "Villager"}, {n: 3, id: "farmer", name: "Farmer"}, {n: 4, id: "guard", name: "Town guard"}, {n: 5, id: "merchant", name: "Merchant"}, {n: 6, id: "priest", name: "Priest"}, {n: 7, id: "scholar", name: "Scholar"}, {n: 8, id: "smith", name: "Blacksmith"}, {n: 9, id: "bard", name: "Bard"}, {n: 10, id: "child", name: "Child"}, {n: 11, id: "elder", name: "Elder"}, {n: 12, id: "noble", name: "Noble"}, {n: 13, id: "ranger", name: "Ranger"}, {n: 14, id: "nun", name: "Sister"}, {n: 15, id: "innkeeper", name: "Innkeeper"}, {n: 16, id: "duelist", name: "Card duelist"}, {n: 17, id: "miner", name: "Miner"}, {n: 18, id: "sailor", name: "Sailor"}, {n: 19, id: "monk", name: "Monk"}, {n: 20, id: "witch", name: "Hedge witch"}, {n: 21, id: "knight", name: "Knight"}, {n: 22, id: "courier", name: "Courier"}, {n: 23, id: "chef", name: "Cook"}, {n: 24, id: "gardener", name: "Gardener"}, {n: 25, id: "fisher", name: "Fisher"}, {n: 26, id: "mage_npc", name: "Wandering mage"}, {n: 27, id: "traveler", name: "Traveller"}, {n: 28, id: "dancer", name: "Dancer"}, {n: 29, id: "hunter", name: "Hunter"}, {n: 30, id: "healer", name: "Healer"}, {n: 31, id: "gambler", name: "Card sharp"}, {n: 32, id: "pilgrim", name: "Pilgrim"}];
+function npcLook(id) { for (var i = 0; i < NPC_LOOKS.length; i++) if (NPC_LOOKS[i].id === id) return NPC_LOOKS[i]; return null; }
+/** An NPC walking sprite: n is 1..NPC_LOOKS.length (or an id from NPC_LOOKS). */
+function npcCanvas(n, dir, tall, live) {
+  if (typeof n === "string") { var l = npcLook(n); n = l ? l.n : 1; }
+  var cv = srwCanvas(n, dir, tall, false); cv._sheet = "npc"; cv.classList.add("npcspr");
+  if (live) { SRW_LIVE.push(cv); cv._t = Date.now(); }
+  whenArt(function () { srwDraw(cv); });
   return cv;
 }

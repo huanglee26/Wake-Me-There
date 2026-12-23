@@ -119,14 +119,14 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
   Crossroads and class arts, trinkets, food, mounts in Catalog7-9 and Hero.java) plus gear effect text and class blurbs.
   Text only; every catalog JSON still parses.
 
-## v0.47 (code 53) [PREPARED on main 23 Dec 2026, NOT RELEASED: waiting for the owner's go]
+## v0.47 (code 53) [RELEASED 23 Dec 2026 on the owner's go]
 Merged: v0.47-supcards (support card drops, support binder, Card Parlour, booster packs, Card Dust), v0.44-cards (111
 support cards, 11 card back sigils, 12 binder covers), v0.44-popin (map pop-in fix). Release notes: notes/v0.47.md.
 Harness after the merge: s130, s133, s124, s127, s128, s74, s86, s82 clean (s124/s128 now open the Cards tab).
 
 ## v0.46 (released 23 Dec 2026, code 52; built on branch `v0.45-classtree`, merged into main)
 v0.45 (code 51, 22 Dec) went out earlier with only the first class tree preview, the new menu and Lumens. Everything below
-shipped in v0.46 (notes/v0.46.md). Next release: 0.47 / code 53 (prepared, see above). The owner republished
+shipped in v0.46 (notes/v0.46.md). v0.47 / code 53 released 23 Dec 2026. Next release: 0.48 / code 54. The owner republished
 `firebase/rules.json` (with the 9 Wave 2 jobs) on 23 Dec 2026.
 
 ### Class system (classtree.js, classtree-data.js, hybrids45.js, hybrids-data.js, CatalogHy.java, CatalogW2.java)

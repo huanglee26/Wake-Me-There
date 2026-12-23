@@ -1,7 +1,7 @@
 {
-  "version": "0.50",
-  "code": 56,
-  "apk": "builds/WakeMeThere-v0.50.apk",
-  "sha256": "a050c67df2b2ee98ead531f63db21d0412f396ae10795270c4070715c6f75296",
-  "notes": "Boss duelists hold their ground on the map; saved decks, binder order and table choices now endure."
+  "version": "0.51",
+  "code": 57,
+  "apk": "builds/WakeMeThere-v0.51.apk",
+  "sha256": "62e3d87e22ce9cf3aa0ee4ada3d542136a8747b3e042d07589386502d0b84609",
+  "notes": "Duelists, lairs and merchants dwell across the realm; swifter mounts; gentler night colours; flicker and gear text fixes."
 }

@@ -1,4 +1,4 @@
-# Wake Me There: handover notes (Dec 2026, v0.32 to v0.42)
+# Wake Me There: handover notes (Dec 2026, v0.32 to v0.45)
 
 ## How the project is run
 - Android WebView app. `source/app/src/main/assets/index.html` loads the game scripts in order; later files wrap earlier
@@ -12,6 +12,9 @@
   Licence-restricted art is only in `source/app/private-art.enc` (paths in `tools/private-art.txt`), packed with `tools/art.sh`.
   The owner's AI-generated monster art (art/mon, map, hd, bust, wide, cardbg, card2) is public.
 - Keep god weapon and god class details out of the UI and release notes.
+- Owner's process rules (Dec 2026): show full, uncropped review screenshots of a change before pushing it; push, then keep
+  working without waiting for the build; publish to players only on the owner's explicit go. The lab harness used for checks
+  is a desktop Java copy of Hero.java plus Playwright (not in the repo); private art (art/raven.png, art/guns.png) is missing there.
 
 ## DONE: what was added (v0.32 to v0.42, all released)
 - v0.32: Limit gauge to 200% filled by BP; Limit menu; weather buffs top right; vehicles and travel mode; idle auto-battler;
@@ -77,7 +80,7 @@
      -3% defense. Personality lines trigger with the effect so players can tell it happened.
    - Settings screen: "Music & Voices" with the slots, a test play button, and a reset per slot. Silence when a slot is empty.
 
-## Class system overhaul (planned with the owner, 22 Dec 2026). [NOT STARTED in code; plan approved]
+## Class system overhaul (planned with the owner, 22 Dec 2026). [BUILT on branch v0.45-classtree, test builds only, not released; 2nd subclass ON HOLD]
 The full plan lives outside the repo: Claude Docs "Wake Me There class network plan"
 (https://claude.ai/artifact/6Qtx1EBE9MVeaq2MkM4S4n; tabs Plan, Skill trees, Hybrid trees) and the mockups in the Design
 canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN). The owner can share both. Summary:
@@ -109,11 +112,84 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
 - Real-world class limits: 5 saved places, 8 hours a day, 500 m trips.
 - This replaces the job-change ladder and the old subclass idea (item 9) once built. The skill tree screen has a Guide panel
   (Lines, Spirit Anchor, Waystones) that follows the Guide's whispers setting.
+- What was actually built is listed under "v0.45 (branch v0.45-classtree)" below; where it differs from this plan, the build wins.
 
 ## In progress
 - Branch `v0.44-text` (test APK on test-builds, not released): classic RPG wording for the server catalog (skill books,
   Crossroads and class arts, trinkets, food, mounts in Catalog7-9 and Hero.java) plus gear effect text and class blurbs.
   Text only; every catalog JSON still parses.
+
+## v0.45 (branch `v0.45-classtree`, last commit aa22d24, 23 Dec 2026). Test builds only; not released
+Release still owed: run publish-build.yml (planned version 0.45, code 51), write notes/v0.45.md, and the owner republishes
+`firebase/rules.json` (Realtime Database > Rules) on the app's server and any private server.
+
+### Class system (classtree.js, classtree-data.js, hybrids45.js, hybrids-data.js, CatalogHy.java, CatalogW2.java)
+- 20 classes, 190 hybrids. `CT_DATA.classes` (key order W GD BS GU AR CA WF T VA SG M GE CH HE C PI AP TA BA ME) holds name,
+  weapons, stats, specials, real-life nodes, 6 skills (by name; `ctSkillId(name, key)` finds the catalog id) and ring;
+  `CT_DATA.hybrids["A|B"]` holds name, legend, role, sig, lead, skills, passives, ultimate. Tree save is `hero.cs2`
+  ({v2, live, main, sub, own: {KEY: [node ids]}, sum, convAt, subDay}); `ctSummary(s)` works out stats, skills, ranks, forks,
+  specials and hybrid hooks into `cs2.sum`. `ctRules()` = converted or live: then the old job ladder, Mastery, old skill tree
+  and Crossroads are off (old points stay saved). Ranks: Novice, Class, Master, Legend (`stats.rank` 0 to 3).
+- Wave 2 (Guardian, Cartographer, Wayfarer, Stargazer, Geomancer, Chronomancer, Hermit, Pilgrim, Bard) are playable jobs
+  (CatalogW2.java, made by notes/stage3/w2gen.py): 54 skills `w2_<key>_1..6` played as steps by the hybrid engine, specials,
+  Master classes. Their trees are always live.
+- Existing heroes convert on first open (job -> main class, advanced class -> subclass and hybrid). Main class changes only with a
+  Main Class Change Scroll (free back to one held before); a subclass binds at a town guild, once a day, after the Spirit Anchor.
+- Classes bought into but not bound work at 75% (stats, skills, specials, other hybrids' passives): `CT_PART`, `ctPartM(id)`.
+- Mastery is folded into the tree: skills already evolved keep it and their Fork node is free; "evolve" is refused under the tree.
+- Hybrid engine (hybrids45.js): `hyRun`/`hyStep` play skill steps (dmg, heal, buff, status, shred, rain, bomb, rewind, owe...);
+  passives and signatures are hooks read with `hyHooks(u)`, `hyOf`, `hySum`. All 570 hybrid skills/ultimates run in the harness.
+- Recruits (allies) have two paths toward their hybrids (`branch` with pa/pb on the team entry); each path opens passives at 4, 8 and
+  12 points (the other path at 75%), the signature when ascended into the lead hybrid (`hyRecruitSet`, `hyRecHooks`).
+- Tamer: Beast Pack (3 monsters, Pack Bond +15%) or Mixed (2 monsters + 1 recruit); pet slot 3 (`pet3`), `tform` action.
+- UI: class clock dial to pick main class and subclass (`ctMainClock`, `ctSubClock`, `ctClassCard`), class icons
+  (assets/classicons), node icons and pixel frames (assets/ctframes). Skills tab: views Class tree / Arts / Trials / Subclass;
+  under the rules the Class tree and Subclass views show the tree docked inside the tab (`CT.dock`; Subclass = `CT.browse`).
+- Friends server: `Friends.java` LEGACY_JOB shares a Wave 2 hero as the nearest older class if a server still has old rules.
+- ON HOLD (owner, 23 Dec): the 2nd subclass (grey "2nd sub" line). Balance goes through monster buffs, not class nerfs.
+
+### Battles (rpg.js nextRound/nextTurn are the live ones; game.js versions are older and mostly overridden)
+- Monster scaling on the server: `Hero.monBuff(lv)` +0% to Lv 10, +12% at Lv 30, +0.2% a level after, max +30% (HP, ATK, MAG; DEF
+  half). Every foe then rolls each of HP, ATK, MAG, DEF, SPD up to 20% either way (`Hero.dynStats`, `upChance`: 50% chance of a
+  rise for a common foe, +8% per tier step: rare/ultra rare, Elite/Alpha, shiny, boss, special, tower floors; max 85%). The map
+  preview shows baseline stats and says they vary. Co-op (live.js) rolls the same way on the host.
+- More shields on the server (`Hero.shieldBonus`): bosses +2, legends of the land (monsters with `region`) +1, or +2 at tier 4+,
+  other tier 4+ +1; max 9. Rare/ultra/Elite/Alpha bonuses unchanged.
+- Acting twice (rpg.js `twiceChance(f)`, `twiceText(f)`): bosses and Alphas every round; legends 50% (tier 4+ always); ultra
+  rare and tier 5 50%; Elite 35%; tier 4 30%; rare 25%. The second turn is placed later in the round; "Again!" shows on it. Boss
+  in phase 2: 30% chance of a third turn. Hydras keep their extra turn. Foe card and map preview show a Speed line. Not in co-op.
+- Break: lasts the rest of the round it happened in and the whole next round; shields return when the round after begins
+  (`f.brokeAt`, recovery in nextRound). A broken foe skips every turn while broken.
+- Shield shredding arts (shred45.js `SHRED_ARTS`): one art per class shreds shields weakness or not (old-style arts via
+  `x.pierce`, which does not stack with a weakness hit; Wave 2 arts via a dmg step's `shred`). Shred 1: Pierce, Thunder, Swift
+  Strike, Holy Light, Pinning Shot, Blood Bite, Whip Lash, Coin Toss, Bulwark Bash, Marked Shot, Trek Shot, Starlight, Stone
+  Spike, Still Strike, Palm Strike, Dissonance (all foes), Time Bomb (when it goes off). Shred 2: Snipe; Sunder already did.
+  Apothecary has none. Evolved (Fork node, or Mastery before the tree): a free follow-up strike (no SP, 100% ATK/MAG, 60% for
+  all-foe arts) that shreds 1 more shield, 2 on a weakness (`shredEvolved`, `shredFollow`).
+- Targeting (aim45.js): single-target picks mark only the foe or ally being aimed at (buttons carry data-fi / data-ai); all-foe
+  arts mark every foe. Battle chips show first names.
+- Battle end is sent once (a called card's last hit no longer blanked the rewards).
+
+### Look and menus
+- Currency is Lumens (text only; save keys unchanged).
+- Menus (menu3.js): bottom tabs Hero / Party / Cards / Skills / Bag / Craft / Guild, slim header, Options window. The Cards tab is
+  the seal card binder (`cardsTab`), the natural entry point for the TCG.
+- Cozy theme (cozy.css, loaded after battle45.css): cream panels, wood frames, dark brown ink over battle, pop-ups (.dexcard),
+  the map preview (#gpop), skill cards, the overworld HUD and toasts. Palette variables: --cz-parch #f3e6cc, --cz-card #fffaf0,
+  --cz-cream #fbf2dd, --cz-ink #3b2a1c, --cz-mute #6a5038, --cz-cost #8a4f1d, --cz-line #d8b98a, --cz-wood #6b4528, --cz-wood2
+  #4e311c, --cz-gold #d9973a, --cz-on #f5d08a (selected), --cz-dark #2f2218 (primary button), --cz-head #fff3dc (text on wood);
+  fonts Nunito (UI) and Fraunces (titles). Every text colour is at least 4.5:1 on its background. New TCG screens should use these.
+- Item icons: assets/items2 (103 per-item icons, `ITEM2` in art.js) for items the Raven sheet lacks.
+
+### For the TCG (the other Claude): what these changes mean for cards
+- Sealed monsters were captured from foes that now carry rolled stats (±20%), extra shields and maybe the twice-a-round trait.
+  Today a sealed card stores only id, v (variant), s (shiny) and lv, so the roll is not kept. Not decided with the owner: whether
+  a card keeps its rolled stats (would need storing the roll on the card entry) and whether boss/legend cards get a
+  "Double Action" or extra-shield rule in duels.
+- Shields, weakness hits, shredding (`pierce`/`shred`) and the two-round Break are the RPG rules now; if the duel uses shields,
+  matching them keeps one mental model. `cardSkill` (combat.js) may want the "Shreds N shields" line for the shred arts.
+- The Tamer's formations, the recruits' hybrid paths and the 20 classes (with class icons) are new material for class-based
+  support cards ("classes weapon" in tcg-design.md).
 
 ## The owner's design rules (follow these in every change)
 - Player-facing text (owner's rule, 22 Dec 2026): crisp classic fantasy RPG style, cozy and never wordy. Standard verbs (Deals,
@@ -139,10 +215,13 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
   some items say "Grants an extra turn." in their description. No tag or label: the description says it. Using one does not end
   the turn; the user acts once more. Limits: once per turn (the second action cannot grant another), only support skills and
   items grant it (never damage skills), it costs about 1 BP or more SP, it cannot be overcharged. Some elite foes may have it
-  too (shown in their intent). The Double Turn class passive and bosses acting twice are separate and stay as they are.
+  too (shown in their intent). The Double Turn class passive and monsters acting twice a round (v0.45, see above) are separate.
 - Art: the owner makes monster art with Gemini (pixel sprite plus HD painting). Workflow: Claude gives a list of monsters,
   the owner generates them. Shiny variants are recolours. Never copy the Dragon Quest slime design.
 - Gemini patches the owner sends are ideas only: take the useful parts, never paste them whole.
+- Balance (owner, 23 Dec 2026): make fights harder with monster buffs (scaling, rolled stats, shields, acting twice), not by
+  weakening classes.
+- No paid art is used; never overwrite the TCG files another session is working on (notes/tcg-design.md, tcg/art).
 
 ## Other plans (not yet scheduled)
 5. [NOT STARTED; Gemini prompt given to the owner, waiting for art] Custom sprites for the hero and recruits: the owner will make them with Gemini in the monster style (64x64 pixel sprite,

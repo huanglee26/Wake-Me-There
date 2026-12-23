@@ -406,11 +406,13 @@ function duelistSprite(q, tall) {
 }
 
 /** v0.49: where the four boss duelists stand this week: 350 to 800 m from where you first opened the map, one in each direction. */
+var BOSS_SPOTS = null;
 function bossSpots() {
   if (!window.DUEL_OPPS || typeof npcCanvas !== "function") return [];
-  var o = worldOrigin(); if (!o) return [];
-  var wk = Math.floor(Date.now() / (7 * 86400000)), S = null;
-  try { S = JSON.parse(localStorage.getItem("wmt.bossSpots") || "null"); } catch (e) {}
+  // anchored to where you really are (not the roaming explorer), fixed for the week; kept in memory too, in case storage is off
+  var o = (window.st && st.here) ? {lat: st.here.lat, lon: st.here.lon} : worldOrigin(); if (!o) return [];
+  var wk = Math.floor(Date.now() / (7 * 86400000)), S = BOSS_SPOTS;
+  if (!S || S.wk !== wk) { try { S = JSON.parse(localStorage.getItem("wmt.bossSpots") || "null"); } catch (e) { S = null; } }
   if (!S || S.wk !== wk || !S.spots || metresApart(o, S.o) > 5000) {
     var rnd = function (k) { var x = Math.sin(wk * 97 + k * 13.7) * 43758.5453; return x - Math.floor(x); };
     S = {wk: wk, o: {lat: o.lat, lon: o.lon}, spots: DUEL_OPPS.map(function (b, i) {
@@ -419,5 +421,6 @@ function bossSpots() {
     })};
     try { localStorage.setItem("wmt.bossSpots", JSON.stringify(S)); } catch (e) {}
   }
+  BOSS_SPOTS = S;
   return S.spots;
 }

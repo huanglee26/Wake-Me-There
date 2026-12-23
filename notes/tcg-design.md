@@ -167,6 +167,9 @@ Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
   across the table; knocked-out monsters break into pixels like in RPG battles; Epic/Legendary cards keep their holo.
 - Table and mat art (owner chose cloth mat + wooden table + a mat per region, Dec 2026): layers are table, mat, zone
   outlines drawn by the game, cards. Mats carry no painted zones and keep a calm middle. Prompts: notes/tcg-playmat-prompts.md.
+  Owner's art is in (Dec 23): 11 mats (landscape and portrait) in tcg/art/playmats/, 3 tables in tcg/art/tables/. The web
+  prototype uses them: start screen picks mat and table; the mat sits under the board with a gold stitched edge, the
+  table fills the screen behind it, empty slots are printed as gold dashed outlines.
 - Playmats change the music (owner decided): each region playmat sets the duel track; with the player-music feature,
   the "card duel" slot can be set per playmat, otherwise a default per region.
 - MAIN VIEW: full-screen landscape, first-person feel, no table drawn (owner approved after mockups). Portrait stays as an

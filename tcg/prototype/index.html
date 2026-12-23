@@ -14,6 +14,16 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.35 Rajdhani,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* table and playmat (owner's art): table behind everything, mat under the board, zones printed over the mat */
+body{background:#1a120b center/cover no-repeat var(--table, none)}
+#app{background:none}
+.center{background:center/100% 100% no-repeat var(--mat-l, none);border-radius:14px;padding:8px;box-shadow:0 6px 18px #000a,inset 0 0 0 2px #e2b75a99,inset 0 0 0 5px #0006,inset 0 0 0 6px #e2b75a44}
+@media (orientation:portrait){.center{background-image:var(--mat-p, none)}}
+.sidebox,.who,.pair{text-shadow:0 1px 2px #000,0 0 6px #000}
+.unit.empty,.bslot{background:#0b131b59!important;border:1.5px dashed #e2b75acc!important;color:#f1e8d2!important;text-shadow:0 1px 2px #000}
+.slotsm:not(.trap):not(.relic){background-color:#0b131b8c;border-color:#e2b75a88;color:#e8e1cf}
+#ticker{background:#0b131bb8;border-radius:8px;padding:2px 8px;color:#e8e1cf}
 </style>
 </head>
 <body>
@@ -292,6 +302,9 @@ button{font:inherit;color:inherit;cursor:pointer}
       <label for="r-sup">Support cards cost energy <select id="r-sup"><option value="1" selected>Yes (by rarity)</option><option value="0">No</option></select></label>
       <label for="r-odds">Trait odds <select id="r-odds"><option value="test" selected>Boosted (for testing)</option><option value="game">Game rates</option></select></label>
       <label for="r-idle">Auto end turn when idle <select id="r-idle"><option value="15" selected>After 15 s</option><option value="0">Off</option></select></label>
+      <label for="r-mat">Playmat <select id="r-mat"><option value="guildhall" data-music="calm, confident tavern strings">Guild Hall</option><option value="westeurope" data-music="Celtic harp and pipes">Western Europe</option><option value="northeurope" data-music="deep drums, choir, cold wind">Northern and Eastern Europe</option><option value="mediterranean" data-music="bright lyre and flute">Mediterranean</option><option value="mideast" data-music="oud and frame drum">Middle East and Central Asia</option><option value="southasia" data-music="sitar and tabla">South Asia</option><option value="eastasia" data-music="koto and shakuhachi">East Asia</option><option value="seasia" data-music="kulintang gongs">Southeast Asia</option><option value="africa" data-music="kora and djembe">Africa</option><option value="americas" data-music="pan flute and hand drums">The Americas</option><option value="oceania" data-music="log drums and slide guitar">Oceania and the Pacific</option></select></label>
+      <p class="note" id="matmusic" style="margin:2px 0;font-size:12px;opacity:.8"></p>
+      <label for="r-table">Table <select id="r-table"><option value="oak">Tavern oak</option><option value="walnut">Guild hall walnut</option><option value="camp">Rustic camp table</option></select></label>
       <label for="r-first">Who goes first <select id="r-first"><option value="dice" selected>Dice roll</option><option value="you">You</option><option value="ai">Opponent</option></select></label>
     </div>
     <button id="go">Start duel</button>
@@ -517,6 +530,16 @@ function points(h) { return h.k === "mon" ? ({1: 1, 2: 2, 3: 3, 4: 5, 5: 8})[DAT
 function relicFx(P, k) { return P.relics.reduce((s, id) => s + ((SUP[id].relic || {})[k] || 0), 0); }
 
 const HAND_MAX = 8;
+function applyMat(mat, table) {
+  const r = document.documentElement.style;
+  r.setProperty("--mat-l", `url(art/mat/${mat}.webp)`); r.setProperty("--mat-p", `url(art/mat/${mat}_p.webp)`); r.setProperty("--table", `url(art/table/${table}.webp)`);
+  try { localStorage.setItem("tcg.mat", mat); localStorage.setItem("tcg.table", table); } catch (e) {}
+}
+(() => {
+  let m = "guildhall", t = "oak"; try { m = localStorage.getItem("tcg.mat") || m; t = localStorage.getItem("tcg.table") || t; } catch (e) {}
+  const sm = $("r-mat"), st = $("r-table");
+  if (sm) { sm.value = m; st.value = t; const mus = () => { $("matmusic").textContent = "Music mood: " + sm.selectedOptions[0].dataset.music + "."; applyMat(sm.value, st.value); }; sm.onchange = st.onchange = mus; mus(); }
+})();
 function draw(P, n) {
   for (let i = 0; i < n; i++) {
     if (!P.deck.length) { finish(other(P), nm(P) + " cannot draw: the deck is empty."); return false; }

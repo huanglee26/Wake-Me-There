@@ -2780,3 +2780,19 @@ html body #battle #foes .foe .wk > .wkhide{display:none!important}
 .rtpb.hp i{background:#3fa64e}.rtpb.sp i{background:#4a8fd8}
 #rtb.done{z-index:5100}#rtb.done #rtbottom,#rtb.done #rtparty,#rtb.done #rttop button{visibility:hidden}
 #battle.rtend{background:transparent!important}#battle.rtend>*:not(#bresult){visibility:hidden}
+/* v0.52 layout fixes: Dash label centred; landscape keeps the message off the hero and gives battles side columns */
+html body #dgdash{display:grid!important;place-items:center!important;text-align:center!important;padding:0!important}
+html body #dgdash span{display:block;width:100%;text-align:center;font:800 15px Nunito,system-ui,sans-serif}
+@media (orientation:landscape) and (max-height:600px){
+  #dgmsg{bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important;left:190px!important;right:140px!important}
+  #rtb{display:grid;grid-template-columns:150px minmax(0,1fr) 220px;grid-template-rows:minmax(0,1fr)}
+  #rtfield{grid-column:2;grid-row:1;margin-top:calc(env(safe-area-inset-top,0px) + 52px)}
+  #rtbottom{display:contents}
+  #rtjoy{grid-column:1;grid-row:1;align-self:end;justify-self:center;margin-bottom:12px;position:relative;z-index:3}
+  #rtjoy .jbase{width:112px;height:112px}#rtjoy .jknob{width:46px;height:46px}
+  #rtskills{grid-column:3;grid-row:1;align-self:end;margin:0 8px 12px 0;position:relative;z-index:3}
+  .rtsk{min-height:50px}
+  #rtparty{grid-column:1;grid-row:1;flex-direction:column;align-self:start;margin-top:calc(env(safe-area-inset-top,0px) + 58px);background:none;padding:0 6px;gap:4px}
+  .rtpc{flex:none;padding:3px}
+  #rtbanner{top:40%}
+}

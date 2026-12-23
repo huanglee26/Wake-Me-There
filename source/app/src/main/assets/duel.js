@@ -31,7 +31,7 @@ var DUEL_OPPS = [
   {id: "marisol", name: "Marisol of the Tide", title: "Harbour duelist", lv: 8, mat: "seasia", back: "oceanwave", needs: [],
     mon: ["jelly", "nessie", "yukionna", "hawk", "frostjelly", "icewolf", "naga", "barracuda", "nurikabe", "reefserpent"],
     sup: ["albularyo_s_salve", "rain_of_tlaloc", "spark_of_perun", "kava_bowl", "skadi_s_spear", "anansi_s_web", "monsoon_of_indra", "hamsa_hand", "oracle_bones_of_shang", "call_of_the_pied_piper"]},
-  {id: "kael", name: "Kael the Ember", title: "Wandering duelist", lv: 10, mat: "southasia", back: "burgundy", needs: [],
+  {id: "kael", name: "Kael the Ember", title: "Duelist of the Flame", lv: 10, mat: "southasia", back: "burgundy", needs: [],
     mon: ["kitsune", "ghost", "tiyanak", "imp", "lantern", "garuda", "vampbat", "wraith", "candlewraith", "wyvern"],
     sup: ["soma_draught", "agni_s_ember", "firebird_feather", "curse_of_the_evil_eye", "sandals_of_hermes", "gae_bolg", "fang_of_the_strigoi", "will_o_the_wisp_lure", "perseus_s_mirror_shield", "hei_tiki_pendant"]},
   {id: "bram", name: "Old Bram", title: "Card master of the guild", lv: 15, mat: "westeurope", back: "clover", needs: ["marisol", "kael"],

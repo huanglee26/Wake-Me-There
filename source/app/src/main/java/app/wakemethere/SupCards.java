@@ -133,37 +133,55 @@ final class SupCards {
         int n = Math.min(10, l.size()), t = 0; for (int i = 0; i < n; i++) t += l.get(i);
         return Math.max(3, Math.min(60, Math.round(t / (float) n)));
     }
-    static JSONArray mapDuelists(JSONObject h, double la, double lo) throws JSONException {
+    // v0.51: wandering duelists live on the world grid (Scatter): about 4 in 10 squares of 900 m hold one each day, the same for everyone
+    static final double WD_CELL = 900, WD_CHANCE = 0.4, WD_SEE = 1800;
+    static final double BD_CELL = 2000, BD_SEE = 3000;
+    static JSONObject mapDone(JSONObject h) throws JSONException {
         JSONObject md = h.optJSONObject("mapDuel");
-        if (md != null && Hero.day().equals(md.optString("day"))) return md.getJSONArray("list");
-        Random r = new SecureRandom();
-        String lore = regionAt(la, lo); int ri = 0; JSONArray rs = cat().optJSONArray("regions"); for (int i = 0; i < rs.length(); i++) if (rs.optString(i).equals(lore)) ri = i;
-        String rg = Hero.region(la, lo);
+        if (md == null || !Hero.day().equals(md.optString("day")) || !md.has("done")) h.put("mapDuel", md = new JSONObject().put("day", Hero.day()).put("done", new JSONArray()));
+        return md;
+    }
+    static boolean wDone(JSONObject h, String id) throws JSONException { JSONArray d = mapDone(h).getJSONArray("done"); for (int i = 0; i < d.length(); i++) if (id.equals(d.optString(i))) return true; return false; }
+    /** One wanderer from its grid square: name, level, deck and spot all follow from the square and the day. */
+    static JSONObject wanderer(JSONObject h, Scatter.Spot p) throws JSONException {
+        Random r = new Random(p.seed);
+        String lore = regionAt(p.lat, p.lon); int ri = 0; JSONArray rs = cat().optJSONArray("regions"); for (int i = 0; i < rs.length(); i++) if (rs.optString(i).equals(lore)) ri = i;
+        String rg = Hero.region(p.lat, p.lon);
         List<String> mons = new ArrayList<String>(); for (String area : new String[]{"wild", "town", "spirit"}) mons.addAll(Hero.pool(area, rg));
-        int base = cardLv(h); JSONArray list = new JSONArray();
-        List<String> names = new ArrayList<String>(java.util.Arrays.asList(WNAMES)); java.util.Collections.shuffle(names, r);
-        for (int k = 0; k < 2; k++) {
-            List<String> pool = new ArrayList<String>(mons); java.util.Collections.shuffle(pool, r);
-            JSONArray mon = new JSONArray(); for (int i = 0; i < 10 && i < pool.size(); i++) mon.put(pool.get(i));
-            JSONArray sup = new JSONArray(); int guard = 0;
-            while (sup.length() < 10 && guard++ < 200) { int rar = roll(new double[]{55, 30, 15}, r); String g = pick(rar, lore, r); if (g != null) { boolean dup = false; for (int i = 0; i < sup.length(); i++) dup |= sup.optString(i).equals(g); if (!dup) sup.put(g); } }
-            double ang = r.nextDouble() * Math.PI * 2, dist = 120 + r.nextInt(300);
-            list.put(new JSONObject().put("id", "w:" + Hero.day() + ":" + k).put("name", names.get(k)).put("title", "Wandering duelist").put("lv", Math.max(3, base - 1 + k * 3))
-                .put("mat", MATS[ri % MATS.length]).put("back", BACKS[r.nextInt(BACKS.length)]).put("region", lore).put("mon", mon).put("sup", sup)
-                .put("lat", la + Math.sin(ang) * dist / 110540).put("lon", lo + Math.cos(ang) * dist / (111320 * Math.cos(Math.toRadians(la)))));
-        }
-        h.put("mapDuel", new JSONObject().put("day", Hero.day()).put("list", list));
+        List<String> pool = new ArrayList<String>(mons); java.util.Collections.shuffle(pool, r);
+        JSONArray mon = new JSONArray(); for (int i = 0; i < 10 && i < pool.size(); i++) mon.put(pool.get(i));
+        JSONArray sup = new JSONArray(); int guard = 0;
+        while (sup.length() < 10 && guard++ < 200) { int rar = roll(new double[]{55, 30, 15}, r); String g = pick(rar, lore, r); if (g != null) { boolean dup = false; for (int i = 0; i < sup.length(); i++) dup |= sup.optString(i).equals(g); if (!dup) sup.put(g); } }
+        String id = "w:" + Hero.day() + ":" + p.cx + ":" + p.cy;
+        return new JSONObject().put("id", id).put("name", WNAMES[r.nextInt(WNAMES.length)]).put("title", "Wandering duelist").put("lv", Math.max(3, cardLv(h) - 1 + r.nextInt(3) * 3))
+            .put("mat", MATS[ri % MATS.length]).put("back", BACKS[r.nextInt(BACKS.length)]).put("region", lore).put("mon", mon).put("sup", sup)
+            .put("lat", p.lat).put("lon", p.lon).put("done", wDone(h, id));
+    }
+    static JSONArray mapDuelists(JSONObject h, double la, double lo) throws JSONException {
+        JSONArray list = new JSONArray();
+        for (Scatter.Spot p : Scatter.near("wanderer", Hero.day(), la, lo, WD_CELL, WD_CHANCE, WD_SEE)) list.put(wanderer(h, p));
         return list;
+    }
+    /** v0.51: the four boss duelists hold squares of 2 km in a 2x2 pattern (shifted each week), so every 4 km of the world has all four.
+     *  Every home within sight is shown; each home is a fixed spot, so nothing jumps as you walk. */
+    static int bossIn(long cx, long cy) { int wk = (int) (Double.parseDouble(Scatter.week()) % 4); return (int) ((Math.floorMod(cx, 2) + 2 * Math.floorMod(cy, 2) + wk) % 4); }
+    static JSONArray mapBosses(double la, double lo) throws JSONException {
+        JSONArray out = new JSONArray();
+        for (Scatter.Spot p : Scatter.near("bossduel", Scatter.week(), la, lo, BD_CELL, 1, BD_SEE)) {
+            int k = bossIn(p.cx, p.cy); if (k >= OPPS.length) continue;
+            out.put(new JSONObject().put("id", OPPS[k][0]).put("key", p.cx + ":" + p.cy).put("lat", p.lat).put("lon", p.lon));
+        }
+        return out;
     }
     /** A duelist by id: one of the town's four, or today's wandering duelist (as {id, lv, needs, mon, sup}). */
     static String[] oppAny(JSONObject h, String id) throws JSONException {
         String[] o = opp(id); if (o != null) return o;
-        JSONObject md = h.optJSONObject("mapDuel"); if (md == null || !id.startsWith("w:")) return null;
-        JSONArray l = md.getJSONArray("list");
-        for (int i = 0; i < l.length(); i++) { JSONObject w = l.getJSONObject(i); if (!w.optString("id").equals(id)) continue;
-            if (w.optBoolean("done")) return null;
-            return new String[]{id, String.valueOf(w.optInt("lv")), "", join(w.getJSONArray("mon")), join(w.getJSONArray("sup"))}; }
-        return null;
+        if (!id.startsWith("w:")) return null;
+        String[] q = id.split(":"); if (q.length != 4 || !q[1].equals(Hero.day()) || wDone(h, id)) return null;
+        Scatter.Spot p; try { p = Scatter.at("wanderer", Hero.day(), Long.parseLong(q[2]), Long.parseLong(q[3]), WD_CELL, WD_CHANCE); } catch (NumberFormatException e) { return null; }
+        if (p == null) return null;
+        JSONObject w = wanderer(h, p);
+        return new String[]{id, String.valueOf(w.optInt("lv")), "", join(w.getJSONArray("mon")), join(w.getJSONArray("sup"))};
     }
     static final java.util.Map<String, Integer> TREE_MAX = new java.util.HashMap<String, Integer>();
     static { TREE_MAX.put("hp", 3); TREE_MAX.put("hand", 1); TREE_MAX.put("hex", 2); TREE_MAX.put("place", 1); TREE_MAX.put("pts", 5); }
@@ -189,7 +207,7 @@ final class SupCards {
         boolean won = a.optBoolean("won"); int kos = Math.max(0, Math.min(10, a.optInt("kos")));
         int xp = won ? 30 + 2 * Integer.parseInt(o[1]) / 2 : 8 + kos * 2, coins = won ? 30 + Integer.parseInt(o[1]) * 3 : 10;
         if (full) { xp = xp * 8 / 5; coins = coins * 8 / 5; } // v0.49: Full mode (40 cards, 10 KOs) pays more
-        if (wander && won) { JSONArray l = h.getJSONObject("mapDuel").getJSONArray("list"); for (int i = 0; i < l.length(); i++) if (l.getJSONObject(i).optString("id").equals(o[0])) l.getJSONObject(i).put("done", true); } // a beaten wanderer moves on
+        if (wander && won) mapDone(h).getJSONArray("done").put(o[0]); // a beaten wanderer moves on
         int lv0 = duelLv(h.optInt("tcgxp"));
         h.put("tcgxp", h.optInt("tcgxp") + xp).put("duels", h.optInt("duels") + 1);
         Wallet.add(c, coins, won ? "Duel won" : "Duel");

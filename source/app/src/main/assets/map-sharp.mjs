@@ -302,7 +302,7 @@ function overworldSet(map, on) {
     g.fillStyle = "#2f5a32"; for (let i = 0; i < 10; i++) { const x = rnd() * 62, y = rnd() * 58; g.fillRect(x, y, 1, 5); g.fillRect(x + 2, y + 1, 1, 4); } });
   // farmland: light fields with furrows
   terr("ow-farm", ["farmland"], "owp-farm", (cv, g) => { g.fillStyle = "#93a36a"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#8a9a62"; g.fillRect(0, 31, 64, 1); g.fillRect(31, 0, 1, 64); });
-  // v0.31c: colour from afar. Highlands turn khaki-brown around their peaks, volcanoes glow red and orange;
+  // v0.31c: colour from afar. Highlands turn khaki-brown around their peaks, volcanoes glow red and orange (v0.51: softer, earthier);
   // all of it sits under the water layer, so the sea stays clean
   const R = (a, b, c, d) => ["interpolate", ["exponential", 2], ["zoom"], 5, a, 9, b, 12, c, 15, d];
   const hiEle = ["coalesce", ["to-number", ["get", "ele"]], 0];
@@ -311,9 +311,9 @@ function overworldSet(map, on) {
     paint: {"circle-color": ["interpolate", ["linear"], hiEle, 700, "#8f7a4e", 1500, "#7d6243", 2500, "#8a8178"], "circle-opacity": .32, "circle-blur": 1,
       "circle-radius": ["*", ["interpolate", ["linear"], hiEle, 700, .7, 2500, 1.4], R(5, 40, 260, 1800)], "circle-pitch-alignment": "map"}}, before("ow-water"));
   if (!map.getLayer("ow-volc")) map.addLayer({id: "ow-volc", type: "circle", source: "m", "source-layer": "mountain_peak", filter: ["==", ["get", "class"], "volcano"],
-    paint: {"circle-color": "#d9641e", "circle-opacity": .5, "circle-blur": 1, "circle-radius": R(9, 60, 420, 2800), "circle-pitch-alignment": "map"}}, before("ow-water"));
+    paint: {"circle-color": "#b8562a", "circle-opacity": .34, "circle-blur": 1, "circle-radius": R(9, 60, 420, 2800), "circle-pitch-alignment": "map"}}, before("ow-water"));
   if (!map.getLayer("ow-volc2")) map.addLayer({id: "ow-volc2", type: "circle", source: "m", "source-layer": "mountain_peak", filter: ["==", ["get", "class"], "volcano"],
-    paint: {"circle-color": "#a82a16", "circle-opacity": .55, "circle-blur": .9, "circle-radius": R(4, 24, 160, 1100), "circle-pitch-alignment": "map"}}, before("ow-water"));
+    paint: {"circle-color": "#8e3a1e", "circle-opacity": .38, "circle-blur": 1, "circle-radius": R(4, 24, 160, 1100), "circle-pitch-alignment": "map"}}, before("ow-water"));
   // mountain peaks and volcanoes stand out as landmarks
   owPattern(map, "owi-peak", 0, null, 2, {w: 32, h: 28, draw: g => {
     g.fillStyle = "#342228"; g.beginPath(); g.moveTo(1, 27); g.lineTo(16, 2); g.lineTo(31, 27); g.fill();

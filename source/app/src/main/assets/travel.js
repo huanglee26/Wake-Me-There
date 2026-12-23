@@ -130,12 +130,12 @@ function vehCanvas(id, px) {
   x.fillStyle = g; x.fillRect(0, 0, 16 * s, 16 * s);
   return cv;
 }
-/** What each vehicle does while you explore with the pad. speed: how much faster than walking, by ground. */
+/** What each vehicle does while you explore with the pad. speed: how much faster than walking, by ground (v0.51: raised). */
 var VEH = {
-  car: {name: "Car", lv: 5, price: 800, range: 30000, speed: {road: 2.4, open: 1.1, forest: .6, water: .35}, d: "Fast on roads, slow off them. Cannot cross water. Up to 30 km away"},
-  boat: {name: "Boat", lv: 10, price: 1500, range: 30000, speed: {road: 1, open: 1, forest: .8, water: 2.2}, d: "Sails fast on water, where the water monsters live. On land you walk. Up to 30 km away"},
+  car: {name: "Car", lv: 5, price: 800, range: 30000, speed: {road: 4, open: 1.8, forest: .6, water: .35}, d: "Fast on roads, slow off them. Cannot cross water. Up to 30 km away"},
+  boat: {name: "Boat", lv: 10, price: 1500, range: 30000, speed: {road: 1, open: 1, forest: .8, water: 3.6}, d: "Sails fast on water, where the water monsters live. On land you walk. Up to 30 km away"},
   train: {name: "Train Pass", lv: 15, price: 2000, range: 60000, d: "Ride the train to a town up to 50 km away. The fare is 10 Lumens and 2 a km"},
-  plane: {name: "Plane", lv: 25, price: 5000, range: 80000, speed: {road: 4, open: 4, forest: 4, water: 4}, d: "Flies anywhere fast, up to 80 km away. Monsters cannot reach you in the air: land to fight"}};
+  plane: {name: "Plane", lv: 25, price: 5000, range: 80000, speed: {road: 7, open: 7, forest: 7, water: 7}, d: "Flies anywhere fast, up to 80 km away. Monsters cannot reach you in the air: land to fight"}};
 function vehRide() { var h = G.st && G.st.hero; return h && h.ride && VEH[h.ride] ? h.ride : ""; }
 function vehOwn(id) { var h = G.st && G.st.hero; return !!(h && h.vehs && h.vehs.indexOf(id) >= 0); }
 var FAR_KEY = "wmt.roamFar";

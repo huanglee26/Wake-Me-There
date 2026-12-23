@@ -787,7 +787,8 @@ body.calm #locate svg{stroke:#fff1d2}
 #groundtag{display:none}
 body.calm #groundtag{display:block;position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:1200;
   font-family:KMini,monospace;font-size:12px;color:#fff1d2;background:#3e2612cc;border:2px solid #6d4b27;padding:3px 8px;pointer-events:none;white-space:nowrap}
-body.adventure.night #map{filter:brightness(.62) saturate(.8) hue-rotate(200deg) contrast(1.05)}
+/* v0.51: night darkens and cools the map without turning its colours round (the old hue-rotate made volcanoes and mountains a blue blob) */
+body.adventure.night #map{filter:url(#wmtnight)}
 body #game .gcard.evo .gbig{margin-top:8px}
 /* ---------- v0.19: life ---------- */
 #wxtag{display:none}
@@ -1053,12 +1054,14 @@ body #game .tile.card.tcgtile .tcgwrap .tcg{filter:none}
 .covershop .cp-sweetberry{background-image:url(art/binder/sweetberry.webp)}
 .binder[class*=skin-]:not(.skin-classic) .pocket{aspect-ratio:auto;border:0;background:none;border-radius:2px}
 .binder[class*=skin-]:not(.skin-classic) .pocket.empty{background:none}
-.bpage.turnL{animation:turnL .22s ease-in forwards}.bpage.turnR{animation:turnR .22s ease-in forwards}
-.bpage.inR{animation:inR .25s ease-out}.bpage.inL{animation:inL .25s ease-out}
-@keyframes turnL{to{transform:rotateY(-80deg);opacity:.4}}
-@keyframes turnR{to{transform:translateX(30px);opacity:0}}
-@keyframes inR{from{transform:translateX(40px);opacity:0}}
-@keyframes inL{from{transform:rotateY(-80deg);opacity:.4}}
+/* v0.50: flat slides only; the 3D flip blanked the whole sheet for a frame on phones */
+.bpage{backface-visibility:hidden}
+.bpage.turnL{animation:turnL .16s ease-in forwards}.bpage.turnR{animation:turnR .16s ease-in forwards}
+.bpage.inR{animation:inR .22s ease-out}.bpage.inL{animation:inL .22s ease-out}
+@keyframes turnL{to{transform:translate3d(-28px,0,0);opacity:.15}}
+@keyframes turnR{to{transform:translate3d(28px,0,0);opacity:.15}}
+@keyframes inR{from{transform:translate3d(28px,0,0);opacity:.15}}
+@keyframes inL{from{transform:translate3d(-28px,0,0);opacity:.15}}
 .cardinfo .clore{font-size:13px;line-height:1.45;color:#4a3420;background:#f3e6c8;border-left:4px solid #b98a4e;padding:8px 10px;text-align:left;margin:8px 0;font-style:italic}
 /* Guide's whispers off: tips and how-to lines stay hidden */
 body.nohints .hint,body.nohints .hold-hint,body.nohints #cmds .boost small,body.nohints .tflipnote,body.nohints .tipline{display:none !important}

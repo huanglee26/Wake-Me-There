@@ -106,9 +106,16 @@ function binderDraw(host) {
   binderSwipe(book, host);
 }
 function binderTurn(host, d) {
-  var pg = host.querySelector(".bpage"); if (!pg) return;
+  var pg = host.querySelector(".bpage"); if (!pg || host._turning) return;
+  host._turning = true;
+  // v0.50: hold the binder's height while the page is rebuilt, so the sheet never collapses for a frame (that was the flicker)
+  host.style.minHeight = host.offsetHeight + "px";
   pg.classList.add(d > 0 ? "turnL" : "turnR");
-  setTimeout(function () { BIND.page += d; binderDraw(host); var np = host.querySelector(".bpage"); if (np) np.classList.add(d > 0 ? "inR" : "inL"); }, 220);
+  setTimeout(function () {
+    BIND.page += d; binderDraw(host);
+    var np = host.querySelector(".bpage"); if (np) np.classList.add(d > 0 ? "inR" : "inL");
+    setTimeout(function () { host.style.minHeight = ""; host._turning = false; }, 280);
+  }, 160);
 }
 function binderSwipe(book, host) {
   var x0 = null;

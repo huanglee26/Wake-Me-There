@@ -1,7 +1,7 @@
 {
-  "version": "0.49",
-  "code": 55,
-  "apk": "builds/WakeMeThere-v0.49.apk",
-  "sha256": "1d0f46e89a2b88391f5880fed4e95120bd372db59fc962ed4fe0c15cdb0ab73e",
-  "notes": "Traits: Appraisal Scrolls, Runes of Change and Destiny. Sealed monsters keep their rolled stats. Card duels: Full mode, stronger Rare and Ultra cards, duel skills, wandering and boss duelists on the map, and card duels with friends. 32 new townsfolk."
+  "version": "0.50",
+  "code": 56,
+  "apk": "builds/WakeMeThere-v0.50.apk",
+  "sha256": "a050c67df2b2ee98ead531f63db21d0412f396ae10795270c4070715c6f75296",
+  "notes": "Boss duelists hold their ground on the map; saved decks, binder order and table choices now endure."
 }

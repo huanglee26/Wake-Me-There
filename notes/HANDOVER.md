@@ -413,3 +413,4 @@ and credit @JDSherbert if it is used. The TCG prototype uses its own CSS-built d
 - Duels have no SPD, water element or Ultimates, so those cards have duel wording: `SUPTXT` in the prototype and `DUEL_TXT` in duel.js (shown on cards in the deck editor and on the table). Water damage is typeless but still Soaks.
 - "Beasts" for Romulus and Remus = Allies with a strike (hit) move.
 - Tests: every card played for both sides (no errors), effect checks (traps, gear, fields, relics, swaps, combos), 16 AI-vs-AI duels with decks of the new cards, t7 regression, harness s136/s137/s138.
+- Deck editor (duel.js `duelEditor`): your deck as a compact list (art, name, points, ×N, ✕) with `+ Add` buttons that open a picker sheet (owned cards not yet in the deck, support type chips). Styles `.ded*` in supcards.css. Owner asked for this so the editor needs less scrolling.

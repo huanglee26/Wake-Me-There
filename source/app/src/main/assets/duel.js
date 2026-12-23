@@ -155,38 +155,85 @@ function duelView(host) {
   });
   host.append(el("p", "sub", "Win a duel to pick 1 of 3 cards from your foe's deck (up to 3 rewarded wins a day each). Only support cards with duel rules can join a deck; more arrive in later updates."));
 }
+/** v0.48: the deck editor shows only your deck as a short list; "Add" opens a picker with your cards. */
 function duelEditor(host) {
-  var d = duelDeckLoad(), own = duelOwnedSup(), all = (G.st.hero.sup) || {};
-  var inner = el("div", "gcard dueledit"), box;
+  var d = duelDeckLoad(), box, inner = el("div", "gcard dueledit");
+  var byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
+  function head(par) {
+    var prob = duelDeckProblem(d), n = d.mon.length + d.sup.length, pts = duelPoints(d);
+    var bar = el("div", "dedstat");
+    bar.append(el("span", n > DUEL_MAX ? "bad" : "", n + " / " + DUEL_MAX + " cards"), el("span", pts > DUEL_PTS ? "bad" : "", pts + " / " + DUEL_PTS + " points"), el("span", "", d.mon.length + " monsters"));
+    par.append(bar); if (prob) par.append(el("p", "duelwarn", prob));
+  }
+  function row(art, name, meta, count, onRemove) {
+    var r = el("div", "dedrow"), a = el("div", "dedart"); a.style.backgroundImage = "url(" + art + ")";
+    var t = el("div", "dedtxt"); t.append(el("b", "", name), el("small", "", meta));
+    r.append(a, t); if (count > 1) r.append(el("span", "dedn", "×" + count));
+    var x = btn("Remove", onRemove); x.className = "dedx"; x.setAttribute("aria-label", "Remove " + name); x.textContent = "✕"; r.append(x);
+    return r;
+  }
   function draw() {
-    inner.replaceChildren();
-    var prob = duelDeckProblem(d);
-    inner.append(el("h3", "", "Edit deck"), el("p", "sub", (d.mon.length + d.sup.length) + " / " + DUEL_MAX + " cards · " + duelPoints(d) + " / " + DUEL_PTS + " points · tap to add or remove"));
-    if (prob) inner.append(el("p", "duelwarn", prob));
-    inner.append(el("p", "duelh", "Monster cards"));
-    var g1 = el("div", "duelgrid");
-    duelOwnedMon().sort(function (a, b) { return (b.lv || 1) - (a.lv || 1); }).forEach(function (c) {
-      var k = duelCardKey(c), on = d.mon.indexOf(k) >= 0, cell = el("div", "duelcell" + (on ? " on" : ""));
-      cell.append(tcgCard(c, .3), el("small", "", "Lv " + (c.lv || 1) + " · " + duelMonPts(c) + " pt"));
-      cell.onclick = function () { if (on) d.mon.splice(d.mon.indexOf(k), 1); else d.mon.push(k); draw(); };
-      g1.append(cell);
+    inner.replaceChildren(); inner.append(el("h3", "", "Edit deck")); head(inner);
+    // monsters
+    var hm = el("div", "dedhead"); hm.append(el("p", "duelh", "Monsters · " + d.mon.length));
+    var am = btn("+ Add", function () { picker("mon"); }); am.className = "dedadd"; hm.append(am); inner.append(hm);
+    var lm = el("div", "dedlist");
+    d.mon.slice().sort(function (a, b) { return ((byKey[b] || {}).lv || 1) - ((byKey[a] || {}).lv || 1); }).forEach(function (k) {
+      var c = byKey[k]; if (!c) return; var mn = (cardMonster(c.id, c.lv || 1) || {}).name || c.id;
+      lm.append(row("art/hd/" + c.id + ".webp", mn, "Lv " + (c.lv || 1) + " · " + duelMonPts(c) + " pt", 1, function () { d.mon.splice(d.mon.indexOf(k), 1); draw(); }));
     });
-    inner.append(g1);
-    inner.append(el("p", "duelh", "Support cards"));
-    var g2 = el("div", "duelgrid");
-    Object.keys(all).filter(function (id) { return all[id] > 0 && supById(id); }).sort(function (a, b) { return supById(a).name.localeCompare(supById(b).name); }).forEach(function (id) {
-      var sc = supById(id), ok = DUEL_SUP_OK.indexOf(id) >= 0, n = d.sup.filter(function (x) { return x === id; }).length, max = Math.min(own[id] || 0, DUEL_SUP_COPIES);
-      var cell = el("div", "duelcell" + (n ? " on" : "") + (ok ? "" : " no"));
-      cell.append(supportCard(duelSc(sc), .3), el("small", "", ok ? n + " / " + max + " · " + DUEL_PTS_SUP[sc.rarity] + " pt" : "No duel rules yet"));
-      cell.onclick = function () { if (!ok) return; if (n < max) d.sup.push(id); else d.sup = d.sup.filter(function (x) { return x !== id; }); draw(); };
-      g2.append(cell);
+    if (!lm.children.length) lm.append(el("p", "sub", "No monsters yet. Tap Add."));
+    inner.append(lm);
+    // support cards, grouped with ×N
+    var hs = el("div", "dedhead"); hs.append(el("p", "duelh", "Support · " + d.sup.length));
+    var as = btn("+ Add", function () { picker("sup"); }); as.className = "dedadd"; hs.append(as); inner.append(hs);
+    var ls = el("div", "dedlist"), cnt = {};
+    d.sup.forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; });
+    Object.keys(cnt).sort(function (a, b) { return supById(a).name.localeCompare(supById(b).name); }).forEach(function (id) {
+      var sc = supById(id); if (!sc) return;
+      ls.append(row("art/support/" + id + ".webp", sc.name, sc.rarity + " " + sc.type + " · " + DUEL_PTS_SUP[sc.rarity] + " pt", cnt[id], function () { d.sup.splice(d.sup.indexOf(id), 1); draw(); }));
     });
-    if (!g2.children.length) g2.append(el("p", "sub", "No support cards yet. Find them in battle or at the Card Parlour."));
-    inner.append(g2);
-    var acts = el("div", "duelacts");
+    if (!ls.children.length) ls.append(el("p", "sub", "No support cards yet. Tap Add."));
+    inner.append(ls);
+    var acts = el("div", "duelacts dedfoot");
+    var auto = btn("Build for me", function () { d = duelAuto(); draw(); }); auto.className = "plain";
     var sv = btn("Save deck", function () { duelDeckSave(d); box.remove(); duelView(host); }); sv.className = "gbig";
     var cl = btn("Cancel", function () { box.remove(); }); cl.className = "plain";
-    acts.append(sv, cl); inner.append(acts);
+    acts.append(sv, auto, cl); inner.append(acts);
+  }
+  // the picker: your cards not yet in the deck (support cards up to their copies), with type filters
+  function picker(kind) {
+    var pin = el("div", "gcard dueledit dedpick"), pbox, filt = "All";
+    function pdraw() {
+      pin.replaceChildren(); pin.append(el("h3", "", kind === "mon" ? "Add monsters" : "Add support cards")); head(pin);
+      var g = el("div", "duelgrid");
+      if (kind === "mon") {
+        duelOwnedMon().filter(function (c) { return d.mon.indexOf(duelCardKey(c)) < 0; }).sort(function (a, b) { return (b.lv || 1) - (a.lv || 1); }).forEach(function (c) {
+          var cell = el("div", "duelcell"); cell.append(tcgCard(c, .3), el("small", "", "Lv " + (c.lv || 1) + " · " + duelMonPts(c) + " pt"));
+          cell.onclick = function () { d.mon.push(duelCardKey(c)); pdraw(); }; g.append(cell);
+        });
+        if (!g.children.length) g.append(el("p", "sub", "All your monster cards are in the deck. Seal more in battle."));
+      } else {
+        var own = duelOwnedSup(), types = ["All"];
+        Object.keys(own).forEach(function (id) { var t = supById(id).type; if (types.indexOf(t) < 0) types.push(t); });
+        var chips = el("div", "dedchips");
+        types.forEach(function (t) { var b = btn(t, function () { filt = t; pdraw(); }); b.className = "dedchip" + (t === filt ? " on" : ""); chips.append(b); });
+        if (types.length > 2) pin.append(chips);
+        Object.keys(own).filter(function (id) { var sc = supById(id); return sc && (filt === "All" || sc.type === filt); })
+          .sort(function (a, b) { return supById(a).name.localeCompare(supById(b).name); }).forEach(function (id) {
+            var sc = supById(id), n = d.sup.filter(function (x) { return x === id; }).length, max = own[id];
+            if (n >= max) return;
+            var cell = el("div", "duelcell" + (n ? " on" : ""));
+            cell.append(supportCard(duelSc(sc), .3), el("small", "", (n ? n + " in deck · " : "") + (max - n) + " left · " + DUEL_PTS_SUP[sc.rarity] + " pt"));
+            cell.onclick = function () { d.sup.push(id); pdraw(); }; g.append(cell);
+          });
+        if (!g.children.length) g.append(el("p", "sub", Object.keys(own).length ? "Every copy you have is in the deck." : "No support cards yet. Find them in battle or at the Card Parlour."));
+      }
+      pin.append(el("p", "sub dedtip", "Tap a card to add it."), g);
+      var acts = el("div", "duelacts dedfoot"), dn = btn("Done", function () { pbox.remove(); draw(); }); dn.className = "gbig"; acts.append(dn); pin.append(acts);
+    }
+    pdraw(); pbox = supSheet(pin); pbox.classList.add("duelsheet");
+    pbox.onclick = function (e) { if (e.target === pbox) { pbox.remove(); draw(); } };
   }
   draw();
   box = supSheet(inner); box.classList.add("duelsheet");

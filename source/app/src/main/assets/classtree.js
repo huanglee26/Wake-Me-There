@@ -138,7 +138,7 @@ function ctDraw() {
     if (n.line === "b" && /:b1$/.test(n.id)) return "Opens with Bonded Path";
     if (n.line === "b" && !own(n.id.replace(/b\d+$/, "b1"))) return "Needs Bonded Path";
     if (n.need && lv < n.need) return "Needs Lv " + n.need + (n.need === CT_LEGEND ? " (Legend)" : " (Master)");
-    if (s.live) { // v0.45: ranks open the tree: Class for the Spirit Anchor, Master for Master nodes and hybrid skills, Legend for Legend nodes
+    if (ctRules(s)) { // v0.45: ranks open the tree: Class for the Spirit Anchor, Master for Master nodes and hybrid skills, Legend for Legend nodes
       var rk = ((G.st || {}).stats || {}).rank || 0;
       if (n.id === "r3" && rk < 1) return "Needs the Class rank";
       if (n.need >= CT_LEGEND && rk < 3) return "Needs the Legend rank";
@@ -152,24 +152,24 @@ function ctDraw() {
   // header
   var hd = el("div", "cthead"), t1 = el("div", "ctrow");
   var ttl = el("div", ""); var rkN = ["Novice", "Class", "Master", "Legend", "Legend"][Math.min(4, ((G.st || {}).stats || {}).rank || 0)];
-  ttl.append(el("small", "", (s.live ? rkN.toUpperCase() : "PREVIEW") + " · " + CT_DATA.classes[main].name.toUpperCase()), el("b", "", "Class Tree")); // v0.45: while in use, the header shows your rank
+  ttl.append(el("small", "", (ctRules(s) ? rkN.toUpperCase() : "PREVIEW") + " · " + CT_DATA.classes[main].name.toUpperCase()), el("b", "", "Class Tree")); // v0.45: while in use, the header shows your rank
   var pp = el("div", "ctpts"); pp.append(el("b", "", spent + " / " + pts), el("small", "", "points" + (CT.test ? " (test)" : (G.st || {}).ctMiles ? " · +" + Math.min(100, G.st.ctMiles) + " real life" : "")));
   t1.append(ttl, pp); hd.append(t1);
   var t2 = el("div", "ctrow");
   var mainSel = el("select", "ctsel");
   CT_KEYS.forEach(function (k) {
-    if (s.live && !ctJobOf(k)) return; // while the tree is in use, the main class is a job you can play
-    var op = el("option", "", "Main: " + CT_DATA.classes[k].name + (s.live && k !== main && !ctKnown(k) ? " (Scroll)" : "")); op.value = k; if (k === main) op.selected = true; mainSel.append(op);
+    if (ctRules(s) && !ctJobOf(k)) return; // while the tree is in use, the main class is a job you can play
+    var op = el("option", "", "Main: " + CT_DATA.classes[k].name + (ctRules(s) && k !== main && !ctKnown(k) ? " (Scroll)" : "")); op.value = k; if (k === main) op.selected = true; mainSel.append(op);
   });
   mainSel.onchange = function () {
-    if (s.live) { var k = mainSel.value; mainSel.value = main; ctMainChange(k); return; }
+    if (ctRules(s)) { var k = mainSel.value; mainSel.value = main; ctMainChange(k); return; }
     var n = Object.assign({}, s, {main: mainSel.value}); delete n.sub; CT.sel = null; ctStore(n); // a new main starts with no subclass
   };
   var subSel = el("select", "ctsel"); var o0 = el("option", "", "Subclass: none"); o0.value = ""; subSel.append(o0);
   CT_KEYS.forEach(function (k) { if (k === main) return; var op = el("option", "", "Subclass: " + CT_DATA.classes[k].name + ""); op.value = k; if (k === sub) op.selected = true; subSel.append(op); });
   subSel.onchange = function () {
     if (subSel.value && !own("r3")) { toast("Allocate the Spirit Anchor first"); subSel.value = sub || ""; return; }
-    if (s.live && !ctAtGuild()) { toast("Bind a subclass at a guild in a town"); subSel.value = sub || ""; return; } // v0.45
+    if (ctRules(s) && !ctAtGuild()) { toast("Bind a subclass at a guild in a town"); subSel.value = sub || ""; return; } // v0.45
     var n = Object.assign({}, s); if (subSel.value) n.sub = subSel.value; else delete n.sub; CT.sel = null; ctStore(n);
   };
   t2.append(mainSel, subSel); hd.append(t2);
@@ -271,7 +271,7 @@ function ctDraw() {
     if (o3 || w3) act.className = "off";
     var rs = btn("Reset tree", function () {
       var go = function () { var n = Object.assign({}, s), ow = Object.assign({}, n.own || {}); ow[main] = []; n.own = ow; delete n.sub; CT.sel = null; ctStore(n); };
-      var paid = s.live && s.convAt && Date.now() - s.convAt > 7 * 864e5; // v0.45: free in the first week; then 500 Lumens at a guild
+      var paid = ctRules(s) && s.convAt && Date.now() - s.convAt > 7 * 864e5; // v0.45: free in the first week; then 500 Lumens at a guild
       if (!paid) return go();
       if (!ctAtGuild()) { toast("Reset the tree at a guild in a town"); return; }
       m3Ask("Reset the tree", "Return every point of your " + CT_DATA.classes[main].name + " tree for 500 Lumens?", "Reset · 500", function () { var r = gcall("ctreset", {}); if (!r.error) go(); });
@@ -431,6 +431,8 @@ function ctSummary(s) {
   var ltitle = title ? String(CT_DATA.hybrids[ctPair(main, sub)].legend || "").replace(/[^A-Za-z '\u2019-]/g, "") : "";
   return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing, hy: hy, hyx: hyx, hyx2: hyx2, title: title, ltitle: ltitle, hyo: hyo};
 }
+/** v0.45: once a hero is converted, the class rules hold whether or not the tree is in battle yet: the main class is your job (a scroll changes it), a subclass is bound at a guild once a day, ranks open the tree. */
+function ctRules(s) { s = s || ctSave(); return !!(s.live || s.v2); }
 function ctLive() { var s = ctSave(); return !!(s.live && s.sum); }
 // Rank II: more power, less SP. Rank III: more again. A fork evolves the skill. (Only while the tree is in use.)
 var _skillOfCT = skillOf;

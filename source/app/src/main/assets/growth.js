@@ -87,7 +87,7 @@ function skillsTab(b, st) {
       var al = (st.team || []).concat(st.bench || []).filter(function (q) { return q.id === k; })[0], br = al && al.branch; // v0.45: the two paths toward the recruit's hybrids
       if (br) {
         var pr = el("div", "rbranch"), lead = br.lead === "a" ? br.A : br.lead === "b" ? br.B : "";
-        pr.append(el("span", "", br.A + " " + br.a + " · " + br.B + " " + br.b + (br.set ? "" : " · Auto") + (done ? (lead ? " · Now: " + lead : " · Pure path") : lead ? " · Leads: " + lead : "")));
+        var tx = el("span", ""); tx.append(el("b", "", br.A + " " + br.a + "  ·  " + br.B + " " + br.b), el("small", "", (br.set ? "Trained" : "Auto") + " · " + (done ? (lead ? "Now " + lead : "Pure path") : lead ? "Leads: " + lead : "Even"))); pr.append(tx);
         var tb = btn("Train", function () { rbranchSheet(k, r, br); }); tb.className = "plain"; pr.append(tb);
         b.append(pr);
       }

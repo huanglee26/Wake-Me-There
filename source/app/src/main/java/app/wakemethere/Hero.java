@@ -728,7 +728,7 @@ final class Hero {
         CTX = a == null ? null : a.optJSONObject("ctx"); // v0.45: real-life context the page sends with forging, refining, battles and sales
         if (action.equals("mainclass")) { // v0.45: a new main class takes a Main Class Change Scroll; one you have held before is free
             String job = a.optString("job");
-            if (!ctLive(h)) return err("Turn the class tree on first");
+            if (!ctRules(h)) return err("Open the class tree first");
             if (!catalog().getJSONObject("jobs").has(job)) return err("Pick a class");
             if (job.equals(h.optString("job"))) return state(c);
             JSONObject jobs = h.optJSONObject("jobs");
@@ -766,7 +766,7 @@ final class Hero {
             String job = a.optString("job");
             if (!catalog().getJSONObject("jobs").has(job)) return err("Pick a job");
             boolean fresh = !h.has("job");
-            if (!fresh && ctLive(h) && !job.equals(h.optString("job"))) return err("Change your main class in the Class tree"); // v0.45
+            if (!fresh && ctRules(h) && !job.equals(h.optString("job"))) return err("Change your main class in the Class tree"); // v0.45
             if (!fresh) h.put("oldJob", h.getString("job"));
             if (!fresh && !job.equals(h.optString("job")) && !Wallet.spend(c, 100, "Job change")) return err("A new job costs 100 Lumens");
             if (!fresh && !job.equals(h.optString("job"))) { // each hero class has its own level: put this one's away, take out the new one's
@@ -1033,12 +1033,12 @@ final class Hero {
             if (old2 != null) { for (String k : new String[]{"subOf", "convAt", "subDay"}) { if (old2.has(k)) s2.put(k, old2.get(k)); else s2.remove(k); } }
             else s2.remove("subDay");
             if (!s2.has("convAt") && s2.has("v2")) s2.put("convAt", System.currentTimeMillis());
-            if (s2.optBoolean("live")) {
+            if (s2.optBoolean("live") || s2.has("v2")) {
                 String mk = CT_JOB_KEY.optString(h.optString("job"), ""); if (!mk.isEmpty()) s2.put("main", mk); // the main class follows your job; a scroll changes it
                 String was = old2 == null ? "" : old2.optString("sub", ""), now = s2.optString("sub", "");
                 String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
-                if (!was.equals(now) && !was.isEmpty() && old2 != null && today.equals(old2.optString("subDay")) && old2.optBoolean("live")) return err("A subclass can be bound once a day");
-                if (!was.equals(now)) s2.put("subDay", today);
+                if (!was.equals(now) && !was.isEmpty() && old2 != null && today.equals(old2.optString("subDay")) && (old2.optBoolean("live") || old2.has("v2"))) return err("A subclass can be bound once a day");
+                if (!was.equals(now) && old2 != null && old2.has("v2")) s2.put("subDay", today); // the binding a conversion makes does not use up the day's swap
             }
             s2.remove("stale");
             h.put("cs2", s2); save(c, h);
@@ -1277,6 +1277,8 @@ final class Hero {
         }
     }
     /** v0.45: is the class tree in use, and does it have this special (yours or your subclass's)? */
+    /** v0.45: a converted hero follows the class rules (main class = job, subclass at a guild once a day) even before the tree is used in battle. */
+    static boolean ctRules(JSONObject h) { JSONObject cs = h.optJSONObject("cs2"); return cs != null && (cs.optBoolean("live") || cs.has("v2")); }
     static boolean ctLive(JSONObject h) { JSONObject cs = h.optJSONObject("cs2"); return cs != null && cs.optBoolean("live") && cs.optJSONObject("sum") != null; }
     static boolean ctSp(JSONObject h, String name) {
         if (!ctLive(h)) return false;

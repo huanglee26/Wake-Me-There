@@ -333,6 +333,9 @@ html body #ctree .ctsel{flex:1 1 0!important;min-width:0!important;width:0;text-
 /* v0.45: a recruit's two paths */
 #game .rbranch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 10px;padding:6px 10px;border-radius:10px;background:#f3e3c2;font-size:12px;font-weight:700;color:#4a3320}
 #game .rbranch button{flex:0 0 auto!important;width:auto!important;min-height:32px;padding:0 14px}
-#game .rbranch span{flex:1;min-width:0}
+#game .rbranch span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}
+#game .rbranch span b{font-size:13px;color:#3b2a1c}
+#game .rbranch span small{font-size:12px;font-weight:600;color:#7a5a3a}
 .rbline{font-weight:800;text-align:center;font-size:15px;margin:6px 0}
-.rbrow{display:flex;gap:8px;margin-bottom:10px}.rbrow button{flex:1}
+.rbrow{display:flex;gap:8px;margin-bottom:10px}.rbrow button{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
+.dexcard .gcard p.rbline{text-align:center!important}

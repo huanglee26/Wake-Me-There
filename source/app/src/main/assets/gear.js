@@ -362,7 +362,7 @@ bagCard = function (x, eq) {
   try {
     if (x && x.id === "i_mscroll") {
       var all = document.querySelectorAll(".dexcard"), box = all[all.length - 1], inner = box && box.querySelector(".gcard");
-      if (inner) { var u = btn("Use", function () { box.remove(); if (!ctLive()) { toast("Turn the class tree on first (Skills · Class tree)"); return; } ctOpen(); toast("Pick the new main class at the top"); }); u.className = "gbig"; inner.insertBefore(u, inner.querySelector("button.plain")); }
+      if (inner) { var u = btn("Use", function () { box.remove(); ctOpen(); toast("Pick the new main class at the top"); }); u.className = "gbig"; inner.insertBefore(u, inner.querySelector("button.plain")); }
     }
   } catch (e) {}
   return r;

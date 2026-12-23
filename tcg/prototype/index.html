@@ -73,6 +73,17 @@ body.framed #app{padding:31px 36px}
 .slotsm.trap,.slotsm.relic{white-space:nowrap;text-overflow:ellipsis;font-size:9.5px;padding:0 3px;justify-content:center}
 #endbtn.ready{animation:endglow 1.6s ease-in-out infinite}
 @keyframes endglow{50%{box-shadow:0 0 0 2px #fff3,0 0 18px #ffd36acc;filter:brightness(1.12)}}
+
+/* set traps lie face down (card back turned sideways); a sprung trap flips face up */
+.slotsm.trap.fd{background:#1a0f08 center/100% 100% no-repeat var(--bk)!important;border:1px solid #c9933f!important;border-radius:4px!important;box-shadow:1px 1px 0 #d8cfbd,2px 2px 0 #9a8f7c,2px 4px 6px #000a!important}
+.tflip{position:fixed;left:50%;top:45%;width:128px;height:187px;margin:-94px 0 0 -64px;z-index:45;perspective:900px;pointer-events:none;transition:opacity .45s,transform .45s}
+.tflip .tfin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform:rotateY(0deg) scale(.7)}
+.tflip.go .tfin{transform:rotateY(180deg) scale(1.15)}
+.tflip .tfb,.tflip .tff{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:9px;box-shadow:0 10px 30px #000c,0 0 24px #c9933f88}
+.tflip .tfb{background:center/100% 100%}
+.tflip .tff{transform:rotateY(180deg)}
+.tflip .tff .cardbox{width:100%;height:100%}
+.tflip.out{opacity:0;transform:translateY(-20px)}
 </style>
 </head>
 <body>
@@ -717,6 +728,13 @@ function sweep() {
 }
 
 // traps: called before a foe's monster move lands on P's side
+// a sprung trap flips face up in the middle of the table, then goes to the grave
+function trapFlip(P, id) {
+  const w = document.createElement("div"); w.className = "tflip";
+  w.innerHTML = `<div class="tfin"><div class="tfb" style="background-image:url(art/back/${P === G.you ? "you" : "foe"}.webp)"></div><div class="tff">${supFace(DATA.support[id])}</div></div>`;
+  document.body.append(w); fitCards();
+  setTimeout(() => w.classList.add("go"), 30); setTimeout(() => w.classList.add("out"), 1700); setTimeout(() => w.remove(), 2200);
+}
 function springTraps(P, att, move) {
   const out = {};
   for (let i = 0; i < P.traps.length; i++) {
@@ -726,7 +744,7 @@ function springTraps(P, att, move) {
     else if (k === "mirror" && move.kind === "magic") { out.mirror = 1; }
     else continue;
     P.traps.splice(i, 1); P.grave.push({k: "sup", id: t});
-    say(nm(P) + "'s trap springs: " + DATA.support[t].name + "!");
+    say(nm(P) + "'s trap springs: " + DATA.support[t].name + "!"); trapFlip(P, t);
     return out;
   }
   return out;
@@ -989,7 +1007,7 @@ function render() {
   $("fgrave").textContent = A.grave.length; $("ygrave").textContent = Y.grave.length;
   $("fen").textContent = A.energy; $("yen").textContent = Y.energy; $("fhand").textContent = A.hand.length;
   $("fko").textContent = A.ko + "/" + G.rules.ko; $("yko").textContent = Y.ko + "/" + G.rules.ko;
-  const trapHTML = (P, mine) => Array.from({length: G.rules.traps}, (_, i) => P.traps[i] ? `<div class="slotsm trap" ${mine ? `data-trap="${i}"` : ""}>🔒 ${mine ? "Trap" : "Set"}</div>` : '<div class="slotsm">trap</div>').join("");
+  const trapHTML = (P, mine) => Array.from({length: G.rules.traps}, (_, i) => P.traps[i] ? `<div class="slotsm trap fd" ${mine ? `data-trap="${i}"` : ""} style="--bk:url(art/back/${mine ? "you" : "foe"}_h.webp)" aria-label="Face-down trap"></div>` : '<div class="slotsm">trap</div>').join("");
   $("ftraps").innerHTML = trapHTML(A, false); $("ytraps").innerHTML = trapHTML(Y, true);
   const relicHTML = P => Array.from({length: G.rules.relics}, (_, i) => P.relics[i] ? `<div class="slotsm relic" data-relic="${P.relics[i]}" style="background-image:linear-gradient(#0000,#000c),url(art/sup/${P.relics[i]}.webp)">${esc(DATA.support[P.relics[i]].name.split(" ")[0])}</div>` : '<div class="slotsm">relic</div>').join("");
   $("frelics").innerHTML = relicHTML(A); $("yrelics").innerHTML = relicHTML(Y);

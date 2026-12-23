@@ -174,7 +174,8 @@ Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
   wood panel fills the middle and the mat lies on it. UI polish taken from a design review: compact cost pip inside the
   card corner, playable cards lift with a gold glow and unaffordable ones dim, flatter fan at 6+ cards, empty slots as
   light parchment with gold dashes, light "No field" pill, toast with bronze edge that fades after 3 s, traps and relics
-  as bronze-rimmed chips (relic shows its art), opponent emblem from their lead monster, End turn glows when nothing
+  as bronze-rimmed chips (relic shows its art; a set trap lies face down as a sideways card back and flips face up
+  in the middle of the table when it springs), opponent emblem from their lead monster, End turn glows when nothing
   else can be done.
 - Playmats change the music (owner decided): each region playmat sets the duel track; with the player-music feature,
   the "card duel" slot can be set per playmat, otherwise a default per region.

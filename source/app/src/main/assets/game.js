@@ -937,7 +937,7 @@ function cmds() {
       var ch = sealChance(f, +shop[B.sealWith].seal || 1), lens = G.st && G.st.stats && G.st.stats.lens;
       var word = ch >= .6 ? "High chance" : ch >= .3 ? "Moderate chance" : "Low chance", lab = el("span", "tgname");
       lab.append(el("b", "", f.name), el("small", "chance " + (ch >= .6 ? "hi" : ch >= .3 ? "mid" : "lo"), lens ? Math.round(ch * 100) + "% chance" : word));
-      add(lab, function () { sealTry(f); }, "tgbtn");
+      add(lab, function () { sealTry(f); }, "tgbtn").dataset.fi = B.foes.indexOf(f);
     });
     add("Back", function () { if (sealKinds().length > 1) { B.sealWith = null; bdraw(); } else heroCmd("back"); }, "wide");
   } else if (B.menu === "swap") {
@@ -952,12 +952,13 @@ function cmds() {
       if (B.pick && (B.pick.to === "all" || B.pick.to === "rnd")) add(icoText("skull", "All foes"), function () { bAct(bAlive(B.foes)); }, "tgbtn wide");
       else bAlive(B.foes).forEach(function (f) {
         var lab = el("span", "tgname"); lab.append(el("b", "", f.name), el("small", "", "Lv " + f.lv + " · " + Math.max(0, Math.round(f.hp / f.mhp * 100)) + "% HP"));
-        add(lab, function () { bAct([f]); }, "tgbtn");
+        add(lab, function () { bAct([f]); }, "tgbtn").dataset.fi = B.foes.indexOf(f);
       });
     } else B.party.forEach(function (u) {
       var pk = B.pick || {}, hpT = Math.max(0, u.hp) + "/" + u.mhp + " HP", spT = u.msp ? Math.max(0, u.sp || 0) + "/" + u.msp + " SP" : "";
       var lab = el("span", "tgname"); lab.append(el("b", "", u.name), el("small", "", pk.sp && !pk.heal && spT ? spT : pk.sp && pk.heal && spT ? hpT + " · " + spT : hpT)); // an Ether shows SP
       add(lab, function () { bAct([u]); }, "tgbtn", B.pick && !B.pick.life && ((B.pick.kind === "revive" || B.pick.revive ? u.hp > 0 : u.hp <= 0) || (pk.sp && !pk.heal && !u.msp))); // Elixir of Life: anyone
+      c.lastChild.dataset.ai = B.party.indexOf(u); // v0.45: which ally this button aims at
     });
     add("Back", function () { heroCmd("back"); }, "wide");
   }

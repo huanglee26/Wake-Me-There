@@ -145,3 +145,11 @@ html body #battle #torder .tpct span{font:800 9.5px/1 var(--cz-ui)!important;col
 html body #battle #torder .tnow .tinfo{background:var(--cz-wood)!important;border:1.5px solid var(--cz-gold)!important;border-left:0!important;border-radius:0 99px 99px 0!important;box-shadow:0 2px 0 var(--cz-wood2)!important}
 html body #battle #torder .tname,html body #battle #torder .tnm{text-shadow:none!important}
 html body #battle #cmds#cmds>.b45body>button.sel small,html body #battle #cmds#cmds>.b45body>button.sel .icot>small{color:#6e3b12!important}
+/* the chance tag keeps white text on the selected (gold) button too */
+html body #battle #cmds#cmds button.sel .tgname small.chance,html body #battle #cmds#cmds button .tgname small.chance{color:#fff!important}
+/* one pointer per target: the bobbing arrow above the reticle; the second arrow under the shield row is retired */
+html body #battle #foes .foe .dqarrow{display:none!important}
+/* choosing an ally: the one you are about to pick glows (only that one, unless the item reaches everyone) */
+html body #battle #heroes .hs.target .mini{border-color:var(--cz-gold)!important;background:var(--cz-on)!important;box-shadow:0 0 0 3px var(--cz-gold),0 0 14px #ffd27a,0 2px 0 var(--cz-wood2)!important;animation:czaim 1s ease-in-out infinite}
+@keyframes czaim{50%{box-shadow:0 0 0 2px var(--cz-gold),0 0 6px #ffd27a,0 2px 0 var(--cz-wood2)}}
+@media (prefers-reduced-motion:reduce){html body #battle #heroes .hs.target .mini{animation:none}}

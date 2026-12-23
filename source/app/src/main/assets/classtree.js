@@ -245,9 +245,9 @@ function ctDraw() {
     if ((n.kind === "main" && main) || (n.kind === "sub" && sub)) { d.textContent = ""; d.classList.add("cticon"); d.append(ctIcon(n.kind === "main" ? main : sub)); } // v0.45: class icons
     d.style.cssText = "width:" + sz + "px;height:" + sz + "px;border-radius:" + (way ? "4px" : n.kind === "anchor" ? "8px" : "50%") + ";transform:" + (way ? "rotate(45deg)" : "none") +
       ";border:3px solid " + c[1] + ";background:" + (o2 ? (n.line === "w" ? "#fff" : c[1]) : open ? "#fffdf7" : "#f1e7d4") + ";color:" + (o2 ? (n.line === "w" ? "#3b2a1c" : "#fff") : c[1]) +
-      ";opacity:" + (o2 || open ? 1 : .6) + ";box-shadow:none";
+      ";opacity:1;box-shadow:none"; // v0.45: solid, never see-through; locked shows by its grey frame and softer icon
     if (!d.classList.contains("cticon") && n.kind !== "leg" && n.kind !== "anchor" || n.kind === "anchor" || n.kind === "leg") { // v0.45: node icons
-      try { var gl = ctGlyphName(n, main, sub); if (gl) { d.textContent = ""; d.classList.add("ctg"); var gcv = ctGlyph(gl, o2 ? (n.line === "w" ? "#3b2a1c" : "#ffffff") : c[1], Math.round(sz * (way ? .55 : .62))); if (way) gcv.style.transform = "rotate(-45deg)"; d.append(gcv); } } catch (e) {}
+      try { var gl = ctGlyphName(n, main, sub); if (gl) { d.textContent = ""; d.classList.add("ctg"); var gcv = ctGlyph(gl, o2 ? (n.line === "w" ? "#3b2a1c" : "#ffffff") : c[1], Math.round(sz * (way ? .55 : .62))); if (way) gcv.style.transform = "rotate(-45deg)"; if (!o2 && !open) gcv.style.opacity = ".55"; d.append(gcv); } } catch (e) {}
     }
     dots[n.id] = d;
     b.append(d);

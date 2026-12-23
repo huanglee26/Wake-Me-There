@@ -80,7 +80,7 @@
      -3% defense. Personality lines trigger with the effect so players can tell it happened.
    - Settings screen: "Music & Voices" with the slots, a test play button, and a reset per slot. Silence when a slot is empty.
 
-## Class system overhaul (planned with the owner, 22 Dec 2026). [BUILT on branch v0.45-classtree, test builds only, not released; 2nd subclass ON HOLD]
+## Class system overhaul (planned with the owner, 22 Dec 2026). [BUILT, merged into main 23 Dec 2026, not released yet; 2nd subclass ON HOLD]
 The full plan lives outside the repo: Claude Docs "Wake Me There class network plan"
 (https://claude.ai/artifact/6Qtx1EBE9MVeaq2MkM4S4n; tabs Plan, Skill trees, Hybrid trees) and the mockups in the Design
 canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN). The owner can share both. Summary:
@@ -119,9 +119,9 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
   Crossroads and class arts, trinkets, food, mounts in Catalog7-9 and Hero.java) plus gear effect text and class blurbs.
   Text only; every catalog JSON still parses.
 
-## v0.45 (branch `v0.45-classtree`, last commit aa22d24, 23 Dec 2026). Test builds only; not released
-Release still owed: run publish-build.yml (planned version 0.45, code 51), write notes/v0.45.md, and the owner republishes
-`firebase/rules.json` (Realtime Database > Rules) on the app's server and any private server.
+## v0.45 (merged into main from `v0.45-classtree` on 23 Dec 2026). Not released to players yet
+Release still owed: run publish-build.yml (planned version 0.45, code 51) and write notes/v0.45.md. The owner republished
+`firebase/rules.json` (with the 9 Wave 2 jobs) on 23 Dec 2026.
 
 ### Class system (classtree.js, classtree-data.js, hybrids45.js, hybrids-data.js, CatalogHy.java, CatalogW2.java)
 - 20 classes, 190 hybrids. `CT_DATA.classes` (key order W GD BS GU AR CA WF T VA SG M GE CH HE C PI AP TA BA ME) holds name,

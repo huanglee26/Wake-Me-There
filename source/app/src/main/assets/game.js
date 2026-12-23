@@ -183,7 +183,7 @@ function creator(b) {
     x.onclick = function () { G.look.srw = n; gameDraw(); }; looks.append(x);
   })(n);
   c.append(looks);
-  c.append(el("h2", "", "Job"));
+  c.append(el("h2", "", "Main class"));
   var jobs = el("div", "jobs");
   var about = {warrior: "Sword, axe, spear · High HP and DEF", mage: "Fire, Ice, Thunder · High MAG", thief: "Dagger, bow · High SPD · Steals", cleric: "Restores HP · Light magic",
     archer: "Bow · Priority · Never misses", vampire: "Absorbs HP · Stronger at night · Weak to Light", tamer: "Whip · Two pets that hit harder",
@@ -194,12 +194,21 @@ function creator(b) {
     geomancer: "Staff, hammer · Earth magic · Calls the rain", chronomancer: "Staff, dagger · Bends the turn order",
     hermit: "Staff, fist · Stronger when you stay still", pilgrim: "Staff, fist · Heals and revives · Saved places",
     bard: "Dagger, staff · Songs that carry the party"};
-  Object.keys(gcat().jobs).forEach(function (j) {
-    var x = el("button"); x.append(el("b", "", gcat().jobs[j].name), el("small", "", about[j]));
-    x.setAttribute("aria-pressed", G.job === j); x.onclick = function () { G.job = j; gameDraw(); };
-    jobs.append(x);
-  });
-  c.append(jobs);
+  if (typeof ctClock === "function") { // v0.45: the class clock: the 20 classes around a dial; Businessman shares Merchant's place
+    var ck = CT_JOB[G.job] || "W";
+    c.append(el("p", "sub ckhint", "Turn the wheel: tap a class."));
+    c.append(ctClock({sel: ck, onPick: function (k) { G.job = k === "ME" && G.job === "business" ? "business" : ctJobOf(k); gameDraw(); }, desc: function (k) { return about[G.job] || CT_ABOUT[k]; }}));
+    if (ck === "ME") { var mt = el("div", "ckpair"); [["merchant", "Merchant"], ["business", "Businessman"]].forEach(function (p) { var x = btn(p[1], function () { G.job = p[0]; gameDraw(); }); x.setAttribute("aria-pressed", G.job === p[0]); mt.append(x); }); c.append(mt); }
+    c.append(ctClassCard(ck));
+    c.append(el("h2", "", "Hybrids with " + CT_DATA.classes[ck].name), el("p", "sub", "Bind a subclass at a guild later; together they make a hybrid."), ctClockHybrids(ck));
+  } else {
+    Object.keys(gcat().jobs).forEach(function (j) {
+      var x = el("button"); x.append(el("b", "", gcat().jobs[j].name), el("small", "", about[j]));
+      x.setAttribute("aria-pressed", G.job === j); x.onclick = function () { G.job = j; gameDraw(); };
+      jobs.append(x);
+    });
+    c.append(jobs);
+  }
   if (h && G.job !== h.job) c.append(el("p", "sub", "Changing your job costs 100 Lumens. Each class has its own level, skill tree and ascension: a new one starts at level 1, and an old one comes back as you left it. Lumens, gear and items are shared."));
   c.append(btn(h ? "Save" : "Begin the adventure", function () {
     var r = h && G.job === h.job ? gcall("look", {look: G.look, name: G.name}) : gcall("create", {job: G.job, look: G.look, name: G.name});

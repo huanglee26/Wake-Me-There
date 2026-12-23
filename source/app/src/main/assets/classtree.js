@@ -183,6 +183,9 @@ function ctDraw() {
     if (ctRules(s) && !ctAtGuild()) { toast("Bind a subclass at a guild in a town"); subSel.value = sub || ""; return; } // v0.45
     var n = Object.assign({}, s); if (subSel.value) n.sub = subSel.value; else delete n.sub; CT.sel = null; ctStore(n);
   };
+  if (!CT.browse) { // v0.45: the Main class is picked on the class clock
+    var mb = el("button", "ctsel ctmainbtn", "Main: " + CT_DATA.classes[main].name); mb.onclick = ctMainClock; mainSel = mb;
+  }
   if (CT.browse) t2.append(mainSel); else t2.append(mainSel, subSel); hd.append(t2);
   var t3 = el("div", "ctrow");
   t3.append(btn(CT.guide ? "Close guide" : "Guide", function () { CT.guide = !CT.guide; ctDraw(); }),
@@ -512,3 +515,100 @@ if (typeof cbNative === "function") (function () {
     return _gdCT.apply(this, arguments);
   };
 })();
+
+// ---------- v0.45: the class clock (from the "Choose your main class" mockup): the 20 classes around a dial ----------
+var CT_INI = {W: "W", GD: "Gd", BS: "Sm", GU: "G", AR: "A", CA: "Ca", WF: "Wf", T: "T", VA: "V", SG: "St", M: "M", GE: "Ge", CH: "Ch", HE: "He", C: "C", PI: "Pi", AP: "Ap", TA: "Ta", BA: "Bd", ME: "Me"};
+var CT_REALW = {CA: 1, WF: 1, SG: 1, CH: 1, HE: 1, PI: 1}, CT_NEWC = {GD: 1, GE: 1, BA: 1};
+var CT_ABOUT = {W: "Swords, axes and spears. Tough", GD: "A true tank: protects allies and draws hits", BS: "Hammers. Refines gear, opens potentials, forges Seal Cards",
+  GU: "Guns. Huge damage that pierces armour", AR: "Bows. Acts first, never misses", CA: "Stronger from first visits to new places", WF: "Stronger the farther you walk",
+  T: "Daggers. Fast, steals", VA: "Drains life. Strong at night, weak to light", SG: "Spells follow the real moon phase", M: "Fire, ice and thunder. Strong magic",
+  GE: "Earth and weather magic; real weather and terrain", CH: "Turn control; real time of day and alarm trips", HE: "Charges while you stay in one place",
+  C: "Heals and holy light", PI: "Stronger by returning to places that matter", AP: "Brews potions. Items heal 50% more", TA: "Whips and a monster party",
+  BA: "Songs that buff the party and grant extra turns", ME: "Coin attacks, shop discounts, better loot, more coins"};
+function ctClockCol(i) { return "hsl(" + (i * 18) + ",42%,56%)"; }
+/** o: {sel: key, star: key (your main: marked, not pickable), badge: fn(k) -> short text, onPick: fn(k), kicker: fn(k), desc: fn(k)} */
+function ctClock(o) {
+  var W = 300, C0 = W / 2, R = 122, wrap = el("div", "ctclock");
+  var pos = function (i, r) { var a = (-90 + i * 18) * Math.PI / 180; return [C0 + r * Math.cos(a), C0 + r * Math.sin(a)]; };
+  var si = Math.max(0, CT_KEYS.indexOf(o.sel));
+  CT_KEYS.forEach(function (k, i) { var p = pos(i, 98), t = el("span", "cktick"); t.style.left = (p[0] - 2) + "px"; t.style.top = (p[1] - 2) + "px"; wrap.append(t); });
+  var hp = pos(si, 44), hand = el("span", "ckhand"); hand.style.left = hp[0] + "px"; hand.style.top = (hp[1] - 3) + "px"; hand.style.transform = "rotate(" + (-90 + si * 18) + "deg)"; wrap.append(hand);
+  CT_KEYS.forEach(function (k, i) {
+    var on = k === o.sel, star = k === o.star, sz = on ? 38 : 30, p = pos(i, R), b = el("button", "ckn" + (on ? " on" : "") + (CT_REALW[k] ? " real" : "") + (star ? " star" : ""), star ? "★" : CT_INI[k]);
+    b.style.left = (p[0] - sz / 2) + "px"; b.style.top = (p[1] - sz / 2) + "px"; b.style.width = b.style.height = sz + "px"; if (!star) b.style.background = ctClockCol(i);
+    b.setAttribute("aria-label", CT_DATA.classes[k].name + (star ? ", your main class" : "")); b.setAttribute("aria-pressed", on ? "true" : "false");
+    var bd = o.badge && o.badge(k); if (bd && !on) b.append(el("i", "ckbadge", bd));
+    b.onclick = function () { if (!star) o.onPick(k); };
+    wrap.append(b);
+  });
+  var c = CT_DATA.classes[o.sel] || {}, mid = el("div", "ckmid");
+  mid.append(el("span", "ckkick", o.kicker ? o.kicker(o.sel) : CT_REALW[o.sel] ? "REAL-WORLD CLASS" : CT_NEWC[o.sel] ? "NEW CLASS" : "CLASS"), el("b", "", c.name || ""), el("small", "", o.desc ? o.desc(o.sel) : CT_ABOUT[o.sel] || ""));
+  wrap.append(mid);
+  return wrap;
+}
+/** The hybrids a class makes with each of the other 19 (shown under the clock). */
+function ctClockHybrids(k) {
+  var box = el("div", "ckhy");
+  CT_KEYS.forEach(function (q, i) {
+    if (q === k) return; var hy = CT_DATA.hybrids[ctPair(k, q)] || {}, r = el("div", "ckrow"), dot = el("span", "ckdot" + (CT_REALW[q] ? " real" : ""));
+    dot.style.background = ctClockCol(i);
+    var a = el("span", "cka"), an = el("span", "ckan"); an.append(el("b", "", CT_DATA.classes[q].name), el("small", "", (CT_SPEC[q] || [""])[0])); a.append(dot, an);
+    var bb = el("span", "ckb"); bb.append(el("b", "", hy.name || ""), el("small", "", (hy.role || "") + (hy.sig ? " · " + hy.sig : "")));
+    r.append(a, bb); box.append(r);
+  });
+  return box;
+}
+/** The Main class picker in the class tree: the clock in a sheet. */
+function ctMainClock() {
+  var s = ctSave(), main = ctMain(s), pick = main, sh = el("div", "ckcover");
+  var draw = function () {
+    sh.innerHTML = ""; var box = el("div", "ckbox");
+    box.append(el("h3", "", "Main class"), el("p", "ctnote", ctRules(s) ? "Tap a class. Classes you have played switch back free; a new one takes a Main Class Change Scroll." : "Tap a class to preview it as your main."));
+    box.append(ctClock({sel: pick, onPick: function (k) { pick = k; draw(); },
+      badge: function (k) { return ctRules(s) && k !== main && !ctKnown(k) ? "S" : ""; },
+      kicker: function (k) { return k === main ? "YOUR MAIN CLASS" : ctRules(s) && !ctKnown(k) ? "NEEDS A SCROLL" : ctRules(s) ? "PLAYED BEFORE · FREE" : CT_REALW[k] ? "REAL-WORLD CLASS" : "CLASS"; }}));
+    box.append(ctClassCard(pick));
+    var row = el("div", "ckbtns");
+    var go = btn(pick === main ? "Close" : (ctRules(s) && !ctKnown(pick) ? "Use scroll: " : "Switch to ") + CT_DATA.classes[pick].name, function () {
+      sh.remove(); if (pick === main) return;
+      if (ctRules(s)) return ctMainChange(pick);
+      var n = Object.assign({}, s, {main: pick}); delete n.sub; CT.sel = null; ctStore(n);
+    });
+    go.className = "ckgo"; row.append(go);
+    if (pick !== main) { var cl = btn("Cancel", function () { sh.remove(); }); cl.className = "plain"; row.append(cl); }
+    box.append(row); sh.append(box);
+  };
+  sh.onclick = function (e) { if (e.target === sh) sh.remove(); };
+  draw(); document.body.append(sh);
+}
+/** v0.45: each class's specialty and gimmick: [tag for subclass rows, specialty, gimmick]. */
+var CT_SPEC = {
+  W: ["Tough melee", "Front-line fighter with high HP and DEF", "Iron Will endures one lethal blow; Counter strikes back when hit"],
+  GD: ["Tank · Taunts", "Draws foe attacks and shields allies", "Taunt, Intercept and Aegis barriers; resists ailments"],
+  BS: ["Crafter · Hammer", "Hammer fighter who improves gear", "Better refines, opens potentials, forges extra Seal Cards"],
+  GU: ["Burst · Pierces", "Huge single hits from range", "Shots ignore part of DEF; the first shot each battle costs 0 SP"],
+  AR: ["Fast · Crits", "Acts first and never misses", "Damage +20% on turn 1; heavy critical hits"],
+  CA: ["Scout · New places", "Fast scout who reads the field", "Reveals weaknesses; stronger in places you visit for the first time"],
+  WF: ["Walker · Endurance", "Sturdy traveller", "Stats rise with the distance you walk each day"],
+  T: ["Steals · Evades", "Fast striker", "Steals items in battle and dodges hits"],
+  VA: ["Drains · Night", "Life-draining fighter", "Strong at night, heals by absorbing HP, weak to Light"],
+  SG: ["Light magic · Moon", "Light magic caster", "Spells follow the real moon phase; stronger at night"],
+  M: ["Elements · Burst", "Fire, Ice and Thunder caster", "Hits weaknesses hard; restores SP each turn"],
+  GE: ["Earth · Weather", "Earth magic caster", "Calls the rain; spells follow the real weather and terrain"],
+  CH: ["Turn control", "Bends the turn order", "Haste, Slow, Time Bomb and Stop; the time of day and alarm trips"],
+  HE: ["Stillness · Calm", "Patient fighter who shrugs off ailments", "Charges while you stay in one place; full rest after 6 hours"],
+  C: ["Healer · Light", "Healer with holy light", "Restores HP, revives allies, resists Dark"],
+  PI: ["Faith · Saved places", "Sturdy healer and fighter", "Stronger near your saved places and on visit streaks"],
+  AP: ["Items · Potions", "Potion brewer", "Items heal 50% more; gathers Reagents after battles"],
+  TA: ["Monsters · Seals", "Fights beside sealed monsters", "A Beast Pack or Mixed party; better seal chance"],
+  BA: ["Songs · Support", "Party support", "Songs buff the party, grant extra turns and last longer"],
+  ME: ["Coins · Loot", "Coin fighter and trader", "Shop prices −15%, better loot, more Lumens"]
+};
+/** The selected class, under the clock: specialty, gimmick, weapons, strengths and specials. */
+function ctClassCard(k) {
+  var c = CT_DATA.classes[k] || {}, sp = CT_SPEC[k] || ["", "", ""], card = el("div", "ckcard");
+  var row = function (a, b) { var r = el("div", "ckline"); r.append(el("b", "", a), el("span", "", b)); card.append(r); };
+  row("Specialty", sp[1]); row("Gimmick", sp[2]); row("Weapons", c.weapons || "");
+  row("Strengths", (c.stats || []).join(" · ")); row("Specials", (c.specials || []).map(function (s) { return s[0].replace(/’/g, "'"); }).join(" · "));
+  return card;
+}

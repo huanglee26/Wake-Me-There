@@ -350,3 +350,43 @@ html body #game.m3.m3 #gbody .gcard.tform .tfrow button.off{background:#fff8ea!i
 html body #game.m3.m3 #gbody .gcard.tform .tfrow button{min-height:56px;text-transform:none;letter-spacing:0}
 /* v0.45 Wave 2: Mapmaker marks rare monsters */
 .thing.mon.mapmark{filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 2px #fff)}
+/* v0.45: the class clock */
+.ctclock{position:relative;width:300px;height:300px;margin:8px auto 6px;border-radius:50%;background:#fff8ea;box-shadow:inset 0 0 0 8px #ead6b0,inset 0 0 0 10px #d8b98a,0 4px 0 #e2c99f;flex:none}
+.ctclock .cktick{position:absolute;width:4px;height:4px;border-radius:50%;background:#d8b98a}
+.ctclock .ckhand{position:absolute;width:30px;height:6px;border-radius:3px;background:#c9862c;transform-origin:0 50%}
+.ctclock button.ckn{position:absolute;padding:0;margin:0;display:flex;align-items:center;justify-content:center;font-family:'Pixelify Sans',monospace,sans-serif;font-size:11.5px;font-weight:700;color:#2a1d12;border:2px solid #5a3a22;border-radius:50%;box-shadow:none;min-height:0;min-width:0;line-height:1;text-transform:none;letter-spacing:0}
+.ctclock button.ckn.real{border-radius:8px}
+.ctclock button.ckn.on{font-size:14px;border:3px solid #3b2a1c;box-shadow:0 0 0 4px #f5d08a}
+.ctclock button.ckn.star{background:#f5d08a;cursor:default}
+.ctclock .ckbadge{position:absolute;right:-5px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#6b4528;color:#fff3dc;font:700 9px/14px sans-serif;font-style:normal;text-align:center}
+.ctclock .ckmid{position:absolute;left:70px;top:92px;width:160px;height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px}
+.ctclock .ckkick{font-family:'Pixelify Sans',monospace,sans-serif;font-size:10.5px;color:#8a5a1e;letter-spacing:.3px}
+.ctclock .ckmid b{font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.05;color:#3b2a1c;border-bottom:2px solid #d8b98a;padding-bottom:4px}
+.ctclock .ckmid small{font-size:11.5px;line-height:1.3;color:#5a3a22;font-weight:600}
+.ckhy{max-height:290px;overflow-y:auto;margin:6px 0 10px;background:#fff8ea;border:2px solid #d8b98a;border-radius:14px;text-align:left}
+.ckhy .ckrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #ead6b0;color:#3b2a1c}
+.ckhy .cka{width:104px;flex:none;display:flex;align-items:center;gap:7px;font-size:13px}
+.ckhy .cka b{font-weight:800}
+.ckhy .ckdot{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid #5a3a22}.ckhy .ckdot.real{border-radius:3px}
+.ckhy .ckb{flex:1;min-width:0;display:flex;flex-direction:column;border-left:2px solid #ead6b0;padding-left:10px}
+.ckhy .ckb b{font-family:Fraunces,Georgia,serif;font-size:14.5px}.ckhy .ckb small{font-size:11.5px;color:#6e5640;line-height:1.3}
+.ckpair{display:flex;gap:8px;justify-content:center;margin:2px 0 8px}
+.ckpair button{flex:0 1 140px;min-height:40px;border-radius:12px;background:#fff8ea;color:#6e5640;border:2px solid #d8b98a;font-weight:800}
+.ckpair button[aria-pressed=true]{background:#d9973a;color:#3b2a1c;border-color:#a86f22}
+.ckcover{position:fixed;inset:0;z-index:9000;background:#2a1d1299;display:flex;align-items:flex-end;justify-content:center}
+.ckbox{width:100%;max-width:460px;box-sizing:border-box;background:#f3e6cc;border-radius:18px 18px 0 0;padding:14px 14px 18px;color:#3b2a1c;font-family:Nunito,sans-serif;max-height:94vh;overflow-y:auto}
+.ckbox h3{margin:0 0 2px;font-family:Fraunces,Georgia,serif;font-size:20px}
+.ckbox .ctnote{margin:0 0 4px;font-size:12.5px;color:#6e5640;font-weight:700}
+.ckbtns{display:flex;gap:8px;margin-top:6px}
+.ckbtns button.ckgo{flex:1;min-height:50px;border:0;border-radius:14px;background:#d9973a;color:#3b2a1c;font-weight:800;font-size:15px;box-shadow:0 4px 0 #a86f22}
+.ckbtns button.plain{flex:0 0 96px;min-height:50px;border-radius:14px;background:#fff8ea;border:2px solid #d8b98a;color:#6e5640;font-weight:800}
+#ctree button.ctmainbtn{text-align:left}
+#creator .ckhint{margin:0}
+.ckhy .ckan{display:flex;flex-direction:column;min-width:0}.ckhy .ckan small{font-size:10.5px;color:#8a6a48;font-weight:700;line-height:1.25}
+.ckcard{background:#fff8ea;border:2px solid #d8b98a;border-radius:14px;padding:8px 12px;margin:4px 0 8px;text-align:left;color:#3b2a1c}
+.ckcard .ckline{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid #f0e2c6;font-size:12.5px;line-height:1.35}
+.ckcard .ckline:last-child{border-bottom:0}
+.ckcard .ckline b{flex:0 0 72px;color:#8a5a1e;font-weight:800}
+.ckcard .ckline span{flex:1;min-width:0;font-weight:600}
+.ckbtns button.ckgo{display:flex;align-items:center;justify-content:center;text-align:center}
+.ctclock{--r:0}

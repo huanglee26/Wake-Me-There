@@ -18,10 +18,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* table and playmat (owner's art): table behind everything, mat under the board, zones printed over the mat */
 body{background:#1a120b center/cover no-repeat var(--table, none)}
 #app{background:none}
-.center{background:center/100% 100% no-repeat var(--mat-l, none);border-radius:14px;padding:8px;box-shadow:0 6px 18px #000a,inset 0 0 0 2px #e2b75a99,inset 0 0 0 5px #0006,inset 0 0 0 6px #e2b75a44}
+.center{background:center/cover no-repeat var(--mat-l, none);border-radius:14px;padding:8px;box-shadow:0 6px 18px #000a,inset 0 0 0 2px #e2b75a99,inset 0 0 0 5px #0006,inset 0 0 0 6px #e2b75a44}
 @media (orientation:portrait){.center{background-image:var(--mat-p, none)}}
 .sidebox,.who,.pair{text-shadow:0 1px 2px #000,0 0 6px #000}
-.unit.empty,.bslot{background:#0b131b59!important;border:1.5px dashed #e2b75acc!important;color:#f1e8d2!important;text-shadow:0 1px 2px #000}
+.unit.empty,.bslot{background:#0b131b2e!important;border:1.5px dashed #e2b75acc!important;color:#f1e8d2!important;text-shadow:0 1px 2px #000}
 .slotsm:not(.trap):not(.relic){background-color:#0b131b8c;border-color:#e2b75a88;color:#e8e1cf}
 #ticker{background:#0b131bb8;border-radius:8px;padding:2px 8px;color:#e8e1cf}
 </style>
@@ -133,7 +133,7 @@ body{background:#1a120b center/cover no-repeat var(--table, none)}
   <div class="center">
     <div class="row fbench" id="fbench" style="grid-area:fb"></div>
     <div class="row foe" id="factive" style="grid-area:fa"></div>
-    <div class="strip" style="grid-area:st"><div id="field" class="none">No field</div><div id="d20" aria-label="d20"><span id="d20n" class="sr">–</span><small>d20</small></div><div id="ticker">Your turn</div></div>
+    <div class="strip" style="grid-area:st"><div id="field" class="none">No field</div><div id="d20" aria-label="d20"><span id="d20n" class="sr">–</span><small></small></div><div id="ticker">Your turn</div></div>
     <div class="row" id="yactive" style="grid-area:ya"></div>
     <div class="row bench" id="ybench" style="grid-area:yb"></div>
     <div id="hand" style="grid-area:hd"></div>

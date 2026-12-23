@@ -637,6 +637,12 @@ final class Hero {
                     if (ms != null) for (String[] mr : new String[][]{{"horse", "15000"}, {"wolf", "15000"}, {"turtle", "15000"}, {"griffin", "25000"}})
                         if (ms.optJSONObject(mr[0]) != null) ms.getJSONObject(mr[0]).put("range", Integer.parseInt(mr[1]));
                 }
+                { // v0.51: mounts ride faster on the ground they suit (about 1.6x); their weak ground stays as it was
+                    JSONObject ms = c.optJSONObject("mounts");
+                    String[][] sp = {{"horse", "3.5", "2.9", "1.8", "0"}, {"wolf", "2.4", "2.6", "3.2", "0.4"}, {"turtle", "0.9", "0.9", "0.8", "4.0"}, {"griffin", "3.5", "3.5", "3.5", "3.5"}};
+                    if (ms != null) for (String[] m : sp) { JSONObject x = ms.optJSONObject(m[0]); if (x == null) continue;
+                        x.put("speed", new JSONObject().put("road", Double.parseDouble(m[1])).put("open", Double.parseDouble(m[2])).put("forest", Double.parseDouble(m[3])).put("water", Double.parseDouble(m[4]))); }
+                }
                 { // v0.37: thirty more trinkets and their recipes
                     JSONObject c9 = new JSONObject(Catalog9.JSON);
                     for (String part : new String[]{"shop", "recipes"}) {

@@ -91,7 +91,9 @@ bagCard = function (x, eq) {
       if (r.error) return;
       toast(r.refined ? "Success! Now +" + r.level : "It did not take. Only the materials were lost");
       box.remove(); gameDraw(); bagCard({id: x.id, it: gcat().shop[x.id], gear: true}, eq);
-    }); rb.className = "plain"; sec.append(rb);
+    }); rb.className = "plain gearact"; // v0.51: readable two-line label (the pixel caps broke apart on phones)
+    rb.replaceChildren(el("b", "", "Refine to +" + (ref + 1)), el("small", "", cost + " Lumens · " + ore + " Iron Ore · " + chance + "% success"));
+    sec.append(rb);
   } else sec.append(el("p", "fxline", "Refined to +10, the most it can take"));
   // v0.40: show what refining adds
   var refAdd = function (v, r) { return v > 0 && r > 0 ? r * Math.max(2, Math.round(v * .10)) : 0; };
@@ -102,9 +104,10 @@ bagCard = function (x, eq) {
   if (ref) inner.querySelector("h3").textContent = it.name + " +" + ref;
   if (!eq && it.rar < 6) {
     var sc = btn("Scrap for Iron Ore and Lumens", function () {
-      if (!sc.dataset.sure) { sc.dataset.sure = 1; sc.textContent = "Tap again to scrap it for good"; return; }
+      if (!sc.dataset.sure) { sc.dataset.sure = 1; sc.replaceChildren(el("b", "", "Tap again to scrap"), el("small", "", "This cannot be undone")); return; }
       var r = gcall("scrap", {id: x.id}); if (!r.error) { toast("Scrapped: " + r.scrapped.ore + " Iron Ore, " + r.scrapped.coins + " Lumens"); box.remove(); gameDraw(); }
-    }); sc.className = "plain"; sec.append(sc);
+    }); sc.className = "plain gearact"; sc.replaceChildren(el("b", "", "Scrap"), el("small", "", "Yields Iron Ore and Lumens"));
+    sec.append(sc);
   }
   inner.insertBefore(sec, where);
 };

@@ -86,6 +86,14 @@ hurt = function (src, t, d, o) {
 };
 
 // ---------- day and night: the map darkens after sunset, when night creatures come out ----------
+// v0.51: the night filter: every colour keeps its hue, only darker and a little moonlit-blue (reds stay warm, greens stay green)
+(function () {
+  if (document.getElementById("wmtnightsvg")) return;
+  var d = document.createElement("div"); d.id = "wmtnightsvg"; d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+  d.innerHTML = '<svg width="0" height="0" aria-hidden="true"><filter id="wmtnight" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' +
+    '0.50 0.04 0.02 0 0.01  0.03 0.52 0.04 0 0.02  0.04 0.08 0.66 0 0.06  0 0 0 1 0"/></filter></svg>';
+  (document.body || document.documentElement).append(d);
+})();
 setInterval(function () { document.body.classList.toggle("night", typeof isNight === "function" && isNight()); }, 60000);
 setTimeout(function () { document.body.classList.toggle("night", typeof isNight === "function" && isNight()); }, 1000);
 

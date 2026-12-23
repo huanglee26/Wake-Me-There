@@ -787,7 +787,8 @@ body.calm #locate svg{stroke:#fff1d2}
 #groundtag{display:none}
 body.calm #groundtag{display:block;position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:1200;
   font-family:KMini,monospace;font-size:12px;color:#fff1d2;background:#3e2612cc;border:2px solid #6d4b27;padding:3px 8px;pointer-events:none;white-space:nowrap}
-body.adventure.night #map{filter:brightness(.62) saturate(.8) hue-rotate(200deg) contrast(1.05)}
+/* v0.51: night darkens and cools the map without turning its colours round (the old hue-rotate made volcanoes and mountains a blue blob) */
+body.adventure.night #map{filter:url(#wmtnight)}
 body #game .gcard.evo .gbig{margin-top:8px}
 /* ---------- v0.19: life ---------- */
 #wxtag{display:none}

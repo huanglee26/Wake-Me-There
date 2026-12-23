@@ -174,7 +174,7 @@ function duelEditor(host) {
     var t = el("div", "dedtxt"); t.append(el("b", "", name), el("small", "", meta));
     r.append(a, t); if (count > 1) r.append(el("span", "dedn", "×" + count));
     if (onTap) r.onclick = function (e) { if (!e.target.closest(".dedx")) onTap(); };
-    var x = btn("Remove", onRemove); x.className = "dedx"; x.setAttribute("aria-label", "Remove " + name); x.textContent = "✕"; r.append(x);
+    var x = btn("Remove", onRemove); x.className = "dedx"; x.setAttribute("aria-label", "Remove " + name); x.innerHTML = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'; r.append(x);
     return r;
   }
   function draw() {

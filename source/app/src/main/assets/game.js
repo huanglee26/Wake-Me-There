@@ -519,7 +519,7 @@ function battleStart(fight) {
   if (!G.st || !G.st.stats) gstate();
   B = {fight: fight, party: [unitFromHero(G.st)], foes: fight.foes.map(function (f, i) {
     return {side: "foe", i: i, id: f.id, v: f.v || 0, shiny: !!f.shiny, special: f.special || "", name: monPrefix(f.v, f.shiny) + f.name, e: f.e, lv: f.lv, mhp: f.hp, hp: f.hp, atk: f.atk, mag: f.mag, def: f.def, mdef: Math.round(f.def * .8), spd: f.spd,
-      weak: f.weak, msh: f.sh, sh: f.sh, known: {}, broken: 0, boss: f.boss, buff: {}};
+      weak: f.weak, msh: f.sh, sh: f.sh, known: {}, broken: 0, boss: f.boss, elite: f.elite || 0, tower: f.tower || 0, buff: {}};
   }), used: {}, stolen: 0, sealed: [], round: 0, queue: [], boost: 0, pick: null, over: false, called: false};
   (G.st.team || (G.st.ally ? [G.st.ally] : [])).forEach(function (a) { B.party.push(allyUnit(a)); });
   B.bench = (G.st.bench || []).map(allyUnit);

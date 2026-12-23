@@ -30,3 +30,12 @@ function aimAt(btnEl) {
   var _bsAim = battleStart;
   battleStart = function () { var r = _bsAim.apply(this, arguments); try { hook(); } catch (e) {} return r; };
 })();
+
+/* v0.45: a monster's second turn in a round is called out, so it never looks like a bug */
+(function () {
+  var _foeActTw = foeAct;
+  foeAct = function (f) {
+    try { if (B && f) { if (f.lastActRound === B.round) { floatTxt(f, "Again!", "#ffd23f"); } f.lastActRound = B.round; } } catch (e) {}
+    return _foeActTw.apply(this, arguments);
+  };
+})();

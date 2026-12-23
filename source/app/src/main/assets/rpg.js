@@ -184,6 +184,19 @@ battleStart = function (fight) {
 };
 
 // ---------- rounds and turns ----------
+/** v0.45: the chance a monster takes a second turn this round (1 = every round). */
+function twiceChance(f) {
+  if (!f || f.side !== "foe") return 0;
+  var m = (gcat().monsters || {})[f.id] || {}, tier = m.tier || 0, elite = f.elite || (/^Alpha /.test(f.name || "") ? 2 : /^Elite /.test(f.name || "") ? 1 : 0);
+  if (f.boss || elite === 2) return 1;
+  var c = 0;
+  if (m.region) c = tier >= 4 ? 1 : .5; // a legend of this land
+  if (f.v === 2) c = Math.max(c, .5); else if (f.v === 1) c = Math.max(c, .25);
+  if (elite === 1) c = Math.max(c, .35);
+  if (tier >= 5) c = Math.max(c, .5); else if (tier === 4) c = Math.max(c, .3);
+  return c;
+}
+function twiceText(f) { var c = twiceChance(f); return c >= 1 ? "Acts twice every round" : c >= .5 ? "Often acts twice a round" : c > 0 ? "Sometimes acts twice a round" : ""; }
 nextRound = function () {
   if (!B || B.over) return;
   // v0.45: Break lasts the rest of the round it happened in and the whole next round; shields come back as the round after that begins
@@ -200,7 +213,16 @@ nextRound = function () {
   }).sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.u; });
   B.foes.forEach(function (f) {
     if (f.hp <= 0) return;
-    if ((f.boss && f.phase2) || f.heads) B.queue.push(f); // bosses in their second phase, and hydras, act twice
+    // v0.45: some monsters act twice a round: bosses and Alphas always, legends of the land often, the stronger kinds sometimes.
+    // The second action comes later in the round, not straight after the first. Hydras keep their extra heads' turn.
+    var n = f.heads ? 1 : 0, ch = twiceChance(f);
+    if (ch >= 1 || Math.random() < ch) n++;
+    if (f.boss && f.phase2 && Math.random() < .3) n++; // a boss in its second phase may take a third turn
+    for (var k = 0; k < n; k++) {
+      var i0 = B.queue.lastIndexOf(f), lo = Math.min(B.queue.length, Math.max(i0 + 2, Math.ceil(B.queue.length / 2)));
+      B.queue.splice(lo + Math.floor(Math.random() * (B.queue.length - lo + 1)), 0, f);
+    }
+    f.twice = n > 0 ? B.round : 0;
   });
   // heal-over-time from adventurers
   var regen = (hasPassive("regen") ? .03 : 0) + (hasPassive("encore") ? .02 : 0);

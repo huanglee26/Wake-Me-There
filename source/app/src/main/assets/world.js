@@ -233,6 +233,8 @@ function monsterPreview(box, s, m, d) {
   });
   box.append(stats);
   var dv = el("p", "mline"); dv.append(el("b", "", "Stats: "), document.createTextNode("each varies up to 20%; " + (s.v || s.s ? "this one rolls high more often" : "rarer foes roll high more often"))); box.append(dv); // v0.45
+  var tw = typeof twiceText === "function" ? twiceText({side: "foe", id: s.id, v: s.v || 0, boss: m.area === "boss", name: ""}) : ""; // v0.45
+  if (tw) { var tl = el("p", "mline"); tl.append(el("b", "", "Speed: "), document.createTextNode(tw)); box.append(tl); }
   if (m.special) { var sp0 = el("p", "dealnote", "★ Special: " + (m.about || "pays far better than other monsters")); box.append(sp0); }
   var tr = window.TRAITS && TRAITS[s.id] || {};
   var line = function (label, text) { var p = el("p", "mline"); p.append(el("b", "", label + ": "), document.createTextNode(text)); box.append(p); };

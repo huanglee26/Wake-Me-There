@@ -1,0 +1,147 @@
+/* ===== v0.45: the cozy theme everywhere (battle, pop-ups, overworld), matching the menus and the class tree =====
+   cream panels, warm wood frames, dark brown ink. Every text colour here keeps at least 4.5:1 against its own background. */
+:root{--cz-parch:#f3e6cc;--cz-card:#fffaf0;--cz-cream:#fbf2dd;--cz-ink:#3b2a1c;--cz-mute:#6a5038;--cz-cost:#8a4f1d;--cz-line:#d8b98a;
+  --cz-wood:#6b4528;--cz-wood2:#4e311c;--cz-gold:#d9973a;--cz-gold2:#c9862c;--cz-on:#f5d08a;--cz-dark:#2f2218;--cz-head:#fff3dc;
+  --cz-ui:Nunito,system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;--cz-title:Fraunces,Georgia,serif}
+
+/* ---------- shared: toasts ---------- */
+html body #toast#toast{background:var(--cz-card)!important;color:var(--cz-ink)!important;border:2px solid var(--cz-wood)!important;border-radius:14px!important;
+  box-shadow:0 3px 0 var(--cz-wood2),0 8px 20px #0004!important;font:700 15px/1.35 var(--cz-ui)!important;text-align:center!important;text-shadow:none!important}
+
+/* ---------- battle: top bar ---------- */
+html body #battle #bturn#bturn,html body #battle #bquit#bquit{background:var(--cz-wood)!important;color:var(--cz-head)!important;border:1.5px solid var(--cz-gold)!important;border-radius:99px!important;
+  padding:3px 12px!important;font:800 12px/1.3 var(--cz-ui)!important;letter-spacing:.03em!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 2px 0 var(--cz-wood2)!important}
+html body #battle #bquit#bquit{min-height:0!important;height:auto!important}
+html body #battle #torder .tname,html body #battle #torder .tnm{color:var(--cz-head)!important;text-shadow:0 1px 0 #000,0 0 4px #000c!important;font-family:var(--cz-ui)!important;font-weight:800!important}
+html body #battle #torder .tpct span{color:#fff!important;text-shadow:0 1px 0 #000!important}
+
+/* ---------- battle: names on the field ---------- */
+html body #battle #foes .foe .nm{display:inline-block;background:#fffaf0eb!important;color:var(--cz-ink)!important;border:1.5px solid var(--cz-wood)!important;border-radius:99px!important;
+  padding:1px 8px!important;font:800 11px/1.3 var(--cz-ui)!important;text-shadow:none!important;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+html body #battle #heroes .hs .mini{background:var(--cz-cream)!important;border:1.5px solid var(--cz-wood)!important;border-radius:8px!important;box-shadow:0 2px 0 var(--cz-wood2)!important}
+html body #battle #heroes .hs .mini b{color:var(--cz-ink)!important;font:800 11px/1.25 var(--cz-ui)!important;text-shadow:none!important;text-align:center}
+html body #battle #heroes .hs.turn .mini{border-color:var(--cz-gold)!important;box-shadow:0 0 0 2px var(--cz-gold),0 2px 0 var(--cz-wood2)!important;background:#fff4d6!important}
+
+/* ---------- battle: the message line ---------- */
+html body #battle #blog,html body.dqb #battle #blog{background:var(--cz-cream)!important;color:var(--cz-ink)!important;border:2px solid var(--cz-wood)!important;border-radius:10px!important;
+  font:700 13px/1.3 var(--cz-ui)!important;text-shadow:none!important;text-align:center!important;letter-spacing:0!important;box-shadow:0 2px 0 var(--cz-wood2)!important}
+
+/* ---------- battle: the command panel ---------- */
+html body #battle #cmds#cmds,html body.dqb #battle #cmds#cmds{background:var(--cz-parch)!important;border:0!important;border-top:3px solid var(--cz-wood)!important;box-shadow:inset 0 3px 0 #fff6e4!important;color:var(--cz-ink)!important}
+html body #battle #cmds#cmds>.boost{background:var(--cz-card)!important;border:1.5px solid var(--cz-line)!important;border-radius:9px!important;color:var(--cz-ink)!important;display:flex!important;align-items:center!important;gap:8px!important;padding:0 8px!important}
+html body #battle #cmds#cmds>.boost>b{color:var(--cz-cost)!important;font:900 12px/1 var(--cz-ui)!important;text-shadow:none!important}
+html body #battle #cmds#cmds>.boost .bpips i{background:#eadbbd!important;border:1px solid #b89566!important;box-shadow:none!important}
+html body #battle #cmds#cmds>.boost .bpips i.on{background:var(--cz-gold)!important;border-color:var(--cz-wood)!important}
+html body #battle #cmds#cmds>.boost small{color:var(--cz-mute)!important}
+html body #battle #cmds#cmds>.boost .ctlbtn,html body #battle #cmds#cmds>.boost .limbtn,html body #battle #cmds .limbtn{background:var(--cz-wood)!important;color:var(--cz-head)!important;border:1.5px solid var(--cz-gold)!important;
+  border-radius:99px!important;font:800 11px/1 var(--cz-ui)!important;letter-spacing:.02em!important;text-transform:none!important;text-shadow:none!important;box-shadow:none!important}
+html body #battle #cmds#cmds>.b45head,html body #battle #cmds p.hint{color:var(--cz-ink)!important;font:800 14px/1.3 var(--cz-ui)!important;text-shadow:none!important;letter-spacing:0!important}
+html body #battle #cmds#cmds>.b45body>.b45note{color:var(--cz-mute)!important;font-family:var(--cz-ui)!important}
+html body #battle #cmds#cmds button,html body.dqb #battle #cmds#cmds button{background:var(--cz-card)!important;color:var(--cz-ink)!important;border:1.5px solid var(--cz-line)!important;border-radius:9px!important;
+  font:800 13px/1.15 var(--cz-ui)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 2px 0 #d3b88c!important;border-image:none!important}
+html body #battle #cmds#cmds>.b45body>button.sel,html body #battle #cmds#cmds>.b45body>button:focus-visible,html body #battle #cmds#cmds>.b45body>button.on{background:var(--cz-on)!important;border-color:var(--cz-gold2)!important;box-shadow:0 2px 0 var(--cz-gold2)!important}
+html body #battle #cmds#cmds>.b45body>button:active{transform:translateY(1px);box-shadow:0 1px 0 #d3b88c!important}
+html body #battle #cmds#cmds>.b45body>button[disabled],html body #battle #cmds#cmds>.b45body>button.off{opacity:.5!important}
+html body #battle #cmds#cmds button small,html body #battle #cmds#cmds button .icot>small{color:var(--cz-cost)!important;font:800 11px/1 var(--cz-ui)!important;opacity:1!important}
+html body #battle #cmds#cmds>.b45body>button.recsp{box-shadow:inset 0 0 0 1.5px var(--cz-gold),0 2px 0 #d3b88c!important}
+html body #battle #cmds#cmds>.b45body>button.recsp .icot small{color:var(--cz-cost)!important}
+/* icons drawn for the old dark panel: a darker tint so they read on cream */
+html body #battle #cmds#cmds button .ico,html body #battle #cmds#cmds button canvas,html body #battle #cmds#cmds button img{filter:brightness(.55) saturate(1.4)}
+html body #battle #cmds#cmds button svg{color:var(--cz-wood)!important;stroke:currentColor}
+/* footer: Back is the dark button, the page numbers cream */
+html body #battle #cmds#cmds>.b45foot>button{background:var(--cz-dark)!important;color:#fff7e6!important;border-color:var(--cz-dark)!important;box-shadow:0 2px 0 #000!important}
+html body #battle #cmds#cmds>.b45foot .skpager button.on,html body #battle #cmds#cmds>.b45foot .skpager button.sel{background:var(--cz-on)!important;border-color:var(--cz-gold2)!important}
+
+/* ---------- battle: the result window ---------- */
+html body #bresult>div{background:var(--cz-card)!important;border:3px solid var(--cz-wood)!important;border-radius:16px!important;box-shadow:0 4px 0 var(--cz-wood2),0 18px 44px #0008!important;color:var(--cz-ink)!important;border-image:none!important}
+html body #bresult>div h3{color:var(--cz-wood)!important;font:800 26px/1.2 var(--cz-title)!important;letter-spacing:.01em!important;text-transform:none!important;text-shadow:none!important;text-align:center!important}
+html body #bresult>div h3::after{background:var(--cz-gold)!important}
+html body #bresult>div p,html body #bresult#bresult>div p.sharexp,html body #bresult>div small,html body #bresult>div li{color:var(--cz-ink)!important;font-family:var(--cz-ui)!important;text-shadow:none!important;text-align:center}
+html body #bresult>div p:first-of-type{font-weight:800!important;font-size:17px!important}
+html body #bresult#bresult>div p.sharexp{color:var(--cz-mute)!important;font:600 13px/1.4 var(--cz-ui)!important}
+html body #bresult>div button,html body #bresult>div .gbig{background:var(--cz-dark)!important;color:#fff7e6!important;border:0!important;border-radius:99px!important;font:800 15px/1 var(--cz-ui)!important;
+  letter-spacing:.02em!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 3px 0 #000!important;border-image:none!important}
+
+/* ---------- pop-up cards ---------- */
+html body .dexcard .gcard,html body #game .dexcard .gcard,html body.adventure .dexcard .gcard{background:var(--cz-card)!important;color:var(--cz-ink)!important;border:2.5px solid var(--cz-wood)!important;border-radius:16px!important;
+  box-shadow:0 4px 0 var(--cz-wood2),0 16px 40px #0007!important;border-image:none!important}
+html body .dexcard .gcard h3,html body .dexcard .gcard h2{color:var(--cz-wood)!important;font:800 21px/1.25 var(--cz-title)!important;text-transform:none!important;letter-spacing:0!important;text-shadow:none!important;text-align:center}
+html body .dexcard .gcard p,html body .dexcard .gcard li,html body .dexcard .gcard small,html body .dexcard .gcard label{color:var(--cz-ink)!important;text-shadow:none!important}
+html body .dexcard .gcard>button:not(.vehbtn):not(.warprow):not(.gbig){background:var(--cz-cream)!important;color:var(--cz-ink)!important;border:1.5px solid var(--cz-line)!important;border-radius:99px!important;
+  font:800 14px/1.2 var(--cz-ui)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 2px 0 #d3b88c!important}
+html body .dexcard .gcard .gbig{background:var(--cz-dark)!important;color:#fff7e6!important;border:0!important;border-radius:99px!important;font:800 15px/1.2 var(--cz-ui)!important;letter-spacing:.02em!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 3px 0 #000!important}
+html body .dexcard .gcard button.deckbtn{background:var(--cz-cream)!important;color:var(--cz-ink)!important;border:1.5px solid var(--cz-gold2)!important}
+
+/* ---------- the monster preview on the map ---------- */
+html body #gpop #gpopin#gpopin{background:var(--cz-card)!important;color:var(--cz-ink)!important;border:2.5px solid var(--cz-wood)!important;border-radius:16px 16px 0 0!important;box-shadow:0 -4px 0 #fff6e4 inset,0 -10px 30px #0005!important;border-image:none!important}
+html body #gpop #gpopin#gpopin .mprev b{color:var(--cz-wood)!important;font:800 19px/1.2 var(--cz-title)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important}
+html body #gpop #gpopin#gpopin .mprev small{color:var(--cz-mute)!important;font:700 13px/1.35 var(--cz-ui)!important;text-shadow:none!important}
+html body #gpop #gpopin#gpopin .mstats>div{background:var(--cz-cream)!important;border:1.5px solid var(--cz-line)!important;border-radius:9px!important;box-shadow:none!important}
+html body #gpop #gpopin#gpopin .mstats i{color:var(--cz-mute)!important;font:800 11px/1.2 var(--cz-ui)!important;font-style:normal!important;text-shadow:none!important}
+html body #gpop #gpopin#gpopin .mstats b{color:var(--cz-ink)!important;font:900 17px/1.2 var(--cz-ui)!important;text-shadow:none!important}
+html body #gpop #gpopin#gpopin .mline,html body #gpop #gpopin#gpopin p{color:var(--cz-ink)!important;font:600 13.5px/1.4 var(--cz-ui)!important;text-align:left!important;text-shadow:none!important}
+html body #gpop #gpopin#gpopin .mline>b{color:var(--cz-cost)!important;font:900 12px/1.4 var(--cz-ui)!important;letter-spacing:.03em!important;text-transform:uppercase!important}
+html body #gpop #gpopin#gpopin .dealnote{color:var(--cz-cost)!important;font-weight:800!important}
+html body #gpop #gpopin#gpopin button,html body #gpop #gpopin#gpopin .gbig{background:var(--cz-dark)!important;color:#fff7e6!important;border:0!important;border-radius:99px!important;font:800 15px/1.2 var(--cz-ui)!important;
+  letter-spacing:.02em!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 3px 0 #000!important;border-image:none!important}
+html body #gpop #gpopin#gpopin .gprow b{color:var(--cz-ink)!important;text-shadow:none!important}
+html body #gpop #gpopin#gpopin .gprow small{color:var(--cz-mute)!important;text-shadow:none!important}
+
+/* ---------- overworld HUD ---------- */
+html body #ghud#ghud{background:var(--cz-cream)!important;border:2px solid var(--cz-wood)!important;border-radius:14px!important;box-shadow:0 3px 0 var(--cz-wood2),0 6px 14px #0003!important;color:var(--cz-ink)!important}
+html body #ghud#ghud,html body #ghud#ghud *{text-shadow:none!important}
+html body #ghud#ghud b,html body #ghud#ghud span,html body #ghud#ghud small{color:var(--cz-ink)!important}
+html body #ghud#ghud>button{background:var(--cz-card)!important;border:1.5px solid var(--cz-line)!important;border-radius:9px!important;box-shadow:none!important}
+html body #ghud#ghud>button>i.n{background:var(--cz-wood)!important;color:var(--cz-head)!important;border:1px solid var(--cz-gold)!important;font:800 10px/1.4 var(--cz-ui)!important;font-style:normal!important}
+html body #hudstrip#hudstrip{background:var(--cz-cream)!important;color:var(--cz-ink)!important;border:1.5px solid var(--cz-wood)!important;border-radius:99px!important;box-shadow:0 2px 0 var(--cz-wood2)!important;
+  font:800 11.5px/1.4 var(--cz-ui)!important;letter-spacing:.02em!important;text-transform:none!important;text-shadow:none!important}
+html body #hudstrip#hudstrip *{color:inherit!important;text-shadow:none!important}
+/* round map buttons: wood with a gold rim, cream icons */
+html body #advside#advside>button,html body #sheet>button#advfab#advfab,html body #sheet>button#filt#filt,html body #sheet>button#locate#locate,html body #joy#joy>button.jhome,html body #joy#joy>button.jwarp,html body #dashbtn#dashbtn{
+  background:var(--cz-wood)!important;color:var(--cz-head)!important;border:2px solid var(--cz-gold)!important;box-shadow:0 3px 0 var(--cz-wood2),0 4px 10px #0004!important;border-image:none!important;text-shadow:none!important}
+html body #advside#advside>button svg,html body #sheet>button svg,html body #joy#joy>button svg,html body #dashbtn#dashbtn svg{color:var(--cz-head)!important;stroke:currentColor}
+html body #joy#joy>button.jwarp,html body #dashbtn#dashbtn{font:800 10px/1.1 var(--cz-ui)!important;letter-spacing:.02em!important;text-transform:none!important}
+html body #joy#joy>button *,html body #dashbtn#dashbtn *{color:var(--cz-head)!important}
+html body #advside#advside>button i,html body #sheet>button i{background:var(--cz-gold)!important;color:var(--cz-dark)!important;font-style:normal!important}
+/* map labels (Merchant, Boss lair) */
+html body .thing>b{background:var(--cz-card)!important;color:var(--cz-ink)!important;border:1.5px solid var(--cz-wood)!important;border-radius:99px!important;font:800 10.5px/1.35 var(--cz-ui)!important;
+  text-shadow:none!important;text-transform:none!important;letter-spacing:0!important;padding:0 7px!important}
+html body #travelchip#travelchip,html body #idlebar#idlebar{background:var(--cz-cream)!important;color:var(--cz-ink)!important;border:2px solid var(--cz-wood)!important;box-shadow:0 3px 0 var(--cz-wood2)!important}
+html body #travelchip#travelchip *,html body #idlebar#idlebar *{text-shadow:none!important}
+html body #travelchip#travelchip b,html body #travelchip#travelchip span,html body #travelchip#travelchip small,html body #idlebar#idlebar b,html body #idlebar#idlebar span,html body #idlebar#idlebar small{color:var(--cz-ink)!important}
+html body #battle #cmds#cmds>.boost .limbtn *{color:inherit!important;text-shadow:none!important}
+html body #battle #cmds#cmds>.boost>button.limbtn.ready{background:var(--cz-on)!important;color:var(--cz-ink)!important;border-color:var(--cz-wood)!important}
+html body #battle #cmds#cmds>button.limit,html body #battle #cmds#cmds>.b45body>button.limit{background:var(--cz-card)!important;color:var(--cz-ink)!important;border-color:var(--cz-gold2)!important}
+/* the foe card's weakness row: label, then the icons right after it (they used to drift to the far edge); pale element icons sit on a dark chip */
+html body .dexcard .dqwkrow{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important;text-align:left!important}
+html body .dexcard .dqwkrow>*{flex:none!important;margin:0!important}
+html body .dexcard .dqwkrow>canvas,html body .dexcard .dqwkrow>img,html body .dexcard .dqwkrow>.ico{width:24px!important;height:24px!important;box-sizing:border-box;padding:3px;border-radius:6px;background:var(--cz-dark)!important;image-rendering:pixelated}
+html body .dexcard .dqwkrow>b{display:inline-grid!important;place-items:center;width:24px!important;height:24px!important;border-radius:6px;background:#eadfca!important;color:var(--cz-mute)!important;font:800 12px var(--cz-ui)!important}
+/* the bestiary card: the land sits right under the name, the facts below line up on the left */
+html body .dexcard .gcard>h3+small{display:block!important;text-align:center!important;margin:-4px 0 10px!important;color:var(--cz-mute)!important;font:700 13px/1.3 var(--cz-ui)!important}
+html body .dexcard .gcard>h3+small~p{text-align:left!important;margin:4px 2px!important;font:600 14px/1.4 var(--cz-ui)!important}
+/* joystick: a cream dial with a wood rim */
+html body #joy#joy .jbase{background:radial-gradient(circle,#fffaf0d9,#ead6b0d9)!important;border:3px solid var(--cz-wood)!important;box-shadow:0 3px 0 var(--cz-wood2),0 6px 14px #0004!important}
+html body #joy#joy .jknob{background:radial-gradient(circle at 35% 30%,#ffe9b0,var(--cz-gold) 70%)!important;border:3px solid var(--cz-wood)!important;box-shadow:0 2px 0 var(--cz-wood2)!important}
+/* the old pixel font needed extra word gaps; the cozy font does not */
+html body #battle #blog,html body #battle #foes .foe .nm,html body #battle #cmds#cmds button,html body .tile b,html body .grow b{word-spacing:normal!important}
+/* seal targets: names in the cozy font, chance tags white on a dark enough colour to read */
+html body #battle #cmds#cmds button .tgname,html body #battle #cmds#cmds button .tgname b{font:800 13px/1.2 var(--cz-ui)!important;text-transform:none!important;letter-spacing:0!important;color:var(--cz-ink)!important}
+html body #battle #cmds#cmds button .tgname small.chance{color:#fff!important;font:800 10.5px/1.35 var(--cz-ui)!important}
+html body #battle #cmds#cmds button .tgname small.chance.hi{background:#2a7a43!important}
+html body #battle #cmds#cmds button .tgname small.chance.mid{background:#9a6510!important}
+html body #battle #cmds#cmds button .tgname small.chance.lo{background:#a3241c!important}
+/* the skill card shown while you hold an art */
+html body .skilltip{border:2.5px solid var(--cz-wood)!important;border-image:none!important;border-radius:14px!important;background:var(--cz-card)!important;color:var(--cz-ink)!important;
+  padding:10px 12px 12px!important;box-shadow:0 4px 0 var(--cz-wood2),0 12px 30px #0006!important;font:600 14px/1.4 var(--cz-ui)!important;image-rendering:auto!important}
+html body .skilltip>b{color:var(--cz-wood)!important;font:800 18px/1.25 var(--cz-title)!important;margin-bottom:4px!important}
+html body .skilltip .tags i{font:800 11px/1.5 var(--cz-ui)!important;border-radius:99px!important;padding:0 8px!important;background:var(--cz-wood)!important;color:var(--cz-head)!important}
+html body .skilltip .tags i.el{background:var(--ec,var(--cz-wood))!important;color:#fff!important;text-shadow:0 1px 0 #0006}
+html body .skilltip>div{color:var(--cz-ink)!important}
+/* turn order: readable percent tags, the current fighter's name on a wood tag */
+html body #battle #torder .tpct{width:36px!important;height:14px!important;background:var(--cz-card)!important;border:1px solid var(--cz-wood)!important;border-radius:4px!important;box-shadow:0 1px 0 #0008!important}
+html body #battle #torder .tfoe .tpct{background:#fbe3dc!important}
+html body #battle #torder .tpct span{font:800 9.5px/1 var(--cz-ui)!important;color:var(--cz-ink)!important;text-shadow:none!important}
+html body #battle #torder .tnow .tinfo{background:var(--cz-wood)!important;border:1.5px solid var(--cz-gold)!important;border-left:0!important;border-radius:0 99px 99px 0!important;box-shadow:0 2px 0 var(--cz-wood2)!important}
+html body #battle #torder .tname,html body #battle #torder .tnm{text-shadow:none!important}
+html body #battle #cmds#cmds>.b45body>button.sel small,html body #battle #cmds#cmds>.b45body>button.sel .icot>small{color:#6e3b12!important}

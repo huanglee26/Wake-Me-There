@@ -29,7 +29,8 @@ bdraw = function () {
       var d = hz.children[B.party.length - 1 - i]; if (!d) return;
       var m = d.querySelector(".mini");
       if (!m) { m = el("div", "mini"); d.append(m); }
-      m.replaceChildren(el("b", "", u.name.length > 9 ? u.name.slice(0, 8) + "…" : u.name), bBar("hpbar", u.hp, u.mhp));
+      var nm = String(u.name || "").split(/ the |,/)[0].replace(/^(Brother|Sister|Princess|Prince|Lord|Lady|Granny|Elder|Sir) /, ""); // v0.45: the first name, whole ("Sela", not "Sela th…")
+      m.replaceChildren(el("b", "", nm.length > 9 ? nm.slice(0, 8) + "…" : nm), bBar("hpbar", u.hp, u.mhp));
       if (u.msp) m.append(bBar("spbar", u.sp, u.msp));
       if (u.lim != null && !u.mon) { var lb = bBar("limbar", Math.min(200, u.lim || 0), 200); lb.classList.toggle("full", (u.lim || 0) >= 100); m.append(lb); } // the Limit (ultimate) gauge
       d.classList.toggle("target", B.menu === "ally");

@@ -1018,6 +1018,39 @@ body #game .tile.card.tcgtile .tcgwrap .tcg{filter:none}
 .binder.skin-crimson .bpage{left:19.68%;top:8.68%;width:69.9%;height:82.99%;column-gap:4.97%;row-gap:4.18%}
 .binder.skin-pink .bpage{left:15.05%;top:9.55%;width:75.93%;height:81.25%;column-gap:2.13%;row-gap:3.21%}
 .binder.skin-lavender .bpage{left:13.43%;top:9.03%;width:75.93%;height:82.47%;column-gap:3.35%;row-gap:3.58%}
+.binder.skin-ambersun{background-image:url(art/binder/ambersun.webp)}
+.binder.skin-ambersun .bpage{left:16.67%;top:9.03%;width:74.07%;height:82.64%;column-gap:3.12%;row-gap:2.52%}
+.binder.skin-catstar{background-image:url(art/binder/catstar.webp)}
+.binder.skin-catstar .bpage{left:16.20%;top:7.29%;width:76.39%;height:84.72%;column-gap:1.82%;row-gap:1.64%}
+.binder.skin-clover{background-image:url(art/binder/clover.webp)}
+.binder.skin-clover .bpage{left:16.67%;top:9.90%;width:73.38%;height:80.38%;column-gap:3.47%;row-gap:3.24%}
+.binder.skin-iceballet{background-image:url(art/binder/iceballet.webp)}
+.binder.skin-iceballet .bpage{left:14.81%;top:7.81%;width:76.39%;height:84.20%;column-gap:1.82%;row-gap:1.65%}
+.binder.skin-mintfeather{background-image:url(art/binder/mintfeather.webp)}
+.binder.skin-mintfeather .bpage{left:13.89%;top:6.94%;width:78.70%;height:87.67%;column-gap:1.76%;row-gap:1.58%}
+.binder.skin-tarot{background-image:url(art/binder/tarot.webp)}
+.binder.skin-tarot .bpage{left:17.59%;top:8.16%;width:73.15%;height:83.85%;column-gap:3.80%;row-gap:3.31%}
+.binder.skin-oceanwave{background-image:url(art/binder/oceanwave.webp)}
+.binder.skin-oceanwave .bpage{left:12.50%;top:6.60%;width:80.56%;height:85.76%;column-gap:2.59%;row-gap:2.63%}
+.binder.skin-sweetberry{background-image:url(art/binder/sweetberry.webp)}
+.binder.skin-sweetberry .bpage{left:15.28%;top:9.03%;width:74.54%;height:81.25%;column-gap:2.48%;row-gap:1.71%}
+.covershop .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 12px}
+.covershop .ccell{text-align:center;cursor:pointer;border-radius:8px;padding:4px}
+.covershop .ccell.on{outline:2px solid #e9b52c}
+.covershop .ccell b{display:block;font-size:11px;margin-top:4px}
+.covershop .cpic{aspect-ratio:3/4;border-radius:4px;background:center/100% 100% no-repeat;box-shadow:0 2px 5px #0006}
+.covershop .cp-classic{background:repeating-linear-gradient(90deg,transparent 0 31%,#cfc6b4 31% 34.5%) 0 0/100% 100%,repeating-linear-gradient(0deg,transparent 0 31%,#cfc6b4 31% 34.5%),#e9e2d4;border:6px solid #3a2416;border-left-width:12px;box-sizing:border-box}
+.covershop .cp-crimson{background-image:url(art/binder/crimson.webp)}
+.covershop .cp-pink{background-image:url(art/binder/pink.webp)}
+.covershop .cp-lavender{background-image:url(art/binder/lavender.webp)}
+.covershop .cp-ambersun{background-image:url(art/binder/ambersun.webp)}
+.covershop .cp-catstar{background-image:url(art/binder/catstar.webp)}
+.covershop .cp-clover{background-image:url(art/binder/clover.webp)}
+.covershop .cp-iceballet{background-image:url(art/binder/iceballet.webp)}
+.covershop .cp-mintfeather{background-image:url(art/binder/mintfeather.webp)}
+.covershop .cp-tarot{background-image:url(art/binder/tarot.webp)}
+.covershop .cp-oceanwave{background-image:url(art/binder/oceanwave.webp)}
+.covershop .cp-sweetberry{background-image:url(art/binder/sweetberry.webp)}
 .binder[class*=skin-]:not(.skin-classic) .pocket{aspect-ratio:auto;border:0;background:none;border-radius:2px}
 .binder[class*=skin-]:not(.skin-classic) .pocket.empty{background:none}
 .bpage.turnL{animation:turnL .22s ease-in forwards}.bpage.turnR{animation:turnR .22s ease-in forwards}

@@ -86,6 +86,7 @@ public class MainActivity extends Activity implements LocationListener {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
+        s.setDomStorageEnabled(true); // v0.50: localStorage for the page (saved decks, binder order, table choices, boss duelist spots)
         web.setWebViewClient(new Pages());
         web.setWebChromeClient(new android.webkit.WebChromeClient() {
             /** The camera for AR mode: only for our own page, and only after Android's own question. */

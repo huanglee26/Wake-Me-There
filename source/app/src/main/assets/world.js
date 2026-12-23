@@ -241,7 +241,7 @@ function monsterPreview(box, s, m, d) {
   line("Moves", (abilities(s.id) || []).map(function (a) { return a[0]; }).join(", ") || "Attack");
   var tt = Object.keys(tr).filter(function (x) { return TRAIT_TEXT[x]; }).map(function (x) { return TRAIT_TEXT[x]; });
   if (tt.length) line("Tricks", tt.join(" · "));
-  line("Shields", String(m.sh + (s.v || 0)));
+  line("Shields", String(Math.min(9, m.sh + (s.v || 0) + (m.area === "boss" ? 2 : m.region ? ((m.tier || 0) >= 4 ? 2 : 1) : (m.tier || 0) >= 4 ? 1 : 0)))); // v0.45: as the battle gives them
   line("Weak to", known ? m.weak.join(", ") : "hidden (beat it 3 times to learn them)");
   var mats = (gcat().drops || {})[m.area] || [];
   line("May drop", mats.map(function (id) { return gcat().shop[id].name; }).join(", ") + ", and rare finds up to Mythical" + (s.v ? " (better odds)" : ""));

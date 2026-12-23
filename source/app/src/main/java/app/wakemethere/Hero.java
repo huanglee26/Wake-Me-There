@@ -1610,6 +1610,7 @@ final class Hero {
              .put("sh", f.getInt("sh") + (alpha ? 2 : 1)).put("elite", alpha ? 2 : 1).put("name", (alpha ? "Alpha " : "Elite ") + f.getString("name"));
         }
         for (int i = 0; i < foes.length(); i++) dynStats(foes.getJSONObject(i), monsAll, r); // v0.45: every foe rolls its own stats
+        for (int i = 0; i < foes.length(); i++) { JSONObject f = foes.getJSONObject(i); f.put("sh", f.getInt("sh") + shieldBonus(f, monsAll.optJSONObject(f.getString("id")))); } // v0.45
         for (int i = 0; i < foes.length(); i++) {
             JSONObject f = foes.getJSONObject(i);
             int v = f.optInt("v");
@@ -1698,6 +1699,15 @@ final class Hero {
         }
     }
     static final double DYN = .20;
+    /** v0.45: the monsters that may act twice a round also carry more shields: bosses +2, legends of the land +1 (+2 at tier 4 and up),
+     *  other tier 4+ monsters +1. Rare, ultra rare, Elite and Alpha already add theirs. At most 9 shields. */
+    static int shieldBonus(JSONObject f, JSONObject m) {
+        int tier = m == null ? 0 : m.optInt("tier"), b = 0;
+        if (f.optBoolean("boss")) b = 2;
+        else if (m != null && !m.optString("region").isEmpty()) b = tier >= 4 ? 2 : 1;
+        else if (tier >= 4) b = 1;
+        return Math.max(0, Math.min(9 - f.optInt("sh"), b));
+    }
     static double upChance(JSONObject f, JSONObject mons) {
         int tier = f.optInt("v") + f.optInt("elite") + (f.optBoolean("shiny") ? 1 : 0) + (f.optBoolean("boss") ? 2 : 0) + Math.min(2, f.optInt("tower") / 10);
         JSONObject m = mons == null ? null : mons.optJSONObject(f.optString("id"));

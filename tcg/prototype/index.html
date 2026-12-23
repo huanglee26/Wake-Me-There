@@ -77,7 +77,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #d20 span{position:relative;background:#0b131bcc;border-radius:50%;min-width:26px;height:26px;display:grid;place-items:center;border:1.5px solid #f1e8d2;font-size:15px}
 #d20 small{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;color:var(--mut)}
 #d20 small{font-size:9px;color:var(--mut);font-weight:600}
-#d20 img.roll{animation:roll .5s}
+#d20 img.roll{animation:d20roll .62s cubic-bezier(.3,.7,.4,1)}
+@keyframes d20roll{0%{transform:translate(-40px,-26px) rotate(0) scale(.6)}35%{transform:translate(-10px,6px) rotate(300deg) scale(1.05)}55%{transform:translate(6px,-8px) rotate(470deg) scale(.95)}75%{transform:translate(2px,2px) rotate(640deg) scale(1.02)}100%{transform:translate(0,0) rotate(720deg) scale(1)}}
+#d20n{transition:opacity .1s}#d20n.land{animation:land .35s}
+@keyframes land{0%{transform:scale(1.8)}60%{transform:scale(.9)}100%{transform:scale(1)}}
 @keyframes roll{0%{transform:rotate(0) scale(.7)}100%{transform:rotate(360deg) scale(1)}}
 #ticker{font-size:12px;color:var(--mut);display:flex;align-items:center;overflow:hidden;line-height:1.2;cursor:pointer}
 #hand{display:flex;justify-content:center;align-items:flex-start;padding-top:8px;overflow:hidden;min-height:0;container-type:size}
@@ -169,7 +172,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (max-width:520px){#sheet .box{grid-template-columns:1fr}}
 
 /* card faces (positions from the game's card template, 204 x 298) */
-.card{position:relative;width:100%;height:100%;container-type:size;border-radius:3.7cqh;filter:drop-shadow(0 .8cqh 1.6cqh #000a);color:#3a2410;font-family:Rajdhani,sans-serif}
+.cardbox{position:relative;width:100%;height:100%}
+.card{position:absolute;left:0;top:0;width:204px;height:298px;transform-origin:0 0;container-type:size;border-radius:3.7cqh;filter:drop-shadow(0 .8cqh 1.6cqh #000a);color:#3a2410;font-family:Rajdhani,sans-serif}
 .card>*{position:absolute}
 .card .cart{left:10.16%;top:16.04%;width:79.7%;height:47.3%;background:#1d2636 center/cover no-repeat}
 .card .cparch{left:10.16%;top:68.05%;width:79.9%;height:27.4%;background:url(art/card2/cardparch.jpg) center/100% 100%}
@@ -185,7 +189,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card .cmv{left:13%;width:74%;height:7.6%;display:flex;align-items:center;gap:1.3cqh}
 .card .cmv.m0{top:68.4%}.card .cmv.m1{top:76.6%}
 .card .cmv i{width:2.6cqh;height:2.6cqh;border-radius:50%;flex:none;box-shadow:0 0 0 .3cqh #3a2410}
-.card .cmv b{flex:1;font:700 3.2cqh/1 Rajdhani;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cmv b{flex:1;font:700 3.2cqh/1 Rajdhani;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .card .cmv span{font:700 3.3cqh/1 Rajdhani}
 .card .cstats{left:10.16%;width:79.9%;top:84.6%;height:5.4%;display:flex;align-items:center;justify-content:center;font:600 2.6cqh/1 Rajdhani;color:#4a3420;white-space:nowrap}
 .card .cweak{left:22%;width:56%;top:90.2%;height:4.4%;display:flex;align-items:center;justify-content:center;font:600 2.3cqh/1 Rajdhani;color:#4a3420;white-space:nowrap;overflow:hidden}
@@ -211,11 +215,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bcard{border:0!important;background:none!important;overflow:visible!important}
 .bslot.target{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
 .hc{background:none!important;border:0!important;overflow:visible!important;aspect-ratio:204/298!important;height:min(92cqh,190px)!important}
-.hc .hk{top:auto;bottom:-2px;left:50%;transform:translateX(-50%);font-size:12px;padding:1px 6px;border:1px solid #c9a24e;z-index:2}
+.hc .hk{top:-6px;bottom:auto;left:-4px;transform:none;font-size:12px;padding:1px 6px;border:1px solid #c9a24e;z-index:2}
 .hc .hx{top:-4px;right:-2px;font-size:11px;z-index:2}
 .hc.no .card{filter:grayscale(.6) brightness(.65)}
 .ghost{width:110px!important;height:160px!important;background:none!important;border:0!important;box-shadow:none!important}
-.ghost .card{width:100%;height:100%}
+.ghost .cardbox{width:100%;height:100%}
 </style>
 <div id="banner" role="status" aria-live="polite"><span id="bantext"></span><button id="bancancel">Cancel</button></div>
 <div id="sheet"><div class="box" id="sheetbox"></div></div>
@@ -241,7 +245,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #rollov .dice{display:flex;align-items:center;justify-content:center;gap:28px}
 #rollov figure{margin:0}#rollov figcaption{margin-top:6px;font-weight:700}
 #rollov .die{position:relative;width:120px;height:120px}#rollov .die img{width:100%;height:100%;object-fit:contain}#rollov .die b{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#0b131bd9;border:2px solid #f1e8d2;display:grid;place-items:center;font:700 26px/1 Rajdhani;color:#fff}
-#rollov img.tumble{animation:tumble .3s linear infinite}
+#rollov .die.tumble img{animation:dieroll 1.25s cubic-bezier(.25,.7,.35,1)}
+#rollov .die.tumble b{opacity:0}
+@keyframes dieroll{0%{transform:translate(-60px,-70px) rotate(0) scale(.55)}25%{transform:translate(-18px,8px) rotate(260deg) scale(1.05)}40%{transform:translate(8px,-24px) rotate(420deg) scale(.92)}58%{transform:translate(4px,4px) rotate(560deg) scale(1.03)}72%{transform:translate(-3px,-8px) rotate(640deg)}100%{transform:translate(0,0) rotate(720deg) scale(1)}}
+#rollov .die b{transition:opacity .15s}#rollov .die b.land{animation:land .4s}
 @keyframes tumble{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-10px)}100%{transform:rotate(360deg) translateY(0)}}
 #rollov .vs{font:700 22px Cinzel,serif;color:var(--mut)}
 #rollmsg{min-height:22px;margin:14px 0}
@@ -350,7 +357,18 @@ function stat(u, k) {
 const nm = P => P === G.you ? "You" : G.foeName;
 const other = P => P === G.you ? G.ai : G.you;
 function say(t) { G.log.push(t); $("ticker").textContent = t; }
-function showRoll(n, label) { $("d20n").textContent = n; $("d20").querySelector("small").textContent = label; const b = $("d20").querySelector("img"); b.classList.remove("roll"); void b.offsetWidth; b.classList.add("roll"); }
+// d20 rolls play one after another: the die tumbles, then the number pops up on it
+const ROLLQ = []; let rolling = false;
+function showRoll(n, label) { ROLLQ.push([n, label]); if (!rolling) nextRoll(); }
+function nextRoll() {
+  const it = ROLLQ.shift(); if (!it) { rolling = false; return; }
+  rolling = true;
+  const box = $("d20"), img = box.querySelector("img"), num = $("d20n");
+  box.querySelector("small").textContent = it[1]; num.classList.remove("land"); num.style.opacity = 0;
+  img.classList.remove("roll"); void img.offsetWidth; img.classList.add("roll");
+  let t = 0; const sp = setInterval(() => { num.textContent = 1 + rnd(20); if (++t > 5) clearInterval(sp); }, 90);
+  setTimeout(() => { num.textContent = it[0]; num.style.opacity = 1; num.classList.add("land"); setTimeout(nextRoll, 350); }, 620);
+}
 
 function mkUnit(h, owner) {
   const id = h.id, c = DATA.monsters[id], tr = activeTraits(h.tr);
@@ -694,18 +712,35 @@ function monFace(m, u, mine) {
     if (u.gear) tags.push(`<span class="tag gear">${esc(DATA.support[u.gear.id].name.split(" ")[0])}</span>`);
     live = `<div class="ctags">${tags.join("")}</div><div class="clive"><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.msh - u.sh))}</span></div>`;
   }
-  return `<div class="card"><div class="cart" style="background-image:url(art/mon/${m.id}.webp)"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
+  return `<div class="cardbox"><div class="card"><div class="cart" style="background-image:url(art/mon/${m.id}.webp)"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
   <div class="cframe" style="filter:${E.f}"></div><div class="cname">${esc(m.name)}</div><div class="chp"><small>HP</small>${hp}</div>
   <div class="cgem" style="background:${E.g}"></div><div class="clv">T${m.tier}</div>${mv}
-  <div class="cstats">ATK ${atk} · MAG ${mag} · DEF ${def}</div><div class="cweak">Weak: ${esc(m.weak.slice(0, 3).join(", "))}</div>${live}</div>`;
+  <div class="cstats">ATK ${atk} · MAG ${mag} · DEF ${def}</div><div class="cweak">Weak: ${esc(m.weak.slice(0, 3).join(", "))}</div>${live}</div></div>`;
 }
 function supFace(c) {
   const R = RARF[c.rarity] || RARF.Common;
-  return `<div class="card r-${c.rarity}"><div class="cart" style="background-image:url(art/sup/${c.id}.webp)"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
+  return `<div class="cardbox"><div class="card r-${c.rarity}"><div class="cart" style="background-image:url(art/sup/${c.id}.webp)"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
   <div class="cframe" style="filter:${R.f}"></div><div class="cname">${esc(c.name)}</div><div class="chp ctype">${esc(c.type)}</div>
   <div class="cgem" style="background:${R.g}"><span>${TYPESYM[c.type] || "✦"}</span></div><div class="clv">COST ${c.cost}</div>
-  <div class="ctext">${esc(c.text)}</div><div class="cweak corig">${esc(c.origin)}</div></div>`;
+  <div class="ctext">${esc(c.text)}</div><div class="cweak corig">${esc(c.origin)}</div></div></div>`;
 }
+
+// scale every card to its box, and shrink any text line that does not fit its place on the card
+function fitCards() {
+  document.querySelectorAll(".cardbox").forEach(b => {
+    const c = b.firstElementChild; if (!c) return;
+    const k = b.clientHeight / 298 || b.clientWidth / 204;
+    if (k) c.style.transform = "scale(" + k + ")";
+    if (c.dataset.fit) return; c.dataset.fit = 1;
+    c.querySelectorAll(".cname,.cmv b,.cstats,.cweak,.chp").forEach(e => {
+      let fs = parseFloat(getComputedStyle(e).fontSize), n = 0;
+      while (e.scrollWidth > e.clientWidth + .5 && fs > 4 && n++ < 40) { fs -= .25; e.style.fontSize = fs + "px"; }
+    });
+    const t = c.querySelector(".ctext");
+    if (t) { let fs = parseFloat(getComputedStyle(t).fontSize), n = 0; while (t.scrollHeight > t.clientHeight + .5 && fs > 4 && n++ < 40) { fs -= .25; t.style.fontSize = fs + "px"; } }
+  });
+}
+addEventListener("resize", () => requestAnimationFrame(fitCards));
 function unitHTML(u, mine, i, zone) {
   const at = `data-z="${zone}" data-i="${i}" data-s="${mine ? "you" : "ai"}"`;
   if (!u) return `<div class="unit empty" ${at}>${mine ? "Empty" : ""}</div>`;
@@ -742,6 +777,7 @@ function render() {
   $("endbtn").disabled = G.cur !== "you" || G.over;
   if (G.cur === "ai") $("ticker").textContent = $("ticker").textContent || G.foeName + " is thinking";
   markTargets();
+  fitCards();
   showPops();
   try { window.claude?.hot?.snapshot(() => ({G, pick})); } catch (e) {}
 }
@@ -755,7 +791,7 @@ function markTargets() {
   document.querySelectorAll(".unit,.bslot").forEach(e => { if (ui.mode.valid(e.dataset.s, e.dataset.z, +e.dataset.i)) e.classList.add("target"); });
 }
 function slotUnit(s, z, i) { const P = s === "you" ? G.you : G.ai; return P[z][i]; }
-function openSheet(html) { $("sheetbox").innerHTML = html; $("sheet").style.display = "flex"; }
+function openSheet(html) { $("sheetbox").innerHTML = html; $("sheet").style.display = "flex"; fitCards(); }
 function closeSheet() { $("sheet").style.display = "none"; if (!ui.mode) markTargets(); }
 function moveLine(u, mv) {
   const k = mv.kind === "hit" ? "Strike" : mv.kind === "magic" || mv.kind === "drain" || mv.kind === "poison" ? "Cast" : mv.kind === "status" ? "Hex" : "Support";
@@ -892,7 +928,7 @@ document.addEventListener("pointermove", e => {
         go: (s2, z2, j) => { if (s2 === "ai") attackPicker(u, slotUnit(s2, z2, j)); else if (z === "active") swap(G.you, i, j); else swap(G.you, j, i); }};
     }
     D.on = true; ui.mode = {valid: D.plan.valid || (() => false), cb: null}; markTargets();
-    D.ghost = document.createElement("div"); D.ghost.className = "ghost"; const src = (D.hc || D.un).querySelector(".card"); if (src) D.ghost.append(src.cloneNode(true)); document.body.append(D.ghost);
+    D.ghost = document.createElement("div"); D.ghost.className = "ghost"; const src = (D.hc || D.un).querySelector(".card"); if (src) D.ghost.append(src.cloneNode(true)); document.body.append(D.ghost); fitCards();
     if (D.hc) D.hc.style.opacity = ".35";
     try { e.target.setPointerCapture && e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId); } catch (x) {}
   }
@@ -990,16 +1026,19 @@ function rollForFirst(done) {
   $("ydn").textContent = "?"; $("fdn").textContent = "?";
   btn.onclick = () => {
     btn.style.display = "none"; msg.textContent = "Rolling…";
-    const a = 1 + rnd(6), b = 1 + rnd(6); let t = 0;
-    ys.classList.add("tumble"); fs.classList.add("tumble");
-    const spin = setInterval(() => { face(ys, 1 + rnd(6)); face(fs, 1 + rnd(6)); if (++t > 12) {
-      clearInterval(spin); ys.classList.remove("tumble"); fs.classList.remove("tumble"); face(ys, a); face(fs, b);
+    const a = 1 + rnd(6), b = 1 + rnd(6);
+    const dy = ys.parentNode, df = fs.parentNode;
+    [dy, df].forEach(d => { d.classList.remove("tumble"); void d.offsetWidth; d.classList.add("tumble"); d.querySelector("b").classList.remove("land"); });
+    df.querySelector("img").style.animationDelay = ".12s";
+    setTimeout(() => {
+      [dy, df].forEach(d => d.classList.remove("tumble")); face(ys, a); face(fs, b);
+      [dy, df].forEach(d => d.querySelector("b").classList.add("land"));
       if (a === b) { msg.textContent = "Both rolled " + a + ". Roll again!"; btn.textContent = "Roll again"; btn.style.display = ""; return; }
       const first = a > b ? "you" : "ai";
       msg.textContent = (first === "you" ? "You rolled higher: you go first." : G.foeName + " rolled higher and goes first.");
       say("Dice for first turn: you " + a + ", " + G.foeName + " " + b + ".");
-      setTimeout(() => { ov.style.display = "none"; btn.textContent = "Roll the dice"; done(first); }, 1400);
-    } }, 90);
+      setTimeout(() => { ov.style.display = "none"; btn.textContent = "Roll the dice"; done(first); }, 1500);
+    }, 1400);
   };
 }
 $("go").onclick = newGame;

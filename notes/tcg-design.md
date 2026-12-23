@@ -165,6 +165,8 @@ Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
 - Look: wooden table and cloth playmat in the card-front gold and parchment style; each Duelist Leader has a playmat
   themed on their region (the 10 lore regions), unlocked as a cosmetic by beating them. Reactions and Breaks flash
   across the table; knocked-out monsters break into pixels like in RPG battles; Epic/Legendary cards keep their holo.
+- Table and mat art (owner chose cloth mat + wooden table + a mat per region, Dec 2026): layers are table, mat, zone
+  outlines drawn by the game, cards. Mats carry no painted zones and keep a calm middle. Prompts: notes/tcg-playmat-prompts.md.
 - Playmats change the music (owner decided): each region playmat sets the duel track; with the player-music feature,
   the "card duel" slot can be set per playmat, otherwise a default per region.
 - MAIN VIEW: full-screen landscape, first-person feel, no table drawn (owner approved after mockups). Portrait stays as an

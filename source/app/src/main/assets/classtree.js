@@ -275,6 +275,7 @@ function ctDraw() {
     var cur = at[CT.sel] || (CT.browse ? at["s:" + sub + ":w"] : null) || at.r3, card = el("div", "ctcard"), o3 = own(cur.id), w3 = why(cur);
     var r1 = el("div", "ctrow"); r1.append(el("b", "", cur.name), el("span", "ctchip " + (o3 ? "own" : w3 ? "lock" : "open"), o3 ? "Allocated" : w3 ? "Locked" : "Open")); card.append(r1);
     card.append(el("small", "", CT_COL[cur.line][0] + (cur.cost ? " · " + cur.cost + (cur.cost > 1 ? " points" : " point") : " · free")), el("p", "", cur.fx));
+    if (CT.browse && /^[sh]:/.test(cur.id) && CT_DATA.classes[sub]) card.append(el("small", "ctsoon", "Works at 75% until " + CT_DATA.classes[sub].name + " is your bound subclass."));
     // a hybrid passive that needs a part of the game still to come says so
     try { var hm = sub && cur.id.match(/^h:[A-Z]+\|[A-Z]+:b(\d+)$/), hpI = hm ? {1: "sig", 4: 0, 7: 1, 9: 2}[hm[1]] : null;
       if (hpI != null && window.HY_P) { var hl = HY_P["hy_" + ctPair(main, sub).replace("|", "_").toLowerCase()], hs = hpI === "sig" ? hl.sig : hl.p[hpI];
@@ -376,6 +377,11 @@ function ctSkillId(name, key) {
 }
 function ctSubOf(s, main) { return s.sub && s.sub !== main && CT_DATA.classes[s.sub] && ctOwned(s, main).indexOf("r3") >= 0 ? s.sub : null; }
 var CT_STAT_K = {hp: "hp", sp: "sp", atk: "atk", mag: "mag", def: "def", mdef: "mdef", spd: "spd", dex: "dex"};
+/** v0.45: a class you bought into but have not bound (or hybrid you are not in) works at 75%: its stats, skills, specials and passives. */
+var CT_PART = .75;
+function ctPartHook(x) { var y = Object.assign({}, x); if (typeof y.v === "number") y.v = Math.round(y.v * CT_PART * 1000) / 1000; if (typeof y.cap === "number") y.cap = Math.round(y.cap * CT_PART * 1000) / 1000; y.part = true; return y; }
+/** 1 for your own and bound classes' skills, .75 for one from an unbound class. */
+function ctPartM(id) { try { if (!ctLive()) return 1; return ((ctSave().sum || {}).part || []).indexOf(id) >= 0 ? CT_PART : 1; } catch (e) { return 1; } }
 function ctSummary(s) {
   s = s || ctSave();
   var main = ctMain(s), sub = ctSubOf(s, main), owned = ctOwned(s, main);
@@ -416,20 +422,21 @@ function ctSummary(s) {
   });
   // v0.45: every other tree you bought into stays on: its stats, general skills and passive nodes, and the other hybrids' skills and passives.
   // A class's unique passive, signature and ultimate work only while it is the bound subclass.
-  var hyo = [], seen = {};
+  var hyo = [], seen = {}, part = [];
   owned.forEach(function (id) { var m1 = id.match(/^s:([A-Z]+):/), q1 = id.match(/^h:([A-Z]+)\|([A-Z]+):/), k = m1 ? m1[1] : q1 ? (q1[1] === main ? q1[2] : q1[1]) : null; if (k && k !== sub && k !== main && CT_DATA.classes[k]) seen[k] = 1; });
   Object.keys(seen).forEach(function (k) {
-    var hp2 = "h:" + ctPair(main, k) + ":", C2 = CT_DATA.classes[k], ho = null, mul2 = own("r1") ? 1.05 : 1;
+    var hp2 = "h:" + ctPair(main, k) + ":", C2 = CT_DATA.classes[k], ho = null, mul2 = (own("r1") ? 1.05 : 1) * CT_PART; // an unbound class works at 75%
     ctNodes(main, k).forEach(function (n) {
       if (owned.indexOf(n.id) < 0 || n.kind === "grey" || !/^[sh]:/.test(n.id)) return;
       var m2;
       if ((m2 = n.name.match(/^(HP|SP|ATK|MAG|DEF|MDEF|SPD|Crit|DEX) \+(\d+)%$/))) addFx(CT_STAT[m2[1]], m2[2] / 100 * mul2);
-      else if (/^Hybrid stats/.test(n.name)) n.fx.split(", ").forEach(function (p) { var q = p.match(/^(\w+) \+(\d+)%$/); if (q) addFx(CT_STAT[q[1]], q[2] / 100); });
-      if (/^s:[A-Z]+:y\d+$/.test(n.id) && !/ (II|III|fork)$/.test(n.name) && C2.skills.some(function (x) { return x[0] === n.name; })) { var id2 = ctSkillId(n.name, k); if (id2 && skills.indexOf(id2) < 0) skills.push(id2); }
-      if (/^s:[A-Z]+:t\d+$/.test(n.id) && !/ \+\d+%$/.test(n.name) && n.fx !== "All stats +5%") specials.push(k + ":" + n.name);
+      else if (n.fx === "All stats +5%") ["hp", "sp", "atk", "mag", "def", "mdef", "spd", "dex"].forEach(function (q) { addFx(q, .05 * mul2); });
+      else if (/^Hybrid stats/.test(n.name)) n.fx.split(", ").forEach(function (p) { var q = p.match(/^(\w+) \+(\d+)%$/); if (q) addFx(CT_STAT[q[1]], q[2] / 100 * CT_PART); });
+      if (/^s:[A-Z]+:y\d+$/.test(n.id) && !/ (II|III|fork)$/.test(n.name) && C2.skills.some(function (x) { return x[0] === n.name; })) { var id2 = ctSkillId(n.name, k); if (id2 && skills.indexOf(id2) < 0) { skills.push(id2); part.push(id2); } }
+      if (/^s:[A-Z]+:t\d+$/.test(n.id) && !/ \+\d+%$/.test(n.name) && n.fx !== "All stats +5%") specials.push("~" + k + ":" + n.name);
       if (n.id.indexOf(hp2) === 0 && (m2 = n.id.slice(hp2.length).match(/^b(\d+)$/))) {
         var hk2 = "hy_" + ctPair(main, k).replace("|", "_").toLowerCase(), b2 = +m2[1];
-        if (b2 === 3 || b2 === 6) { var sid2 = hk2 + "_" + (b2 === 3 ? 1 : 2); if (skills.indexOf(sid2) < 0) skills.push(sid2); }
+        if (b2 === 3 || b2 === 6) { var sid2 = hk2 + "_" + (b2 === 3 ? 1 : 2); if (skills.indexOf(sid2) < 0) { skills.push(sid2); part.push(sid2); } }
         var pi2 = {4: 0, 7: 1, 9: 2}[b2]; if (pi2 != null) { ho = ho || {k: hk2, p: []}; ho.p.push(pi2); }
       }
     });
@@ -440,7 +447,7 @@ function ctSummary(s) {
     var P = (hy && HY_P[hy.k]) || {sig: [], p: []}, list = [];
     if (hy && hy.sig) P.sig.forEach(function (x) { list.push(hy.sig2 && x.v ? Object.assign({}, x, {v: x.v * 1.5}) : x); });
     if (hy) hy.p.forEach(function (i) { list = list.concat(P.p[i] || []); });
-    hyo.forEach(function (o) { var Q = HY_P[o.k]; if (Q) o.p.forEach(function (i) { list = list.concat(Q.p[i] || []); }); });
+    hyo.forEach(function (o) { var Q = HY_P[o.k]; if (Q) o.p.forEach(function (i) { list = list.concat((Q.p[i] || []).map(ctPartHook)); }); });
     list.forEach(function (x) {
       if (x.t === "stat" && !x.w && !x.each && CT_STAT_K[x.k]) addFx(CT_STAT_K[x.k], x.v);
       if (/^(shop|sell|coins|drops|exp)$/.test(x.t) && !x.w) hyx[x.t] = Math.round(((hyx[x.t] || 0) + (x.v || 0)) * 1000) / 1000;
@@ -449,7 +456,7 @@ function ctSummary(s) {
   }
   var title = hy && hy.sig && sub && CT_DATA.hybrids[ctPair(main, sub)] ? CT_DATA.hybrids[ctPair(main, sub)].name.replace(/[^A-Za-z '\u2019-]/g, "") : "";
   var ltitle = title ? String(CT_DATA.hybrids[ctPair(main, sub)].legend || "").replace(/[^A-Za-z '\u2019-]/g, "") : "";
-  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing, hy: hy, hyx: hyx, hyx2: hyx2, title: title, ltitle: ltitle, hyo: hyo};
+  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, part: part, missing: missing, hy: hy, hyx: hyx, hyx2: hyx2, title: title, ltitle: ltitle, hyo: hyo};
 }
 /** v0.45: once a hero is converted, the class rules hold whether or not the tree is in battle yet: the main class is your job (a scroll changes it), a subclass is bound at a guild once a day, ranks open the tree. */
 function ctRules(s) { s = s || ctSave(); return !!(s.live || s.v2); }
@@ -468,6 +475,10 @@ skillOf = function (id) {
       if (x.kind === "buff" && x.pow) x.pow = Math.round((1 + (x.pow - 1) * pk) * 100) / 100;
       if (x.sp) x.sp = Math.max(1, Math.round(x.sp * sk));
       x.rank = r; x.name = x.name + (r === 3 ? " III" : " II");
+    }
+    if (ctPartM(id) < 1) {
+      x = Object.assign({}, x); x.part = CT_PART;
+      if (!x.a && x.pow) x.pow = x.kind === "buff" ? Math.round((1 + (x.pow - 1) * CT_PART) * 100) / 100 : Math.round(x.pow * CT_PART * 100) / 100;
     }
   } catch (e) {}
   return x;

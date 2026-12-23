@@ -57,7 +57,7 @@ function hyHooks() {
   var P = HY_P[h.k] || {sig: [], p: []}, out = [];
   if (h.sig) P.sig.forEach(function (x) { if (x.t !== "note") out.push(h.sig2 && x.v ? Object.assign({}, x, {v: x.v * 1.5}) : x); });
   h.p.forEach(function (i) { (P.p[i] || []).forEach(function (x) { if (x.t !== "note") out.push(x); }); });
-  try { (ctSave().sum.hyo || []).forEach(function (o) { var Q = HY_P[o.k]; if (Q) o.p.forEach(function (i) { (Q.p[i] || []).forEach(function (x) { if (x.t !== "note") out.push(x); }); }); }); } catch (e) {} // other hybrids' passives stay on
+  try { (ctSave().sum.hyo || []).forEach(function (o) { var Q = HY_P[o.k]; if (Q) o.p.forEach(function (i) { (Q.p[i] || []).forEach(function (x) { if (x.t !== "note") out.push(ctPartHook(x)); }); }); }); } catch (e) {} // other hybrids' passives stay on, at 75%
   if (B) { B.hyHooks = out; B.hyHooksFor = hkey; }
   return out;
 }
@@ -245,7 +245,7 @@ function hyRun(u, x, targets, boost) {
   anim(u, hit && x.kind === "hit" ? "lunge" : "cast", 500);
   try { var sp = spriteOf(u); if (sp) sprPlay(sp.querySelector("canvas.spr"), hit && x.kind === "hit" ? "attack" : "cast"); } catch (e) {}
   try { if (typeof skillFx === "function") skillFx(u, x, targets && targets[0]); } catch (e) {}
-  var ctx = {broke: [], last: null, dealt: 0}, mult = 1 + boost * .7;
+  var ctx = {broke: [], last: null, dealt: 0}, mult = (1 + boost * .7) * (typeof ctPartM === "function" ? ctPartM(x.id) : 1); // an unbound class's skill works at 75%
   x.a.forEach(function (s) { try { hyStep(u, s, x, targets || [], mult, ctx); } catch (e) { if (window.console) console.error("hybrid step", s.t, e); } });
   if (ctx.dealt > 0) hyRally(u);
   if (!(x.a.length === 1 && x.a[0].t === "repeat")) B.hyLast = {u: u, x: x};

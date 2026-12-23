@@ -1241,7 +1241,8 @@ final class Hero {
     static int price(JSONObject h, JSONObject it, int dealPct) throws JSONException {
         double p = it.getInt("price") * (100 - dealPct) / 100.0;
         boolean haggle = ctLive(h) ? ctSp(h, "Haggler") : h.optString("job").matches("merchant|business"); // v0.45: with the class tree, the Haggler special
-        return (int) Math.ceil((haggle ? p * .85 : p) * (1 - Math.min(.5, ctHy(h, "shop") + ctHy2(h, "shop")))); // v0.45: the bound hybrid's shop passives
+        double hagM = ctLive(h) ? ctSpM(h, "Haggler") : 1;
+        return (int) Math.ceil((haggle ? p * (1 - .15 * hagM) : p) * (1 - Math.min(.5, ctHy(h, "shop") + ctHy2(h, "shop")))); // v0.45: the bound hybrid's shop passives
     }
     /** v0.45: a number from the bound hybrid's passives (shop, sell, coins, drops, exp), 0 to 0.5; checked when the tree is saved. */
     static double ctHy(JSONObject h, String k) {
@@ -1280,13 +1281,16 @@ final class Hero {
     /** v0.45: a converted hero follows the class rules (main class = job, subclass at a guild once a day) even before the tree is used in battle. */
     static boolean ctRules(JSONObject h) { JSONObject cs = h.optJSONObject("cs2"); return cs != null && (cs.optBoolean("live") || cs.has("v2")); }
     static boolean ctLive(JSONObject h) { JSONObject cs = h.optJSONObject("cs2"); return cs != null && cs.optBoolean("live") && cs.optJSONObject("sum") != null; }
-    static boolean ctSp(JSONObject h, String name) {
-        if (!ctLive(h)) return false;
+    static boolean ctSp(JSONObject h, String name) { return ctSpM(h, name) > 0; }
+    /** v0.45: a special's strength: 1 from your own or the bound class, .75 from a class bought into but not bound ("~" in the save). */
+    static double ctSpM(JSONObject h, String name) {
+        if (!ctLive(h)) return 0;
         JSONObject cs = h.optJSONObject("cs2"), sum = cs == null ? null : cs.optJSONObject("sum"); // opt*: no checked JSONException on Android
         JSONArray sp = sum == null ? null : sum.optJSONArray("specials");
-        if (sp == null) return false;
-        for (int i = 0; i < sp.length(); i++) { String q = sp.optString(i).replace('\u2019', '\''); if (q.equals(name) || q.endsWith(":" + name)) return true; }
-        return false;
+        if (sp == null) return 0;
+        double m = 0;
+        for (int i = 0; i < sp.length(); i++) { String q = sp.optString(i).replace('\u2019', '\''); if (q.equals(name) || q.endsWith(":" + name)) m = Math.max(m, q.startsWith("~") ? .75 : 1); }
+        return m;
     }
 
     /** v0.29b: churches sell the rare materials that skills and monsters need to evolve. Their prices are set here. */
@@ -1778,9 +1782,9 @@ final class Hero {
             }
             double pg = potSum(h, "gold"), px = potSum(h, "xp"); // potentials: more coins and experience
             if (pg > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + pg)));
-            if (ctSp(h, "Lucky Coin")) fight.put("coins", (int) Math.round(fight.getInt("coins") * 1.25)); // v0.45 class specials
+            if (ctSp(h, "Lucky Coin")) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + .25 * ctSpM(h, "Lucky Coin")))); // v0.45 class specials
             if (ctHy(h, "coins") + ctHy2(h, "coins") > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + ctHy(h, "coins") + ctHy2(h, "coins")))); // v0.45: the hybrid's coin passives
-            if (ctSp(h, "Herb Finder") && new Random().nextDouble() < .4) { // gathers a common Reagent after battle
+            if (ctSp(h, "Herb Finder") && new Random().nextDouble() < .4 * ctSpM(h, "Herb Finder")) { // gathers a common Reagent after battle
                 JSONObject shopH = catalog().getJSONObject("shop"); java.util.List<String> mats = new java.util.ArrayList<String>();
                 for (Iterator<String> i = shopH.keys(); i.hasNext(); ) { String k = i.next(); JSONObject m = shopH.getJSONObject(k); if ("mat".equals(m.optString("kind")) && m.optInt("rar") == 0) mats.add(k); }
                 if (!mats.isEmpty()) { String g = mats.get(new Random().nextInt(mats.size())); JSONObject dr = fight.optJSONObject("drops"); if (dr == null) fight.put("drops", dr = new JSONObject()); dr.put(g, dr.optInt(g) + 1); }
@@ -2532,7 +2536,7 @@ final class Hero {
         if (action.equals("forgeseal")) { // a Blacksmith forges one Smith's Seal a day; a Legendary Blacksmith adds an Appraisal Seal
             if (!smith) return err("Only a Blacksmith can forge seals");
             if (level(h.optInt("xp")) < 5) return err("Reach level 5 to forge seals");
-            int perDay = ctSp(h, "Seal Forger") ? 2 : 1; // v0.45: Seal Forger forges one more a day
+            int perDay = ctSpM(h, "Seal Forger") >= 1 || (ctSp(h, "Seal Forger") && day().hashCode() % 4 != 0) ? 2 : 1; // v0.45: Seal Forger forges one more a day
             if (day().equals(h.optString("sealDay")) && h.optInt("sealN", 1) >= perDay) return err("You forged today. Come back tomorrow");
             if (items.optInt("m_ore") < 2) return err("You need 2 Iron Ore");
             items.put("m_ore", items.optInt("m_ore") - 2).put("i_smithseal", items.optInt("i_smithseal") + 1);
@@ -2552,7 +2556,7 @@ final class Hero {
             cost = (int) Math.round(cost * (1 - Math.min(.5, ctHy2(h, "refineCost")))); // v0.45: the hybrid's refining passives
             if (!Wallet.spend(c, cost, "Refining")) return err("You need " + cost + " Lumens");
             items.put("m_ore", items.optInt("m_ore") - ore);
-            double chance = Math.max(.15, .95 - lv * .08) + (smith ? .2 : 0) + (legend ? .1 : 0) + (ctSp(h, "Master Refiner") ? .1 : 0) + ctHy2(h, "refineOk") + ctHy2(h, "forgeGreat") * .5; // v0.45: Master Refiner, hybrid passives
+            double chance = Math.max(.15, .95 - lv * .08) + (smith ? .2 : 0) + (legend ? .1 : 0) + .1 * ctSpM(h, "Master Refiner") + ctHy2(h, "refineOk") + ctHy2(h, "forgeGreat") * .5; // v0.45: Master Refiner, hybrid passives
             boolean ok = new SecureRandom().nextDouble() < Math.min(.98, chance);
             if (ok) ref.put(id, lv + 1);
             save(c, h);

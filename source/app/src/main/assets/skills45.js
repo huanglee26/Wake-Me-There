@@ -78,19 +78,25 @@ var _bStat45 = bStat;
 bStat = function (u, k) { var v = _bStat45.apply(this, arguments); return B && B.defPierce && u && u.side === "foe" && (k === "def" || k === "mdef") ? v * (1 - B.defPierce) : v; };
 
 // ---------- v0.45 stage 2: the class specials (Misc line), while the class tree is in use ----------
-function ctSpecials() { try { if (!ctLive()) return []; return (ctSave().sum.specials || []).map(function (q) { return q.replace(/^[A-Z]+:/, "").replace(/’/g, "'"); }); } catch (e) { return []; } }
-function ctSp(name) { return ctSpecials().indexOf(name) >= 0; }
+function ctSpecials() { try { if (!ctLive()) return []; return (ctSave().sum.specials || []).map(function (q) { return q.replace(/^~?[A-Z]+:/, "").replace(/’/g, "'"); }); } catch (e) { return []; } }
+/** A special's strength: 1 from your own or the bound class, .75 from a class you bought into but have not bound, 0 if not owned. */
+function ctSp(name) {
+  try { if (!ctLive()) return 0; var m = 0; (ctSave().sum.specials || []).forEach(function (q) { q = q.replace(/’/g, "'"); if (q.replace(/^~?[A-Z]+:/, "") !== name) return; m = Math.max(m, q.charAt(0) === "~" ? CT_PART : 1); }); return m; } catch (e) { return 0; }
+}
+/** An on/off special from an unbound class works 75% of the time: rolled once a battle. */
+function ctSpOn(u, name) { var m = ctSp(name); if (!m) return false; if (m >= 1) return true; u.spRoll = u.spRoll || {}; if (!(name in u.spRoll)) u.spRoll[name] = Math.random() < m; return u.spRoll[name]; }
 function ctHero(u) { return !!(u && B && u === B.party[0] && !u.mon && !u.pet && !u.ai); }
 function ctNight() { var hr = new Date().getHours(); return hr >= 18 || hr < 6; }
-function ctBond(u) { if (u && (u.pet || u.mon) && !u.bonded && ctSp("Monster Bond")) { u.bonded = true; ["atk", "mag", "def", "mdef"].forEach(function (k) { u[k] = Math.round(u[k] * 1.1); }); u.mhp = Math.round(u.mhp * 1.1); u.hp = Math.round(u.hp * 1.1); } }
+function ctBond(u) { if (u && (u.pet || u.mon) && !u.bonded && ctSp("Monster Bond")) { var bm = 1 + .1 * ctSp("Monster Bond"); u.bonded = true; ["atk", "mag", "def", "mdef"].forEach(function (k) { u[k] = Math.round(u[k] * bm); }); u.mhp = Math.round(u.mhp * bm); u.hp = Math.round(u.hp * bm); } }
 // at the start of a battle: Mana Flow, Evasion, Monster Bond
 var _battleStart45 = battleStart;
 battleStart = function (fight) {
   var r = _battleStart45.apply(this, arguments);
   try {
     var h = B && B.party[0]; if (!h || !ctLive()) return r;
-    if (ctSp("Mana Flow")) { h.pas = h.pas || {}; h.pas.manaflow = true; }
-    if (ctSp("Evasion")) h.evade = (h.evade || 0) + .05;
+    h.spRoll = {};
+    if (ctSp("Mana Flow")) { h.pas = h.pas || {}; h.pas.manaflow = true; h.manaflowM = ctSp("Mana Flow"); }
+    if (ctSp("Evasion")) h.evade = (h.evade || 0) + .05 * ctSp("Evasion");
     B.party.forEach(ctBond);
   } catch (e) {}
   return r;
@@ -104,7 +110,7 @@ if (typeof hasPassive === "function") (function () {
 })();
 // Seal Sense: seal chance +10%
 var _sealChance45 = sealChance;
-sealChance = function (f, pow) { var c = _sealChance45.apply(this, arguments); return c < 1 && ctSp("Seal Sense") ? Math.min(.97, c + .1) : c; };
+sealChance = function (f, pow) { var c = _sealChance45.apply(this, arguments); return c < 1 && ctSp("Seal Sense") ? Math.min(.97, c + .1 * ctSp("Seal Sense")) : c; };
 // your actions: Healer's Grace, Blood Thirst, Armour Piercer, Quick Reload, Light Fingers
 var _doAction45b = doAction;
 doAction = function (u, x, targets, boost) {
@@ -112,16 +118,17 @@ doAction = function (u, x, targets, boost) {
   var types = []; try { types = x.kind === "attack" ? hitTypes(u, {kind: "attack"}) : String(x.type || "").split(","); } catch (e) {}
   var gun = types.indexOf("gun") >= 0, hp0 = u.hp, sp0 = u.sp;
   if ((x.kind === "heal" || x.kind === "cure") && ctSp("Healer's Grace")) B.healBoost = u;
-  if (gun && ctSp("Armour Piercer")) B.defPierce = Math.max(B.defPierce || 0, .1);
-  if (x.kind === "steal" && ctSp("Light Fingers")) B.stealBoost = .15;
+  var apv = .1 * ctSp("Armour Piercer");
+  if (gun && apv) B.defPierce = Math.max(B.defPierce || 0, apv);
+  if (x.kind === "steal" && ctSp("Light Fingers")) B.stealBoost = .15 * ctSp("Light Fingers");
   try { var r = _doAction45b.apply(this, arguments); }
-  finally { B.healBoost = null; B.stealBoost = 0; if (gun && ctSp("Armour Piercer") && B.defPierce === .1) B.defPierce = 0; }
-  if (ctSp("Blood Thirst") && u.hp > hp0 && u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + Math.round((u.hp - hp0) * .2)); // drains heal 20% more
-  if (gun && x.sp && !u.quickReload && ctSp("Quick Reload")) { u.quickReload = true; u.sp = Math.min(u.msp, u.sp + (sp0 - u.sp)); floatTxt(u, "Quick Reload", "#ffd23f"); }
+  finally { B.healBoost = null; B.stealBoost = 0; if (gun && apv && B.defPierce === apv) B.defPierce = 0; }
+  if (ctSp("Blood Thirst") && u.hp > hp0 && u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + Math.round((u.hp - hp0) * .2 * ctSp("Blood Thirst"))); // drains heal 20% more
+  if (gun && x.sp && !u.quickReload && ctSpOn(u, "Quick Reload")) { u.quickReload = true; u.sp = Math.min(u.msp, u.sp + (sp0 - u.sp)); floatTxt(u, "Quick Reload", "#ffd23f"); }
   return r;
 };
 var _bStat45b = bStat;
-bStat = function (u, k) { var v = _bStat45b.apply(this, arguments); return B && B.healBoost === u && k === "mag" ? v * 1.1 : v; };
+bStat = function (u, k) { var v = _bStat45b.apply(this, arguments); return B && B.healBoost === u && k === "mag" ? v * (1 + .1 * ctSp("Healer's Grace")) : v; };
 // damage: Element Mastery, First Arrow, Night Power (yours); Holy Ward, Iron Will, Counter (taken); Eagle Eye (criticals)
 var _hurt45b = hurt;
 hurt = function (src, t, d, o) {
@@ -129,20 +136,20 @@ hurt = function (src, t, d, o) {
   if (!B || !ctLive() || o.eagle) return _hurt45b.apply(this, arguments);
   var types = o.types || [];
   if (ctHero(src) && !o.counter) {
-    if (o.weak && ctSp("Element Mastery")) d *= 1.1;
-    if (B.round === 1 && ctSp("First Arrow")) d *= 1.2;
-    if (ctNight() && ctSp("Night Power")) d *= 1.1;
+    if (o.weak && ctSp("Element Mastery")) d *= 1 + .1 * ctSp("Element Mastery");
+    if (B.round === 1 && ctSp("First Arrow")) d *= 1 + .2 * ctSp("First Arrow");
+    if (ctNight() && ctSp("Night Power")) d *= 1 + .1 * ctSp("Night Power");
   }
   if (ctHero(t)) {
-    if (types.indexOf("dark") >= 0 && ctSp("Holy Ward")) d *= .75;
-    if (ctSp("Iron Will") && !t.ironWill && d >= t.hp && t.hp > 1) { t.ironWill = true; d = t.hp - 1; setTimeout(function () { floatTxt(t, "Iron Will", "#ffd23f"); }, 200); }
+    if (types.indexOf("dark") >= 0 && ctSp("Holy Ward")) d *= 1 - .25 * ctSp("Holy Ward");
+    if (ctSpOn(t, "Iron Will") && !t.ironWill && d >= t.hp && t.hp > 1) { t.ironWill = true; d = t.hp - 1; setTimeout(function () { floatTxt(t, "Iron Will", "#ffd23f"); }, 200); }
   }
   B.critOn = null;
   var hp0 = t ? t.hp : 0, dealt = _hurt45b.call(this, src, t, d, o);
   // Iron Will also catches a blow made lethal by a critical or a weak spot
-  if (ctHero(t) && t.hp <= 0 && hp0 > 1 && ctSp("Iron Will") && !t.ironWill) { t.ironWill = true; t.hp = 1; t.st = {}; floatTxt(t, "Iron Will", "#ffd23f"); }
-  if (ctHero(src) && B.critOn === t && dealt > 0 && t.hp > 0 && ctSp("Eagle Eye")) _hurt45b.call(this, src, t, dealt * .15, {eagle: true, types: []});
-  if (ctHero(t) && ctSp("Counter") && o.phys && !o.counter && !o.thorns && t.hp > 0 && src && src.hp > 0 && src.side !== t.side && Math.random() < .1) {
+  if (ctHero(t) && t.hp <= 0 && hp0 > 1 && ctSpOn(t, "Iron Will") && !t.ironWill) { t.ironWill = true; t.hp = 1; t.st = {}; floatTxt(t, "Iron Will", "#ffd23f"); }
+  if (ctHero(src) && B.critOn === t && dealt > 0 && t.hp > 0 && ctSp("Eagle Eye")) _hurt45b.call(this, src, t, dealt * .15 * ctSp("Eagle Eye"), {eagle: true, types: []});
+  if (ctHero(t) && ctSp("Counter") && o.phys && !o.counter && !o.thorns && t.hp > 0 && src && src.hp > 0 && src.side !== t.side && Math.random() < .1 * ctSp("Counter")) {
     floatTxt(t, "Counter", "#ffd23f");
     hurt(t, src, bStat(t, "atk") * 100 / (100 + bStat(src, "def") * 4) * .8, {phys: true, counter: true, types: [t.wtype || "sword"]});
   }

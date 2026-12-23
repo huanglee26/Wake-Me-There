@@ -89,7 +89,7 @@ var _nextTurnP = nextTurn;
 nextTurn = function () {
   var u = B && B.queue && B.queue[0];
   if (u && u.hp > 0 && u.side !== "foe") {
-    if (hasP(u, "manaflow")) u.sp = Math.min(u.msp, u.sp + Math.max(1, Math.round(u.msp * .05)));
+    if (hasP(u, "manaflow")) u.sp = Math.min(u.msp, u.sp + Math.max(1, Math.round(u.msp * .05 * (u.manaflowM || 1))));
     if (hasP(u, "resolve") && Math.random() < .4) { var s = stOf(u), bad = ["sleep", "stun", "freeze", "poison", "burn", "blind", "silence", "charm", "slow"].filter(function (k) { return s[k]; }); if (bad.length) { delete s[bad[0]]; floatTxt(u, "Resolve", "#8ec8ff"); } }
     if (u.fsBoost && B.round >= 2) { u.spd -= 25; u.fsBoost = false; }
   }

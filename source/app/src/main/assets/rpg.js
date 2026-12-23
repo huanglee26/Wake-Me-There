@@ -587,7 +587,7 @@ var _bAct = bAct;
 bAct = function (targets) {
   var x = B.pick, u = B.now;
   if (x && x.item) {
-    var k = hasPassive("herbalist") ? 1.5 : 1, t = targets[0];
+    var k = hasPassive("herbalist") ? 1 + .5 * (typeof ctLive === "function" && ctLive() ? ctSp("Item Lore") || 1 : 1) : 1, t = targets[0];
     if (x.cure) { B.used[x.item] = (B.used[x.item] || 0) + 1; cureAll(t); fxOn(t, "heal"); blog(u.name + " uses " + x.name); B.menu = null; bdraw(); return setTimeout(nextTurn, 700); }
     if (x.heal) x = Object.assign({}, x, {heal: Math.round(x.heal * k)}); B.pick = x;
     fxOn(t, "heal");

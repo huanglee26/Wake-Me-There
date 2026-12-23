@@ -50,3 +50,38 @@ html body .dexcard.supsheet .gcard button.plain,html body .dexcard.supsheet .gca
 .suphost .bnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;color:var(--cz-mute,#6a5038);font-size:13px}
 .suphost .bnav button{min-width:44px;padding:6px 10px!important}
 .parpack b{font-size:17px;color:var(--cz-ink,#3b2a1c)}
+/* v0.48: card duel view */
+.duelhost{display:flex;flex-direction:column;gap:8px}
+.duelhead{background:var(--cz-cream,#fbf2dd);border:1.5px solid var(--cz-line,#d8b98a);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 8px}
+.duelhead b{font:800 17px Fraunces,serif;color:var(--cz-ink,#3b2a1c)}
+.duelhead small{color:var(--cz-mute,#6a5038)}
+.duelxp{grid-column:1/-1;height:6px;border-radius:3px;background:#0001;overflow:hidden}
+.duelxp i{display:block;height:100%;background:var(--cz-gold,#d9973a)}
+.dueldeck{background:var(--cz-card,#fffaf0);border:1.5px solid var(--cz-line,#d8b98a);border-radius:12px;padding:10px}
+.duelh{font-weight:800;color:var(--cz-ink,#3b2a1c);margin:6px 0 4px}
+.duelrow{display:flex;gap:4px;overflow-x:auto;padding:2px 0 6px}
+.duelrow .tcgwrap{flex:none;margin:0}
+.duelrow.pick{justify-content:center;gap:10px}
+.duelrow.pick .duelcell{cursor:pointer}
+.duelwarn{color:#9a2a1a;font-weight:700;margin:4px 0}
+.duelacts{display:flex;gap:8px;margin-top:6px}
+.duelacts button{flex:1}
+.duelopp{display:flex;align-items:center;gap:10px;background:var(--cz-card,#fffaf0);border:1.5px solid var(--cz-line,#d8b98a);border-radius:12px;padding:8px 10px}
+.duelopp.locked{opacity:.55}
+.duelface{flex:none;width:54px;height:54px;border-radius:50%;background:#2f2218 center/cover;border:2px solid var(--cz-gold,#d9973a);box-shadow:0 2px 6px #0004}
+.dueltxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.dueltxt b{color:var(--cz-ink,#3b2a1c);font-size:15px}
+.dueltxt small{color:var(--cz-mute,#6a5038)}
+.duellock{font-weight:700}
+.duelopp .gbig{flex:none;width:auto!important;padding:8px 16px}
+.duelsheet .gcard{max-width:460px}
+.duelgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.duelcell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.duelcell.on{border-color:var(--cz-gold,#d9973a);background:#f5d08a44}
+.duelcell.no{opacity:.45;cursor:default}
+.duelcell small{font-size:11px;color:var(--cz-mute,#6a5038)}
+.duelcell .tcgwrap{margin:0}
+.duelov{position:fixed;inset:0;z-index:9900;background:#000}
+.duelov iframe{width:100%;height:100%;border:0;display:block}
+html body .duelhost button,html body .dueledit button,html body .duelres button{font-family:Nunito,system-ui,sans-serif!important;text-shadow:none!important;letter-spacing:0!important}
+html body .duelhost button.plain,html body .dexcard.supsheet .gcard .duelacts button.plain{background:var(--cz-card,#fffaf0)!important;color:var(--cz-ink,#3b2a1c)!important;border:1.5px solid var(--cz-line,#d8b98a)!important;border-radius:10px!important;font-size:14px!important;font-weight:700!important;padding:8px 10px!important;box-shadow:none!important}

@@ -1,0 +1,215 @@
+/* v0.48: the card duel, phase 1. Your sealed monster cards and owned support cards make a Quick deck (20 cards,
+   40 points); AI duelists wait in the Cards tab. The duel itself runs in duel/index.html (the tested web prototype,
+   fed with game data through window.DUEL_SETUP). Rewards are on the server (SupCards.java: supduel, suppick). */
+var DUEL_SUP_OK = ["albularyo_s_salve", "soma_draught", "rain_of_tlaloc", "spark_of_perun", "agni_s_ember", "firebird_feather", "kava_bowl", "curse_of_the_evil_eye", "sandals_of_hermes", "hoplite_s_xiphos", "skadi_s_spear", "gae_bolg", "fang_of_the_strigoi", "will_o_the_wisp_lure", "anansi_s_web", "perseus_s_mirror_shield", "monsoon_of_indra", "forge_of_hephaestus", "hamsa_hand", "hei_tiki_pendant", "iktomi_s_mischief", "oracle_bones_of_shang", "duwende_s_trick", "sampo", "call_of_the_pied_piper", "sungura_s_trade", "kupe_s_star_path", "pandora_s_jar", "churning_of_the_ocean", "tablet_of_destinies", "loom_of_the_norns"];
+var DUEL_OPPS = [
+  {id: "marisol", name: "Marisol of the Tide", title: "Harbour duelist", lv: 8, mat: "seasia", back: "oceanwave", needs: [],
+    mon: ["jelly", "nessie", "yukionna", "hawk", "frostjelly", "icewolf", "naga", "barracuda", "nurikabe", "reefserpent"],
+    sup: ["albularyo_s_salve", "rain_of_tlaloc", "spark_of_perun", "kava_bowl", "skadi_s_spear", "anansi_s_web", "monsoon_of_indra", "hamsa_hand", "oracle_bones_of_shang", "call_of_the_pied_piper"]},
+  {id: "kael", name: "Kael the Ember", title: "Wandering duelist", lv: 10, mat: "southasia", back: "burgundy", needs: [],
+    mon: ["kitsune", "ghost", "tiyanak", "imp", "lantern", "garuda", "vampbat", "wraith", "candlewraith", "wyvern"],
+    sup: ["soma_draught", "agni_s_ember", "firebird_feather", "curse_of_the_evil_eye", "sandals_of_hermes", "gae_bolg", "fang_of_the_strigoi", "will_o_the_wisp_lure", "perseus_s_mirror_shield", "hei_tiki_pendant"]},
+  {id: "bram", name: "Old Bram", title: "Card master of the guild", lv: 15, mat: "westeurope", back: "clover", needs: ["marisol", "kael"],
+    mon: ["golem", "treant", "mossling", "boar", "wolf", "kapre", "tikbalang", "leshy", "thornhog", "beetle"],
+    sup: ["hoplite_s_xiphos", "forge_of_hephaestus", "albularyo_s_salve", "kava_bowl", "hamsa_hand", "anansi_s_web", "perseus_s_mirror_shield", "sampo", "oracle_bones_of_shang", "call_of_the_pied_piper"]},
+  {id: "selene", name: "Guildmaster Selene", title: "Duelist Leader", lv: 22, mat: "northeurope", back: "tarot", needs: ["bram"],
+    mon: ["stormhawk", "impundulu", "banshee", "strigoi", "nue", "tengu", "kamaitachi", "jorogumo", "gumiho", "manticore"],
+    sup: ["spark_of_perun", "gae_bolg", "fang_of_the_strigoi", "curse_of_the_evil_eye", "monsoon_of_indra", "will_o_the_wisp_lure", "pandora_s_jar", "tablet_of_destinies", "loom_of_the_norns", "hei_tiki_pendant"]}
+];
+var DUEL_PTS_MON = {1: 1, 2: 2, 3: 3, 4: 5, 5: 8}, DUEL_PTS_SUP = {Common: 1, Uncommon: 2, Rare: 3, Epic: 5, Legendary: 8};
+var DUEL_MAX = 20, DUEL_MIN = 10, DUEL_PTS = 40, DUEL_SUP_COPIES = 3;
+
+function duelTier(id) { var m = gcat().monsters[id] || {}; return Math.max(1, Math.min(5, m.tier || 1)); }
+function duelCardKey(c) { return c.id + "@" + (c.at || 0); }
+function duelMonPts(c) { return DUEL_PTS_MON[duelTier(c.id)] || 1; }
+
+/** A game monster as a duel card: stats rescaled to the duel's range (the same formula the test decks used). */
+function duelMon(id, lv, key) {
+  var c = cardMonster(id, lv || 1); if (!c) return null;
+  var tier = duelTier(id), st = function (v) { return Math.min(45, Math.round(5 + v / 3.5)); };
+  var mv = (c.moves || []).map(duelMove).filter(Boolean), dmg = mv.filter(function (m) { return ["hit", "magic", "drain", "poison", "steal"].indexOf(m.kind) >= 0; });
+  var pick = [];
+  if (dmg.length) pick.push(dmg[0]);
+  mv.forEach(function (m) { if (pick.length < 2 && pick.indexOf(m) < 0) pick.push(m); });
+  if (!pick.length) pick.push({name: "Strike", kind: "hit", el: "", cost: 1, target: "one", fx: []});
+  return {id: key || id, art: id, name: c.name, el: tcgElem(id), tier: tier, lv: lv || 1,
+    hp: Math.round((70 + 25 * tier + Math.min(70, c.hp / 12)) / 10) * 10, atk: st(c.atk), mag: st(c.mag), def: st(c.def),
+    sh: Math.max(1, Math.min(4, c.shields || 2)), weak: (c.weak || []).slice(0, 4), moves: pick};
+}
+function duelMove(m) {
+  var kind = {summon: "hit"}[m.kind] || m.kind;
+  if (["hit", "magic", "drain", "poison", "steal", "status", "heal", "buff", "wall", "reflect"].indexOf(kind) < 0) kind = "hit";
+  var el = m.element || "";
+  if (kind === "buff") el = ["atk", "def", "mag", "spd"].indexOf(el) >= 0 ? el : "atk";
+  var fx = (m.effects || []).filter(function (e) { return e.st; }).map(function (e) { return {st: e.st, ch: e.ch == null ? 1 : e.ch}; });
+  return {name: m.name, kind: kind, el: kind === "hit" && ["sword", "axe", "bow", "spear", "gun"].indexOf(el) >= 0 ? "" : el, cost: Math.max(1, Math.min(3, m.cost || 1)),
+    target: kind === "heal" ? "all" : m.target === "all" ? "all" : "one", fx: fx};
+}
+
+// ---------- your deck ----------
+function duelOwnedMon() { return ((G.st && G.st.hero && G.st.hero.cards) || []).slice(); }
+function duelOwnedSup() { var s = (G.st && G.st.hero && G.st.hero.sup) || {}, out = {}; DUEL_SUP_OK.forEach(function (id) { if (s[id] > 0) out[id] = Math.min(DUEL_SUP_COPIES, s[id]); }); return out; }
+function duelDeckLoad() { try { var d = JSON.parse(localStorage.getItem("wmt.duelDeck") || "null"); if (d && d.mon && d.sup) return duelDeckClean(d); } catch (e) {} return duelAuto(); }
+function duelDeckSave(d) { try { localStorage.setItem("wmt.duelDeck", JSON.stringify(d)); } catch (e) {} }
+/** Drops cards you no longer own. */
+function duelDeckClean(d) {
+  var keys = {}; duelOwnedMon().forEach(function (c) { keys[duelCardKey(c)] = 1; });
+  var own = duelOwnedSup(), used = {};
+  return {mon: d.mon.filter(function (k) { return keys[k]; }), sup: d.sup.filter(function (id) { used[id] = (used[id] || 0) + 1; return used[id] <= (own[id] || 0); })};
+}
+function duelPoints(d) {
+  var byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
+  return d.mon.reduce(function (a, k) { return a + (byKey[k] ? duelMonPts(byKey[k]) : 0); }, 0) + d.sup.reduce(function (a, id) { var sc = supById(id); return a + (sc ? DUEL_PTS_SUP[sc.rarity] : 0); }, 0);
+}
+/** Best monsters first (level, then tier), then support cards, within 20 cards and 40 points. */
+function duelAuto() {
+  var mons = duelOwnedMon().sort(function (a, b) { return (b.lv || 1) - (a.lv || 1) || duelTier(b.id) - duelTier(a.id); });
+  var d = {mon: [], sup: []}, pts = 0, own = duelOwnedSup();
+  mons.forEach(function (c) { if (d.mon.length < 10 && pts + duelMonPts(c) <= DUEL_PTS - 6) { d.mon.push(duelCardKey(c)); pts += duelMonPts(c); } });
+  Object.keys(own).sort(function (a, b) { return DUEL_PTS_SUP[supById(a).rarity] - DUEL_PTS_SUP[supById(b).rarity]; }).forEach(function (id) {
+    for (var i = 0; i < own[id]; i++) { var p = DUEL_PTS_SUP[supById(id).rarity]; if (d.mon.length + d.sup.length < DUEL_MAX && pts + p <= DUEL_PTS) { d.sup.push(id); pts += p; } }
+  });
+  mons.forEach(function (c) { var k = duelCardKey(c); if (d.mon.indexOf(k) < 0 && d.mon.length + d.sup.length < DUEL_MAX && pts + duelMonPts(c) <= DUEL_PTS) { d.mon.push(k); pts += duelMonPts(c); } });
+  return d;
+}
+function duelDeckProblem(d) {
+  var n = d.mon.length + d.sup.length;
+  if (d.mon.length < 5) return "A deck needs at least 5 monster cards. Seal more monsters in battle.";
+  if (n < DUEL_MIN) return "A deck needs at least " + DUEL_MIN + " cards.";
+  if (n > DUEL_MAX) return "A deck holds at most " + DUEL_MAX + " cards.";
+  if (duelPoints(d) > DUEL_PTS) return "Over " + DUEL_PTS + " deck points.";
+  return "";
+}
+
+// ---------- the Cards tab: a third view, Duel ----------
+var _cardsTabDuel = cardsTab;
+cardsTab = function (b, st) {
+  _cardsTabDuel.apply(this, arguments);
+  var seg = b.querySelector(".supseg"); if (!seg) return;
+  var x = btn("Duel", function () { SUPV.view = "duel"; supTabRedraw(b, G.st || st); });
+  x.className = "plain" + (SUPV.view === "duel" ? " on" : ""); seg.append(x);
+  if (SUPV.view === "duel") {
+    [].forEach.call(b.children, function (c) { if (c !== seg) c.hidden = true; });
+    var host = el("div", "duelhost"); b.append(host); duelView(host);
+  }
+};
+function duelLv(xp) { return Math.floor(Math.sqrt((xp || 0) / 50)) + 1; }
+function duelView(host) {
+  var h = G.st.hero, d = duelDeckLoad(), prob = duelDeckProblem(d), beaten = h.duelBeaten || [];
+  host.replaceChildren();
+  var xp = h.tcgxp || 0, lv = duelLv(xp), next = lv * lv * 50, prev = (lv - 1) * (lv - 1) * 50;
+  var head = el("div", "duelhead");
+  head.append(el("b", "", "Duelist Lv " + lv), el("small", "", (xp - prev) + " / " + (next - prev) + " duel XP"));
+  var bar = el("div", "duelxp"), bi = el("i"); bi.style.width = Math.round((xp - prev) / (next - prev) * 100) + "%"; bar.append(bi); head.append(bar);
+  host.append(head);
+  // your deck
+  var dk = el("div", "dueldeck");
+  dk.append(el("p", "duelh", "Your deck · " + (d.mon.length + d.sup.length) + " cards · " + duelPoints(d) + " / " + DUEL_PTS + " points"));
+  var row = el("div", "duelrow"), byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
+  d.mon.slice(0, 6).forEach(function (k) { var c = byKey[k]; if (c) row.append(tcgCard(c, .32)); });
+  d.sup.slice(0, 4).forEach(function (id) { var sc = supById(id); if (sc) row.append(supportCard(sc, .32)); });
+  dk.append(row);
+  if (prob) dk.append(el("p", "duelwarn", prob));
+  var acts = el("div", "duelacts");
+  var ed = btn("Edit deck", function () { duelEditor(host); }); ed.className = "plain";
+  var au = btn("Build for me", function () { duelDeckSave(duelAuto()); duelView(host); }); au.className = "plain";
+  acts.append(ed, au); dk.append(acts);
+  host.append(dk);
+  // the duelists
+  host.append(el("p", "duelh", "Duelists"));
+  DUEL_OPPS.forEach(function (o) {
+    var open = o.needs.every(function (n) { return beaten.indexOf(n) >= 0; });
+    var card = el("div", "duelopp" + (open ? "" : " locked"));
+    var face = el("div", "duelface"); face.style.backgroundImage = "url(art/hd/" + o.mon[o.mon.length - 1] + ".webp)";
+    var txt = el("div", "dueltxt");
+    txt.append(el("b", "", o.name), el("small", "", o.title + " · cards Lv " + o.lv + (beaten.indexOf(o.id) >= 0 ? " · beaten" : "")));
+    if (!open) txt.append(el("small", "duellock", "Beat " + o.needs.map(function (n) { return DUEL_OPPS.filter(function (x) { return x.id === n; })[0].name; }).join(" and ") + " first"));
+    var go = btn(open ? "Duel" : "Locked", function () { if (!open) return; if (prob) { toast(prob); return; } duelStart(o, d); });
+    go.className = "gbig"; go.disabled = !open || !!prob;
+    card.append(face, txt, go); host.append(card);
+  });
+  host.append(el("p", "sub", "Win a duel to pick 1 of 3 cards from your foe's deck (up to 3 rewarded wins a day each). Only support cards with duel rules can join a deck; more arrive in later updates."));
+}
+function duelEditor(host) {
+  var d = duelDeckLoad(), own = duelOwnedSup(), all = (G.st.hero.sup) || {};
+  var inner = el("div", "gcard dueledit"), box;
+  function draw() {
+    inner.replaceChildren();
+    var prob = duelDeckProblem(d);
+    inner.append(el("h3", "", "Edit deck"), el("p", "sub", (d.mon.length + d.sup.length) + " / " + DUEL_MAX + " cards · " + duelPoints(d) + " / " + DUEL_PTS + " points · tap to add or remove"));
+    if (prob) inner.append(el("p", "duelwarn", prob));
+    inner.append(el("p", "duelh", "Monster cards"));
+    var g1 = el("div", "duelgrid");
+    duelOwnedMon().sort(function (a, b) { return (b.lv || 1) - (a.lv || 1); }).forEach(function (c) {
+      var k = duelCardKey(c), on = d.mon.indexOf(k) >= 0, cell = el("div", "duelcell" + (on ? " on" : ""));
+      cell.append(tcgCard(c, .3), el("small", "", "Lv " + (c.lv || 1) + " · " + duelMonPts(c) + " pt"));
+      cell.onclick = function () { if (on) d.mon.splice(d.mon.indexOf(k), 1); else d.mon.push(k); draw(); };
+      g1.append(cell);
+    });
+    inner.append(g1);
+    inner.append(el("p", "duelh", "Support cards"));
+    var g2 = el("div", "duelgrid");
+    Object.keys(all).filter(function (id) { return all[id] > 0 && supById(id); }).sort(function (a, b) { return supById(a).name.localeCompare(supById(b).name); }).forEach(function (id) {
+      var sc = supById(id), ok = DUEL_SUP_OK.indexOf(id) >= 0, n = d.sup.filter(function (x) { return x === id; }).length, max = Math.min(own[id] || 0, DUEL_SUP_COPIES);
+      var cell = el("div", "duelcell" + (n ? " on" : "") + (ok ? "" : " no"));
+      cell.append(supportCard(sc, .3), el("small", "", ok ? n + " / " + max + " · " + DUEL_PTS_SUP[sc.rarity] + " pt" : "No duel rules yet"));
+      cell.onclick = function () { if (!ok) return; if (n < max) d.sup.push(id); else d.sup = d.sup.filter(function (x) { return x !== id; }); draw(); };
+      g2.append(cell);
+    });
+    if (!g2.children.length) g2.append(el("p", "sub", "No support cards yet. Find them in battle or at the Card Parlour."));
+    inner.append(g2);
+    var acts = el("div", "duelacts");
+    var sv = btn("Save deck", function () { duelDeckSave(d); box.remove(); duelView(host); }); sv.className = "gbig";
+    var cl = btn("Cancel", function () { box.remove(); }); cl.className = "plain";
+    acts.append(sv, cl); inner.append(acts);
+  }
+  draw();
+  box = supSheet(inner); box.classList.add("duelsheet");
+}
+
+// ---------- the duel ----------
+function duelStart(o, d) {
+  var byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
+  var data = {monsters: {}, support: {}, decks: {you: {name: "Your deck", mon: [], sup: d.sup.slice()}, foe: {name: o.name, mon: [], sup: o.sup.slice()}}};
+  d.mon.forEach(function (k, i) { var c = byKey[k]; if (!c) return; var key = "y" + i + "_" + c.id, m = duelMon(c.id, c.lv || 1, key); if (m) { data.monsters[key] = m; data.decks.you.mon.push(key); } });
+  o.mon.forEach(function (id, i) { var key = "f" + i + "_" + id, m = duelMon(id, o.lv, key); if (m) { data.monsters[key] = m; data.decks.foe.mon.push(key); } });
+  d.sup.concat(o.sup).forEach(function (id) { var sc = supById(id); if (sc) data.support[id] = sc; });
+  var mat = "guildhall", table = "guild"; try { mat = localStorage.getItem("tcg.mat") || o.mat; table = localStorage.getItem("tcg.table") || "guild"; } catch (e) {}
+  window.DUEL_SETUP = {data: data, foeName: o.name, opp: o.id, backY: G.st.hero.design || "classic", backF: o.back, mat: o.mat || mat, table: table,
+    rules: {ko: 6, sup: true, traps: 2, relics: 1}};
+  var ov = el("div", "duelov"), fr = document.createElement("iframe");
+  fr.src = "duel/index.html"; fr.title = "Card duel"; ov.append(fr); document.body.append(ov);
+  DUEL_NOW = {opp: o, ov: ov};
+}
+var DUEL_NOW = null;
+window.duelDone = function (res) { setTimeout(function () { duelFinish(res); }, 0); }; // after the duel page's own click is over
+function duelFinish(res) {
+  var cur = DUEL_NOW; DUEL_NOW = null;
+  if (cur && cur.ov) cur.ov.remove();
+  if (!cur) return;
+  var r = gcall("supduel", {opp: cur.opp.id, won: !!(res && res.won), kos: (res && res.kos) || 0});
+  if (r.error) return;
+  var R = r.duel || {}, inner = el("div", "gcard duelres"), box;
+  inner.append(el("h3", "", res && res.won ? "Victory!" : "Defeat"), el("p", "sub", "+" + (R.xp || 0) + " duel XP · +" + (R.coins || 0) + " Lumens" + (R.lvUp ? " · Duelist Lv " + duelLv(r.hero.tcgxp) + "!" : "")));
+  var offer = (r.hero && r.hero.duelOffer && r.hero.duelOffer.items) || [];
+  if (offer.length) {
+    inner.append(el("p", "duelh", "Pick 1 card from " + cur.opp.name + "'s deck"));
+    var row = el("div", "duelrow pick");
+    offer.forEach(function (it, i) {
+      var cell = el("div", "duelcell");
+      if (it.k === "sup") { var sc = supById(it.id); if (sc) cell.append(supportCard(sc, .42)); }
+      else cell.append(tcgCard({id: it.id, lv: it.lv, v: 0}, .42));
+      cell.onclick = function () {
+        var p = gcall("suppick", {i: i}); if (p.error) return;
+        box.remove();
+        if (it.k === "sup") supReveal([it.id]); else toast((gcat().monsters[it.id] || {}).name + " joins your binder");
+        try { m3Refresh && m3Refresh(); } catch (e) {}
+      };
+      row.append(cell);
+    });
+    inner.append(row);
+  } else if (res && res.won) inner.append(el("p", "sub", "No card reward: 3 rewarded wins against " + cur.opp.name + " today already."));
+  if (!offer.length) { var c = btn("Continue", function () { box.remove(); }); c.className = "gbig"; inner.append(c); }
+  box = supSheet(inner);
+  box.onclick = null;
+}

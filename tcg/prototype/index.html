@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #endbtn:disabled{opacity:.45}
 .center{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.6fr) minmax(0,1.45fr) auto minmax(0,1.7fr) minmax(0,.75fr) minmax(0,1.45fr);grid-template-areas:"fb" "fa" "st" "ya" "yb" "hd";gap:6px;min-height:0;overflow:hidden}
 /* sideways phone: each side's bench sits beside its monsters so the cards can be bigger */
-@media (orientation:landscape){.center{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1.15fr) minmax(0,.9fr);grid-template-areas:"fa fb" "st st" "ya yb" "hd hd"}
+@media (orientation:landscape){.center{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1.1fr) minmax(0,1.35fr);grid-template-areas:"fa fb" "st st" "ya yb" "hd hd"}
  .row.fbench,.row.bench{border-left:1px solid var(--line);padding-left:6px}}
 .tag{font-size:9px!important;padding:0 4px!important}
 .row{display:flex;justify-content:center;align-items:center;gap:8px;min-height:0;container-type:size}
@@ -215,6 +215,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bslot.target{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
 .hc{background:none!important;border:0!important;overflow:visible!important;aspect-ratio:204/298!important;height:min(80cqh,190px)!important;position:relative;z-index:1}
 .hc.sel{z-index:6}
+.hc{margin:0 calc(min(80cqh,190px) * 204 / 298 * -.22)}
+.hc[data-n="7"],.hc[data-n="8"],.hc[data-n="9"],.hc[data-n="10"]{margin:0 calc(min(80cqh,190px) * 204 / 298 * -.38)}
 .card .ctags .tag.gear{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .hc .hk{top:-6px;bottom:auto;left:-4px;transform:none;font-size:12px;padding:1px 6px;border:1px solid #c9a24e;z-index:2}
 .hc .hx{top:-4px;right:-2px;font-size:11px;z-index:2}
@@ -845,7 +847,7 @@ function render() {
   $("hand").innerHTML = Y.hand.map((h, i) => {
     const c = cardOf(h), rot = n > 1 ? (i - (n - 1) / 2) * Math.min(9, 40 / n) : 0, dy = Math.abs(i - (n - 1) / 2) * 3.5;
     const can = G.cur === "you" && costOf(h) <= Y.energy;
-    return `<div class="hc ${ui.sel === i ? "sel" : ""} ${can ? "" : "no"}" data-h="${i}" data-kind="${h.k === "mon" ? "T" + c.tier : esc(c.type)}" style="transform:translateY(${dy}px) rotate(${rot}deg);margin:0 ${n > 6 ? "-6%" : "-3%"}">${h.k === "mon" ? monFace(c) : supFace(c)}<span class="hk">${costOf(h)}⚡</span>${h.k === "mon" && h.tr && h.tr.length ? `<span class="hx t${Math.max(...h.tr.map(k => TRAITS[k].t))}">✦${h.tr.length}</span>` : ""}</div>`;
+    return `<div class="hc ${ui.sel === i ? "sel" : ""} ${can ? "" : "no"}" data-h="${i}" data-kind="${h.k === "mon" ? "T" + c.tier : esc(c.type)}" style="transform:translateY(${dy}px) rotate(${rot}deg)" data-n="${n}">${h.k === "mon" ? monFace(c) : supFace(c)}<span class="hk">${costOf(h)}⚡</span>${h.k === "mon" && h.tr && h.tr.length ? `<span class="hx t${Math.max(...h.tr.map(k => TRAITS[k].t))}">✦${h.tr.length}</span>` : ""}</div>`;
   }).join("");
   $("endbtn").disabled = G.cur !== "you" || G.over;
   if (G.cur === "ai") $("ticker").textContent = $("ticker").textContent || G.foeName + " is thinking";
@@ -1001,7 +1003,7 @@ document.addEventListener("pointermove", e => {
         go: (s2, z2, j) => { if (s2 === "ai") attackPicker(u, slotUnit(s2, z2, j)); else if (z === "active") swap(G.you, i, j); else swap(G.you, j, i); }};
     }
     D.on = true; ui.mode = {valid: D.plan.valid || (() => false), cb: null}; markTargets();
-    D.ghost = document.createElement("div"); D.ghost.className = "ghost"; const src = (D.hc || D.un).querySelector(".card"); if (src) D.ghost.append(src.cloneNode(true)); document.body.append(D.ghost); fitCards();
+    D.ghost = document.createElement("div"); D.ghost.className = "ghost"; const src = (D.hc || D.un).querySelector(".cardbox"); if (src) D.ghost.append(src.cloneNode(true)); document.body.append(D.ghost); fitCards();
     if (D.hc) D.hc.style.opacity = ".35";
     try { e.target.setPointerCapture && e.target.releasePointerCapture && e.target.releasePointerCapture(e.pointerId); } catch (x) {}
   }

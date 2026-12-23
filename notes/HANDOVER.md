@@ -119,6 +119,17 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
   Crossroads and class arts, trinkets, food, mounts in Catalog7-9 and Hero.java) plus gear effect text and class blurbs.
   Text only; every catalog JSON still parses.
 
+## Branch v0.48-updates (23 Dec 2026, by the TCG chat; not merged, not released)
+The owner saw updates install with no warning. Now (Updater.java `note()`, channel "updates", low importance):
+- A notification with a progress bar while an update downloads (updated every 5%), "vX is ready, installs when you
+  close the app, tap to install now" when downloaded, "Installing vX" just before the silent install, "Updated to vX"
+  after it (from the new app's receiver), "did not finish, tap to try again" on failure/blocked; with auto-install
+  off, "vX is available" once per version. Tapping any of them (action "update"): installs a downloaded update now, or
+  opens Options > System (MainActivity.updateTap).
+- In the app: a slim bar on game screens (`updPill` in index.html, the travel screen keeps its own #up card) with the
+  download %, then "Version X is ready · Install" (hideable for the session). The Options Updates row shows
+  Downloading N% / Installing / vX ready / vX new (`m3UpdVal`). Harness s134 clean; notifications need a phone check.
+
 ## v0.47 (code 53) [RELEASED 23 Dec 2026 on the owner's go]
 Merged: v0.47-supcards (support card drops, support binder, Card Parlour, booster packs, Card Dust), v0.44-cards (111
 support cards, 11 card back sigils, 12 binder covers), v0.44-popin (map pop-in fix). Release notes: notes/v0.47.md.

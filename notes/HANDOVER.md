@@ -184,9 +184,13 @@ shipped in v0.46 (notes/v0.46.md). Next release: 0.47 / code 53. The owner repub
 
 ### For the TCG (the other Claude): what these changes mean for cards
 - Sealed monsters were captured from foes that now carry rolled stats (±20%), extra shields and maybe the twice-a-round trait.
-  Today a sealed card stores only id, v (variant), s (shiny) and lv, so the roll is not kept. Not decided with the owner: whether
-  a card keeps its rolled stats (would need storing the roll on the card entry) and whether boss/legend cards get a
-  "Double Action" or extra-shield rule in duels.
+  Today a sealed card stores only id, v (variant), s (shiny) and lv, so the roll is not kept.
+  DECIDED (owner, 23 Dec 2026):
+  - YES, a sealed card keeps its rolled stats, in RPG fights and in the TCG. [NOT STARTED] Suggested build: dynStats() keeps
+    each stat's roll on the foe as `roll: {hp, atk, mag, def, spd}` (fractions, -0.20 to +0.20); sealing copies it onto the
+    card entry (Hero.java, where `cards.put(...)` adds the card); card stats and cardMonster() multiply the base by (1 + roll);
+    old cards without `roll` count as 0. Show it on the card face (e.g. a small +/- beside each stat, or a quality grade).
+  - NO extra duel rule for boss/legend cards: no "Double Action" and no extra shields in the TCG.
 - Shields, weakness hits, shredding (`pierce`/`shred`) and the two-round Break are the RPG rules now; if the duel uses shields,
   matching them keeps one mental model. `cardSkill` (combat.js) may want the "Shreds N shields" line for the shred arts.
 - The Tamer's formations, the recruits' hybrid paths and the 20 classes (with class icons) are new material for class-based

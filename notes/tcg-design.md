@@ -398,6 +398,11 @@ Cards picked from the deck go to the bottom of the deck if the hand is full (8).
 | Tablet of Destinies | Mesopotamia | Middle East and Central Asia | Spell | Epic | Choose any card in your deck and add it to your hand. Shuffles your deck. |
 | Loom of the Norns | Scandinavia | Northern and Eastern Europe | Spell | Legendary | Reveals the top 5 cards of your deck. Take 2. Shuffles the rest back. |
 
+## Rolled stats and boss cards (owner, 23 Dec 2026)
+- A sealed card keeps the stats its monster rolled in the RPG (each of HP, ATK, MAG, DEF, SPD up to 20% either way),
+  in RPG fights and in duels. Duel stats are rescaled from those rolled stats.
+- Boss and legend cards get no extra duel rule: no Double Action, no extra shields.
+
 ## Hidden passives (decided, Dec 2026)
 Every monster rolls passives when it appears (wild enemies use theirs against you); they stay with the card for life, in RPG fights and the TCG.
 Kinds: self buffs, party buffs, environment, debuffs on foes, and double-edged ones (a strong buff with a drawback).

@@ -108,7 +108,13 @@ body.framed #app{padding:31px 36px}
 .sw[data-gv]{cursor:pointer}
 
 /* shields cracking and the Broken mark */
-.card .ccrack{position:absolute;inset:0;z-index:6;pointer-events:none;background:center/100% 100% no-repeat;opacity:.9}
+.card .ccrack{position:absolute;inset:0;z-index:6;pointer-events:none;background:center/100% 100% no-repeat;opacity:1}
+.card .ccrack.hot{animation:crkglow 2.4s ease-in-out infinite}
+@keyframes crkglow{50%{filter:brightness(1.35) saturate(1.2)}}
+/* a soft lamp that breathes a little over the table */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 55% 45% at 50% 40%,#ffd9a014,transparent 70%);animation:lampb 5.5s ease-in-out infinite}
+@keyframes lampb{0%,100%{opacity:.75}37%{opacity:1}52%{opacity:.85}70%{opacity:1}}
+#lightfx{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:42;mix-blend-mode:screen;display:none}
 .card .cbroken{position:absolute;left:-4%;right:-4%;top:38%;z-index:7;pointer-events:none;transform:rotate(-14deg);background:linear-gradient(90deg,#5a0b0bdd,#b3161add 20%,#b3161add 80%,#5a0b0bdd);border-top:1.5px solid #ffb3a8;border-bottom:1.5px solid #ffb3a8;text-align:center;padding:1.2cqh 0;box-shadow:0 2px 8px #000a}
 .card .cbroken span{display:block;font:800 7cqh/1 Cinzel,serif;color:#fff;letter-spacing:.6cqh;text-shadow:0 1px 2px #000}
 .card .cbroken small{display:block;font-size:3cqh;color:#ffd9d3;margin-top:.4cqh}
@@ -892,7 +898,7 @@ function fxHit(f) {
   const a = f.au && document.querySelector(`[data-uid="${f.au}"]`);
   let delay = 0;
   const magic = f.kind === "magic" || f.kind === "drain" || f.kind === "poison";
-  if (magic && f.ar) { fxOrb(f.ar, f.tr, col); delay = 300; if (a) a.animate([{filter: "none"}, {filter: `drop-shadow(0 0 12px ${col}) brightness(1.2)`}, {filter: "none"}], {duration: 450}); }
+  if (magic && f.ar) { lightAt(f.ar, col, .8, 420, {k: .9, atk: 160}); fxOrb(f.ar, f.tr, col); delay = 300; if (a) a.animate([{filter: "none"}, {filter: `drop-shadow(0 0 12px ${col}) brightness(1.2)`}, {filter: "none"}], {duration: 450}); }
   if (f.kind === "drain" && f.ar) setTimeout(() => fxOrb(f.ar, f.tr, "#ff5a7a", true), 650);
   if (a && f.ar && !magic) {
     const dx = (cx - (f.ar.x + f.ar.w / 2)) * .32, dy = (cy - (f.ar.y + f.ar.h / 2)) * .32;
@@ -902,6 +908,8 @@ function fxHit(f) {
   setTimeout(() => {
     const big = f.crit ? 1.7 : f.weak ? 1.3 : 1, sz = Math.max(f.tr.w, f.tr.h) * 1.3 * big;
     const b = fxDiv("fxburst", {left: cx + "px", top: cy + "px", width: sz + "px", height: sz + "px", "--c": col}); setTimeout(() => b.remove(), 600);
+    LIGHT.add(cx, cy, sz * (f.crit ? 1.5 : 1.1), col === "#ffffff" ? "#ffe6c0" : col, f.crit ? 1.7 : f.weak ? 1.3 : 1, f.el === "fire" ? 760 : 460, {flick: f.el === "fire"});
+    if (f.crit) LIGHT.add(cx, cy, Math.max(innerWidth, innerHeight) * .6, "#fff4dc", .55, 320, {spill: false});
     elemFx(f.kind === "poison" ? "poison" : f.el, cx, cy, sz, f.tr, f.crit);
     if (f.kind === "hit" || f.kind === "steal" || !f.el) { const sl = fxDiv("fxslash", {left: cx + "px", top: cy + "px", width: sz * 1.1 + "px", "--c": col}); setTimeout(() => sl.remove(), 450); }
     for (let i = 0; i < (f.crit ? 16 : 9); i++) {
@@ -929,6 +937,7 @@ function elemFx(el, cx, cy, sz, tr, crit) {
     const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "fxbolt"); sv.setAttribute("width", innerWidth); sv.setAttribute("height", innerHeight);
     sv.innerHTML = `<polyline points="${pts.join(" ")}" fill="none" stroke="#fff7b0" stroke-width="${crit ? 6 : 4}" stroke-linejoin="bevel"/><polyline points="${pts.join(" ")}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
     document.body.append(sv); rm(sv, 380);
+    LIGHT.add(cx, Math.max(0, tr.y - 60), Math.max(innerWidth, innerHeight) * .55, "#fff2a0", 1.5, 360, {atk: 20});
     const fl = fxDiv("fxflash", {background: "#fff6a0"}); rm(fl, 250);
   }
   else if (el === "wind") burst("w", 3, i => { const d = fxDiv("fxgust", {left: cx + "px", top: cy + "px", width: sz * (.6 + i * .25) + "px", height: sz * (.6 + i * .25) + "px"});
@@ -946,6 +955,7 @@ function elemFx(el, cx, cy, sz, tr, crit) {
 function fxKO(f) {
   const r = f.r, cols = 6, rows = 8, pw = r.w / cols, ph = r.h / rows, g = graveBox(f.side);
   const glow = fxDiv("fxko", {left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px"}); setTimeout(() => glow.remove(), 500);
+  lightAt(r, "#ffcf7a", 1.3, 700, {k: 1.6});
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const p = fxDiv("fxpiece", {left: r.x + x * pw + "px", top: r.y + y * ph + "px", width: pw + 1 + "px", height: ph + 1 + "px", backgroundImage: `url(art/mon/${f.id}.webp)`, backgroundSize: r.w + "px " + r.h + "px", backgroundPosition: `${-x * pw}px ${-y * ph}px`});
     const sx = (Math.random() - .5) * 60, sy = -20 - Math.random() * 40;
@@ -970,17 +980,130 @@ const STFX = {
   soaked: {c: "#4aa8ff", g: "💧", fall: 1}, exposed: {c: "#ff5a5a", g: "◎", ring: 1},
   heal: {c: "#7dffb0", g: "✚", rise: 1}, cleanse: {c: "#bff7ff", g: "✧", rise: 1, ring: 1}, revive: {c: "#ffe9a8", g: "✦", rise: 1, ring: 1, pillar: 1}, buff: {c: "#ffd36a", g: "▲", rise: 1}, wall: {c: "#9fd0ff", g: "⬡", ring: 1}
 };
-// crack marks: more cracks spread over the card as shields fall; a Broken card is fully cracked
-const CRACKS = (() => {
-  const g = [
-    "M120,95 L150,60 L168,22 M150,60 L190,52 M120,95 L104,52 L112,14",
-    "M120,95 L80,108 L40,98 L8,110 M80,108 L62,140 M120,95 L156,124 L196,130",
-    "M120,95 L128,150 L110,196 L118,238 M128,150 L160,178 M120,95 L86,70 L52,40 L30,46",
-    "M156,124 L170,170 L204,200 M110,196 L72,214 L40,248 M40,98 L22,66 M168,22 L200,10 M62,140 L30,176"
-  ];
-  const svg = n => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 300' preserveAspectRatio='none'><g fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='${g.slice(0, n).join(" ")}' stroke='#000a' stroke-width='5'/><path d='${g.slice(0, n).join(" ")}' stroke='#f4fbff' stroke-width='2'/></g>${n >= 1 ? "<circle cx='120' cy='95' r='7' fill='#fff8'/>" : ""}</svg>`;
-  const o = {}; [1, 2, 3, 4].forEach(n => o[n] = `url(data:image/svg+xml,${encodeURIComponent(svg(n)).replace(/'/g, "%27").replace(/[(]/g, "%28").replace(/[)]/g, "%29")})`); return o;
+// crack marks: glass-like fractures from an impact point, drawn once per card and level on a canvas:
+// a soft shadow, a dark tapered fissure, a bright chipped edge and faint lifted facets; Broken cards glow from inside
+const CRK = {};
+function crkRng(seed) { let v = seed >>> 0 || 7; return () => (v = (Math.imul(v, 1664525) + 1013904223) >>> 0) / 4294967296; }
+function crkHash(t) { let h = 2166136261; for (const ch of String(t)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+function crackURL(uid, lvl, hot) {
+  const key = uid + ":" + lvl + (hot ? "h" : ""); if (CRK[key]) return CRK[key];
+  const W = 408, H = 570, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d"), R = crkRng(crkHash(uid));
+  const cx = W * (.34 + R() * .32), cy = H * (.3 + R() * .16);
+  // fractures: jagged rays out of the impact, each with side branches
+  const rays = [], NR = 9;
+  for (let i = 0; i < NR; i++) {
+    const a0 = i / NR * Math.PI * 2 + (R() - .5) * .55, len = (.45 + R() * .6) * Math.hypot(W, H) * .55;
+    const pts = [[cx, cy]]; let a = a0, px = cx, py = cy; const seg = 11;
+    for (let k = 1; k <= seg; k++) { a += (R() - .5) * (R() < .25 ? .7 : .16); const st = len / seg * (.7 + R() * .6); px += Math.cos(a) * st; py += Math.sin(a) * st; pts.push([px, py]); }
+    const br = [];
+    for (let k = 3; k < seg - 1; k++) if (R() < .14) {
+      const b = [pts[k]]; let ba = a0 + (R() < .5 ? -1 : 1) * (.45 + R() * .5), bx = pts[k][0], by = pts[k][1];
+      for (let m = 0; m < 4; m++) { ba += (R() - .5) * .5; const st = len / seg * (.5 + R() * .5); bx += Math.cos(ba) * st; by += Math.sin(ba) * st; b.push([bx, by]); }
+      br.push({at: k, pts: b});
+    }
+    rays.push({pts, br, w: 1.5 + R() * 1.1});
+  }
+  // how much shows at each level: 1 a few short cracks, 2 more and longer, 3 a spider web, 4 (Broken) shattered
+  const show = {1: [4, .4, 0], 2: [6, .6, 1], 3: [8, .8, 1], 4: [9, 1, 2]}[lvl] || [9, 1, 2];
+  const order = rays.map((r, i) => i).sort((a, b) => (crkHash(uid + a) % 97) - (crkHash(uid + b) % 97)).slice(0, show[0]);
+  const paths = [];
+  order.forEach(i => { const r = rays[i], n = Math.max(2, Math.round(r.pts.length * show[1])); paths.push({p: r.pts.slice(0, n), w: r.w});
+    r.br.forEach(b => { if (b.at < n - 1 && (lvl >= 2)) paths.push({p: b.pts.slice(0, lvl >= 3 ? 5 : 3), w: r.w * .55}); }); });
+  // concentric rings between neighbouring rays (the spider web)
+  const ringsAt = show[2] >= 1 ? (show[2] === 2 ? [2, 5, 8] : lvl >= 3 ? [2, 5] : [2]) : [];
+  ringsAt.forEach(k => { for (let i = 0; i < NR; i++) { const a = rays[i], b = rays[(i + 1) % NR]; if (!order.includes(i) || !order.includes((i + 1) % NR) || R() < .25) continue;
+    const p0 = a.pts[k], p1 = b.pts[k], mx = (p0[0] + p1[0]) / 2 + (R() - .5) * 14, my = (p0[1] + p1[1]) / 2 + (R() - .5) * 14; paths.push({p: [p0, [mx, my], p1], w: 1.3}); } });
+  const line = (p, off) => { x.beginPath(); x.moveTo(p[0][0] + off, p[0][1] + off); for (let k = 1; k < p.length; k++) x.lineTo(p[k][0] + off, p[k][1] + off); };
+  x.lineCap = "round"; x.lineJoin = "round";
+  // faint facets: wedges between rays near the impact catch the light differently
+  if (lvl >= 3) order.forEach((i, n) => { const a = rays[i].pts, b = rays[(i + 1) % NR].pts, k = Math.min(lvl + 1, 4);
+    x.beginPath(); x.moveTo(cx, cy); x.lineTo(a[k][0], a[k][1]); x.lineTo(b[k][0], b[k][1]); x.closePath(); x.fillStyle = n % 2 ? "rgba(255,255,255,.045)" : "rgba(0,0,0,.06)"; x.fill(); });
+  // shadow under the fissures
+  x.save(); x.filter = "blur(1.5px)"; x.strokeStyle = "rgba(0,0,0,.38)"; paths.forEach(q => { x.lineWidth = q.w + 1.6; line(q.p, 1.3); x.stroke(); }); x.restore();
+  // glow from inside a Broken card
+  if (hot) { x.save(); x.globalCompositeOperation = "lighter"; x.shadowColor = "rgba(255,140,60,.9)"; x.shadowBlur = 9; x.strokeStyle = "rgba(255,150,80,.38)"; paths.forEach(q => { x.lineWidth = q.w * .8; line(q.p, 0); x.stroke(); }); x.restore(); }
+  // the fissure, thicker near the impact
+  paths.forEach(q => { for (let k = 1; k < q.p.length; k++) { const t = k / q.p.length; x.lineWidth = Math.max(.7, q.w * (1.1 - t * .75)); x.strokeStyle = hot ? "rgba(46,14,6,.9)" : "rgba(14,10,8,.86)"; x.beginPath(); x.moveTo(q.p[k - 1][0], q.p[k - 1][1]); x.lineTo(q.p[k][0], q.p[k][1]); x.stroke(); } });
+  if (hot) { x.save(); x.globalCompositeOperation = "lighter"; x.strokeStyle = "rgba(255,196,130,.55)"; paths.forEach(q => { x.lineWidth = Math.max(.45, q.w * .25); line(q.p, 0); x.stroke(); }); x.restore(); }
+  // bright chipped edge on the lit side
+  x.strokeStyle = "rgba(255,255,255,.5)"; paths.forEach(q => { x.lineWidth = .7; line(q.p, -.9); x.stroke(); });
+  // chips along the cracks and crushed glass at the impact
+  const chips = lvl * 10;
+  for (let n = 0; n < chips; n++) { const q = paths[Math.floor(R() * paths.length)], k = 1 + Math.floor(R() * (q.p.length - 1)), t = R();
+    const px = q.p[k - 1][0] + (q.p[k][0] - q.p[k - 1][0]) * t + (R() - .5) * 6, py = q.p[k - 1][1] + (q.p[k][1] - q.p[k - 1][1]) * t + (R() - .5) * 6, s2 = .8 + R() * 1.6;
+    x.fillStyle = R() < .5 ? "rgba(255,255,255,.55)" : "rgba(0,0,0,.55)"; x.beginPath(); x.moveTo(px, py - s2); x.lineTo(px + s2, py + s2 * .6); x.lineTo(px - s2 * .8, py + s2 * .4); x.closePath(); x.fill(); }
+  if (lvl >= 3) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, 26 + lvl * 4); g.addColorStop(0, hot ? "rgba(255,190,110,.55)" : "rgba(255,255,255,.45)"); g.addColorStop(.35, "rgba(0,0,0,.35)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 26 + lvl * 4, 0, Math.PI * 2); x.fill(); }
+  // keep it as a short blob address so redrawing the table stays cheap
+  let url;
+  try { const d = atob(cv.toDataURL("image/png").split(",")[1]), u8 = new Uint8Array(d.length); for (let k = 0; k < d.length; k++) u8[k] = d.charCodeAt(k); url = URL.createObjectURL(new Blob([u8], {type: "image/png"})); }
+  catch (e) { url = cv.toDataURL("image/png"); }
+  return (CRK[key] = url);
+}
+
+// ---- light: a WebGL light pass over the table. Hits, spells, shields, knock-outs and statuses throw coloured light
+// that falls on nearby cards; it is drawn with a small shader (soft falloff, filmic tone map, grain) and blended with screen ----
+const LIGHT = (() => {
+  const lights = []; let gl = null, cv = null, prog, loc = {}, raf = 0, t0 = performance.now(), sc = .5;
+  function init() {
+    if (gl !== null) return !!gl;
+    try {
+      cv = document.createElement("canvas"); cv.id = "lightfx"; document.body.append(cv);
+      gl = cv.getContext("webgl", {alpha: false, antialias: false, premultipliedAlpha: false}) || false; if (!gl) return false;
+      const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+      const fs = `precision mediump float;uniform vec2 res;uniform float t;uniform int n;uniform vec4 L[16];uniform vec4 C[16];
+        void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);vec3 a=vec3(0.);
+        for(int i=0;i<16;i++){if(i>=n)break;vec2 d=(p-L[i].xy)/L[i].z;float q=dot(d,d);
+          float f=L[i].w*(exp(-q*2.6)+.28/(1.+q*14.));a+=C[i].rgb*f;}
+        a=1.-exp(-a*1.5);float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+t*7.)*43758.5453);a+=(g-.5)*.012*step(.004,a.r+a.g+a.b);
+        gl_FragColor=vec4(a,1.);}`;
+      const mk = (ty, src) => { const sh = gl.createShader(ty); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(sh); return sh; };
+      prog = gl.createProgram(); gl.attachShader(prog, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const pa = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(pa); gl.vertexAttribPointer(pa, 2, gl.FLOAT, false, 0, 0);
+      ["res", "t", "n", "L", "C"].forEach(k => loc[k] = gl.getUniformLocation(prog, k));
+      return true;
+    } catch (e) { gl = false; if (cv) cv.remove(); return false; }
+  }
+  const hex = c => { const m = /^#?([0-9a-f]{3,8})$/i.exec(c || "#fff"); let h = m ? m[1] : "fff"; if (h.length === 3) h = h.split("").map(v => v + v).join(""); return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; };
+  function frame(now) {
+    const W = Math.max(1, Math.round(innerWidth * sc)), H = Math.max(1, Math.round(innerHeight * sc));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
+    const Ls = new Float32Array(64), Cs = new Float32Array(64); let n = 0;
+    for (let i = lights.length - 1; i >= 0; i--) {
+      const l = lights[i], age = now - l.t0; if (age > l.dur) { lights.splice(i, 1); continue; }
+      if (n >= 16) continue;
+      if (l.follow) { const r = l.follow.isConnected && l.follow.getBoundingClientRect(); if (r && r.width) { l.x = r.left + r.width / 2; l.y = r.top + r.height / 2; } }
+      const at = Math.min(1, age / l.atk), env = age < l.atk ? at : Math.pow(1 - (age - l.atk) / (l.dur - l.atk), 1.6);
+      const fl = l.flick ? .75 + .25 * Math.sin(now / 37 + l.seed) * Math.sin(now / 91 + l.seed * 2) : 1;
+      Ls.set([l.x * sc, l.y * sc, l.r * sc, l.i * env * fl], n * 4); Cs.set([...l.c, 1], n * 4); n++;
+    }
+    gl.uniform2f(loc.res, cv.width, cv.height); gl.uniform1f(loc.t, (now - t0) / 1000); gl.uniform1i(loc.n, n);
+    gl.uniform4fv(loc.L, Ls); gl.uniform4fv(loc.C, Cs); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (lights.length) raf = requestAnimationFrame(frame); else { raf = 0; cv.style.display = "none"; }
+  }
+  // cards near a light pick it up: a brief brighter face and a coloured rim
+  function spill(x, y, r, col, i, dur) {
+    document.querySelectorAll("[data-uid], #hand .hc").forEach(el => {
+      const b = el.getBoundingClientRect(); if (!b.width) return;
+      const d = Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y), f = Math.max(0, 1 - d / (r * 1.6)) * i; if (f < .08) return;
+      const card = el.querySelector(".card") || el;
+      card.animate([{filter: "none"}, {filter: `brightness(${1 + .45 * f}) drop-shadow(0 0 ${Math.round(4 + 10 * f)}px ${col})`, offset: .18}, {filter: "none"}], {duration: dur, easing: "ease-out"});
+    });
+  }
+  return {
+    add(x, y, r, col, i, dur, opt) {
+      opt = opt || {}; if (opt.spill !== false) spill(x, y, r, col, Math.min(1.4, i), dur);
+      if (!init()) return;
+      lights.push({x, y, r, c: hex(col), i, dur, atk: opt.atk || 60, t0: performance.now(), follow: opt.follow, flick: opt.flick, seed: Math.random() * 100});
+      cv.style.display = "block"; if (!raf) raf = requestAnimationFrame(frame);
+    },
+    count: () => lights.length, ok: () => init()
+  };
 })();
+function lightAt(r, col, i, dur, opt) { if (r) LIGHT.add(r.x + r.w / 2, r.y + r.h / 2, Math.max(r.w, r.h) * (opt && opt.k || 1.2), col, i, dur, opt); }
+
 function emptySpot(P) { let i = P.active.findIndex(x => !x); if (i >= 0) return ["active", i]; i = P.bench.findIndex(x => !x); return i >= 0 ? ["bench", i] : null; }
 function reviveFrom(P, u) {
   const dead = P.grave.filter(g => g.k === "mon"), spot = emptySpot(P);
@@ -1040,6 +1163,7 @@ function fxShield(f) {
       setTimeout(() => p.remove(), 950);
     }
     if (el) el.animate([{filter: "brightness(1.8)"}, {filter: "none"}], {duration: 300});
+    LIGHT.add(cx, cy, r.w * (f.broke ? 1.8 : 1.1), "#9fd3ff", f.broke ? 1.5 : .9, f.broke ? 620 : 380);
     if (f.broke) { const b = fxDiv("fxbreak", {left: cx + "px", top: r.y + r.h * .5 + "px"}); b.textContent = "BREAK!"; setTimeout(() => b.remove(), 1100); }
   }, 380);
 }
@@ -1048,6 +1172,7 @@ function fxStatus(f) {
   const el = document.querySelector(`[data-uid="${f.uid}"]`), r = boxOf(el) || f.r; if (!r) return;
   const d = STFX[f.st] || {c: "#fff", g: "✦", rise: 1}, n = f.tick ? 5 : 10, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
   if (el) el.animate([{filter: "none"}, {filter: `drop-shadow(0 0 10px ${d.c}) brightness(1.15)`, offset: .3}, {filter: "none"}], {duration: f.tick ? 500 : 900});
+  LIGHT.add(cx, cy, r.w * (d.pillar ? 1.6 : 1), d.c, f.tick ? .5 : d.pillar ? 1.2 : .8, f.tick ? 500 : 900, {atk: 180, flick: f.st === "burn", spill: !f.tick});
   if (d.ring) { const g = fxDiv("fxring", {left: cx + "px", top: cy + "px", width: r.w * 1.2 + "px", height: r.w * 1.2 + "px", "--c": d.c}); setTimeout(() => g.remove(), 800); }
   if (d.pillar) { const g = fxDiv("fxpillar", {left: cx + "px", top: r.y + "px", width: r.w * .8 + "px", height: r.h + "px"}); setTimeout(() => g.remove(), 1200); }
   if (d.cloud) { const g = fxDiv("fxcloud", {left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px"}); setTimeout(() => g.remove(), 1000); }
@@ -1066,6 +1191,7 @@ function fxOrb(from, to, col, back, done) {
   const n = back ? 7 : 1;
   for (let i = 0; i < n; i++) {
     const o = fxDiv(back ? "fxspark" : "fxorb", {left: (back ? tx : sx) + "px", top: (back ? ty : sy) + "px", "--c": col, background: back ? col : ""});
+    if (!i) LIGHT.add(back ? tx : sx, back ? ty : sy, 70, col, .9, (back ? 600 : 300) + 80, {follow: o, atk: 30, spill: false});
     const ex = (back ? sx - tx : tx - sx), ey = (back ? sy - ty : ty - sy), bend = (Math.random() - .5) * 60;
     o.animate([{transform: "translate(-50%,-50%) scale(.6)"}, {transform: `translate(calc(-50% + ${ex * .5 + bend}px),calc(-50% + ${ey * .5}px)) scale(1.1)`}, {transform: `translate(calc(-50% + ${ex}px),calc(-50% + ${ey}px)) scale(.8)`}], {duration: back ? 600 : 300, delay: i * 60, easing: "ease-in", fill: "forwards"});
     setTimeout(() => o.remove(), (back ? 600 : 300) + i * 60);
@@ -1111,7 +1237,7 @@ function trapFlip(P, id) {
   const w = document.createElement("div"); w.className = "tflip";
   w.innerHTML = `<div class="tfin"><div class="tfb" style="background-image:url(art/back/${P === G.you ? "you" : "foe"}.webp)"></div><div class="tff">${supFace(DATA.support[id])}</div></div>`;
   document.body.append(w); fitCards();
-  setTimeout(() => w.classList.add("go"), 30); setTimeout(() => { w.remove(); vfxToGrave(P, id, true); playVfx(); }, 1700);
+  setTimeout(() => w.classList.add("go"), 30); setTimeout(() => LIGHT.add(innerWidth / 2, innerHeight * .45, Math.min(innerWidth, innerHeight) * .5, "#c9a0ff", 1, 900, {atk: 200}), 500); setTimeout(() => { w.remove(); vfxToGrave(P, id, true); playVfx(); }, 1700);
 }
 function springTraps(P, att, move, tgt) {
   const out = {};
@@ -1375,7 +1501,7 @@ function monFace(m, u, mine) {
     if (u.tr.length) tags.push(`<span class="tag tr">✦${mine ? u.tr.length : u.seen.length + "/" + u.tr.length}</span>`);
     if (u.gear) tags.push(`<span class="tag gear">⚔ ${esc(DATA.support[u.gear.id].name)}</span>`);
     const lost = Math.max(0, u.msh - u.sh), crk = u.broken ? 4 : Math.min(3, lost);
-    const crack = crk ? `<div class="ccrack" style="background-image:${CRACKS[crk]}"></div>` : "";
+    const crack = crk ? `<div class="ccrack${u.broken ? " hot" : ""}" style="background-image:url(${crackURL(u.uid, crk, !!u.broken)})"></div>` : "";
     const brk = u.broken ? `<div class="cbroken"><span>BROKEN</span><small>${u.skip ? "skips next turn" : "shields back next turn"}</small></div>` : "";
     live = crack + brk + `<div class="ctags">${tags.join("")}</div><div class="clive"><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.msh - u.sh))}</span></div>`;
   }

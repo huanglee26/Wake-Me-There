@@ -1008,6 +1008,18 @@ body #game .tile.card.tcgtile .tcgwrap .tcg{filter:none}
 .binderhost .bnav{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
 .binderhost .bnav button{width:56px;min-height:40px;margin:0;padding:0;font-size:16px}
 .binderhost .bnav span{font-family:KMini,monospace;font-size:13px;color:#3a2410}
+/* binder covers: the page art holds painted pockets; the grid is placed over them */
+.binder[class*=skin-]:not(.skin-classic){background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;padding:0;box-shadow:0 4px 10px #0006;aspect-ratio:3/4;border-radius:4px}
+.binder[class*=skin-]:not(.skin-classic)::before{display:none}
+.binder.skin-crimson{background-image:url(art/binder/crimson.webp)}
+.binder.skin-pink{background-image:url(art/binder/pink.webp)}
+.binder.skin-lavender{background-image:url(art/binder/lavender.webp)}
+.binder[class*=skin-]:not(.skin-classic) .bpage{position:absolute;background:none;box-shadow:none;padding:0;border-radius:0;grid-template-rows:repeat(3,minmax(0,1fr))}
+.binder.skin-crimson .bpage{left:19.68%;top:8.68%;width:69.9%;height:82.99%;column-gap:4.97%;row-gap:4.18%}
+.binder.skin-pink .bpage{left:15.05%;top:9.55%;width:75.93%;height:81.25%;column-gap:2.13%;row-gap:3.21%}
+.binder.skin-lavender .bpage{left:13.43%;top:9.03%;width:75.93%;height:82.47%;column-gap:3.35%;row-gap:3.58%}
+.binder[class*=skin-]:not(.skin-classic) .pocket{aspect-ratio:auto;border:0;background:none;border-radius:2px}
+.binder[class*=skin-]:not(.skin-classic) .pocket.empty{background:none}
 .bpage.turnL{animation:turnL .22s ease-in forwards}.bpage.turnR{animation:turnR .22s ease-in forwards}
 .bpage.inR{animation:inR .25s ease-out}.bpage.inL{animation:inL .25s ease-out}
 @keyframes turnL{to{transform:rotateY(-80deg);opacity:.4}}

@@ -74,7 +74,8 @@ function tcgFront(cd) {
 // ---------- card backs ----------
 var DESIGN_INFO = {
   classic: "Classic", retro: "Retro Grid", forest: "Forest Leaf", sakura: "Sakura", ocean: "Ocean Waves",
-  celestial: "Celestial", abyss: "Abyss Runes", dragon: "Dragon Scale", gilded: "Gilded", phoenix: "Phoenix"
+  celestial: "Celestial", abyss: "Abyss Runes", dragon: "Dragon Scale", gilded: "Gilded", phoenix: "Phoenix",
+  rosegold: "Rose Gold", burgundy: "Royal Burgundy", sonata: "Starlight Sonata"
 };
 /** The back of a card: the seal's frame (bronze, silver or gold) around the design's pattern. */
 function tcgBack(sid, design) {

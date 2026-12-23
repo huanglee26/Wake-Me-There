@@ -218,7 +218,21 @@ var RAVEN_ALIAS = {i_seal2: ["i_seal", "hue-rotate(150deg)"], i_seal3: ["i_seal"
   w_rapier: ["w_isword", "brightness(1.25)"], w_masamune: ["w_mythril", "hue-rotate(90deg)"], w_waraxe: ["w_baxe", "brightness(.85)"], w_trident: ["w_fspear", "hue-rotate(30deg)"],
   w_viper: ["w_adagger", "hue-rotate(90deg)"], w_hunterbow: ["w_sbow", "brightness(1.15)"], w_flamerod: ["w_cstaff", "hue-rotate(160deg) saturate(1.5)"], w_ragnarok: ["w_titanaxe", "hue-rotate(330deg) saturate(1.6)"],
   a_scale: ["a_chain", "hue-rotate(120deg)"], a_shadow: ["a_leather", "brightness(.6)"], a_genji: ["a_plate", "hue-rotate(300deg) saturate(1.4)"]};
+/** v0.45: item icons drawn for this game (Gemini), one PNG per item in items2/, for things the Raven pack has none for. */
+var ITEM2 = window.ITEM2 || {};
+var ITEM2_TINT = {hammer_g: ["hammer", "sepia(1) saturate(3) hue-rotate(5deg) brightness(1.15)"], hammer_b: ["hammer", "hue-rotate(190deg) saturate(1.4)"],
+  whip_r: ["whip", "hue-rotate(330deg) saturate(1.6)"], whip_b: ["whip", "hue-rotate(190deg) saturate(1.4)"], fist_g: ["fist", "sepia(1) saturate(3) hue-rotate(5deg) brightness(1.15)"],
+  fist_b: ["fist", "hue-rotate(190deg) saturate(1.4)"], gun_g: ["gun", "sepia(1) saturate(3) hue-rotate(5deg) brightness(1.15)"], gun_b: ["gun", "hue-rotate(190deg) saturate(1.4)"]};
+function rico2(name, size) {
+  var tn = ITEM2_TINT[name], id = tn ? tn[0] : name; if (!ITEM2[id]) return null;
+  var cv = document.createElement("canvas"); cv.width = cv.height = 32; cv.className = "ico rv"; if (size) cv.style.width = cv.style.height = size + "px"; if (tn) cv.style.filter = tn[1];
+  var im = new Image(); im.onload = function () { var g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 32, 32); }; im.src = "items2/" + id + ".png";
+  return cv;
+}
+var RAVEN_CELLS = 96; // art/raven.png holds 16 x 6 icons: a number past that would draw nothing
 function rico(name, size) {
+  var r2 = rico2(name, size); if (r2) return r2;
+  if (RAVEN[name] != null && RAVEN[name] >= RAVEN_CELLS) return null; // past the sheet: let the caller use its fallback icon
   var al = RAVEN[name] == null && RAVEN_ALIAS[name];
   if (al) { var c2 = rico(al[0], size); if (c2) c2.style.filter = al[1]; return c2; }
   if (RAVEN[name] == null) return null;

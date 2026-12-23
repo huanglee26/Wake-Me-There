@@ -1,7 +1,7 @@
 {
-  "version": "0.45",
-  "code": 51,
-  "apk": "builds/WakeMeThere-v0.45.apk",
-  "sha256": "b27a946681cd89ffe5d94b1cfb3117a6e54ce1c9f90562c6c38e49b37af05438",
-  "notes": "New adventure menu, class tree preview, a cleaner battle panel and summoning from your binder"
+  "version": "0.46",
+  "code": 52,
+  "apk": "builds/WakeMeThere-v0.46.apk",
+  "sha256": "c7f989fc6977e860effb7de7f3cbe5fe9615c836aa58ec81266f475612a4a44f",
+  "notes": "The class tree for all: 20 classes, 190 hybrids, tougher monsters and a cozy new look"
 }

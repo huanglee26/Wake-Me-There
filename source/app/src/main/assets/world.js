@@ -209,22 +209,22 @@ function worldTap(id) {
     var bo = (window.DUEL_OPPS || []).filter(function (x) { return "bd:" + x.id === id; })[0], bs = bossSpots().filter(function (x) { return "bd:" + x.id === id; })[0]; if (!bo || !bs) return;
     var beat = (G.st.hero.duelBeaten || []), open = bo.needs.every(function (n) { return beat.indexOf(n) >= 0; }), db = Math.round(metresApart(o, bs));
     row(npcCanvas("boss_" + bo.id, "down", 48, true), bo.name, bo.title + " · cards Lv " + bo.lv + (beat.indexOf(bo.id) >= 0 ? " · beaten" : "") + " · " + db + " m away");
-    if (!open) box.append(el("p", "sub", "Beat " + bo.needs.map(function (n) { return DUEL_OPPS.filter(function (x) { return x.id === n; })[0].name; }).join(" and ") + " first."));
-    else box.append(el("p", "sub", "A boss duelist. Win to pick a card from their deck."));
+    if (!open) box.append(el("p", "sub", "Defeat " + bo.needs.map(function (n) { return DUEL_OPPS.filter(function (x) { return x.id === n; })[0].name; }).join(" and ") + " first."));
+    else box.append(el("p", "sub", "Boss duelist. Victory: claim a card from their deck."));
     go(!open ? "Locked" : db <= 150 ? "Duel" : "Walk to them (" + db + " m)", function () {
-      if (!open) return toast("Beat the earlier duelists first");
+      if (!open) return toast("Defeat the earlier duelists first.");
       if (db > 150) return toast("Walk within about 150 m");
-      var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) { toast(prob + " Edit your deck in Cards → Duel."); return; }
+      var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) { toast(prob); return; }
       card.hidden = true; duelStart(bo, d);
     });
   } else if (String(id).indexOf("dl:") === 0) { // v0.49: a wandering duelist
     var q = (w.duelists || []).filter(function (x) { return "dl:" + x.id === id; })[0]; if (!q) return;
     var dq = Math.round(metresApart(o, q));
     row(duelistSprite(q, 44), q.name, "Wandering duelist · cards Lv " + q.lv + " · " + q.region + " · " + dq + " m away");
-    box.append(el("p", "sub", "Win to pick 1 of 3 cards from their deck. They move on once beaten, and new duelists come tomorrow."));
+    box.append(el("p", "sub", "Victory: claim 1 of 3 cards from their deck. Defeated duelists move on."));
     go(dq <= 150 ? "Duel" : "Walk to them (" + dq + " m)", function () {
       if (dq > 150) return toast("Walk within about 150 m");
-      var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) { toast(prob + " Edit your deck in Cards → Duel."); return; }
+      var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) { toast(prob); return; }
       card.hidden = true; duelStart({id: q.id, name: q.name, title: q.title, lv: q.lv, mat: q.mat, back: q.back, needs: [], mon: q.mon, sup: q.sup}, d);
     });
   } else if (id === "merchant") {

@@ -2036,7 +2036,7 @@ if (PVP) {
     window.pvpGuestStart = () => {
       try { FOEKEY = "you"; } catch (e) {} // the host's deck is the foe's
       $("rollov").style.display = "none";
-      const t = $("ticker"); if (t) t.textContent = "Waiting for the duel to start...";
+      const t = $("ticker"); if (t) t.textContent = "Awaiting the duel...";
       poll();
     };
     window.pvpGuestLeave = () => send({t: "leave"});

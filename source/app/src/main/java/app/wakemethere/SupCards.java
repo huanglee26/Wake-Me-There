@@ -260,8 +260,8 @@ final class SupCards {
             String node = a.optString("node"); int max = TREE_MAX.containsKey(node) ? TREE_MAX.get(node) : 0;
             if (max == 0) return err("Unknown duel skill");
             JSONObject t = h.optJSONObject("tcgTree"); if (t == null) h.put("tcgTree", t = new JSONObject());
-            if (t.optInt(node) >= max) return err("That duel skill is maxed");
-            if (treeSpent(t) >= treePoints(h)) return err("No duel skill points left: win duels to level up");
+            if (t.optInt(node) >= max) return err("Skill already mastered");
+            if (treeSpent(t) >= treePoints(h)) return err("No skill points left");
             t.put(node, t.optInt(node) + 1); Hero.saveHero(c, h); return Hero.state(c);
         }
         if (action.equals("suptreereset")) {

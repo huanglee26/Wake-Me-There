@@ -663,11 +663,11 @@ final class Hero {
                         .put("d", "Changes your main class. Your level stays; the new class starts at Novice. Classes you have held before need no scroll.")); // v0.45
                 { JSONObject sh = c.getJSONObject("shop"); // v0.48: for monster passives (used from a card's view)
                     sh.put("i_appraise", new JSONObject().put("kind", "item").put("name", "Appraisal Scroll").put("price", 1500).put("rar", 2).put("merchant", true)
-                            .put("d", "Reveals every hidden passive on one monster card. Use it from the card's view."));
+                            .put("d", "Reveals all hidden Traits on one monster card."));
                     sh.put("i_rune", new JSONObject().put("kind", "item").put("name", "Rune of Change").put("price", 5000).put("rar", 3).put("merchant", true).put("notrade", true)
-                            .put("d", "Rerolls a monster card's passives (they may come out lower). At most 3 per card. Dropped by Mimics; a travelling merchant sometimes sells one. Can't be traded."));
+                            .put("d", "Rerolls all Traits on one monster card; they may come out weaker. 3 per card. Dropped by Mimics. Cannot be traded."));
                     sh.put("i_runed", new JSONObject().put("kind", "item").put("name", "Rune of Destiny").put("price", 0).put("rar", 4).put("merchant", true).put("notrade", true)
-                            .put("d", "A rare Rune of Change: its reroll gives at least 3 passives or a Legendary one. Works even on a card that used all 3 runes, and does not count toward them. Can't be traded.")); }
+                            .put("d", "Rerolls all Traits on one monster card: 3 or more, or 1 Legendary. Ignores the rune limit. Cannot be traded.")); }
                 { // v0.45: the 570 hybrid skills (CatalogHy)
                     JSONObject add = new JSONObject(CatalogHy.json()).getJSONObject("skills"), skTo = c.getJSONObject("skills");
                     for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); skTo.put(k, add.get(k)); }
@@ -851,7 +851,7 @@ final class Hero {
             if (!kind.equals("item") && !kind.equals("mat") && has(h.getJSONArray("owned"), id)) return err("You have it already");
             if (kind.equals("tome") && has(h.getJSONArray("spells"), it.getString("spell"))) return err("You know that spell");
             int deal = church ? 0 : deals(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon")).optInt(id);
-            if (id.equals("i_rune") && Passives.runeLeft(h) <= 0) return err("Sold out until the merchant's next visit");
+            if (id.equals("i_rune") && Passives.runeLeft(h) <= 0) return err("Sold out");
             if (!Wallet.spend(c, church ? churchPrice(id) : price(h, it, deal), it.getString("name"))) return err("Not enough Lumens");
             if (id.equals("i_rune")) Passives.runeBought(h);
             if (kind.equals("item") || kind.equals("mat")) h.getJSONObject("items").put(id, h.getJSONObject("items").optInt(id) + 1);
@@ -1227,7 +1227,7 @@ final class Hero {
         // first check that everything given is really here
         JSONObject gi = give.optJSONObject("items"), gc = give.optJSONObject("cards");
         JSONArray gg = give.optJSONArray("gear");
-        if (gi != null) for (Iterator<String> i = gi.keys(); i.hasNext(); ) { String id = i.next(); if (gi.optInt(id) < 0 || items.optInt(id) < gi.optInt(id)) return err("You no longer have that"); if (gi.optInt(id) > 0 && Passives.noTrade(id)) return err("Runes can't be traded"); }
+        if (gi != null) for (Iterator<String> i = gi.keys(); i.hasNext(); ) { String id = i.next(); if (gi.optInt(id) < 0 || items.optInt(id) < gi.optInt(id)) return err("You no longer have that"); if (gi.optInt(id) > 0 && Passives.noTrade(id)) return err("Runes cannot be traded"); }
         if (gg != null) for (int i = 0; i < gg.length(); i++) { String id = gg.optString(i); if (!has(owned, id) || id.equals(h.optString("weapon")) || id.equals(h.optString("armor"))) return err("Unequip it before trading it"); }
         if (gg != null) for (int i = 0; i < gg.length(); i++) { JSONObject gw0 = catalog().getJSONObject("shop").optJSONObject(gg.optString(i)); if (gw0 != null && gw0.optInt("rar") >= 6) return err("A god weapon chose you. It cannot be traded"); }
         if (gc != null) for (Iterator<String> i = gc.keys(); i.hasNext(); ) { String k = i.next(); if (countCards(cards, k) < gc.optInt(k)) return err("You no longer have that card"); }

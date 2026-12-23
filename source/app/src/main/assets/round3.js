@@ -53,7 +53,7 @@ partyTab = function (b, st) {
     var txt = need.map(function (n) { if ((items[n[0]] || 0) < n[1]) ok = false; return shop[n[0]].name + " " + Math.min(items[n[0]] || 0, n[1]) + "/" + n[1]; }).join(", ");
     var needLv = e === 0 ? 20 : 40, lvNow = pet.lv || 1; if (lvNow < needLv) ok = false;
     card.append(el("small", "", "It becomes " + EVO_TAG[e + 1] + (m.name || pet.id) + ": 35% stronger and faster. Needs card level " + needLv + " (now " + lvNow + "), " + txt + ", " + coins + " Lumens."));
-    var go = btn("Evolve", function () { var r = gcall("evolvecard", {key: st.hero.pet}); if (!r.error) { toast((m.name || "Your pet") + " evolved!" + (r.pasUp && window.PAS && PAS[r.pasUp] ? " A passive grew stronger: " + PAS[r.pasUp].n + "!" : "")); gameDraw(); } });
+    var go = btn("Evolve", function () { var r = gcall("evolvecard", {key: st.hero.pet}); if (!r.error) { toast((m.name || "Your pet") + " evolved!" + (r.pasUp && window.PAS && PAS[r.pasUp] ? " Trait awakened: " + PAS[r.pasUp].n + "!" : "")); gameDraw(); } });
     go.className = "gbig"; go.disabled = !ok; card.append(go);
   }
   var at = b.querySelector(".tiles") ; if (at && at.nextSibling) b.insertBefore(card, at.nextSibling); else b.append(card);

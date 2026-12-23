@@ -143,7 +143,7 @@ final class Passives {
         }
         if (action.equals("passet")) {
             JSONObject cd = cardAt(h, a.optLong("at")); if (cd == null) return new JSONObject().put("error", "No such card");
-            JSONArray pas = cd.optJSONArray("pas"); if (pas == null) return new JSONObject().put("error", "This card has no passives");
+            JSONArray pas = cd.optJSONArray("pas"); if (pas == null) return new JSONObject().put("error", "This card has no Traits");
             for (String[] w : new String[][]{{"rpg", "pon", String.valueOf(MAX_RPG)}, {"duel", "pdu", String.valueOf(MAX_DUEL)}}) {
                 JSONArray in = a.optJSONArray(w[0]); if (in == null) continue;
                 JSONArray out = new JSONArray();
@@ -213,17 +213,17 @@ final class Passives {
     static JSONObject use(Context c, JSONObject h, JSONObject a) throws JSONException {
         JSONObject cd = cardAt(h, a.optLong("at")); if (cd == null) return new JSONObject().put("error", "No such card");
         String item = a.optString("item"); JSONObject items = h.getJSONObject("items");
-        if (!item.matches("i_appraise|i_rune|i_runed")) return new JSONObject().put("error", "That can't be used on a card");
-        if (items.optInt(item) <= 0) return new JSONObject().put("error", "You have none");
-        JSONArray pas = cd.optJSONArray("pas"); if (pas == null) return new JSONObject().put("error", "This card has no passives");
+        if (!item.matches("i_appraise|i_rune|i_runed")) return new JSONObject().put("error", "That cannot be used on a card");
+        if (items.optInt(item) <= 0) return new JSONObject().put("error", "None left");
+        JSONArray pas = cd.optJSONArray("pas"); if (pas == null) return new JSONObject().put("error", "This card has no Traits");
         JSONObject out = new JSONObject();
         if (item.equals("i_appraise")) {
             JSONArray seen = cd.optJSONArray("pseen"); if (seen == null) cd.put("pseen", seen = new JSONArray());
             int n = 0; for (int i = 0; i < pas.length(); i++) if (!has(seen, pas.optString(i))) { seen.put(pas.optString(i)); n++; }
-            if (n == 0) return new JSONObject().put("error", "Every passive on this card is already known");
+            if (n == 0) return new JSONObject().put("error", "All Traits are already revealed");
         } else {
             boolean destiny = item.equals("i_runed");
-            if (!destiny && cd.optInt("runes") >= RUNE_USES) return new JSONObject().put("error", "This card has used all " + RUNE_USES + " Runes of Change");
+            if (!destiny && cd.optInt("runes") >= RUNE_USES) return new JSONObject().put("error", "All " + RUNE_USES + " Runes of Change used");
             JSONArray nu = reroll(cd, Hero.catalog().getJSONObject("monsters"), destiny, new java.security.SecureRandom());
             cd.put("pas", nu); cd.remove("pseen"); cd.remove("pon"); cd.remove("pdu");
             if (!destiny) cd.put("runes", cd.optInt("runes") + 1);

@@ -7,17 +7,17 @@ var PAS = {
   mind: {t: 0, n: "Keen Mind", d: "MAG +8%.", dd: "MAG +3."},
   sturdy: {t: 0, n: "Sturdy", d: "HP +10%.", dd: "HP +10."},
   pack: {t: 1, n: "Pack Howl", d: "Other Allies ATK +5%.", dd: "Other Allies ATK +2."},
-  rain: {t: 1, n: "Rain Bringer", d: "When the fight starts, a random foe is Soaked.", dd: "When placed, inflicts Soaked on a random foe."},
-  shell: {t: 1, n: "Tough Shell", d: "Shields +1 (on your side: DEF +12%).", dd: "Shields +1."},
+  rain: {t: 1, n: "Rain Bringer", d: "At battle start, inflicts Soaked on a random foe.", dd: "When placed, inflicts Soaked on a random foe."},
+  shell: {t: 1, n: "Tough Shell", d: "Shields +1. As an Ally: DEF +12%.", dd: "Shields +1."},
   berserk: {t: 1, n: "Berserker", d: "ATK +20%, DEF -12%.", dd: "ATK +8, DEF -5."},
-  wind2: {t: 2, n: "Second Wind", d: "Once: restores 25% HP when first falling below 25%.", dd: "Once: restores 25% HP when first falling below 25%."},
-  glow: {t: 2, n: "Warm Glow", d: "Allies restore 3% HP each round.", dd: "Allies restore 5 HP at the start of your turn."},
-  hex: {t: 2, n: "Hex Touch", d: "Its Ailments land 30% more often.", dd: "Its Ailment numbers -2."},
-  glass: {t: 2, n: "Glass Wings", d: "ATK and MAG +15%, takes 10% more damage.", dd: "Crits 2 sooner, takes 10% more damage."},
-  adapt: {t: 3, n: "Adaptive Scales", d: "Takes 15% less damage.", dd: "Takes 15% less damage."},
-  dread: {t: 3, n: "Dread Aura", d: "When the fight starts, all foes are Slowed.", dd: "When placed, inflicts Slow on all foes."},
-  rally: {t: 3, n: "Rallying Cry", d: "When it falls, its Allies ATK +15% for the rest of the fight.", dd: "When it falls, your monsters ATK +10 for the rest of the duel."},
-  undying: {t: 4, n: "Undying", d: "Once: survives a knockout with 1 HP.", dd: "Once: survives a knockout with 1 HP."},
+  wind2: {t: 2, n: "Second Wind", d: "Once, Restores 25% HP when below 25% HP.", dd: "Once, Restores 25% HP when below 25% HP."},
+  glow: {t: 2, n: "Warm Glow", d: "Restores 3% HP to all Allies each round.", dd: "Restores 5 HP to all Allies each turn."},
+  hex: {t: 2, n: "Hex Touch", d: "Ailment chance +30%.", dd: "Its Ailment numbers -2."},
+  glass: {t: 2, n: "Glass Wings", d: "ATK and MAG +15%. Damage taken +10%.", dd: "Critical on 18+. Damage taken +10%."},
+  adapt: {t: 3, n: "Adaptive Scales", d: "Damage taken -15%.", dd: "Damage taken -15%."},
+  dread: {t: 3, n: "Dread Aura", d: "At battle start, inflicts Slow on all foes.", dd: "When placed, inflicts Slow on all foes."},
+  rally: {t: 3, n: "Rallying Cry", d: "When it falls, Allies ATK +15% for the battle.", dd: "When it falls, Allies ATK +10 for the duel."},
+  undying: {t: 4, n: "Undying", d: "Once, endures a fatal blow with 1 HP.", dd: "Once, endures a fatal blow with 1 HP."},
   guard: {t: 4, n: "Guardian Spirit", d: "Allies take 10% less damage.", dd: "Allies take 10% less damage."}
 };
 var PAS_TIER = ["Basic", "Uncommon", "Rare", "Epic", "Legendary"], PAS_COL = ["#9a8f80", "#4fae5a", "#4a8fe0", "#a05ad8", "#e0a020"];
@@ -43,21 +43,21 @@ function pasRng(seed) { var v = 0; String(seed).split("").forEach(function (c) {
 function pasRows(cd, host) {
   host.replaceChildren();
   var all = pasOf(cd), seen = pasSeen(cd);
-  if (!all.length) { host.append(el("p", "sub", "No passives.")); return; }
+  if (!all.length) { host.append(el("p", "sub", "No Traits.")); return; }
   var on = pasRpg(cd), du = pasDuel(cd), pick = all.length > 2;
   all.slice().sort(function (a, b) { return PAS[b].t - PAS[a].t; }).forEach(function (k) {
     var P = PAS[k], known = seen.indexOf(k) >= 0, row = el("div", "pasrow");
     var chip = el("span", "paschip", PAS_TIER[P.t]); chip.style.background = PAS_COL[P.t]; row.append(chip);
     var txt = el("div", "pastxt");
-    txt.append(el("b", "", known ? P.n : "???"), el("small", "", known ? (P.d === P.dd ? P.d : "Fights: " + P.d + " Duels: " + P.dd) : "Shows itself in a fight or duel, or at card Lv 10."));
+    txt.append(el("b", "", known ? P.n : "???"), el("small", "", known ? (P.d === P.dd ? P.d : "Battle: " + P.d + " Duel: " + P.dd) : "Hidden. Revealed in battle or at Lv 10."));
     row.append(txt);
     if (pick) {
       var tg = el("div", "pastg");
-      [["Fights", on, 3, "rpg"], ["Duels", du, 2, "duel"]].forEach(function (w) {
-        if (w[0] === "Fights" && all.length <= 3) return;
+      [["Battle", on, 3, "rpg"], ["Duel", du, 2, "duel"]].forEach(function (w) {
+        if (w[0] === "Battle" && all.length <= 3) return;
         var b = btn(w[0], function () {
           var list = w[1].slice(), i = list.indexOf(k);
-          if (i >= 0) list.splice(i, 1); else { if (list.length >= w[2]) return toast("At most " + w[2] + " active in " + w[0].toLowerCase()); list.push(k); }
+          if (i >= 0) list.splice(i, 1); else { if (list.length >= w[2]) return toast(w[0] + ": up to " + w[2] + " Traits active."); list.push(k); }
           var arg = {at: cd.at}; arg[w[3]] = list; var r = gcall("passet", arg); if (r && r.error) return toast(r.error);
           if (w[3] === "rpg") cd.pon = list; else cd.pdu = list; pasRows(cd, host);
         });
@@ -68,7 +68,7 @@ function pasRows(cd, host) {
     host.append(row);
   });
   pasTools(cd, host);
-  host.append(el("p", "sub pasnote", all.length > 2 ? "Up to 3 work in fights and 2 in duels: tap to choose." : "All work in fights and duels."));
+  host.append(el("p", "sub pasnote", all.length > 2 ? "Active: up to 3 in battle, 2 in duels." : "All Traits active."));
 }
 var _cardInfoPas = cardInfo;
 cardInfo = function (cd, count) {
@@ -77,7 +77,7 @@ cardInfo = function (cd, count) {
   var copies = ((G.st && G.st.hero && G.st.hero.cards) || []).filter(function (c) { return c.id === cd.id && (c.v || 0) === (cd.v || 0) && !!c.s === !!cd.s; })
     .sort(function (a, b) { return (b.lv || 1) - (a.lv || 1) || (a.at || 0) - (b.at || 0); });
   var idx = Math.max(0, copies.indexOf(cd)), sec = el("div", "passec"), head = el("div", "pashead"), rows = el("div", "paslist");
-  head.append(el("h4", "", "Passives"));
+  head.append(el("h4", "", "Traits"));
   window.PAS_AT = cd.at || 0;
   if (copies.length > 1) {
     var nav = el("div", "pasnav"), lab = el("small", "");
@@ -86,7 +86,7 @@ cardInfo = function (cd, count) {
     pv.className = nx.className = "pasarrow"; nav.append(pv, lab, nx); head.append(nav); sec.append(head, rows); show();
   } else { sec.append(head, rows); pasRows(cd, rows); }
   var rt = rollText(cd), stats = inner.querySelector(".cstats");
-  if (rt && stats) { var rl = el("p", "sub rollline", "Rolled stats: " + rt); stats.after(rl); }
+  if (rt && stats) { var rl = el("p", "sub rollline", "Stats: " + rt); stats.after(rl); }
   var anchor = inner.querySelector(".cweak") || inner.querySelector("button.plain");
   inner.insertBefore(sec, anchor);
 };
@@ -205,7 +205,7 @@ var _dqFoeCardPas = typeof dqFoeCard === "function" ? dqFoeCard : null;
 if (_dqFoeCardPas) dqFoeCard = function (f, i) {
   _dqFoeCardPas.apply(this, arguments);
   var inner = document.querySelector(".dexcard:last-of-type .dqfoecard"); if (!inner || !f || !f.mpas || !f.mpas.length) return;
-  var row = el("div", "pasfoe"); row.append(el("small", "", "Passives: "));
+  var row = el("div", "pasfoe"); row.append(el("small", "", "Traits: "));
   f.mpas.forEach(function (k) { var s = el("span", "paschip", f.pasShown && f.pasShown[k] ? "✦ " + PAS[k].n : "✦ ???"); s.style.background = PAS_COL[PAS[k].t]; row.append(s); });
   inner.insertBefore(row, inner.querySelector("button.plain"));
 };
@@ -220,19 +220,19 @@ function pasTools(cd, host) {
     if (it[0] === "i_appraise" && !hidden) return;
     var full = it[0] === "i_rune" && used >= 3;
     var b = btn(it[1] + " ×" + n, function () {
-      if (full) return toast("This card has used all 3 Runes of Change");
-      var q = it[0] === "i_appraise" ? "Use an Appraisal Scroll to reveal every passive on this card?" :
-        it[0] === "i_rune" ? "Use a Rune of Change? This card's passives are rerolled and may come out lower. Runes used: " + used + "/3." :
-        "Use the Rune of Destiny? This card's passives are rerolled with at least 3 passives or a Legendary one.";
+      if (full) return toast("All 3 Runes of Change used.");
+      var q = it[0] === "i_appraise" ? "Use an Appraisal Scroll? Reveals all hidden Traits." :
+        it[0] === "i_rune" ? "Use a Rune of Change? Rerolls all Traits; they may come out weaker. Runes used: " + used + "/3." :
+        "Use the Rune of Destiny? Rerolls all Traits: 3 or more, or 1 Legendary.";
       if (!confirm(q)) return;
-      var r = gcall("pasuse", {at: cd.at, item: it[0]}); if (!r || r.error) return toast((r && r.error) || "Could not use it");
+      var r = gcall("pasuse", {at: cd.at, item: it[0]}); if (!r || r.error) return toast((r && r.error) || "Nothing happened.");
       var nc = (r.hero.cards || []).filter(function (x) { return x.at === cd.at; })[0];
       if (nc) Object.keys(nc).forEach(function (k) { cd[k] = nc[k]; }); ["pseen", "pon", "pdu"].forEach(function (k) { if (nc && !(k in nc)) delete cd[k]; });
-      toast(it[0] === "i_appraise" ? "Every passive is revealed." : "New passives: " + pasOf(cd).map(function (k) { return PAS_TIER[PAS[k].t]; }).join(", ") + ".");
+      toast(it[0] === "i_appraise" ? "All Traits revealed!" : "New Traits: " + pasOf(cd).map(function (k) { return PAS_TIER[PAS[k].t]; }).join(", ") + ".");
       pasRows(cd, host);
     });
     b.className = "pastool" + (full ? " off" : ""); row.append(b);
   });
   if (row.children.length) host.append(row);
-  if (pasOf(cd).length) host.append(el("p", "sub pasnote", "Runes used " + used + "/3"));
+  if (pasOf(cd).length) host.append(el("p", "sub pasnote", "Runes used: " + used + "/3"));
 }

@@ -4,26 +4,26 @@
 var DUEL_SUP_OK = ["druid_s_oak_staff", "hoplite_s_xiphos", "ogun_s_iron", "robin_s_longbow", "viking_round_shield", "baba_yaga_s_mortar", "bakeneko", "brownie", "hound_of_annwn", "yaksha_guardian", "anansi_s_web", "curupira_s_tracks", "manananggal_s_flight", "patupaiarehe_mist", "thorns_of_briar_rose", "will_o_the_wisp_lure", "agni_s_ember", "breath_of_yuki_onna", "coyote_s_taunt", "humbaba_s_roar", "rain_of_tlaloc", "spark_of_perun", "albularyo_s_salve", "gold_of_el_dorado", "kava_bowl", "menehune_s_craft", "mugwort_bundle", "rapunzel_s_braid", "soma_draught", "tortoise_s_shell", "amaterasu_leaves_the_cave", "baobab_of_life", "bunyip_s_swamp", "sedna_s_depths", "winds_of_aeolus", "hamsa_hand", "hei_tiki_pendant", "sack_of_daikoku", "rama_setu", "romulus_and_remus", "axe_of_gilgamesh", "skadi_s_spear", "staff_of_shango", "xiuhcoatl_blade", "naga_of_the_mekong", "rakhsh_steed_of_rostam", "taniwha_guardian", "tikbalang_runner", "wild_hunt_rider", "kumbhakarna_s_slumber", "lakshmana_rekha", "perseus_s_mirror_shield", "achilles_heel", "eshu_s_crossroads", "firebird_feather", "raven_steals_the_light", "sandals_of_hermes", "flying_carpet", "foxfire_veil", "haoma_elixir", "monsoon_of_indra", "mana_stone", "pele_s_tear", "sinbad_s_compass", "yin_and_yang", "gada_of_hanuman", "gae_bolg", "kris_of_mpu_gandring", "kapre_s_smoke", "knight_of_the_round_table", "mokele_mbembe", "thunderbird", "gleipnir_s_thread", "mirror_of_mami_wata", "curse_of_the_evil_eye", "kantele_of_vainamoinen", "moly_herb", "feather_of_the_simurgh", "milk_of_kamadhenu", "night_of_the_aswang", "eye_of_the_oracle", "hero_twins_of_xibalba", "bow_of_sundiata", "fang_of_the_strigoi", "cry_of_the_bennu", "garuda_s_descent", "seal_of_solomon", "sudarshana_chakra", "wave_of_namaka", "wrath_of_susanoo", "forge_of_hephaestus", "sky_of_quetzalcoatl", "spindle_of_the_norns", "wu_xing_convergence", "ruyi_jingu_bang", "diwata_s_blessing", "fury_of_bakunawa", "fires_of_ragnarok", "maui_s_fishhook", "lamp_of_the_djinn", "iktomi_s_mischief", "oracle_bones_of_shang", "duwende_s_trick", "sampo", "call_of_the_pied_piper", "sungura_s_trade", "kupe_s_star_path", "pandora_s_jar", "churning_of_the_ocean", "tablet_of_destinies", "loom_of_the_norns"]; // v0.48: every support card has duel rules
 // v0.48: duel wording where a card works differently in duels (no SPD, water or Ultimates there); the same table is in duel/index.html
 var DUEL_TXT = {
-  tikbalang_runner: "Your side ATK +10 this round.",
-  bunyip_s_swamp: "Ice moves +20%, wind moves -20%.",
-  sedna_s_depths: "Ice moves +20%, fire moves -20%.",
+  tikbalang_runner: "Grants all Allies ATK +10 this turn.",
+  bunyip_s_swamp: "Ice moves +20%. Wind moves -20%.",
+  sedna_s_depths: "Ice moves +20%. Fire moves -20%.",
   winds_of_aeolus: "Wind moves +20%.",
-  night_of_the_aswang: "Dark moves +20%, light moves -20%.",
-  sky_of_quetzalcoatl: "Wind and light moves +20%. Your Allies Restore 5 HP each turn.",
+  night_of_the_aswang: "Dark moves +20%. Light moves -20%.",
+  sky_of_quetzalcoatl: "Wind and light moves +20%. Restores 5 HP to all Allies each turn.",
   sack_of_daikoku: "Draw 1 card, or 2 on your first turn.",
-  mana_stone: "Your next 3 moves each cost 1 less energy.",
-  sinbad_s_compass: "Look at your top 3 cards. Take 1; the rest go to the bottom.",
-  eye_of_the_oracle: "Reveal your top card. If it is a support card, take it.",
-  coyote_s_taunt: "Choose an Ally: foes must target it this round.",
-  romulus_and_remus: "Two Allies with a strike move: both ATK +10 this turn.",
-  lamp_of_the_djinn: "Three wishes. At the start of each of your turns one wish Restores 30 HP, Grants +2 energy or draws 1 card.",
-  baobab_of_life: "All monsters Restore 5 HP at the end of each turn.",
+  mana_stone: "Your next 3 moves cost 1 less energy.",
+  sinbad_s_compass: "Look at your top 3 cards. Draw 1; the rest go to the bottom.",
+  eye_of_the_oracle: "Reveals your top card. Draw it if it is a support card.",
+  coyote_s_taunt: "Taunt: foes must target one Ally this turn.",
+  romulus_and_remus: "Two Allies with a Strike move: both ATK +10 this turn.",
+  lamp_of_the_djinn: "Three wishes. Each turn, one wish Restores 30 HP, Grants +2 energy or draws 1 card.",
+  baobab_of_life: "Restores 5 HP to all monsters at the end of each turn.",
   breath_of_yuki_onna: "Deals light ice damage. Inflicts Slow.",
   mokele_mbembe: "Deals heavy damage to one foe. Inflicts Soaked.",
   wave_of_namaka: "Deals heavy damage to all foes. Inflicts Soaked.",
   flying_carpet: "Your next swap is free.",
   rapunzel_s_braid: "Your next swap is free.",
-  foxfire_veil: "Your next swap is free; the next attack on the one brought in misses.",
+  foxfire_veil: "Your next swap is free. The next attack on the Ally brought in misses.",
   rakhsh_steed_of_rostam: "Deals medium damage to one foe. Your next monster costs 1 less energy to place.",
 };
 function duelSc(sc) { return sc && DUEL_TXT[sc.id] ? Object.assign({}, sc, {text: DUEL_TXT[sc.id]}) : sc; }
@@ -136,7 +136,7 @@ function duelAuto(mode) {
 }
 function duelDeckProblem(d) {
   var n = d.mon.length + d.sup.length;
-  if (d.mon.length < 5) return "A deck needs at least 5 monster cards. Seal more monsters in battle.";
+  if (d.mon.length < 5) return "A deck needs at least 5 monster cards.";
   var L = duelLim(d), rc = {Legendary: 0, Epic: 0};
   d.sup.forEach(function (id) { var sc = supById(id); if (sc && rc[sc.rarity] != null) rc[sc.rarity]++; });
   if (n < L.min) return "A " + L.name + " deck needs at least " + L.min + " cards.";
@@ -162,17 +162,17 @@ cardsTab = function (b, st) {
 function duelLv(xp) { return Math.floor(Math.sqrt((xp || 0) / 50)) + 1; }
 // ---------- v0.49: duel skills (the design notes' "TCG nodes"): 1 point per Duelist level, +1 for beating the Duelist Leader ----------
 var DUEL_SKILLS = [
-  ["hp", "Hardy Monsters", "Your monsters +5 HP in duels.", 3],
-  ["hand", "Quick Draw", "Start every duel with 1 extra card.", 1],
-  ["hex", "Sharp Eye", "Your Ailment numbers -1.", 2],
-  ["place", "First Step", "The first monster you place costs 1 less energy.", 1],
-  ["pts", "Bigger Deck", "+1 deck point.", 5]];
+  ["hp", "Hardy Monsters", "Grants your monsters HP +5.", 3],
+  ["hand", "Quick Draw", "Draw 1 extra card at the start.", 1],
+  ["hex", "Sharp Eye", "Ailment numbers -1.", 2],
+  ["place", "First Step", "Your first monster costs 1 less energy.", 1],
+  ["pts", "Bigger Deck", "Deck points +1.", 5]];
 function duelPerks() { return (G.st && G.st.hero && G.st.hero.tcgTree) || {}; }
 function duelSkillPts() { var h = (G.st && G.st.hero) || {}, b = h.duelBeaten || []; return duelLv(h.tcgxp) - 1 + (b.indexOf("selene") >= 0 ? 1 : 0); }
 function duelSkillsBox(host) {
   var P = duelPerks(), spent = 0; DUEL_SKILLS.forEach(function (k) { spent += P[k[0]] || 0; });
   var left = duelSkillPts() - spent, box = el("div", "duelskills");
-  var hd = el("div", "dskhead"); hd.append(el("p", "duelh", "Duel skills"), el("small", "", left > 0 ? left + " point" + (left > 1 ? "s" : "") + " to spend" : "Level up by winning duels"));
+  var hd = el("div", "dskhead"); hd.append(el("p", "duelh", "Duel skills"), el("small", "", left > 0 ? left + " skill point" + (left > 1 ? "s" : "") : "No skill points"));
   box.append(hd);
   DUEL_SKILLS.forEach(function (k) {
     var n = P[k[0]] || 0, row = el("div", "dskrow"), t = el("div", "dsktxt");
@@ -181,7 +181,7 @@ function duelSkillsBox(host) {
     b.className = "dskplus"; if (n >= k[3] || left <= 0) b.disabled = true;
     row.append(t, b); box.append(row);
   });
-  if (spent) { var rs = btn("Reset for 500 Lumens", function () { if (!confirm("Reset your duel skills for 500 Lumens?")) return; var r = gcall("suptreereset", {}); if (r.error) return toast(r.error); duelView(host); }); rs.className = "plain dskreset"; box.append(rs); }
+  if (spent) { var rs = btn("Reset for 500 Lumens", function () { if (!confirm("Reset all duel skills for 500 Lumens?")) return; var r = gcall("suptreereset", {}); if (r.error) return toast(r.error); duelView(host); }); rs.className = "plain dskreset"; box.append(rs); }
   return box;
 }
 function duelView(host) {
@@ -219,12 +219,12 @@ function duelView(host) {
     else face.style.backgroundImage = "url(art/hd/" + o.mon[o.mon.length - 1] + ".webp)";
     var txt = el("div", "dueltxt");
     txt.append(el("b", "", o.name), el("small", "", o.title + " · cards Lv " + o.lv + (beaten.indexOf(o.id) >= 0 ? " · beaten" : "")));
-    if (!open) txt.append(el("small", "duellock", "Beat " + o.needs.map(function (n) { return DUEL_OPPS.filter(function (x) { return x.id === n; })[0].name; }).join(" and ") + " first"));
+    if (!open) txt.append(el("small", "duellock", "Defeat " + o.needs.map(function (n) { return DUEL_OPPS.filter(function (x) { return x.id === n; })[0].name; }).join(" and ") + " first."));
     var go = btn(open ? "Duel" : "Locked", function () { if (!open) return; if (prob) { toast(prob); return; } duelStart(o, d); });
     go.className = "gbig"; go.disabled = !open || !!prob;
     card.append(face, txt, go); host.append(card);
   });
-  host.append(el("p", "sub", "Win a duel to pick 1 of 3 cards from your foe's deck (up to 3 rewarded wins a day each). You can keep up to 6 decks: tap a deck to use it."));
+  host.append(el("p", "sub", "Victory: claim 1 of 3 cards from your foe's deck (3 times a day per duelist)."));
 }
 /** v0.48: the deck editor shows only your deck as a short list; "Add" opens a picker with your cards. */
 function duelEditor(host, fresh) {
@@ -265,7 +265,7 @@ function duelEditor(host, fresh) {
       lm.append(row("art/hd/" + c.id + ".webp", mn, "Lv " + (c.lv || 1) + " · " + duelMonPts(c) + " pt" + pt, 1, function () { d.mon.splice(d.mon.indexOf(k), 1); draw(); },
         function () { cardInfo(c, 1); var bx = document.querySelector(".dexcard:last-of-type"); if (bx) { bx.style.zIndex = 9999; var mo = new MutationObserver(function () { if (!bx.isConnected) { mo.disconnect(); draw(); } }); mo.observe(document.body, {childList: true}); } }));
     });
-    if (!lm.children.length) lm.append(el("p", "sub", "No monsters yet. Tap Add."));
+    if (!lm.children.length) lm.append(el("p", "sub", "No monsters."));
     inner.append(lm);
     // support cards, grouped with ×N
     var hs = el("div", "dedhead"); hs.append(el("p", "duelh", "Support · " + d.sup.length));
@@ -276,14 +276,14 @@ function duelEditor(host, fresh) {
       var sc = supById(id); if (!sc) return;
       ls.append(row("art/support/" + id + ".webp", sc.name, sc.rarity + " " + sc.type + " · " + DUEL_PTS_SUP[sc.rarity] + " pt", cnt[id], function () { d.sup.splice(d.sup.indexOf(id), 1); draw(); }));
     });
-    if (!ls.children.length) ls.append(el("p", "sub", "No support cards yet. Tap Add."));
+    if (!ls.children.length) ls.append(el("p", "sub", "No support cards."));
     inner.append(ls);
     var acts = el("div", "duelacts dedfoot");
     var auto = btn("Build for me", function () { d = duelAuto(d.mode); draw(); }); auto.className = "plain";
     var sv = btn("Save deck", function () { duelDeckSave(d, (deckName || "").trim() || "Deck"); box.remove(); duelView(host); }); sv.className = "gbig";
     var sn = btn("Save as new deck", function () {
-      var D = duelDecks(); if (D.list.length >= DUEL_DECKS_MAX) return toast("You can keep up to " + DUEL_DECKS_MAX + " decks");
-      var base = (deckName || "").trim() || "Deck"; duelDeckNew(d, base === duelDeckName() ? base + " (copy)" : base); box.remove(); duelView(host); toast("Saved as a new deck");
+      var D = duelDecks(); if (D.list.length >= DUEL_DECKS_MAX) return toast("Up to " + DUEL_DECKS_MAX + " decks.");
+      var base = (deckName || "").trim() || "Deck"; duelDeckNew(d, base === duelDeckName() ? base + " (copy)" : base); box.remove(); duelView(host); toast("New deck saved.");
     }); sn.className = "plain";
     var dl = null;
     if (duelDecks().list.length > 1) { dl = btn("Delete deck", function () {
@@ -307,7 +307,7 @@ function duelEditor(host, fresh) {
           var cell = el("div", "duelcell"); cell.append(tcgCard(c, .3), el("small", "", "Lv " + (c.lv || 1) + " · " + duelMonPts(c) + " pt"));
           cell.onclick = function () { d.mon.push(duelCardKey(c)); pdraw(); }; g.append(cell);
         });
-        if (!g.children.length) g.append(el("p", "sub", "All your monster cards are in the deck. Seal more in battle."));
+        if (!g.children.length) g.append(el("p", "sub", "Every monster card is in this deck."));
       } else {
         var own = duelOwnedSup(), types = ["All"];
         Object.keys(own).forEach(function (id) { var t = supById(id).type; if (types.indexOf(t) < 0) types.push(t); });
@@ -322,9 +322,9 @@ function duelEditor(host, fresh) {
             cell.append(supportCard(duelSc(sc), .3), el("small", "", (n ? n + " in deck · " : "") + (max - n) + " left · " + DUEL_PTS_SUP[sc.rarity] + " pt"));
             cell.onclick = function () { d.sup.push(id); pdraw(); }; g.append(cell);
           });
-        if (!g.children.length) g.append(el("p", "sub", Object.keys(own).length ? "Every copy you have is in the deck." : "No support cards yet. Find them in battle or at the Card Parlour."));
+        if (!g.children.length) g.append(el("p", "sub", Object.keys(own).length ? "Every copy is in this deck." : "No support cards. Found in battle and at the Card Parlour."));
       }
-      pin.append(el("p", "sub dedtip", "Tap a card to add it."), g);
+      pin.append(g);
       var acts = el("div", "duelacts dedfoot"), dn = btn("Done", function () { pbox.remove(); draw(); }); dn.className = "gbig"; acts.append(dn); pin.append(acts);
     }
     pdraw(); pbox = supSheet(pin); pbox.classList.add("duelsheet");
@@ -379,7 +379,7 @@ function duelFinish(res) {
       row.append(cell);
     });
     inner.append(row);
-  } else if (res && res.won) inner.append(el("p", "sub", "No card reward: 3 rewarded wins against " + cur.opp.name + " today already."));
+  } else if (res && res.won) inner.append(el("p", "sub", "No card reward: " + cur.opp.name + " has paid out 3 times today."));
   if (!offer.length) { var c = btn("Continue", function () { box.remove(); }); c.className = "gbig"; inner.append(c); }
   box = supSheet(inner);
   box.onclick = null;
@@ -401,14 +401,14 @@ function pvpDeck(d, tag) {
 function pvpOverlay(text, onCancel) {
   pvpOverlayClose();
   var ov = el("div", "dexcard pvpwaitov"), inner = el("div", "gcard");
-  inner.append(el("h3", "", "Card duel"), el("p", "", text));
+  inner.append(el("h3", "", "Card Duel"), el("p", "", text));
   var c = btn("Cancel", function () { pvpOverlayClose(); if (onCancel) onCancel(); }); c.className = "plain"; inner.append(c);
   ov.append(inner); document.body.append(ov); PVPD.wait = ov;
 }
 function pvpOverlayClose() { if (PVPD.wait) PVPD.wait.remove(); PVPD.wait = null; }
 /** Challenge a friend nearby to a card duel with your current deck. */
 function pvpChallenge(f) {
-  var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) return toast(prob + " Edit your deck in Cards → Duel.");
+  var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) return toast(prob);
   lvMe(function (me) {
     if (!me) return toast("Connect to your friend server first");
     var rid = me.slice(0, 12) + "_tcg" + Date.now().toString(36), members = {}, lobby = {};
@@ -419,14 +419,14 @@ function pvpChallenge(f) {
       if (!ok) return toast("Your friend server needs the newest rules for live battles");
       lvNet("put", "invites/" + f.uid + "/" + me, {rid: rid, at: Date.now(), kind: "tcg", what: "a card duel", name: G.st.hero.name || "A friend", mode: d.mode || "quick"});
       PVPD.rid = rid;
-      pvpOverlay("Waiting for " + (f.name || "your friend") + " to accept...", function () { lvNet("delete", "rooms/" + rid); lvNet("delete", "invites/" + f.uid + "/" + me); PVPD.rid = ""; clearTimeout(PVPD.timer); });
+      pvpOverlay("Awaiting " + (f.name || "your rival") + "...", function () { lvNet("delete", "rooms/" + rid); lvNet("delete", "invites/" + f.uid + "/" + me); PVPD.rid = ""; clearTimeout(PVPD.timer); });
       var t0 = Date.now(), wait = function () {
         if (!PVPD.rid) return;
         lvNet("get", "rooms/" + rid, null, function (rm) {
           if (!PVPD.rid) return;
           var guest = rm && rm.lobby && Object.keys(rm.lobby).filter(function (u) { return u !== me; })[0];
           if (guest) { pvpOverlayClose(); return pvpStartHost(rid, me, guest, rm, f); }
-          if (Date.now() - t0 > 120000) { pvpOverlayClose(); toast((f.name || "Your friend") + " didn't answer"); lvNet("delete", "rooms/" + rid); PVPD.rid = ""; return; }
+          if (Date.now() - t0 > 120000) { pvpOverlayClose(); toast((f.name || "Your rival") + " did not answer the challenge."); lvNet("delete", "rooms/" + rid); PVPD.rid = ""; return; }
           PVPD.timer = setTimeout(wait, 1500);
         });
       };
@@ -456,18 +456,18 @@ function pvpStartHost(rid, me, guest, rm, f) {
 }
 /** The friend accepts: their deck goes into the room, then they wait for the host's duel. */
 function pvpJoin(from, iv) {
-  var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) { toast(prob + " Edit your deck in Cards → Duel first."); lvNet("delete", "invites/" + LV.me + "/" + from); return; }
+  var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) { toast(prob); lvNet("delete", "invites/" + LV.me + "/" + from); return; }
   lvNet("put", "rooms/" + iv.rid + "/lobby/" + LV.me, pvpDeck(d, "g"), function (x, ok) {
     lvNet("delete", "invites/" + LV.me + "/" + from);
-    if (!ok) return toast("That duel is over");
-    pvpOverlay("Getting the duel ready...", function () { PVPD.rid = ""; });
+    if (!ok) return toast("The duel has ended.");
+    pvpOverlay("Preparing the duel...", function () { PVPD.rid = ""; });
     PVPD.rid = iv.rid;
     var t0 = Date.now(), wait = function () {
       if (!PVPD.rid) return;
       lvNet("get", "rooms/" + iv.rid + "/setup", null, function (setup) {
         if (!PVPD.rid) return;
         if (setup && setup.data) { pvpOverlayClose(); return pvpOpen(setup, "guest", iv.rid, setup.hostName, setup.backH, {id: "pvp", name: setup.hostName}); }
-        if (Date.now() - t0 > 60000) { pvpOverlayClose(); PVPD.rid = ""; return toast("The duel didn't start"); }
+        if (Date.now() - t0 > 60000) { pvpOverlayClose(); PVPD.rid = ""; return toast("The duel was called off."); }
         PVPD.timer = setTimeout(wait, 1200);
       });
     };
@@ -479,7 +479,7 @@ if (typeof lvJoin === "function") { var _lvJoinTcg = lvJoin; lvJoin = function (
 if (typeof lvAsk === "function") { var _lvAskTcg = lvAsk; lvAsk = function (from, iv) {
   _lvAskTcg.apply(this, arguments);
   if (iv && iv.kind === "tcg") { var box = $("gpopin"), h = box.querySelector("h3"), p = box.querySelector("p"), b = box.querySelector("button.gbig");
-    if (h) h.textContent = "A card duel!"; if (p) p.textContent = iv.name + " challenges you to a card duel (" + (iv.mode === "full" ? "Full: 40 cards, 10 KOs" : "Quick: 20 cards, 6 KOs") + "). You play with your current deck."; if (b) b.textContent = "Accept the card duel"; }
+    if (h) h.textContent = "A card duel!"; if (p) p.textContent = iv.name + " challenges you to a card duel! " + (iv.mode === "full" ? "Full · 40 cards · 10 KOs" : "Quick · 20 cards · 6 KOs") + "."; if (b) b.textContent = "Accept"; }
 }; }
 // a friend's card on the map offers a card duel
 if (typeof lvFriendCard === "function") { var _lvFriendCardTcg = lvFriendCard; lvFriendCard = function (f, o) {

@@ -998,6 +998,7 @@ final class Hero {
             JSONObject m = h.optJSONObject("mastery");
             JSONArray ev = h.optJSONArray("evolved");
             if (ev == null) h.put("evolved", ev = new JSONArray());
+            if (ctRules(h)) return err("Evolve skills with the Fork nodes in the Class tree"); // v0.45: Mastery is folded into the tree
             if (!has(stats(h).getJSONArray("skills"), id) || has(ev, id)) return err("?");
             if (m == null || m.optInt(id) < EVOLVE_USES) return err("Use it " + EVOLVE_USES + " times first");
             JSONObject items = h.getJSONObject("items");
@@ -1063,6 +1064,7 @@ final class Hero {
             }
             s2.remove("stale");
             if (wave2(h.optString("job"))) s2.put("live", true).put("v2", 1); // v0.45: Wave 2 classes have only the class tree
+            if (s2.has("v2")) s2.put("live", true); // v0.45: once converted, the class tree is always used in battle
             h.put("cs2", s2); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
         else if (action.equals("dungeon")) return dungeon(c, h, a);

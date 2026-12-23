@@ -59,7 +59,8 @@ function skillsTab(b, st) {
   });
   b.append(tr);
   if (mine.length || Object.keys(at).length) { var rs = btn("Reset the tree (100 Lumens)", function () { var r = gcall("reset"); if (!r.error) { toast("Skill points returned"); gameDraw(); } }); rs.className = "plain"; b.append(rs); }
-  // spells grow with use
+  // spells grow with use (v0.45: with the class tree, Fork nodes evolve skills instead)
+  if (!(typeof ctRules === "function" && ctRules(ctSave()))) {
   b.append(el("h2", "", "Mastery"));
   b.append(el("p", "sub", "Hold a skill to inspect it. Use it 20 times to master it, then evolve it with Arcane Dust and a Mana Crystal (monster drops; sold at churches)."));
   var ms = h.mastery || {}, ev = h.evolved || [], items = h.items || {};
@@ -72,6 +73,7 @@ function skillsTab(b, st) {
     if (typeof holdTip === "function") holdTip(row, function () { return x; });
     b.append(row);
   });
+  }
   // adventurers ascend too
   var party = h.party || [];
   if (party.length) {

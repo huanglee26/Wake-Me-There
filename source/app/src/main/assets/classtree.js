@@ -330,13 +330,15 @@ ui2Skills = function (b, st) {
   var cd = el("div", "gcard ctentry");
   var live = ctLive();
   var w2 = CT_W2[((G.st || {}).hero || {}).job];
-  var tg = btn(w2 ? "Class tree in battle: Always on" : live ? "Class tree in battle: On" : "Class tree in battle: Off", function () {
-    if (w2) return toast(CT_DATA.classes[CT_JOB[G.st.hero.job]].name + " has only the class tree");
+  var always = w2 || !!ctSave().v2; // v0.45: once converted, the class tree is always used in battle
+  var tg = btn(always ? "Class tree in battle: Always on" : live ? "Class tree in battle: On" : "Class tree in battle: Off", function () {
+    if (always) return toast(w2 ? CT_DATA.classes[CT_JOB[G.st.hero.job]].name + " has only the class tree" : "Your class tree is always used in battle now");
     var n = Object.assign({}, ctSave()); n.live = !live; if (!n.main) n.main = ctMain(n); ctStore(n); gstate(); gameDraw();
     toast(n.live ? "Your class tree now sets your stats and skills" : "Back to your old skill tree");
   });
   tg.className = "plain cttoggle" + (live ? " on" : "");
-  cd.append(el("b", "", "New class tree · test"), el("p", "ctnote", live
+  cd.append(el("b", "", always ? "Class tree" : "New class tree · test"), el("p", "ctnote", always
+      ? "Your stats, skills and specials come from your class tree: your main class, your bound subclass and its hybrid." : live
       ? "Your stats and skills now come from the class tree. Turn it off to go back to your old skill tree, as it was."
       : "Try the coming class system: all 20 classes, the Spirit Anchor, Waystones and 190 hybrids. Turn it on to use it in battle; your old skill tree stays as it is."),
     btn("Open the class tree", ctOpen), tg);
@@ -699,3 +701,16 @@ function ctSubClock() {
   sh.onclick = function (e) { if (e.target === sh) sh.remove(); };
   draw(); document.body.append(sh);
 }
+
+// v0.45: Mastery is folded into the tree: a skill you already evolved by Mastery keeps its evolution, and its Fork node costs nothing
+(function () {
+  var _ctNodesEv = ctNodes;
+  ctNodes = function (main, sub) {
+    var ns = _ctNodesEv.apply(this, arguments), ev = (((G.st || {}).hero || {}).evolved) || []; if (!ev.length) return ns;
+    return ns.map(function (n) {
+      if (!/ fork$/.test(n.name || "") || /^h:/.test(n.id)) return n;
+      var k = /^s:([A-Z]+):/.test(n.id) ? n.id.split(":")[1] : main, id = ctSkillId(n.name.replace(/ fork$/, ""), k);
+      return id && ev.indexOf(id) >= 0 ? Object.assign({}, n, {cost: 0, fx: "Already evolved by Mastery: this fork is free"}) : n;
+    });
+  };
+})();

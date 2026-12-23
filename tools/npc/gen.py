@@ -87,10 +87,14 @@ HAIR = {
 ["......HHHH......", ".....HHHHHH.....", "....HHHHHHHH....", "...HHHHHHHHHH...", "...HhHHHHHHhH...", "...H........H..."],
 [".........HHH....", ".....HHHHHHHH...", "....HHHHHHHHH...", "....HHHHHHHHHH..", "...HHHHHHhHHHH..", "........HHHHH..."],
 ["......HHHH......", ".....HhhhhH.....", "....HHHHHHHH....", "...HHHHHHHHHH...", "...HHHHHHHHHH...", "...HhHHHHHHhH...", "...HHHHHHHHHH...", "...HHHHHHHHHH...", "....hHHHHHHh...."]),
+ "flow": (
+[".....HHHHHH.....", "....HHHHHHHH....", "...HHHHHHHHHH...", "..HHhHHHHHHhHH..", "..HH........HH..", "..HH........HH..", "..HH........HH..", "..HH........HH..", ".HHH........HHH.", ".HHh........hHH.", ".Hhh........hhH.", ".hh..........hh."],
+[".....HHHHHH.....", "....HHHHHHHHH...", "....HHHHHHHHHH..", "...HHHHHHhHHHH..", "........HHHHHH..", "........HHHHHHH.", ".........HHHHHH.", ".........HHHHHH.", "..........HHHHH.", "..........hHHHh.", "...........hhh..", "................"],
+[".....HHHHHH.....", "....HHHHHHHH....", "...HHHHHHHHHH...", "..HHHHHHHHHHHH..", "..HHHHHHHHHHHH..", "..HHHHHHHHHHHH..", "..HHHHHHHHHHHH..", "..HHHHHHHHHHHH..", ".HHHHHHHHHHHHHH.", ".HHHHHHhHHHHHHH.", ".hHHHHHHHHHHHHh.", "..hhHHHHHHHHhh..", "...hhhhhhhhhh..."]),
  "bald": ([], [], []),
 }
 # rows where each hair overlay starts (it is drawn from that row down)
-HAIR_TOP = {"short": 3, "long": 3, "spiky": 2, "bun": 1, "bald": 3}
+HAIR_TOP = {"short": 3, "long": 3, "spiky": 2, "bun": 1, "bald": 3, "flow": 3}
 # ---------- hats: T hat, t shade, K band ----------
 HATS = {
  "cap": (["....TTTTTTTT....", "...TTTTTTTTTT...", "...KKKKKKKKKK...", "..TTTTTTTTTTTT.."],
@@ -111,6 +115,18 @@ HATS = {
  "chef": (["....TTTTTTTT....", "...TTTTTTTTTT...", "...TTTTTTTTTT...", "....tTTTTTTt....", "...KKKKKKKKKK..."],
           [".....TTTTTTT....", "....TTTTTTTTT...", "....TTTTTTTTT...", ".....tTTTTTTt...", ".....KKKKKKKKK.."],
           ["....TTTTTTTT....", "...TTTTTTTTTT...", "...TTTTTTTTTT...", "....tTTTTTTt....", "...KKKKKKKKKK..."], 0),
+ "crown": (["...K..K..K..K...", "...KTKKTKKTKKK..", "...TTTTTTTTTTT..", "...TTtTTTTtTTT.."[0:0]+"...TTKTTTTKTTT.."],
+           ["......K..K..K...", ".....KKTKKTKKK..", ".....TTTTTTTTT..", ".....TTKTTTKTT.."],
+           ["...K..K..K..K...", "...KTKKTKKTKKK..", "...TTTTTTTTTTT..", "...TTTTTTTTTTT.."], 0),
+ "tophat": (["....TTTTTTTT....", "....TTTTTTTT....", "....TTtTTTTT....", "....KKKKKKKK....", "..TTTTTTTTTTTT.."],
+            [".....TTTTTTTT...", ".....TTTTTTTT...", ".....TTtTTTTT...", ".....KKKKKKKK...", "...TTTTTTTTTTTT."],
+            ["....TTTTTTTT....", "....TTTTTTTT....", "....TTTTTtTT....", "....KKKKKKKK....", "..TTTTTTTTTTTT.."], 0),
+ "coral": (["..K.K......K.K..", "...KKK.TT.KKK...", "....KTTTTTTK....", "....TTTTTTTT...."],
+           [".......K.K.K....", "......KKKKKK....", ".....KTTTTTT....", ".....TTTTTTTT..."],
+           ["..K.K......K.K..", "...KKK.TT.KKK...", "....KTTTTTTK....", "....TTTTTTTT...."], 1),
+ "tricorn": ([".TTT........TTT.", "..TTTTTTTTTTTT..", "...TTTTTTTTTT...", "...KKKKKKKKKK..."],
+             ["...TTTT....TT...", "....TTTTTTTTTT..", ".....TTTTTTTTT..", ".....KKKKKKKKK.."],
+             [".TTT........TTT.", "..TTTTTTTTTTTT..", "...TTTTTTTTTT...", "...KKKKKKKKKK..."], 1),
  "bandana": ([".....TTTTTT.....", "....TTTTTTTT....", "...TTTTTTTTTT..."],
              [".....TTTTTTT....", "....TTTTTTTTT...", "....TTTTTTTTTTT."],
              [".....TTTTTT.....", "....TTTTTTTT....", "...TTTTTTTTTT...", "........TT......", ".........T......"], 3),
@@ -127,17 +143,27 @@ def outfit_apron(m, d):
     elif d == "left":
         for r in range(13, 17): m[r] = m[r][:5] + "WW" + m[r][7:]
     return m
-def cape_behind(d):
+def outfit_coat(m, d):
+    # a long coat: down to the boots, open in the middle at the front
+    if d == "down":
+        for r in (16, 17): m[r] = m[r][:3] + "CC" + m[r][5:11] + "CC" + m[r][13:]
+    elif d == "up":
+        for r in (16, 17): m[r] = m[r][:3] + "CCCCCCCCCC" + m[r][13:]
+    else:
+        for r in (16, 17): m[r] = m[r][:9] + "CCCC" + m[r][13:]
+    return m
+def cape_behind(d, big=False):
     back = [["."] * W for _ in range(H)]
     if d == "up":
-        for r in range(12, 18):
-            for c in range(3, 13): back[r][c] = "X"
+        for r in range(12, 19 if big else 18):
+            for c in range(3 - (big and r > 14), 13 + (big and r > 14)): back[r][c] = "X"
     elif d == "left":
-        for r in range(12, 18):
-            for c in range(10, 13 if r < 15 else 14): back[r][c] = "X"
+        for r in range(12, 19 if big else 18):
+            for c in range(10, 13 if r < 15 else 14 + big): back[r][c] = "X"
     else:
-        for r in range(12, 17):
+        for r in range(12, 18 if big else 17):
             back[r][3] = "X"; back[r][12] = "X"
+            if big and r > 14: back[r][2] = "X"; back[r][13] = "X"
     return back
 
 def hexc(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
@@ -165,6 +191,7 @@ def frame(d, step, npc):
     rows = ["".join(r) for r in m]
     if o == "robe": rows = outfit_robe(rows, d)
     if o == "apron": rows = outfit_apron(rows, d)
+    if o == "coat": rows = outfit_coat(rows, d)
     m = [list(r) for r in rows]
     # hair, then hat (drawn over the head)
     hs = npc.get("hair", "short")
@@ -194,10 +221,13 @@ def frame(d, step, npc):
     col = {"b": tuple(min(255, int(a * .55 + b2 * .45)) for a, b2 in zip(pal["skin"][:3], (240, 120, 130))) + (255,), "S": pal["skin"], "s": shade(pal["skin"], .85), "E": hexc("#2a1a22"), "H": pal["hair"], "h": shade(pal["hair"]),
            "C": pal["cloth"], "A": pal.get("belt", shade(pal["cloth"], .55)), "P": pal.get("pants", hexc("#4a3a5a")), "B": pal.get("boots", hexc("#5a3a22")),
            "T": pal.get("hat", pal["cloth"]), "t": shade(pal.get("hat", pal["cloth"])), "K": pal.get("band", shade(pal.get("hat", pal["cloth"]), .55)),
-           "W": pal.get("apron", hexc("#efe6d2")), "X": pal.get("cape", shade(pal["cloth"], .8))}
+           "W": pal.get("apron", hexc("#efe6d2")), "Q": hexc("#f8f2e2"), "q": pal.get("cardc", hexc("#c83a3a")), "X": pal.get("cape", shade(pal["cloth"], .8))}
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); px = img.load()
+    if npc.get("card") and d != "up":  # a duel card held up in the hand
+        cc = [(13, 13), (12, 13), (12, 14), (13, 14)] if d == "down" else [(12, 4), (11, 4), (11, 3), (12, 3)]
+        for i, (r, c) in enumerate(cc): m[r][c] = "Q" if i < 2 else "q"
     if npc.get("cape"):
-        bk = cape_behind(d)
+        bk = cape_behind(d, npc.get("cape") == "long")
         for r in range(H):
             for c in range(W):
                 if bk[r][c] == "X" and m[r][c] == ".": m[r][c] = "X"
@@ -220,7 +250,7 @@ def frame(d, step, npc):
     for r in range(H):
         for c in range(W):
             if px[c, r][3]: continue
-            if any(0 <= c + dc < W and 0 <= r + dr < H and px[c + dc, r + dr][3] for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1))): po[c, r] = OUT
+            if any(0 <= c + dc < W and 0 <= r + dr < H and px[c + dc, r + dr][3] for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1))): po[c, r] = hexc(npc["outline"]) if npc.get("outline") else OUT
     if step and d != "left":  # a tiny bob: the stepping frames sit one pixel lower
         pass
     return out

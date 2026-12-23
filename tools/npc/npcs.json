@@ -1,34 +1,535 @@
 [
- {"id": "villager_m", "name": "Villager", "hair": "short", "pal": {"skin": "#f2c79a", "hair": "#7a4a2a", "cloth": "#5a8a4a", "pants": "#4a3a2a"}},
- {"id": "villager_f", "name": "Villager", "hair": "long", "pal": {"skin": "#f6d2b0", "hair": "#c8742a", "cloth": "#c85a6a", "pants": "#6a4a3a"}},
- {"id": "farmer", "name": "Farmer", "hair": "short", "hat": "straw", "pal": {"skin": "#d8a070", "hair": "#4a3020", "cloth": "#4a7ab0", "pants": "#6a5030", "hat": "#e8c86a", "band": "#a8502a"}},
- {"id": "guard", "name": "Town guard", "hair": "short", "hat": "helm", "pal": {"skin": "#e8b890", "hair": "#3a2a1a", "cloth": "#8a2a2a", "pants": "#3a3a4a", "hat": "#a8b0b8", "band": "#5a6068", "boots": "#3a2a1a"}},
- {"id": "merchant", "name": "Merchant", "hair": "short", "hat": "bandana", "outfit": "apron", "pal": {"skin": "#c88a5a", "hair": "#2a1a12", "cloth": "#e8a030", "pants": "#5a3a2a", "hat": "#3a7a8a", "apron": "#f0e6d0"}},
- {"id": "priest", "name": "Priest", "hair": "short", "hat": "hood", "outfit": "robe", "pal": {"skin": "#f2c79a", "hair": "#8a8a8a", "cloth": "#efeadf", "hat": "#efeadf", "belt": "#d0a040"}},
- {"id": "scholar", "name": "Scholar", "hair": "bun", "outfit": "robe", "pal": {"skin": "#f6d2b0", "hair": "#3a2a4a", "cloth": "#3a4a8a", "belt": "#d8b860"}},
- {"id": "smith", "name": "Blacksmith", "hair": "bald", "beard": true, "outfit": "apron", "pal": {"skin": "#c8865a", "hair": "#5a3020", "cloth": "#6a6a72", "pants": "#3a2a2a", "apron": "#7a4a2a"}},
- {"id": "bard", "name": "Bard", "hair": "long", "hat": "cap", "cape": true, "pal": {"skin": "#f2c79a", "hair": "#e8d070", "cloth": "#8a3a9a", "pants": "#3a2a4a", "hat": "#2a8a5a", "band": "#e8c040", "cape": "#c84a4a"}},
- {"id": "child", "name": "Child", "hair": "spiky", "pal": {"skin": "#f6d2b0", "hair": "#e87a2a", "cloth": "#e8d040", "pants": "#4a6ab0"}},
- {"id": "elder", "name": "Elder", "hair": "short", "beard": true, "outfit": "robe", "pal": {"skin": "#e8b890", "hair": "#e8e8ee", "cloth": "#7a6a4a", "belt": "#4a3a2a"}},
- {"id": "noble", "name": "Noble", "hair": "long", "cape": true, "pal": {"skin": "#f6d2b0", "hair": "#2a1a2a", "cloth": "#6a3aa8", "pants": "#2a2a3a", "cape": "#c8a030", "belt": "#e8c860"}},
- {"id": "ranger", "name": "Ranger", "hair": "short", "hat": "hood", "cape": true, "pal": {"skin": "#d8a070", "hair": "#5a3a20", "cloth": "#4a6a3a", "pants": "#4a3a2a", "hat": "#3a5a2a", "cape": "#3a5a2a"}},
- {"id": "nun", "name": "Sister", "hair": "short", "hat": "hood", "outfit": "robe", "pal": {"skin": "#f2c79a", "hair": "#2a1a1a", "cloth": "#2a2a3a", "hat": "#2a2a3a", "belt": "#efeadf"}},
- {"id": "innkeeper", "name": "Innkeeper", "hair": "bun", "outfit": "apron", "pal": {"skin": "#e8b890", "hair": "#8a3a2a", "cloth": "#5a8ac8", "pants": "#4a3a2a", "apron": "#f6f0e0"}},
- {"id": "duelist", "name": "Card duelist", "hair": "spiky", "cape": true, "pal": {"skin": "#f2c79a", "hair": "#3a6ad8", "cloth": "#2a2a3a", "pants": "#3a3a5a", "cape": "#c83a3a", "belt": "#e8c040"}},
- {"id": "miner", "name": "Miner", "hair": "short", "hat": "helm", "pal": {"skin": "#c88a5a", "hair": "#2a1a12", "cloth": "#8a6a3a", "pants": "#3a3a4a", "hat": "#e8b030", "band": "#8a5a1a"}},
- {"id": "sailor", "name": "Sailor", "hair": "short", "hat": "bandana", "pal": {"skin": "#d8a070", "hair": "#3a2a1a", "cloth": "#efefef", "pants": "#2a4a8a", "hat": "#c83a3a"}},
- {"id": "monk", "name": "Monk", "hair": "bald", "outfit": "robe", "pal": {"skin": "#d8a070", "hair": "#2a1a12", "cloth": "#e8802a", "belt": "#8a3a1a"}},
- {"id": "witch", "name": "Hedge witch", "hair": "long", "hat": "wizard", "outfit": "robe", "pal": {"skin": "#f6d2b0", "hair": "#6a2a8a", "cloth": "#3a2a4a", "hat": "#2a1a3a", "band": "#8a3ab0", "belt": "#6a2a8a"}},
- {"id": "knight", "name": "Knight", "hair": "short", "hat": "helm", "cape": true, "pal": {"skin": "#e8b890", "hair": "#3a2a1a", "cloth": "#8a92a0", "pants": "#5a6070", "hat": "#b8c0c8", "band": "#4a5058", "cape": "#2a4a9a", "boots": "#4a4a5a"}},
- {"id": "courier", "name": "Courier", "hair": "short", "hat": "cap", "pal": {"skin": "#f2c79a", "hair": "#c8742a", "cloth": "#2a8a7a", "pants": "#4a3a2a", "hat": "#e8c040", "band": "#2a8a7a"}},
- {"id": "chef", "name": "Cook", "hair": "short", "hat": "chef", "outfit": "apron", "pal": {"skin": "#e8b890", "hair": "#5a3020", "cloth": "#efefef", "pants": "#3a3a4a", "hat": "#f8f8f8", "band": "#d8d8d8", "apron": "#d8d8e0"}},
- {"id": "gardener", "name": "Gardener", "hair": "bun", "hat": "straw", "outfit": "apron", "pal": {"skin": "#d8a070", "hair": "#3a2a1a", "cloth": "#c8506a", "pants": "#4a6a3a", "hat": "#e8c86a", "band": "#4a8a3a", "apron": "#6a8a4a"}},
- {"id": "fisher", "name": "Fisher", "hair": "short", "beard": true, "hat": "cap", "pal": {"skin": "#c88a5a", "hair": "#8a8a90", "cloth": "#d8b030", "pants": "#3a4a6a", "hat": "#3a5a8a", "band": "#2a3a5a"}},
- {"id": "mage_npc", "name": "Wandering mage", "hair": "long", "hat": "wizard", "outfit": "robe", "cape": true, "pal": {"skin": "#f2c79a", "hair": "#e8e8ee", "cloth": "#2a4a9a", "hat": "#2a4a9a", "band": "#e8c040", "cape": "#1a2a5a", "belt": "#e8c040"}},
- {"id": "traveler", "name": "Traveller", "hair": "spiky", "hat": "hood", "pal": {"skin": "#e8b890", "hair": "#5a3020", "cloth": "#8a6a4a", "pants": "#4a3a2a", "hat": "#6a5a3a"}},
- {"id": "dancer", "name": "Dancer", "hair": "long", "pal": {"skin": "#c88a5a", "hair": "#1a1a2a", "cloth": "#e84a8a", "pants": "#e8c040", "belt": "#e8c040"}},
- {"id": "hunter", "name": "Hunter", "hair": "spiky", "beard": true, "pal": {"skin": "#d8a070", "hair": "#6a3a1a", "cloth": "#6a4a2a", "pants": "#3a4a2a", "belt": "#2a1a12"}},
- {"id": "healer", "name": "Healer", "hair": "bun", "outfit": "robe", "pal": {"skin": "#f6d2b0", "hair": "#e8a0b0", "cloth": "#f6f0f0", "belt": "#e85a6a"}},
- {"id": "gambler", "name": "Card sharp", "hair": "short", "hat": "cap", "cape": true, "pal": {"skin": "#f2c79a", "hair": "#2a1a12", "cloth": "#2a6a4a", "pants": "#2a2a2a", "hat": "#2a2a2a", "band": "#c83a3a", "cape": "#1a3a2a"}},
- {"id": "pilgrim", "name": "Pilgrim", "hair": "short", "hat": "straw", "outfit": "robe", "pal": {"skin": "#e8b890", "hair": "#5a3a20", "cloth": "#a89070", "hat": "#d8b870", "band": "#6a4a2a", "belt": "#6a4a2a"}}
+ {
+  "id": "villager_m",
+  "name": "Villager",
+  "hair": "short",
+  "pal": {
+   "skin": "#f2c79a",
+   "hair": "#7a4a2a",
+   "cloth": "#5a8a4a",
+   "pants": "#4a3a2a"
+  }
+ },
+ {
+  "id": "villager_f",
+  "name": "Villager",
+  "hair": "long",
+  "pal": {
+   "skin": "#f6d2b0",
+   "hair": "#c8742a",
+   "cloth": "#c85a6a",
+   "pants": "#6a4a3a"
+  }
+ },
+ {
+  "id": "farmer",
+  "name": "Farmer",
+  "hair": "short",
+  "hat": "straw",
+  "pal": {
+   "skin": "#d8a070",
+   "hair": "#4a3020",
+   "cloth": "#4a7ab0",
+   "pants": "#6a5030",
+   "hat": "#e8c86a",
+   "band": "#a8502a"
+  }
+ },
+ {
+  "id": "guard",
+  "name": "Town guard",
+  "hair": "short",
+  "hat": "helm",
+  "pal": {
+   "skin": "#e8b890",
+   "hair": "#3a2a1a",
+   "cloth": "#8a2a2a",
+   "pants": "#3a3a4a",
+   "hat": "#a8b0b8",
+   "band": "#5a6068",
+   "boots": "#3a2a1a"
+  }
+ },
+ {
+  "id": "merchant",
+  "name": "Merchant",
+  "hair": "short",
+  "hat": "bandana",
+  "outfit": "apron",
+  "pal": {
+   "skin": "#c88a5a",
+   "hair": "#2a1a12",
+   "cloth": "#e8a030",
+   "pants": "#5a3a2a",
+   "hat": "#3a7a8a",
+   "apron": "#f0e6d0"
+  }
+ },
+ {
+  "id": "priest",
+  "name": "Priest",
+  "hair": "short",
+  "hat": "hood",
+  "outfit": "robe",
+  "pal": {
+   "skin": "#f2c79a",
+   "hair": "#8a8a8a",
+   "cloth": "#efeadf",
+   "hat": "#efeadf",
+   "belt": "#d0a040"
+  }
+ },
+ {
+  "id": "scholar",
+  "name": "Scholar",
+  "hair": "bun",
+  "outfit": "robe",
+  "pal": {
+   "skin": "#f6d2b0",
+   "hair": "#3a2a4a",
+   "cloth": "#3a4a8a",
+   "belt": "#d8b860"
+  }
+ },
+ {
+  "id": "smith",
+  "name": "Blacksmith",
+  "hair": "bald",
+  "beard": true,
+  "outfit": "apron",
+  "pal": {
+   "skin": "#c8865a",
+   "hair": "#5a3020",
+   "cloth": "#6a6a72",
+   "pants": "#3a2a2a",
+   "apron": "#7a4a2a"
+  }
+ },
+ {
+  "id": "bard",
+  "name": "Bard",
+  "hair": "long",
+  "hat": "cap",
+  "cape": true,
+  "pal": {
+   "skin": "#f2c79a",
+   "hair": "#e8d070",
+   "cloth": "#8a3a9a",
+   "pants": "#3a2a4a",
+   "hat": "#2a8a5a",
+   "band": "#e8c040",
+   "cape": "#c84a4a"
+  }
+ },
+ {
+  "id": "child",
+  "name": "Child",
+  "hair": "spiky",
+  "pal": {
+   "skin": "#f6d2b0",
+   "hair": "#e87a2a",
+   "cloth": "#e8d040",
+   "pants": "#4a6ab0"
+  }
+ },
+ {
+  "id": "elder",
+  "name": "Elder",
+  "hair": "short",
+  "beard": true,
+  "outfit": "robe",
+  "pal": {
+   "skin": "#e8b890",
+   "hair": "#e8e8ee",
+   "cloth": "#7a6a4a",
+   "belt": "#4a3a2a"
+  }
+ },
+ {
+  "id": "noble",
+  "name": "Noble",
+  "hair": "long",
+  "cape": true,
+  "pal": {
+   "skin": "#f6d2b0",
+   "hair": "#2a1a2a",
+   "cloth": "#6a3aa8",
+   "pants": "#2a2a3a",
+   "cape": "#c8a030",
+   "belt": "#e8c860"
+  }
+ },
+ {
+  "id": "ranger",
+  "name": "Ranger",
+  "hair": "short",
+  "hat": "hood",
+  "cape": true,
+  "pal": {
+   "skin": "#d8a070",
+   "hair": "#5a3a20",
+   "cloth": "#4a6a3a",
+   "pants": "#4a3a2a",
+   "hat": "#3a5a2a",
+   "cape": "#3a5a2a"
+  }
+ },
+ {
+  "id": "nun",
+  "name": "Sister",
+  "hair": "short",
+  "hat": "hood",
+  "outfit": "robe",
+  "pal": {
+   "skin": "#f2c79a",
+   "hair": "#2a1a1a",
+   "cloth": "#2a2a3a",
+   "hat": "#2a2a3a",
+   "belt": "#efeadf"
+  }
+ },
+ {
+  "id": "innkeeper",
+  "name": "Innkeeper",
+  "hair": "bun",
+  "outfit": "apron",
+  "pal": {
+   "skin": "#e8b890",
+   "hair": "#8a3a2a",
+   "cloth": "#5a8ac8",
+   "pants": "#4a3a2a",
+   "apron": "#f6f0e0"
+  }
+ },
+ {
+  "id": "duelist",
+  "name": "Card duelist",
+  "hair": "spiky",
+  "cape": true,
+  "pal": {
+   "skin": "#f2c79a",
+   "hair": "#3a6ad8",
+   "cloth": "#2a2a3a",
+   "pants": "#3a3a5a",
+   "cape": "#c83a3a",
+   "belt": "#e8c040"
+  }
+ },
+ {
+  "id": "miner",
+  "name": "Miner",
+  "hair": "short",
+  "hat": "helm",
+  "pal": {
+   "skin": "#c88a5a",
+   "hair": "#2a1a12",
+   "cloth": "#8a6a3a",
+   "pants": "#3a3a4a",
+   "hat": "#e8b030",
+   "band": "#8a5a1a"
+  }
+ },
+ {
+  "id": "sailor",
+  "name": "Sailor",
+  "hair": "short",
+  "hat": "bandana",
+  "pal": {
+   "skin": "#d8a070",
+   "hair": "#3a2a1a",
+   "cloth": "#efefef",
+   "pants": "#2a4a8a",
+   "hat": "#c83a3a"
+  }
+ },
+ {
+  "id": "monk",
+  "name": "Monk",
+  "hair": "bald",
+  "outfit": "robe",
+  "pal": {
+   "skin": "#d8a070",
+   "hair": "#2a1a12",
+   "cloth": "#e8802a",
+   "belt": "#8a3a1a"
+  }
+ },
+ {
+  "id": "witch",
+  "name": "Hedge witch",
+  "hair": "long",
+  "hat": "wizard",
+  "outfit": "robe",
+  "pal": {
+   "skin": "#f6d2b0",
+   "hair": "#6a2a8a",
+   "cloth": "#3a2a4a",
+   "hat": "#2a1a3a",
+   "band": "#8a3ab0",
+   "belt": "#6a2a8a"
+  }
+ },
+ {
+  "id": "knight",
+  "name": "Knight",
+  "hair": "short",
+  "hat": "helm",
+  "cape": true,
+  "pal": {
+   "skin": "#e8b890",
+   "hair": "#3a2a1a",
+   "cloth": "#8a92a0",
+   "pants": "#5a6070",
+   "hat": "#b8c0c8",
+   "band": "#4a5058",
+   "cape": "#2a4a9a",
+   "boots": "#4a4a5a"
+  }
+ },
+ {
+  "id": "courier",
+  "name": "Courier",
+  "hair": "short",
+  "hat": "cap",
+  "pal": {
+   "skin": "#f2c79a",
+   "hair": "#c8742a",
+   "cloth": "#2a8a7a",
+   "pants": "#4a3a2a",
+   "hat": "#e8c040",
+   "band": "#2a8a7a"
+  }
+ },
+ {
+  "id": "chef",
+  "name": "Cook",
+  "hair": "short",
+  "hat": "chef",
+  "outfit": "apron",
+  "pal": {
+   "skin": "#e8b890",
+   "hair": "#5a3020",
+   "cloth": "#efefef",
+   "pants": "#3a3a4a",
+   "hat": "#f8f8f8",
+   "band": "#d8d8d8",
+   "apron": "#d8d8e0"
+  }
+ },
+ {
+  "id": "gardener",
+  "name": "Gardener",
+  "hair": "bun",
+  "hat": "straw",
+  "outfit": "apron",
+  "pal": {
+   "skin": "#d8a070",
+   "hair": "#3a2a1a",
+   "cloth": "#c8506a",
+   "pants": "#4a6a3a",
+   "hat": "#e8c86a",
+   "band": "#4a8a3a",
+   "apron": "#6a8a4a"
+  }
+ },
+ {
+  "id": "fisher",
+  "name": "Fisher",
+  "hair": "short",
+  "beard": true,
+  "hat": "cap",
+  "pal": {
+   "skin": "#c88a5a",
+   "hair": "#8a8a90",
+   "cloth": "#d8b030",
+   "pants": "#3a4a6a",
+   "hat": "#3a5a8a",
+   "band": "#2a3a5a"
+  }
+ },
+ {
+  "id": "mage_npc",
+  "name": "Wandering mage",
+  "hair": "long",
+  "hat": "wizard",
+  "outfit": "robe",
+  "cape": true,
+  "pal": {
+   "skin": "#f2c79a",
+   "hair": "#e8e8ee",
+   "cloth": "#2a4a9a",
+   "hat": "#2a4a9a",
+   "band": "#e8c040",
+   "cape": "#1a2a5a",
+   "belt": "#e8c040"
+  }
+ },
+ {
+  "id": "traveler",
+  "name": "Traveller",
+  "hair": "spiky",
+  "hat": "hood",
+  "pal": {
+   "skin": "#e8b890",
+   "hair": "#5a3020",
+   "cloth": "#8a6a4a",
+   "pants": "#4a3a2a",
+   "hat": "#6a5a3a"
+  }
+ },
+ {
+  "id": "dancer",
+  "name": "Dancer",
+  "hair": "long",
+  "pal": {
+   "skin": "#c88a5a",
+   "hair": "#1a1a2a",
+   "cloth": "#e84a8a",
+   "pants": "#e8c040",
+   "belt": "#e8c040"
+  }
+ },
+ {
+  "id": "hunter",
+  "name": "Hunter",
+  "hair": "spiky",
+  "beard": true,
+  "pal": {
+   "skin": "#d8a070",
+   "hair": "#6a3a1a",
+   "cloth": "#6a4a2a",
+   "pants": "#3a4a2a",
+   "belt": "#2a1a12"
+  }
+ },
+ {
+  "id": "healer",
+  "name": "Healer",
+  "hair": "bun",
+  "outfit": "robe",
+  "pal": {
+   "skin": "#f6d2b0",
+   "hair": "#e8a0b0",
+   "cloth": "#f6f0f0",
+   "belt": "#e85a6a"
+  }
+ },
+ {
+  "id": "gambler",
+  "name": "Card sharp",
+  "hair": "short",
+  "hat": "cap",
+  "cape": true,
+  "pal": {
+   "skin": "#f2c79a",
+   "hair": "#2a1a12",
+   "cloth": "#2a6a4a",
+   "pants": "#2a2a2a",
+   "hat": "#2a2a2a",
+   "band": "#c83a3a",
+   "cape": "#1a3a2a"
+  }
+ },
+ {
+  "id": "pilgrim",
+  "name": "Pilgrim",
+  "hair": "short",
+  "hat": "straw",
+  "outfit": "robe",
+  "pal": {
+   "skin": "#e8b890",
+   "hair": "#5a3a20",
+   "cloth": "#a89070",
+   "hat": "#d8b870",
+   "band": "#6a4a2a",
+   "belt": "#6a4a2a"
+  }
+ },
+ {
+  "id": "boss_marisol",
+  "name": "Marisol of the Tide",
+  "boss": true,
+  "hair": "flow",
+  "hat": "coral",
+  "outfit": "robe",
+  "cape": "long",
+  "card": true,
+  "pal": {
+   "skin": "#e8b890",
+   "hair": "#2ab8c8",
+   "cloth": "#1a6a8a",
+   "hat": "#f0e6c8",
+   "band": "#ff7a8a",
+   "cape": "#0e4a6a",
+   "belt": "#f0d070",
+   "cardc": "#2a8ac8"
+  },
+  "aura": "#4ae0ff"
+ },
+ {
+  "id": "boss_kael",
+  "name": "Kael the Ember",
+  "boss": true,
+  "hair": "spiky",
+  "hat": "tricorn",
+  "outfit": "coat",
+  "cape": "long",
+  "card": true,
+  "pal": {
+   "skin": "#d8a070",
+   "hair": "#ff5a1a",
+   "cloth": "#8a1a1a",
+   "pants": "#2a1a1a",
+   "hat": "#2a1414",
+   "band": "#ffb02a",
+   "cape": "#ff7a1a",
+   "belt": "#ffb02a",
+   "boots": "#2a1414",
+   "cardc": "#ff5a1a"
+  },
+  "aura": "#ff7a1a"
+ },
+ {
+  "id": "boss_bram",
+  "name": "Old Bram",
+  "boss": true,
+  "hair": "short",
+  "beard": true,
+  "hat": "tophat",
+  "outfit": "coat",
+  "card": true,
+  "pal": {
+   "skin": "#e8b890",
+   "hair": "#d8d8de",
+   "cloth": "#2a5a3a",
+   "pants": "#3a2a1a",
+   "hat": "#1a1a1a",
+   "band": "#3aa85a",
+   "belt": "#c8a040",
+   "boots": "#3a2412",
+   "cardc": "#3aa85a"
+  },
+  "aura": "#5aff8a"
+ },
+ {
+  "id": "boss_selene",
+  "name": "Guildmaster Selene",
+  "boss": true,
+  "hair": "flow",
+  "hat": "crown",
+  "outfit": "robe",
+  "cape": "long",
+  "card": true,
+  "pal": {
+   "skin": "#f6d8c0",
+   "hair": "#e8e8ff",
+   "cloth": "#5a2a9a",
+   "hat": "#ffd23a",
+   "band": "#c83ad8",
+   "cape": "#2a1050",
+   "belt": "#ffd23a",
+   "cardc": "#c83ad8"
+  },
+  "aura": "#e07aff"
+ }
 ]

@@ -185,7 +185,9 @@ function duelView(host) {
   DUEL_OPPS.forEach(function (o) {
     var open = o.needs.every(function (n) { return beaten.indexOf(n) >= 0; });
     var card = el("div", "duelopp" + (open ? "" : " locked"));
-    var face = el("div", "duelface"); face.style.backgroundImage = "url(art/hd/" + o.mon[o.mon.length - 1] + ".webp)";
+    var face = el("div", "duelface"); // v0.49: the four boss duelists have their own walking sprites
+    if (window.npcCanvas && npcLook("boss_" + o.id)) { face.classList.add("spr"); face.append(npcCanvas("boss_" + o.id, "down", 46, true)); }
+    else face.style.backgroundImage = "url(art/hd/" + o.mon[o.mon.length - 1] + ".webp)";
     var txt = el("div", "dueltxt");
     txt.append(el("b", "", o.name), el("small", "", o.title + " · cards Lv " + o.lv + (beaten.indexOf(o.id) >= 0 ? " · beaten" : "")));
     if (!open) txt.append(el("small", "duellock", "Beat " + o.needs.map(function (n) { return DUEL_OPPS.filter(function (x) { return x.id === n; })[0].name; }).join(" and ") + " first"));

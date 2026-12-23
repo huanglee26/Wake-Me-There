@@ -142,3 +142,8 @@ html body .dexcard .pastools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2p
 html body .dexcard .pastools button.pastool{min-height:0!important;padding:7px 12px!important;border-radius:999px!important;background:#5a3e8a!important;color:#fff!important;border:0!important;font:700 12.5px/1.1 Nunito,system-ui,sans-serif!important;box-shadow:none!important}
 html body .dexcard .pastools button.pastool.off{opacity:.5}
 html body .dueledit .dedmode{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 8px}
+
+/* v0.49: boss duelist sprites glow in their colour; the duelist list shows them walking */
+canvas.npcboss{filter:drop-shadow(0 0 1.5px var(--aura)) drop-shadow(0 0 4px var(--aura))}
+.duelface.spr{display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 60%,#fff6e0,#e8d4ac)}
+.duelface.spr canvas{margin-bottom:2px}

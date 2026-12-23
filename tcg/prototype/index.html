@@ -73,7 +73,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #field{border-radius:7px;background:#5a3a14;border:1px solid #c8862e;color:#ffd9a0;display:flex;align-items:center;padding:0 8px;font-size:12px;overflow:hidden;white-space:nowrap;cursor:pointer}
 #field.none{background:var(--bg2);border-color:var(--line);color:var(--mut)}
 #d20{position:relative;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 17px/1 Rajdhani;color:#fff;overflow:visible}
-#d20 img{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);object-fit:contain}
 #d20 span{position:relative;background:#0b131bcc;border-radius:50%;min-width:26px;height:26px;display:grid;place-items:center;border:1.5px solid #f1e8d2;font-size:15px}
 #d20 small{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;color:var(--mut)}
 #d20 small{font-size:9px;color:var(--mut);font-weight:600}
@@ -124,7 +123,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="center">
     <div class="row fbench" id="fbench" style="grid-area:fb"></div>
     <div class="row foe" id="factive" style="grid-area:fa"></div>
-    <div class="strip" style="grid-area:st"><div id="field" class="none">No field</div><div id="d20"><img src="art/dice/d20.webp" alt=""><span id="d20n">–</span><small>d20</small></div><div id="ticker">Your turn</div></div>
+    <div class="strip" style="grid-area:st"><div id="field" class="none">No field</div><div id="d20" aria-label="d20"><span id="d20n" class="sr">–</span><small>d20</small></div><div id="ticker">Your turn</div></div>
     <div class="row" id="yactive" style="grid-area:ya"></div>
     <div class="row bench" id="ybench" style="grid-area:yb"></div>
     <div id="hand" style="grid-area:hd"></div>
@@ -240,6 +239,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rules select{font:inherit;font-size:16px;background:#0f1a24;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px}
 #go{border:0;border-radius:10px;background:var(--gold);color:#2a1d08;font-weight:700;font-size:18px;padding:12px 26px}
 #start .note{font-size:12px;margin-top:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.die3d{position:relative;width:var(--s);height:var(--s);perspective:500px;--sh:1}
+.die3d::after{content:"";position:absolute;left:12%;right:12%;bottom:-16%;height:16%;border-radius:50%;background:#000;opacity:calc(.45 * var(--sh));filter:blur(4px);transform:scale(var(--sh))}
+.dbody{position:absolute;left:50%;top:50%;transform-style:preserve-3d;z-index:1}
+.dface{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dface.sq{width:var(--s);height:var(--s);left:calc(var(--s) / -2);top:calc(var(--s) / -2);border-radius:16%;background:radial-gradient(circle at 30% 25%,var(--c1),var(--c2) 90%);box-shadow:inset 0 0 calc(var(--s) * .1) #0007;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12%;transform-origin:50% 50%}
+.dface.sq i{border-radius:50%;margin:16%}.dface.sq i.p{background:#fff;box-shadow:inset 0 2px 2px #0006}
+.dface.tri{clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(170deg,var(--c1),var(--c2));transform-origin:50% 66.667%}
+.dface.tri b{position:absolute;left:0;right:0;top:47%;text-align:center;font:700 calc(var(--s) * .26)/1 Rajdhani,sans-serif;color:var(--ink)}
+#rollov .die{width:120px;height:120px;display:grid;place-items:center}
+#d20{display:grid!important;place-items:center}
+#d20 #d20n{position:absolute;width:1px;height:1px;min-width:0;overflow:hidden;clip:rect(0 0 0 0);border:0;padding:0}
 #rollov{position:fixed;inset:0;z-index:48;background:#0b131bf0;display:none;align-items:center;justify-content:center;text-align:center}
 #rollov h2{font:700 30px Cinzel,serif;color:var(--gold);margin:0 0 14px}
 #rollov .dice{display:flex;align-items:center;justify-content:center;gap:28px}
@@ -273,12 +284,12 @@ button{font:inherit;color:inherit;cursor:pointer}
       <label for="r-first">Who goes first <select id="r-first"><option value="dice" selected>Dice roll</option><option value="you">You</option><option value="ai">Opponent</option></select></label>
     </div>
     <button id="go">Start duel</button>
-    <p class="note">Dice art: Fantasy Dices Pack by Aeynit (CC-BY 4.0, opengameart.org). Test build: rules from the design notes, some numbers are first guesses you can change above. Drag cards from your hand onto the table, drag your monsters onto foes to attack or onto the bench to swap; tapping still works too. Best played with the phone sideways.</p>
+    <p class="note">Test build: rules from the design notes, some numbers are first guesses you can change above. Drag cards from your hand onto the table, drag your monsters onto foes to attack or onto the bench to swap; tapping still works too. Best played with the phone sideways.</p>
   </div>
 </div>
 <div id="rollov" role="dialog" aria-label="Dice roll for the first turn">
   <div class="rin"><h2>Who goes first?</h2>
-    <div class="dice"><figure><div class="die"><img id="ydie" src="art/dice/d6_you.webp" alt="Your die"><b id="ydn">?</b></div><figcaption>You</figcaption></figure><span class="vs">vs</span><figure><div class="die"><img id="fdie" src="art/dice/d6_foe.webp" alt="Opponent's die"><b id="fdn">?</b></div><figcaption id="rollfoe">Opponent</figcaption></figure></div>
+    <div class="dice"><figure><div class="die" id="ydie"></div><b id="ydn" class="sr">?</b><figcaption>You</figcaption></figure><span class="vs">vs</span><figure><div class="die" id="fdie"></div><b id="fdn" class="sr">?</b><figcaption id="rollfoe">Opponent</figcaption></figure></div>
     <p id="rollmsg" aria-live="polite">Roll to see who starts</p><button id="rollbtn">Roll the dice</button></div>
 </div>
 <div id="over"><h2 id="overt">Victory</h2><p id="overs"></p><div class="acts"><button class="pri" id="again">Play again</button></div></div>
@@ -357,17 +368,77 @@ function stat(u, k) {
 const nm = P => P === G.you ? "You" : G.foeName;
 const other = P => P === G.you ? G.ai : G.you;
 function say(t) { G.log.push(t); $("ticker").textContent = t; }
+// ---- 3D dice built from plain CSS: a d6 and a d20 that tumble and land on the rolled face ----
+const V3 = {sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: a => { const l = Math.hypot(...a); return [a[0] / l, a[1] / l, a[2] / l]; }};
+const mmul = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+function axisRot(ax, t) { const [x, y, z] = ax, c = Math.cos(t), s = Math.sin(t), C = 1 - c;
+  return [[c + x * x * C, x * y * C - z * s, x * z * C + y * s], [y * x * C + z * s, c + y * y * C, y * z * C - x * s], [z * x * C - y * s, z * y * C + x * s, c + z * z * C]]; }
+const css3 = R => `matrix3d(${R[0][0]},${R[1][0]},${R[2][0]},0,${R[0][1]},${R[1][1]},${R[2][1]},0,${R[0][2]},${R[1][2]},${R[2][2]},0,0,0,0,1)`;
+const PIPS = {1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]};
+function makeDie(kind, col, size) {
+  const root = document.createElement("div"); root.className = "die3d " + kind; root.style.setProperty("--s", size + "px");
+  root.style.setProperty("--c1", col[0]); root.style.setProperty("--c2", col[1]); root.style.setProperty("--ink", col[2] || "#fff");
+  const body = document.createElement("div"); body.className = "dbody"; root.append(body);
+  const faces = [];
+  const place = (el, n, u, c) => { const y = V3.mul(u, -1), x = V3.cross(y, n); el.style.transform = `matrix3d(${x},0,${y},0,${n},0,${c},1)`; };
+  if (kind === "d6") {
+    const h = size / 2, defs = [[[0, 0, 1], [0, -1, 0], 1], [[0, 0, -1], [0, -1, 0], 6], [[1, 0, 0], [0, -1, 0], 3], [[-1, 0, 0], [0, -1, 0], 4], [[0, -1, 0], [0, 0, -1], 2], [[0, 1, 0], [0, 0, 1], 5]];
+    defs.forEach(([n, u, num]) => {
+      const f = document.createElement("div"); f.className = "dface sq";
+      f.innerHTML = Array.from({length: 9}, (_, i) => `<i class="${PIPS[num].includes(i + 1) ? "p" : ""}"></i>`).join("");
+      place(f, n, u, V3.mul(n, h)); body.append(f); faces.push({n, u, num});
+    });
+  } else {
+    const P = (1 + Math.sqrt(5)) / 2, vs = [];
+    [-1, 1].forEach(a => [-1, 1].forEach(b => { vs.push([0, a, b * P], [a, b * P, 0], [b * P, 0, a]); }));
+    const tris = [], d = (a, b) => Math.hypot(...V3.sub(vs[a], vs[b]));
+    for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++)
+      if (Math.abs(d(i, j) - 2) < 1e-6 && Math.abs(d(j, k) - 2) < 1e-6 && Math.abs(d(i, k) - 2) < 1e-6) tris.push([i, j, k]);
+    const k = size / 2 / 1.902;
+    const info = tris.map(t => { const c = V3.mul(V3.add(V3.add(vs[t[0]], vs[t[1]]), vs[t[2]]), 1 / 3); return {t, c, n: V3.norm(c)}; });
+    let next = 1;
+    info.forEach((f, i) => { if (f.num) return; const j = info.findIndex((g, jj) => jj !== i && V3.dot(g.n, f.n) < -.999); f.num = next; info[j].num = 21 - next; next++; });
+    const a = 2 * k, hgt = a * Math.sqrt(3) / 2;
+    info.forEach(f => {
+      const el = document.createElement("div"); el.className = "dface tri"; el.style.width = a + "px"; el.style.height = hgt + "px";
+      el.style.left = -a / 2 + "px"; el.style.top = -hgt * 2 / 3 + "px";
+      el.innerHTML = `<b>${f.num}${f.num === 6 || f.num === 9 ? "." : ""}</b>`;
+      const u = V3.norm(V3.sub(vs[f.t[0]], f.c)); place(el, f.n, u, V3.mul(f.c, k));
+      body.append(el); faces.push({n: f.n, u, num: f.num});
+    });
+  }
+  // rotation that turns a face toward the viewer with its number upright
+  const finalFor = num => { const f = faces.find(x => x.num === num), a = V3.cross(f.u, f.n), src = [a, f.u, f.n], dst = [[-1, 0, 0], [0, -1, 0], [0, 0, 1]];
+    return [0, 1, 2].map(i => [0, 1, 2].map(j => src.reduce((s, v, q) => s + dst[q][i] * v[j], 0))); };
+  const view = mmul(axisRot([1, 0, 0], -.32), axisRot([0, 1, 0], .3));
+  body.style.transform = css3(mmul(view, finalFor(kind === "d6" ? 1 : 20)));
+  let raf = 0;
+  return {el: root, roll(num, ms, done) {
+    cancelAnimationFrame(raf);
+    const F = finalFor(num), ax = V3.norm([Math.random() - .5, Math.random() - .5, Math.random() - .5]), turns = (3 + Math.random() * 2) * Math.PI * 2, t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3);
+      const hop = Math.abs(Math.cos(t * Math.PI * 2.5)) * (1 - t) * (1 - t) * size * .9;
+      body.style.transform = `translateY(${-hop}px) ` + css3(mmul(view, mmul(F, axisRot(ax, turns * (1 - e)))));
+      root.style.setProperty("--sh", (1 - hop / size * .8).toFixed(2));
+      if (t < 1) raf = requestAnimationFrame(step); else done && done();
+    };
+    raf = requestAnimationFrame(step);
+  }};
+}
+
 // d20 rolls play one after another: the die tumbles, then the number pops up on it
 const ROLLQ = []; let rolling = false;
-function showRoll(n, label) { ROLLQ.push([n, label]); if (!rolling) nextRoll(); }
+function showRoll(n, label) { $("d20n").textContent = n; ROLLQ.push([n, label]); if (!rolling) nextRoll(); }
+let D20 = null;
 function nextRoll() {
   const it = ROLLQ.shift(); if (!it) { rolling = false; return; }
   rolling = true;
-  const box = $("d20"), img = box.querySelector("img"), num = $("d20n");
-  box.querySelector("small").textContent = it[1]; num.classList.remove("land"); num.style.opacity = 0;
-  img.classList.remove("roll"); void img.offsetWidth; img.classList.add("roll");
-  let t = 0; const sp = setInterval(() => { num.textContent = 1 + rnd(20); if (++t > 5) clearInterval(sp); }, 90);
-  setTimeout(() => { num.textContent = it[0]; num.style.opacity = 1; num.classList.add("land"); setTimeout(nextRoll, 350); }, 620);
+  if (!D20) { D20 = makeDie("d20", ["#f2d36a", "#9a6c12", "#2a1a04"], 40); $("d20").prepend(D20.el); }
+  $("d20").querySelector("small").textContent = it[1];
+  D20.roll(it[0], 800, () => setTimeout(nextRoll, 300));
 }
 
 function mkUnit(h, owner) {
@@ -1020,25 +1091,21 @@ function begin(first) {
 }
 // dice roll for the first turn: each side rolls a d6, the higher roll starts, ties roll again
 function rollForFirst(done) {
-  const ov = $("rollov"), ys = $("ydie"), fs = $("fdie"), msg = $("rollmsg"), btn = $("rollbtn");
+  const ov = $("rollov"), msg = $("rollmsg"), btn = $("rollbtn");
   $("rollfoe").textContent = G.foeName; ov.style.display = "flex"; msg.textContent = "Roll to see who starts"; btn.style.display = "";
-  const face = (img, n) => { (img.id === "ydie" ? $("ydn") : $("fdn")).textContent = n; img.alt = "Die showing " + n; };
-  $("ydn").textContent = "?"; $("fdn").textContent = "?";
+  if (!rollForFirst.y) { rollForFirst.y = makeDie("d6", ["#6cb4ff", "#1b4e9c"], 72); rollForFirst.f = makeDie("d6", ["#ff7a7a", "#8e1c1c"], 72); $("ydie").append(rollForFirst.y.el); $("fdie").append(rollForFirst.f.el); }
   btn.onclick = () => {
     btn.style.display = "none"; msg.textContent = "Rolling…";
-    const a = 1 + rnd(6), b = 1 + rnd(6);
-    const dy = ys.parentNode, df = fs.parentNode;
-    [dy, df].forEach(d => { d.classList.remove("tumble"); void d.offsetWidth; d.classList.add("tumble"); d.querySelector("b").classList.remove("land"); });
-    df.querySelector("img").style.animationDelay = ".12s";
-    setTimeout(() => {
-      [dy, df].forEach(d => d.classList.remove("tumble")); face(ys, a); face(fs, b);
-      [dy, df].forEach(d => d.querySelector("b").classList.add("land"));
+    const a = 1 + rnd(6), b = 1 + rnd(6); let n = 0;
+    const land = () => { if (++n < 2) return;
+      $("ydn").textContent = a; $("fdn").textContent = b;
       if (a === b) { msg.textContent = "Both rolled " + a + ". Roll again!"; btn.textContent = "Roll again"; btn.style.display = ""; return; }
       const first = a > b ? "you" : "ai";
-      msg.textContent = (first === "you" ? "You rolled higher: you go first." : G.foeName + " rolled higher and goes first.");
+      msg.textContent = "You rolled " + a + ", " + G.foeName + " rolled " + b + ". " + (first === "you" ? "You go first." : G.foeName + " goes first.");
       say("Dice for first turn: you " + a + ", " + G.foeName + " " + b + ".");
-      setTimeout(() => { ov.style.display = "none"; btn.textContent = "Roll the dice"; done(first); }, 1500);
-    }, 1400);
+      setTimeout(() => { ov.style.display = "none"; btn.textContent = "Roll the dice"; done(first); }, 1600);
+    };
+    rollForFirst.y.roll(a, 1300, land); setTimeout(() => rollForFirst.f.roll(b, 1300, land), 120);
   };
 }
 $("go").onclick = newGame;

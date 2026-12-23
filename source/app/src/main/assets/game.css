@@ -2841,3 +2841,15 @@ html body #rtb .rtatk{grid-column:auto!important}
 .rtdodge:active{transform:translateY(2px);box-shadow:0 1px 0 #1d3550}
 .rtu.dodge .rtspr{animation:rtdodge .45s}
 @keyframes rtdodge{0%{opacity:.45;filter:drop-shadow(-14px 0 0 #8fd0ff88) drop-shadow(-26px 0 0 #8fd0ff44)}100%{opacity:1}}
+/* v0.52: your own tracks */
+html body .dexcard.musown .muslist{display:flex;flex-direction:column;gap:6px;margin:10px 0;text-align:left}
+html body .dexcard.musown .musrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#f3e6cc}
+html body .dexcard.musown .muslab{flex:1;min-width:0;display:flex;flex-direction:column}
+html body .dexcard.musown .muslab b{font:800 14px Nunito,system-ui,sans-serif;color:#2f2218;text-transform:none;letter-spacing:normal}
+html body .dexcard.musown .muslab small{font:600 12px Nunito,system-ui,sans-serif;color:#6f5a44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .dexcard.musown .muspick,html body .dexcard.musown .musreset{flex:none;min-height:36px;padding:0 12px;border-radius:10px;font:800 13px Nunito,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:normal!important}
+html body .dexcard.musown>.gcard{max-height:calc(100vh - 24px);overflow:auto}
+html body .dexcard.musown .muspick,html body .dexcard.musown .musreset{background:#fffaf0!important;color:#2f2218!important;border:2px solid #6b4a2b!important;box-shadow:0 2px 0 #4a3220!important;text-shadow:none!important;opacity:1!important}
+html body .dexcard.musown .musreset{background:#f0dcc0!important;color:#7a3a1d!important}
+html body .dexcard.musown .muslab,html body .dexcard.musown .muslab b,html body .dexcard.musown .muslab small{text-align:left!important;align-items:flex-start;margin:0!important;padding:0!important}
+html body .dexcard.musown .muslab small{display:block;max-width:100%;box-sizing:border-box}html body .dexcard.musown .muslab b{max-width:100%}

@@ -239,13 +239,16 @@ function ctDraw() {
   var dots = {};
   drawN.forEach(function (n) {
     var c = CT_COL[n.line], o2 = own(n.id), w = why(n), open = !o2 && !w, b = el("button", "ctnode"), big = /main|sub|hy|anchor/.test(n.kind), way = n.kind === "way";
-    var sz = big ? 30 : way ? 18 : 22;
+    var sz = big ? 32 : way ? 20 : 26;
     b.style.cssText = "left:" + (n.x - 18) + "px;top:" + (Y(n) - 18) + "px";
     var d = el("span", "ctdot2", n.kind === "main" ? CT_DATA.classes[main].name.slice(0, 2) : n.kind === "sub" ? CT_DATA.classes[sub].name.slice(0, 2) : n.kind === "anchor" ? "S" : n.kind === "leg" ? "★" : "");
     if ((n.kind === "main" && main) || (n.kind === "sub" && sub)) { d.textContent = ""; d.classList.add("cticon"); d.append(ctIcon(n.kind === "main" ? main : sub)); } // v0.45: class icons
     d.style.cssText = "width:" + sz + "px;height:" + sz + "px;border-radius:" + (way ? "4px" : n.kind === "anchor" ? "8px" : "50%") + ";transform:" + (way ? "rotate(45deg)" : "none") +
       ";border:3px solid " + c[1] + ";background:" + (o2 ? (n.line === "w" ? "#fff" : c[1]) : open ? "#fffdf7" : "#f1e7d4") + ";color:" + (o2 ? (n.line === "w" ? "#3b2a1c" : "#fff") : c[1]) +
       ";opacity:" + (o2 || open ? 1 : .45) + ";box-shadow:" + (CT.sel === n.id ? "0 0 0 4px #f5d08a" : "none");
+    if (!d.classList.contains("cticon") && n.kind !== "leg" && n.kind !== "anchor" || n.kind === "anchor" || n.kind === "leg") { // v0.45: node icons
+      try { var gl = ctGlyphName(n, main, sub); if (gl) { d.textContent = ""; d.classList.add("ctg"); var gcv = ctGlyph(gl, o2 ? (n.line === "w" ? "#3b2a1c" : "#ffffff") : c[1], Math.round(sz * (way ? .55 : .62))); if (way) gcv.style.transform = "rotate(-45deg)"; d.append(gcv); } } catch (e) {}
+    }
     dots[n.id] = d;
     b.append(d); b.setAttribute("aria-label", n.name + (o2 ? ", allocated" : open ? ", open" : ", locked"));
     b.onclick = function () {
@@ -617,4 +620,42 @@ function ctClassCard(k) {
   row("Specialty", sp[1]); row("Gimmick", sp[2]); row("Weapons", c.weapons || "");
   row("Strengths", (c.stats || []).join(" · ")); row("Specials", (c.specials || []).map(function (s) { return s[0].replace(/’/g, "'"); }).join(" · "));
   return card;
+}
+// ---------- v0.45: node icons (what a node does, at a glance) ----------
+var CT_SKNAME = null;
+function ctSkillByName(name) {
+  if (!CT_SKNAME) { CT_SKNAME = {}; var S = gcat().skills; Object.keys(S).forEach(function (id) { var n = (S[id].name || "").replace(/’/g, "'").toLowerCase(); if (!(n in CT_SKNAME) || /^hy_|^w2_/.test(id)) CT_SKNAME[n] = id; }); }
+  return CT_SKNAME[name.replace(/’/g, "'").toLowerCase()];
+}
+function ctGlyphName(n, main, sub) {
+  var nm = (n.name || "").replace(/\s+(II|III)$/, ""), fx = n.fx || "";
+  if (n.kind === "leg") return "crown";
+  if (n.kind === "way") return "gem";
+  if (n.kind === "anchor") return "seal";
+  if (n.kind === "grey") return "lock";
+  var st = nm.match(/^(HP|SP|ATK|MAG|DEF|MDEF|SPD|DEX|Crit)\s*\+/);
+  if (st) return {HP: "heart", SP: "ether", ATK: "sword2", MAG: "star", DEF: "shield", MDEF: "spirit", SPD: "full", DEX: "pin", Crit: "key"}[st[1]];
+  if (/^Hybrid stats|^All stats/.test(nm)) return "gem";
+  var k = /^h:/.test(n.id) ? null : /^s:([A-Z]+):/.test(n.id) ? n.id.split(":")[1] : main, id = (k && ctSkillId(nm, k)) || ctSkillByName(nm), x = id && gcat().skills[id];
+  if (x && x.kind !== "passive") {
+    var ty = String(x.type || "").split(",")[0];
+    if (/^(fire|ice|thunder|wind|light|dark)$/.test(ty)) return ty;
+    if (ty === "earth") return "gem";
+    if (x.kind === "heal" || x.kind === "revive") return "heart";
+    if (x.kind === "buff") return "shield";
+    if (x.kind === "steal") return "bag";
+    if (x.kind === "status") return "hourglass";
+    if (/^(sword|axe|spear|dagger|bow|staff|fist|gun)$/.test(ty)) return ty === "gun" ? "sword2" : ty;
+    return x.kind === "magic" ? "star" : "sword";
+  }
+  var reals = []; Object.keys(CT_DATA.classes).forEach(function (q) { (CT_DATA.classes[q].real || []).forEach(function (r) { reals.push(r[0] || r.name); }); });
+  if (reals.indexOf(n.name) >= 0) return "pin";
+  return "scroll";
+}
+/** A 1-bit icon tinted to one colour, for a node. */
+function ctGlyph(name, colour, size) {
+  var d = ICO[name] || ICO.star, cv = document.createElement("canvas"); cv.width = cv.height = 16; cv.className = "ctglyph"; cv.style.width = cv.style.height = size + "px";
+  whenArt(function () { var px = tilePx("onebit", d[0]); if (!px) return; var g = cv.getContext("2d"), img = g.createImageData(16, 16), t = rgb(colour);
+    px.forEach(function (c, k) { if (c) img.data.set([t[0], t[1], t[2], 255], k * 4); }); g.putImageData(img, 0, 0); });
+  return cv;
 }

@@ -405,3 +405,11 @@ html body #game.m3.m3 #gbody .gcard.tform .tfrow button{min-height:56px;text-tra
 .ckcard .cktop b{font-family:Fraunces,Georgia,serif;font-size:19px}
 #ctree .ctdot2.cticon{overflow:hidden;padding:0}
 #ctree .ctdot2.cticon img.ckicon{width:100%;height:100%;display:block;image-rendering:pixelated;pointer-events:none}
+/* v0.45: designed nodes: icon inside, inner ring, soft drop */
+#ctree .ctdot2.ctg{display:flex;align-items:center;justify-content:center;padding:0;font-size:0}
+#ctree .ctdot2.ctg canvas.ctglyph{image-rendering:pixelated;display:block}
+#ctree .ctdot2{box-sizing:border-box}
+#ctree .ctnode .ctdot2:not(.cticon){background-image:radial-gradient(circle at 35% 30%,#ffffff55,transparent 60%)}
+#ctree .ctnode .ctdot2{filter:drop-shadow(0 2px 0 #00000026)}
+#ctree .ctnode .ctdot2::after{content:"";position:absolute;inset:2px;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff66;pointer-events:none}
+#ctree .ctnode .ctdot2{position:relative}

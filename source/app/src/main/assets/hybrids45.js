@@ -87,6 +87,7 @@ function hyCond(u, x, t) {
   if (c.night && ctNight()) m += c.night;
   if (c.streak && hyW("streak")) m += c.streak;
   if (c.wait && B) m += c.wait * Math.min(3, (B.round || 1) - 1);
+  if (c.still) { try { m += c.still * Math.min(6, hyCtx().still || 0) / 6; } catch (e) {} } // v0.45 Wave 2: stronger the longer you stayed still
   if (c.flat) m += c.flat * .5;
   var rc = hyCtx(), g = rc.ground || {};
   if (c.newplace && rc.newplace) m += c.newplace;
@@ -168,12 +169,12 @@ function hyStep(u, s, x, targets, mult, ctx) {
     case "allatk": bAlive(B.party).forEach(function (p) { var fs = bAlive(B.foes); if (fs.length) hyDmg(p, {k: "hit", ty: "weapon", pow: .8}, fs[Math.floor(Math.random() * fs.length)], 1, x, ctx.broke); }); return;
     case "heal": hyAllies(u, s, targets).forEach(function (t) { hyHeal(u, t, s, mult, x); }); return;
     case "cure": hyAllies(u, s, targets).forEach(function (t) { if (t.hp > 0) { cureAll(t); fxOn(t, "heal"); } }); return;
-    case "regen": hyAllies(u, s, targets).forEach(function (t) { t.hyRegen = [s.pct || .08, (s.turns || 3) + hyLonger(u)]; fxOn(t, "heal"); }); floatTxt(u, "Regen", "#7dffa0"); return;
+    case "regen": hyAllies(u, s, targets).forEach(function (t) { t.hyRegen = [s.pct || .08, (s.turns || 3) + hyLonger(u) + (x.w2 === "BA" && ctHero(u) && ctSpOn(u, "Long Song") ? 1 : 0)]; fxOn(t, "heal"); }); floatTxt(u, "Regen", "#7dffa0"); return;
     case "buff":
       if (s.night && !ctNight()) return;
       hyAllies(u, s, targets).forEach(function (t) {
         Object.keys(s.stats).forEach(function (k) {
-          var v = s.stats[k], tn = (s.turns || 3) + hyLonger(u) + 1;
+          var v = s.stats[k], tn = (s.turns || 3) + hyLonger(u) + 1 + (x.w2 === "BA" && ctHero(u) && ctSpOn(u, "Long Song") ? 1 : 0); // Long Song
           if (k === "eva") t.hyEva = [Math.min(.6, (v - 1) * 1.5 + .1), tn];
           else if (k === "crit") t.hyCrit = [v - 1, tn];
           else t.buff[k] = [v, tn];
@@ -194,7 +195,13 @@ function hyStep(u, s, x, targets, mult, ctx) {
     case "finish": foes().forEach(function (t) { if (t.hp > 0 && !t.boss && t.hp < t.mhp * (s.v + hySum("finish", u))) { floatTxt(t, "Finish!", "#ff5a3a"); hurt(u, t, t.hp * 3, {noreact: true, phys: true, types: []}); } }); return;
     case "reveal": foes().forEach(function (t) { (t.weak || []).forEach(function (w) { t.known[w] = true; }); }); floatTxt(u, "Revealed", "#c8b8ff"); return;
     case "push": foes().forEach(function (t) { var i = B.queue.indexOf(t); if (i >= 0) { B.queue.splice(i, 1); B.queue.push(t); } }); return;
-    case "stun": foes().forEach(function (t) { if (addSt(t, "stun", t.boss ? .4 : .8)) floatTxt(t, "Turn stolen", "#ffd23f"); }); return;
+    case "stun":
+      if (s.once) { if (B.hyStopped) { floatTxt(u, "Time resists", "#c8d0dc"); return; } B.hyStopped = true; } // Stop: once a battle, and sure
+      foes().forEach(function (t) { if (addSt(t, "stun", s.once ? (t.boss ? .6 : 1) : t.boss ? .4 : .8)) floatTxt(t, "Turn stolen", "#ffd23f"); }); return;
+    case "rain": B.hyRain = B.round + (s.turns || 3); floatTxt(u, "Rain falls", "#7dc8ff"); try { fxOn(u, "frost"); } catch (e) {} return; // v0.45 Wave 2: Water and Thunder +25%
+    case "bomb": foes().forEach(function (t) { t.hyBomb = {at: B.round + (s.turns || 2), u: u, s: Object.assign({}, s, {t: "dmg"}), m: mult, x: x}; floatTxt(t, "Time Bomb", "#ffb84a"); }); return;
+    case "rewind": hyAllies(u, s, targets).forEach(function (t) { if (t.hp <= 0) return; var lost = Math.max(0, (t.hpMark != null ? t.hpMark : t.mhp) - t.hp), n = Math.min(t.mhp - t.hp, Math.max(Math.round(t.mhp * .1), Math.round(lost * mult))); if (n > 0) { t.hp += n; floatNum(t, n, "heal"); } fxOn(t, "heal"); floatTxt(t, "Rewind", "#c8b8ff"); }); return;
+    case "owe": u.hySkip = B.round + 1; floatTxt(u, "Borrowed time", "#c8b8ff"); return;
     case "steal":
       foes().forEach(function (t) {
         if (Math.random() < .6 + (B.stealBoost || 0) + hySum("steal", u)) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; floatTxt(u, "+" + got + " Lumens", "#ffd23f"); }
@@ -204,7 +211,7 @@ function hyStep(u, s, x, targets, mult, ctx) {
     case "stealbuff": var bf = bAlive(B.foes).filter(function (f) { return Object.keys(f.buff || {}).some(function (k) { return f.buff[k][0] > 1; }); })[0];
       if (bf) { var k = Object.keys(bf.buff).filter(function (k) { return bf.buff[k][0] > 1; })[0], al = hyAllies(u, {to: "ally"}, targets)[0]; al.buff[k] = bf.buff[k]; delete bf.buff[k]; floatTxt(al, k.toUpperCase() + " up", "#7dffa0"); }
       return;
-    case "taunt": u.provoke = (s.turns || 2) + 1 + hyLonger(u); if (s.cover) u.hyCover = (s.turns || 2) + 1; floatTxt(u, "Provoke", "#ff5a3a"); return;
+    case "taunt": u.provoke = (s.turns || 2) + 1 + hyLonger(u) + (typeof ctSpOn === "function" && ctHero(u) && ctSpOn(u, "Long Taunt") ? 1 : 0); if (s.cover) u.hyCover = (s.turns || 2) + 1; floatTxt(u, "Provoke", "#ff5a3a"); return;
     case "guard": (s.to === "party" ? bAlive(B.party) : [u]).forEach(function (t) { t.guard = true; fxOn(t, "shield", {size: 100}); }); return;
     case "barrier": hyAllies(u, s, targets).forEach(function (t) { t.hyBar = Math.max(t.hyBar || 0, Math.round(t.mhp * s.pct * hyCond(u, x) * (1 + hySum("heal", u, function (h) { return h.item; })))); fxOn(t, "shield", {size: 100}); }); floatTxt(u, "Barrier", "#8fc7ff"); return;
     case "cut": hyAllies(u, s, targets).forEach(function (t) { t.hyCut = [s.v, (s.turns || 2) + 1]; fxOn(t, "shield", {size: 100}); }); floatTxt(u, s.v >= 1 ? "Immune" : "Damage cut", "#8fc7ff"); return;
@@ -556,3 +563,144 @@ skillLong = function (x) {
     return _gcallOnce.apply(this, arguments);
   };
 })();
+
+// ---------- v0.45 Wave 2: turns owed and Time Bombs, HP marks for Rewind ----------
+(function () {
+  var _nrW2 = nextRound;
+  nextRound = function () {
+    try { if (B && !B.over) B.foes.forEach(function (f) { var b = f.hyBomb; if (b && f.hp > 0 && b.at <= B.round + 1) { f.hyBomb = null; floatTxt(f, "Boom!", "#ff8a3a"); hyDmg(b.u, b.s, f, b.m, b.x, []); } }); } catch (e) {}
+    return _nrW2.apply(this, arguments);
+  };
+  var _ntW2 = nextTurn;
+  nextTurn = function () {
+    try {
+      if (B && !B.over && B.queue && B.queue.length) {
+        var q = B.queue[0];
+        if (q && q.hySkip && q.hySkip <= B.round && q.hyExtra !== B.round && q.hp > 0) { q.hySkip = 0; B.queue.shift(); floatTxt(q, "Time repaid", "#c8b8ff"); bdraw(); return setTimeout(nextTurn, 500); }
+        if (q) q.hpMark = q.hp;
+      }
+    } catch (e) {}
+    return _ntW2.apply(this, arguments);
+  };
+})();
+
+// ---------- v0.45 Wave 2: the 9 new classes' specials and real-life nodes (Misc line) ----------
+function w2Hour() { return new Date().getHours(); }
+function w2Ctx() { try { return hyCtx(); } catch (e) { return {}; } }
+// ailments: Stalwart, Inner Calm (all), Clear Sky (Blind), Steady Clock (Slow, Stun), Steady Faith (Charm)
+(function () {
+  var _addStW2 = addSt;
+  addSt = function (u, s, ch, turns) {
+    try {
+      if (u && ctHero(u) && ctLive() && u.side !== "foe") {
+        var r = .2 * ctSp("Stalwart") + .15 * ctSp("Inner Calm");
+        if (s === "blind") r += .5 * ctSp("Clear Sky");
+        if (s === "slow" || s === "stun") r += .5 * ctSp("Steady Clock");
+        if (s === "charm") r += .5 * ctSp("Steady Faith");
+        if (r > 0) { ch = (ch == null ? 1 : ch) * (1 - Math.min(.9, r)); if (Math.random() >= ch) { floatTxt(u, "Resisted", "#c8d0dc"); return false; } ch = 1; }
+      }
+    } catch (e) {}
+    return _addStW2.call(this, u, s, ch, turns);
+  };
+})();
+// at the start of a battle: Surveyor's Eye, Terrain Bond, New Ground, Long Walk, Night Sky, Saved Places, Visit Streak, Stillness, Deep Rest
+(function () {
+  var _bsW2 = battleStart;
+  battleStart = function (fight) {
+    var r = _bsW2.apply(this, arguments);
+    try {
+      var h = B && B.party[0]; if (!h || !ctLive()) return r;
+      var c = w2Ctx(), up = 0;
+      if (ctSpOn(h, "Surveyor's Eye")) B.foes.forEach(function (f) { (f.weak || []).forEach(function (w) { f.known[w] = true; }); });
+      if (c.ground && Object.keys(c.ground).length) up += .05 * ctSp("Terrain Bond");
+      if (c.newplace) up += .05 * ctSp("New Ground");
+      up += Math.min(.1, .02 * hyKm()) * ctSp("Long Walk");
+      if (ctNight()) up += .1 * ctSp("Night Sky");
+      if (c.saved) up += .08 * ctSp("Saved Places");
+      up += Math.min(.1, .01 * ((G.st.hero || {}).streak || 0)) * ctSp("Visit Streak");
+      if (up > 0) { ["atk", "mag", "def", "mdef", "spd"].forEach(function (k) { h[k] = Math.round(h[k] * (1 + up)); }); h.w2Up = up; }
+      if (ctSp("Stillness") && (c.still || 0) >= 1) h.hyNext = h.hyNext || {v: Math.min(.3, .05 * Math.floor(c.still)) * ctSp("Stillness")};
+      if (ctSpOn(h, "Deep Rest") && (c.still || 0) >= 6) { h.hp = h.mhp; h.sp = h.msp; floatTxt(h, "Deep Rest", "#7dffa0"); }
+    } catch (e) {}
+    return r;
+  };
+})();
+// damage: Weather Sense, Moon Phase, Dawn and Dusk, rain from Rain Call
+(function () {
+  var _hurtW2 = hurt;
+  hurt = function (src, t, d, o) {
+    o = o || {};
+    try {
+      if (B && ctLive() && !o.counter) {
+        var types = o.types || [], magic = !o.phys;
+        if (B.hyRain >= B.round && (types.indexOf("thunder") >= 0 || types.indexOf("ice") >= 0 || types.indexOf("water") >= 0) && src && src.side !== "foe") d *= 1.25;
+        if (ctHero(src) && magic) {
+          var wx = (B.hyRain >= B.round) ? "thunder" : hyWxEl();
+          if (types.indexOf(wx) >= 0) d *= 1 + .1 * ctSp("Weather Sense");
+          if (ctSp("Moon Phase")) d *= 1 + .15 * hyMoon() * ctSp("Moon Phase");
+          var hr = w2Hour(); if ((hr >= 5 && hr < 8) || (hr >= 17 && hr < 20)) d *= 1 + .12 * ctSp("Dawn and Dusk");
+        }
+      }
+    } catch (e) {}
+    var hp0 = t ? t.hp : 0, dealt = _hurtW2.call(this, src, t, d, o);
+    try { // Second Wind: once a battle, low on HP, restores 10%
+      if (t && ctHero(t) && ctLive() && t.hp > 0 && t.hp < t.mhp * .35 && !t.secondWind && ctSp("Second Wind")) { t.secondWind = true; var g = Math.round(t.mhp * .1 * ctSp("Second Wind")); t.hp = Math.min(t.mhp, t.hp + g); floatNum(t, g, "heal"); floatTxt(t, "Second Wind", "#7dffa0"); }
+    } catch (e) {}
+    return dealt;
+  };
+})();
+// SP: Star Chart (spells at night), Quick Hands (turn-order spells)
+(function () {
+  var _cutW2 = hyCutSp;
+  hyCutSp = function (x) {
+    var v = _cutW2.apply(this, arguments);
+    try {
+      if (!ctLive() || !x) return v;
+      if ((x.kind === "magic" || x.kind === "heal") && ctNight()) v += .1 * ctSp("Star Chart");
+      if (x.a && x.a.some(function (q) { return /^(extra|push|stun|owe|bomb|rewind)$/.test(q.t); })) v += .1 * ctSp("Quick Hands");
+    } catch (e) {}
+    return Math.min(.5, v);
+  };
+  // the cut applies even when no hybrid is bound
+  var _skW2 = skillOf;
+  skillOf = function (id) {
+    var x = _skW2.apply(this, arguments);
+    try { if (x && x.sp && ctLive() && !hyActive() && (ctSp("Star Chart") || ctSp("Quick Hands"))) { var c = hyCutSp(x); if (c > 0) { x = Object.assign({}, x); x.sp = Math.max(1, Math.round(x.sp * (1 - c))); } } } catch (e) {}
+    return x;
+  };
+})();
+// healing received: Devotion; item buffs last longer: Frugal
+(function () {
+  var _daW2 = doAction;
+  doAction = function (u, x, targets, boost) {
+    var h = B && B.party[0], hp0 = h ? h.hp : 0, snap = null;
+    try { if (x && x.item && ctLive() && ctHero(u) && ctSp("Frugal")) { snap = (targets || []).map(function (t) { return [t, JSON.stringify(t.buff || {})]; }); } } catch (e) {}
+    var r = _daW2.apply(this, arguments);
+    try {
+      if (h && ctLive() && ctSp("Devotion") && h.hp > hp0 && hp0 > 0 && x && (x.kind === "heal" || x.kind === "revive" || x.item || (x.a && x.a.some(function (q) { return q.t === "heal"; })))) h.hp = Math.min(h.mhp, h.hp + Math.round((h.hp - hp0) * .1 * ctSp("Devotion")));
+      if (snap && ctSpOn(u, "Frugal")) snap.forEach(function (p) { var was = JSON.parse(p[1]); Object.keys(p[0].buff || {}).forEach(function (k) { if (!was[k] || p[0].buff[k][1] > was[k][1]) p[0].buff[k][1]++; }); });
+    } catch (e) {}
+    return r;
+  };
+})();
+// Road Feet: walking distance counts +10%; Chime Keeper: an alarm trip gives one more Chime
+(function () {
+  var _wxW2 = hyWalkX;
+  hyWalkX = function () { var v = _wxW2.apply(this, arguments); try { if (ctLive()) v += .1 * ctSp("Road Feet"); } catch (e) {} return Math.min(1, v); };
+  if (typeof rlGain === "function") { var _rgW2 = rlGain; rlGain = function (on) { var v = _rgW2.apply(this, arguments); try { if (on === "trip" && ctLive() && ctSp("Chime Keeper")) v += 1; } catch (e) {} return v; }; }
+})();
+// Wave 2 skills at Rank II / III and with a fork: the steps grow too (their power lives in the steps)
+(function () {
+  var _skR = skillOf;
+  skillOf = function (id) {
+    var x = _skR.apply(this, arguments);
+    try {
+      if (!x || !x.w2 || !x.a || !ctLive()) return x;
+      var sum = ctSave().sum || {}, r = (sum.rank || {})[id] || 1, fork = (sum.evo || []).indexOf(id) >= 0, k = (r === 3 ? 1.3 : r === 2 ? 1.15 : 1) * (fork ? 1.1 : 1);
+      if (k > 1) x = Object.assign({}, x, {a: x.a.map(function (q) { return q.pow ? Object.assign({}, q, {pow: Math.round(q.pow * k * 100) / 100}) : q.pct && q.t !== "regen" ? Object.assign({}, q, {pct: Math.round(q.pct * k * 100) / 100}) : q; })});
+    } catch (e) {}
+    return x;
+  };
+})();
+/** v0.45 Wave 2, Mapmaker: in a place you visit for the first time, rare and shiny monsters stand out on the map. */
+function w2Mapmark(s) { try { return !!(s && (s.v >= 1 || s.s) && ctLive() && ctSp("Mapmaker") && w2Ctx().newplace); } catch (e) { return false; } }

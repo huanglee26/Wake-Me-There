@@ -159,7 +159,8 @@ function creator(b) {
   var h = G.st && G.st.hero && G.st.hero.job ? G.st.hero : null;
   if (h && !G.creating) { G.look = Object.assign({}, h.look); G.job = h.job; G.name = h.name; }
   c.append(el("h2", "", h ? "Change your hero" : "Make your hero"));
-  var cv = heroCanvas(G.look, G.job, ({warrior: "sword", mage: "staff", thief: "dagger", cleric: "staff", archer: "bow", vampire: "dagger", tamer: "whip", merchant: "axe", apothecary: "staff", gunner: "gun", business: "fist", smith: "axe"})[G.job]);
+  var cv = heroCanvas(G.look, G.job, ({warrior: "sword", mage: "staff", thief: "dagger", cleric: "staff", archer: "bow", vampire: "dagger", tamer: "whip", merchant: "axe", apothecary: "staff", gunner: "gun", business: "fist", smith: "axe",
+    guardian: "spear", cartographer: "bow", wayfarer: "spear", stargazer: "staff", geomancer: "staff", chronomancer: "staff", hermit: "staff", pilgrim: "staff", bard: "dagger"})[G.job]);
   c.append(cv);
   var nm = el("input", "txt"); nm.maxLength = 16; nm.placeholder = "Hero name"; nm.value = G.name || ""; nm.oninput = function () { G.name = nm.value; };
   c.append(nm);
@@ -187,7 +188,12 @@ function creator(b) {
   var about = {warrior: "Sword, axe, spear · High HP and DEF", mage: "Fire, Ice, Thunder · High MAG", thief: "Dagger, bow · High SPD · Steals", cleric: "Restores HP · Light magic",
     archer: "Bow · Priority · Never misses", vampire: "Absorbs HP · Stronger at night · Weak to Light", tamer: "Whip · Two pets that hit harder",
     merchant: "Coin arts · Shop prices -15% · Better loot", apothecary: "Brews potions · Item healing +50%", gunner: "Gun · Heavy damage that pierces DEF",
-    business: "Battle Lumens +25% · Invests, bribes", smith: "Hammer · Better refines · Opens potentials · Forges seals"};
+    business: "Battle Lumens +25% · Invests, bribes", smith: "Hammer · Better refines · Opens potentials · Forges seals",
+    guardian: "Spear, hammer · Taunts and shields allies", cartographer: "Bow, dagger · Reveals weaknesses · Stronger in new places",
+    wayfarer: "Spear, bow · Grows with distance walked", stargazer: "Staff, bow · Light magic · Stronger at night",
+    geomancer: "Staff, hammer · Earth magic · Calls the rain", chronomancer: "Staff, dagger · Bends the turn order",
+    hermit: "Staff, fist · Stronger when you stay still", pilgrim: "Staff, fist · Heals and revives · Saved places",
+    bard: "Dagger, staff · Songs that carry the party"};
   Object.keys(gcat().jobs).forEach(function (j) {
     var x = el("button"); x.append(el("b", "", gcat().jobs[j].name), el("small", "", about[j]));
     x.setAttribute("aria-pressed", G.job === j); x.onclick = function () { G.job = j; gameDraw(); };

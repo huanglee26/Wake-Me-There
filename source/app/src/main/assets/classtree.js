@@ -6,11 +6,13 @@
 var CT = {open: false, sel: null, guide: false, test: false, zoom: 1};
 // all 20 classes in wheel order; Businessman joins Merchant (v0.45 stage 2)
 var CT_KEYS = Object.keys(CT_DATA.classes).sort(function (a, b) { return CT_DATA.classes[a].ring - CT_DATA.classes[b].ring; });
-var CT_JOB = {warrior: "W", mage: "M", thief: "T", cleric: "C", archer: "AR", vampire: "VA", tamer: "TA", merchant: "ME", business: "ME", apothecary: "AP", gunner: "GU", smith: "BS"};
+var CT_JOB = {warrior: "W", mage: "M", thief: "T", cleric: "C", archer: "AR", vampire: "VA", tamer: "TA", merchant: "ME", business: "ME", guardian: "GD", cartographer: "CA", wayfarer: "WF", stargazer: "SG", geomancer: "GE", chronomancer: "CH", hermit: "HE", pilgrim: "PI", bard: "BA", apothecary: "AP", gunner: "GU", smith: "BS"};
 var CT_COL = {w: ["Main node", "#8a7a68", "#ffffff"], t: ["Misc", "#2f8f86", "#d4efea"], y: ["Main skills", "#c9962c", "#f8ebc6"],
   r: ["Subclass-related", "#c25b4a", "#f6dcd3"], v: ["Subclass tree", "#8a5bb0", "#ece2f4"], g: ["2nd subclass (later)", "#a39a8e", "#e9e2d6"], b: ["Hybrid line", "#3f6fb8", "#dfe8f6"], x: ["Waystone", "#b8781f", "#fbe7c2"]};
 var CT_MASTER = 30, CT_LEGEND = 60, CT_CAP = 300;
 
+/** v0.45: the 9 Wave 2 classes have no old skill tree: the class tree is always on for them. */
+var CT_W2 = {guardian: 1, cartographer: 1, wayfarer: 1, stargazer: 1, geomancer: 1, chronomancer: 1, hermit: 1, pilgrim: 1, bard: 1};
 function ctSave() { var h = (G.st || {}).hero || {}; return h.cs2 || {}; }
 function ctStore(s) { s = Object.assign({}, s); try { s.sum = ctSummary(s); } catch (e) { console.error("ctSummary", e); } var r = gcall("classtree", {set: s}); if (!r.error) ctDraw(); }
 function ctLevel() { return (G.st || {}).level || 1; }
@@ -313,7 +315,9 @@ ui2Skills = function (b, st) {
   var bb = btn("Browse the class trees", ctBrowse); bb.className = "gbig"; bw.append(bb); b.append(bw);
   var cd = el("div", "gcard ctentry");
   var live = ctLive();
-  var tg = btn(live ? "Class tree in battle: On" : "Class tree in battle: Off", function () {
+  var w2 = CT_W2[((G.st || {}).hero || {}).job];
+  var tg = btn(w2 ? "Class tree in battle: Always on" : live ? "Class tree in battle: On" : "Class tree in battle: Off", function () {
+    if (w2) return toast(CT_DATA.classes[CT_JOB[G.st.hero.job]].name + " has only the class tree");
     var n = Object.assign({}, ctSave()); n.live = !live; if (!n.main) n.main = ctMain(n); ctStore(n); gstate(); gameDraw();
     toast(n.live ? "Your class tree now sets your stats and skills" : "Back to your old skill tree");
   });
@@ -491,5 +495,20 @@ if (typeof cbNative === "function") (function () {
     try { var sj = ctLive() && u === B.party[0] && ctSave().sum.subJob; if (sj && x.cls && x.cls.indexOf(sj) >= 0) return true;
       if (sj) return ((gcat().jobs[sj] || {}).skills || []).some(function (p) { return p[1] === x.id; }); } catch (e) {}
     return false;
+  };
+})();
+
+// v0.45: a tree the server marked stale (main class changed) or a Wave 2 hero without a summary yet: work it out and save it once
+(function () {
+  var busy = false, _gdCT = gameDraw;
+  gameDraw = function () {
+    try {
+      var h = (G.st || {}).hero || {}, s = h.cs2;
+      if (!busy && s && h.job && (s.stale || (CT_W2[h.job] && (!s.sum || !s.live)))) {
+        busy = true; var n = Object.assign({}, s); delete n.stale; n.v2 = 1; if (CT_W2[h.job]) { n.live = true; n.main = CT_JOB[h.job]; }
+        try { ctStore(n); } finally { busy = false; }
+      }
+    } catch (e) { busy = false; }
+    return _gdCT.apply(this, arguments);
   };
 })();

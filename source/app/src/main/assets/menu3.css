@@ -348,3 +348,5 @@ html body #ctree .ctsel{flex:1 1 0!important;min-width:0!important;width:0;text-
 html body #game.m3.m3 #gbody .gcard.tform .tfrow button.on{background:#d9973a!important;color:#3b2a1c!important;box-shadow:0 3px 0 #a86f22!important;border:0!important}
 html body #game.m3.m3 #gbody .gcard.tform .tfrow button.off{background:#fff8ea!important;color:#6e5640!important;border:2px solid #d8b98a!important;box-shadow:none!important}
 html body #game.m3.m3 #gbody .gcard.tform .tfrow button{min-height:56px;text-transform:none;letter-spacing:0}
+/* v0.45 Wave 2: Mapmaker marks rare monsters */
+.thing.mon.mapmark{filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 2px #fff)}

@@ -133,7 +133,7 @@ function worldTick2() {
   if (far) { map.things(list, worldTap); return; }
   (w.spawns || []).forEach(function (s) {
     var p = wander(s, t);
-    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.s ? " shiny" : "") + (gcat().monsters[s.id] && gcat().monsters[s.id].special ? " special" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), shinyIt((window.mapSprite || monsterCanvas)(s.id, s.v), s.s)); }});
+    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.s ? " shiny" : "") + (window.w2Mapmark && w2Mapmark(s) ? " mapmark" : "") + (gcat().monsters[s.id] && gcat().monsters[s.id].special ? " special" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), shinyIt((window.mapSprite || monsterCanvas)(s.id, s.v), s.s)); }});
   });
   friendsExploring().forEach(function (f) {
     list.push({id: "fr:" + f.uid, lat: f.adv.lat, lon: f.adv.lon, make: function () {

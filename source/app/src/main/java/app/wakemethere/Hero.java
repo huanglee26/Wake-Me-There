@@ -665,6 +665,13 @@ final class Hero {
                     JSONObject add = new JSONObject(CatalogHy.json()).getJSONObject("skills"), skTo = c.getJSONObject("skills");
                     for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); skTo.put(k, add.get(k)); }
                 }
+                { // v0.45: Wave 2, the 9 new classes (CatalogW2): jobs, skills, starter trees and Master classes
+                    JSONObject w2 = new JSONObject(CatalogW2.json());
+                    for (String part : new String[]{"jobs", "skills", "trees", "classes"}) {
+                        JSONObject add = w2.getJSONObject(part), to = c.optJSONObject(part); if (to == null) c.put(part, to = new JSONObject());
+                        for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); to.put(k, add.get(k)); }
+                    }
+                }
                 { // v0.32: sixty-three more monsters
                     JSONObject m6 = new JSONObject(Catalog6.JSON).getJSONObject("monsters"), mTo = c.getJSONObject("monsters");
                     for (Iterator<String> i = m6.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, m6.get(k)); }
@@ -749,6 +756,7 @@ final class Hero {
             if (!oldMain.isEmpty()) { if (cs.has("sub")) subOf.put(oldMain, cs.getString("sub")); else subOf.remove(oldMain); }
             cs.put("main", newMain); cs.remove("sub"); if (subOf.has(newMain)) cs.put("sub", subOf.getString(newMain));
             cs.put("stale", true); // the page works the tree summary out again for the new main
+            if (wave2(job)) cs.put("live", true); // v0.45: Wave 2 classes have only the class tree
             h.put("job", job).put("weapon", starter(job));
             if (!has(h.getJSONArray("owned"), starter(job))) h.getJSONArray("owned").put(starter(job));
             JSONObject ns = null; try { ns = stats(h); } catch (JSONException e) {}
@@ -790,6 +798,10 @@ final class Hero {
                         .put("armor", "a_cloth").put("kills", new JSONObject()).put("rank", 0);
             }
             h.put("weapon", starter(job));
+            if (wave2(job) && CT_JOB_KEY.has(job)) { // v0.45: a Wave 2 hero starts on the class tree
+                JSONObject cs0 = h.optJSONObject("cs2"); if (cs0 == null) h.put("cs2", cs0 = new JSONObject());
+                cs0.put("v2", 1).put("live", true).put("main", CT_JOB_KEY.getString(job)).put("stale", true);
+            }
             if (!has(h.getJSONArray("owned"), starter(job))) h.getJSONArray("owned").put(starter(job)); // a new class brings its own first weapon
 
             h.remove("oldJob");
@@ -1050,6 +1062,7 @@ final class Hero {
                 if (!was.equals(now) && old2 != null && old2.has("v2")) s2.put("subDay", today); // the binding a conversion makes does not use up the day's swap
             }
             s2.remove("stale");
+            if (wave2(h.optString("job"))) s2.put("live", true).put("v2", 1); // v0.45: Wave 2 classes have only the class tree
             h.put("cs2", s2); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
         else if (action.equals("dungeon")) return dungeon(c, h, a);
@@ -1251,6 +1264,7 @@ final class Hero {
         double p = it.getInt("price") * (100 - dealPct) / 100.0;
         boolean haggle = ctLive(h) ? ctSp(h, "Haggler") : h.optString("job").matches("merchant|business"); // v0.45: with the class tree, the Haggler special
         double hagM = ctLive(h) ? ctSpM(h, "Haggler") : 1;
+        p *= 1 - .05 * ctSpM(h, "Crowd Favour"); // v0.45 Wave 2: the Bard's Crowd Favour
         return (int) Math.ceil((haggle ? p * (1 - .15 * hagM) : p) * (1 - Math.min(.5, ctHy(h, "shop") + ctHy2(h, "shop")))); // v0.45: the bound hybrid's shop passives
     }
     /** v0.45: a number from the bound hybrid's passives (shop, sell, coins, drops, exp), 0 to 0.5; checked when the tree is saved. */
@@ -1264,7 +1278,7 @@ final class Hero {
     /** v0.45: the hybrid's real-life passives that act outside battle (sum.hyx2: [{k, v, w}]); w is checked here (night, streak, moon) or from CTX. */
     /** v0.45: each job's main class in the class tree. */
     static final JSONObject CT_JOB_KEY;
-    static { JSONObject o = new JSONObject(); try { o = new JSONObject("{\"warrior\":\"W\",\"mage\":\"M\",\"thief\":\"T\",\"cleric\":\"C\",\"archer\":\"AR\",\"vampire\":\"VA\",\"tamer\":\"TA\",\"merchant\":\"ME\",\"business\":\"ME\",\"apothecary\":\"AP\",\"gunner\":\"GU\",\"smith\":\"BS\"}"); } catch (JSONException e) {} CT_JOB_KEY = o; }
+    static { JSONObject o = new JSONObject(); try { o = new JSONObject("{\"warrior\":\"W\",\"mage\":\"M\",\"thief\":\"T\",\"cleric\":\"C\",\"archer\":\"AR\",\"vampire\":\"VA\",\"tamer\":\"TA\",\"merchant\":\"ME\",\"business\":\"ME\",\"apothecary\":\"AP\",\"gunner\":\"GU\",\"smith\":\"BS\",\"guardian\":\"GD\",\"cartographer\":\"CA\",\"wayfarer\":\"WF\",\"stargazer\":\"SG\",\"geomancer\":\"GE\",\"chronomancer\":\"CH\",\"hermit\":\"HE\",\"pilgrim\":\"PI\",\"bard\":\"BA\"}"); } catch (JSONException e) {} CT_JOB_KEY = o; }
     static double ctHy2(JSONObject h, String k) {
         if (!ctLive(h)) return 0;
         JSONObject cs = h.optJSONObject("cs2"), sum = cs == null ? null : cs.optJSONObject("sum");
@@ -1393,6 +1407,9 @@ final class Hero {
             case "gunner": return "w_flintlock";
             case "business": return "w_knuckle";
             case "smith": return "w_hammer";
+            case "guardian": case "wayfarer": return "w_wspear"; // v0.45: Wave 2
+            case "cartographer": return "w_sbow";
+            case "bard": return "w_rdagger";
             default: return "w_ostaff";
         }
     }
@@ -1802,6 +1819,9 @@ final class Hero {
             if (pg > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + pg)));
             if (ctSp(h, "Lucky Coin")) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + .25 * ctSpM(h, "Lucky Coin")))); // v0.45 class specials
             if (ctHy(h, "coins") + ctHy2(h, "coins") > 0) fight.put("coins", (int) Math.round(fight.getInt("coins") * (1 + ctHy(h, "coins") + ctHy2(h, "coins")))); // v0.45: the hybrid's coin passives
+            if (ctSp(h, "Light Pack") && new Random().nextDouble() < .25 * ctSpM(h, "Light Pack")) { // v0.45 Wave 2: the Wayfarer packs a spare Potion
+                JSONObject dr = fight.optJSONObject("drops"); if (dr == null) fight.put("drops", dr = new JSONObject()); dr.put("i_potion", dr.optInt("i_potion") + 1);
+            }
             if (ctSp(h, "Herb Finder") && new Random().nextDouble() < .4 * ctSpM(h, "Herb Finder")) { // gathers a common Reagent after battle
                 JSONObject shopH = catalog().getJSONObject("shop"); java.util.List<String> mats = new java.util.ArrayList<String>();
                 for (Iterator<String> i = shopH.keys(); i.hasNext(); ) { String k = i.next(); JSONObject m = shopH.getJSONObject(k); if ("mat".equals(m.optString("kind")) && m.optInt("rar") == 0) mats.add(k); }
@@ -1822,6 +1842,7 @@ final class Hero {
                 }
                 double sc = ctHy2(h, "stillcoins"); if (sc > 0 && CTX != null) fight.put("coins", fight.getInt("coins") + (int) Math.round(Math.min(8, CTX.optDouble("stillH")) * 3 * (1 + sc)));
                 if (ctHy(h, "exp") > 0) fight.put("xp", (int) Math.round(fight.getInt("xp") * (1 + ctHy(h, "exp"))));
+                if (ctSp(h, "Field Notes")) fight.put("xp", (int) Math.round(fight.getInt("xp") * (1 + .1 * ctSpM(h, "Field Notes")))); // v0.45 Wave 2
             }
             JSONObject potw = h.optJSONObject("potw");
             if (potw == null) h.put("potw", potw = new JSONObject());
@@ -3101,7 +3122,8 @@ final class Hero {
     static int dexOf(String job) {
         switch (job) {
             case "thief": return 16; case "archer": return 15; case "vampire": return 13; case "gunner": return 12; case "tamer": return 11;
-            case "business": case "apothecary": return 10; case "merchant": return 9; case "cleric": return 8; case "smith": return 6; default: return 7;
+            case "business": case "apothecary": return 10; case "merchant": return 9; case "cleric": return 8; case "smith": return 6;
+            case "cartographer": return 15; case "bard": return 13; case "wayfarer": case "chronomancer": return 12; case "guardian": case "geomancer": return 6; default: return 7;
         }
     }
     /** The starter pack: once for every hero, old and new. */
@@ -3232,7 +3254,11 @@ final class Hero {
     }
     /** v0.45: each job's pure Master class (its pure path in the class tree). */
     static final String[][] PURE_CLS = {{"warrior", "dragoon"}, {"mage", "archmage"}, {"thief", "ninja"}, {"cleric", "saint"}, {"archer", "rangerlord"}, {"vampire", "nosferatu"},
-            {"tamer", "beastlord"}, {"merchant", "tycoon"}, {"apothecary", "alchemist"}, {"gunner", "deadeye"}, {"business", "ceo"}, {"smith", "legendsmith"}};
+            {"tamer", "beastlord"}, {"merchant", "tycoon"}, {"apothecary", "alchemist"}, {"gunner", "deadeye"}, {"business", "ceo"}, {"smith", "legendsmith"},
+            {"guardian", "sentinel"}, {"cartographer", "pathfinder"}, {"wayfarer", "roadmaster"}, {"stargazer", "astrologer"}, {"geomancer", "earthshaper"},
+            {"chronomancer", "timeweaver"}, {"hermit", "ascetic"}, {"pilgrim", "devotee"}, {"bard", "troubadour"}};
+    /** v0.45: the 9 Wave 2 classes have no old skill tree: the class tree is always on for them. */
+    static boolean wave2(String job) { return job != null && job.matches("guardian|cartographer|wayfarer|stargazer|geomancer|chronomancer|hermit|pilgrim|bard"); }
 
     /** Once a day: coins (more for each day in a row, up to a week), a Potion, an Ether and 2 Spirit Elixirs. */
     private static JSONObject daily(Context c, JSONObject h) throws JSONException {
@@ -3408,11 +3434,15 @@ final class Hero {
     static double spawnLr(String sid) { long x = sid.hashCode() * 2654435761L; return ((x >>> 8) & 0xFFFF) / 65535.0; }
     static final java.util.Set<String> TIER5 = new java.util.HashSet<String>(java.util.Arrays.asList("bakunawa", "kraken", "garuda", "koschei", "anansi", "nian", "bulgasari", "fenrir", "jormungandr"));
     static final String[][] AMATEUR = {{"warrior", "Squire"}, {"mage", "Apprentice"}, {"thief", "Pickpocket"}, {"cleric", "Acolyte"}, {"archer", "Hunter"}, {"vampire", "Fledgling"},
-            {"tamer", "Herder"}, {"merchant", "Peddler"}, {"apothecary", "Herbalist"}, {"gunner", "Rookie"}, {"business", "Intern"}, {"smith", "Amateur Blacksmith"}};
+            {"tamer", "Herder"}, {"merchant", "Peddler"}, {"apothecary", "Herbalist"}, {"gunner", "Rookie"}, {"business", "Intern"}, {"smith", "Amateur Blacksmith"},
+            {"guardian", "Shieldbearer"}, {"cartographer", "Surveyor"}, {"wayfarer", "Drifter"}, {"stargazer", "Skywatcher"}, {"geomancer", "Dowser"},
+            {"chronomancer", "Timekeeper"}, {"hermit", "Recluse"}, {"pilgrim", "Seeker"}, {"bard", "Busker"}};
     static final String[][] LEGEND = {{"paladin", "Holy Crusader"}, {"dragoon", "Dragon Lord"}, {"archmage", "Arcane Sovereign"}, {"sage", "Grand Sage"}, {"ninja", "Shadow Master"}, {"sniper", "Phantom Marksman"},
             {"saint", "Divine Oracle"}, {"monk", "Iron Fist Master"}, {"rangerlord", "Star Hunter"}, {"windwalker", "Storm Archer"}, {"nosferatu", "Elder Vampire"}, {"bloodlord", "Crimson Monarch"},
             {"beastlord", "Wild Sovereign"}, {"dragontamer", "Dragon Emperor"}, {"tycoon", "Merchant Prince"}, {"guildmaster", "Trade Emperor"}, {"alchemist", "Philosopher"}, {"plague", "Plague Lord"},
-            {"deadeye", "Legend Gunslinger"}, {"artillery", "Siege Master"}, {"ceo", "Conglomerate Titan"}, {"mogul", "Market Baron"}, {"legendsmith", "Legendary Blacksmith"}, {"runesmith", "Rune Lord"}};
+            {"deadeye", "Legend Gunslinger"}, {"artillery", "Siege Master"}, {"ceo", "Conglomerate Titan"}, {"mogul", "Market Baron"}, {"legendsmith", "Legendary Blacksmith"}, {"runesmith", "Rune Lord"},
+            {"sentinel", "Aegis Lord"}, {"pathfinder", "Atlas Sage"}, {"roadmaster", "Endless Walker"}, {"astrologer", "Star Sovereign"}, {"earthshaper", "World Shaper"},
+            {"timeweaver", "Lord of Hours"}, {"ascetic", "Mountain Sage"}, {"devotee", "Eternal Pilgrim"}, {"troubadour", "Golden Voice"}};
     static String pairOf(String[][] t, String k, String dflt) { for (String[] p : t) if (p[0].equals(k)) return p[1]; return dflt; }
     /** The hero's rank in this class: 0 Amateur, 1 class, 2 Advanced, 3 Legendary, 4 god-touched. Older heroes are placed by level. */
     /** v0.35: past the level where your next class waits, XP is halved until you take it (no cap: you keep levelling, slower). */

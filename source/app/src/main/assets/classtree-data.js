@@ -727,7 +727,7 @@ var CT_DATA = {
     ],
     [
      "Light Pack",
-     "Bag capacity +5"
+     "Finds a spare Potion after some battles (25%)"
     ]
    ],
    "real": [

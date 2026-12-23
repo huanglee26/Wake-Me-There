@@ -11,7 +11,7 @@ function accIco(id, size) {
   return cv;
 }
 var _gearIcoAcc = gearIco;
-gearIco = function (id, fallback, size) { return ACC_IX[id] != null ? accIco(id, size) : _gearIcoAcc(id, fallback, size); };
+gearIco = function (id, fallback, size) { return ACC_IX[id] != null && !(window.ITEM2 && ITEM2[id]) ? accIco(id, size) : _gearIcoAcc(id, fallback, size); }; // v0.45: the new item icons first
 
 var STAT_SHORT = {hp: "HP", sp: "SP", atk: "ATK", mag: "MAG", def: "DEF", mdef: "MDEF", spd: "SPD", dex: "DEX"};
 function accBonus(it) {

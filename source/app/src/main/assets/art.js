@@ -219,7 +219,7 @@ var RAVEN_ALIAS = {i_seal2: ["i_seal", "hue-rotate(150deg)"], i_seal3: ["i_seal"
   w_viper: ["w_adagger", "hue-rotate(90deg)"], w_hunterbow: ["w_sbow", "brightness(1.15)"], w_flamerod: ["w_cstaff", "hue-rotate(160deg) saturate(1.5)"], w_ragnarok: ["w_titanaxe", "hue-rotate(330deg) saturate(1.6)"],
   a_scale: ["a_chain", "hue-rotate(120deg)"], a_shadow: ["a_leather", "brightness(.6)"], a_genji: ["a_plate", "hue-rotate(300deg) saturate(1.4)"]};
 /** v0.45: item icons drawn for this game (Gemini), one PNG per item in items2/, for things the Raven pack has none for. */
-var ITEM2 = window.ITEM2 || {};
+var ITEM2 = {t_fireball: 1, t_blizzard: 1, t_bolt: 1, t_gale: 1, t_cure: 1, t_haste: 1, t_barrier: 1, t_drain: 1, t_holy: 1, t_shadow: 1, t_purify: 1, t_flare: 1, t_firestorm: 1, t_frostnova: 1, t_glacier: 1, t_chainbolt: 1, t_judgebolt: 1, t_cyclone: 1, t_razorwind: 1, t_radiance: 1, t_darkpulse: 1, t_sleep: 1, t_slow: 1, t_silence: 1, t_blind: 1, t_protect: 1, t_berserk: 1, t_raise: 1, t_curaga: 1, t_meteor: 1, t_conduct: 1, t_weaken: 1, t_tempest: 1, t_regen: 1, t_smoke: 1, t_mark: 1, t_shuriken: 1, t_taunt: 1, t_crossslash: 1, t_spearwall: 1, t_breaker: 1, t_ironwill: 1, t_finisher: 1, i_mscroll: 1, hammer: 1, whip: 1, fist: 1, gun: 1, x_copper: 1, x_charm: 1, x_beads: 1, x_band: 1, x_feather: 1, x_amulet: 1, x_bracer: 1, x_heart: 1, x_anting: 1, x_magatama: 1, x_evileye: 1, x_brisingamen: 1, x_draupnir: 1, x_lens: 1, x_silverring: 1, x_leatherwrap: 1, x_pendantvigor: 1, x_bellanklet: 1, x_scarab: 1, x_quillbrooch: 1, x_emberring: 1, x_frostring: 1, x_stormring: 1, x_galering: 1, x_salamander: 1, x_selkie: 1, x_grounding: 1, x_hawkeye: 1, x_spurs: 1, x_thornband: 1, x_vampfang: 1, x_aegis: 1, x_hourglass: 1, x_sunstone: 1, x_nightstone: 1, x_mutya: 1, x_omamori: 1, x_tumbaga: 1, x_hamsa: 1, x_scarabgold: 1, x_gungnirtip: 1, x_megingjord: 1, x_andvaranaut: 1, x_cintamani: 1, i_ricecake: 1, i_adobo: 1, i_halohalo: 1, i_tea: 1, i_frostbomb: 1, i_sparkbomb: 1, i_holybomb: 1, i_venomvial: 1, i_speedberry: 1, i_giantsalt: 1, i_tauntbell: 1};
 var ITEM2_TINT = {hammer_g: ["hammer", "sepia(1) saturate(3) hue-rotate(5deg) brightness(1.15)"], hammer_b: ["hammer", "hue-rotate(190deg) saturate(1.4)"],
   whip_r: ["whip", "hue-rotate(330deg) saturate(1.6)"], whip_b: ["whip", "hue-rotate(190deg) saturate(1.4)"], fist_g: ["fist", "sepia(1) saturate(3) hue-rotate(5deg) brightness(1.15)"],
   fist_b: ["fist", "hue-rotate(190deg) saturate(1.4)"], gun_g: ["gun", "sepia(1) saturate(3) hue-rotate(5deg) brightness(1.15)"], gun_b: ["gun", "hue-rotate(190deg) saturate(1.4)"]};
@@ -234,7 +234,7 @@ function rico(name, size) {
   var r2 = rico2(name, size); if (r2) return r2;
   if (RAVEN[name] != null && RAVEN[name] >= RAVEN_CELLS) return null; // past the sheet: let the caller use its fallback icon
   var al = RAVEN[name] == null && RAVEN_ALIAS[name];
-  if (al) { var c2 = rico(al[0], size); if (c2) c2.style.filter = al[1]; return c2; }
+  if (al) { var c2 = rico(al[0], size); if (c2) c2.style.filter = ((c2.style.filter || "") + " " + (al[1] || "")).trim(); return c2; } // v0.45: tints add up
   if (RAVEN[name] == null) return null;
   var cv = document.createElement("canvas"); cv.width = cv.height = 32; cv.className = "ico rv";
   if (size) cv.style.width = cv.style.height = size + "px";

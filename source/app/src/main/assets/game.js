@@ -194,7 +194,11 @@ function creator(b) {
     geomancer: "Staff, hammer · Earth magic · Calls the rain", chronomancer: "Staff, dagger · Bends the turn order",
     hermit: "Staff, fist · Stronger when you stay still", pilgrim: "Staff, fist · Heals and revives · Saved places",
     bard: "Dagger, staff · Songs that carry the party"};
-  if (typeof ctClock === "function") { // v0.45: the class clock: the 20 classes around a dial; Businessman shares Merchant's place
+  var ctLocked = h && typeof ctRules === "function" && ctRules(ctSave()); // v0.45: with the class tree the main class changes there, not here
+  if (ctLocked) {
+    c.append(el("p", "sub ckhint", "Your main class changes in the Class tree (Skills tab)."), ctClassCard(CT_JOB[h.job] || "W"));
+    var go2 = btn("Open the Class tree", function () { G.creating = false; gameDraw(); ctOpen(); }); go2.className = "plain"; c.append(go2);
+  } else if (typeof ctClock === "function") { // v0.45: the class clock: the 20 classes around a dial; Businessman shares Merchant's place
     var ck = CT_JOB[G.job] || "W";
     c.append(el("p", "sub ckhint", "Turn the wheel: tap a class."));
     c.append(ctClock({sel: ck, onPick: function (k) { G.job = k === "ME" && G.job === "business" ? "business" : ctJobOf(k); gameDraw(); }, desc: function (k) { return about[G.job] || CT_ABOUT[k]; }}));
@@ -344,7 +348,7 @@ function heroTab(b, st) {
 
   var lv = gcat().jobs[h.job].skills.filter(function (q) { return q[0] > st.level; });
   if (lv.length) b.append(el("p", "sub", "Next skill: " + sk[lv[0][1]].name + " at level " + lv[0][0] + ". Spell tomes in the shop teach more."));
-  var ch = btn("Change look or job", function () { G.creating = true; G.look = Object.assign({}, h.look); G.job = h.job; G.name = h.name; gameDraw(); });
+  var ch = btn(typeof ctRules === "function" && ctRules(ctSave()) ? "Change look" : "Change look or job", function () { G.creating = true; G.look = Object.assign({}, h.look); G.job = h.job; G.name = h.name; gameDraw(); });
   ch.className = "plain"; b.append(ch);
 }
 function skillText(x) {

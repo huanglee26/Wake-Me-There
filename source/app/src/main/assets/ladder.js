@@ -126,9 +126,10 @@ function ladderCard(b, st) {
   var asc = b.querySelector(".gcard.asc");
   if (asc && rk !== 1) asc.remove();
   var card = el("div", "gcard ladder");
-  card.append(el("b", "", s.rankName || job.name), el("small", "rankline", "Rank: " + RANK_LABEL[Math.min(4, rk)]));
+  var RL2 = typeof ctRules === "function" && ctRules(ctSave()) ? ["Novice", "Class", "Master", "Legend", "???"] : RANK_LABEL; // v0.45: the class tree's rank names
+  card.append(el("b", "", s.rankName || job.name), el("small", "rankline", "Rank: " + RL2[Math.min(4, rk)]));
   var lad = el("div", "ranks");
-  RANK_LABEL.forEach(function (n, i) { if (i === 4 && rk < 4) return; lad.append(el("i", i < rk ? "done" : i === rk ? "now" : "", n)); }); // the fifth rank shows only once reached
+  RL2.forEach(function (n, i) { if (i === 4 && rk < 4) return; lad.append(el("i", i < rk ? "done" : i === rk ? "now" : "", n)); }); // the fifth rank shows only once reached
   card.append(lad);
   var lim = limitOf(h.job);
   card.append(el("p", "limline", rk === 0 ? "Your Limit awakens when you become a full " + job.name + "." : "Limit: " + (lim ? lim.name : "")));

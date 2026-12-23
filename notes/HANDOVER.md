@@ -99,7 +99,7 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
 - Buying: any node connected to an owned node, in any direction. Waystones (1 point, first stat +2%) are straight roads
   between two lines: First (Skill 2 to Special 1), Special (Skill 4 to Special 2), Anchor (Skill 3 II to the Spirit Anchor),
   Bond (subclass skill 2 to Bonded Path), Legend (Misc capstone to Skill 6).
-- Kinship sets a subclass kit's cost by wheel distance: Kin 1 to 3 steps 9 points, Kith 4 to 7 steps 11, Stranger 8 to 10 13.
+- (Kinship costs were removed: a bound subclass's tree costs half the points, whatever its distance on the wheel.)
 - Off-class penalties: weapons 60/80/100% (Blacksmith 80/90/100), skills 75/88/100%, lifted by Jack of All Trades -> Weapons
   Master and Skill Generalist -> Skill Mastery. While a hybrid is selected, both parents' weapons and skills have no penalty.
 - Loadout of 12 skills; ultimate slots for main class, selected hybrid and one skill book; 1 ultimate use per battle, 2 at
@@ -108,7 +108,7 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
   monster keeps the skills it had when sealed). 18 new recruits with names from cultures worldwide.
 - Real-world class limits: 5 saved places, 8 hours a day, 500 m trips.
 - This replaces the job-change ladder and the old subclass idea (item 9) once built. The skill tree screen has a Guide panel
-  (Lines, Spirit Anchor, Waystones, Kinship) that follows the Guide's whispers setting.
+  (Lines, Spirit Anchor, Waystones) that follows the Guide's whispers setting.
 
 ## In progress
 - Branch `v0.44-text` (test APK on test-builds, not released): classic RPG wording for the server catalog (skill books,

@@ -19,7 +19,6 @@ function ctLevel() { return (G.st || {}).level || 1; }
 /** Tree points: 2 a level to Lv 100, then 1 every 2 levels, plus real-life milestones (up to +100); 300 at most. */
 function ctPoints() { var lv = ctLevel(); return CT.test ? CT_CAP : Math.min(CT_CAP, Math.min(lv, 100) * 2 + Math.floor(Math.max(0, lv - 100) / 2) + Math.min(100, (G.st || {}).ctMiles || 0)); }
 function ctPair(a, b) { var D = CT_DATA.classes; return D[a].ring < D[b].ring ? a + "|" + b : b + "|" + a; }
-function ctKin(a, b) { var d = Math.abs(CT_DATA.classes[a].ring - CT_DATA.classes[b].ring); d = Math.min(d, 20 - d); return d <= 3 ? ["Kin", 1] : d <= 7 ? ["Kith", 3] : ["Stranger", 5]; }
 function ctMain(s) { s = s || ctSave(); if (s.main && CT_DATA.classes[s.main]) return s.main; var j = (((G.st || {}).hero || {}).job || ""); return CT_JOB[j] || "W"; }
 
 /** Every node of the tree for this main class and bound subclass: [id, line, col, row, name, effect, cost, links, kind, need]. */
@@ -671,18 +670,18 @@ function ctGlyph(name, colour, size) {
 function ctSubClock() {
   var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main ? s.sub : null, pick = sub || CT_KEYS[(CT_KEYS.indexOf(main) + 1) % 20], sh = el("div", "ckcover");
   var draw = function () {
-    sh.innerHTML = ""; var box = el("div", "ckbox"), H = CT_DATA.hybrids[ctPair(main, pick)] || {}, kin = ctKin(main, pick)[0];
+    sh.innerHTML = ""; var box = el("div", "ckbox"), H = CT_DATA.hybrids[ctPair(main, pick)] || {};
     box.append(el("h3", "", "Subclass"), el("p", "ctnote", "Tap a class to see the hybrid it makes with " + CT_DATA.classes[main].name + ". Binding needs the Spirit Anchor" + (ctRules(s) ? ", a guild, and one change a day." : ".")));
     box.append(ctClock({sel: pick, star: main, onPick: function (k) { pick = k; draw(); },
       badge: function (k) { return k === sub ? "✓" : ""; },
-      kicker: function (k) { return (k === sub ? "YOUR SUBCLASS · " : "") + kin.toUpperCase(); },
+      kicker: function (k) { return k === sub ? "YOUR SUBCLASS" : CT_DATA.classes[main].name.toUpperCase() + " + " + CT_DATA.classes[k].name.toUpperCase(); },
       desc: function () { return H.role || ""; }}));
     // the hybrid this pair makes, then the subclass itself
     var hc = el("div", "ckcard"), top = el("div", "cktop");
     top.append(el("b", "", H.name || "")); hc.append(top);
     var row = function (a, b) { if (!b) return; var r = el("div", "ckline"); r.append(el("b", "", a), el("span", "", b)); hc.append(r); };
     row("Hybrid", CT_DATA.classes[main].name + " + " + CT_DATA.classes[pick].name); row("Role", H.role); row("Signature", H.sig); row("Leads with", H.lead);
-    row("Passives", (H.p || []).map(function (q) { return String(q[0]).replace(/’/g, "'"); }).join(" · ")); row("Kinship", kin + " (how close the two classes sit on the wheel)");
+    row("Passives", (H.p || []).map(function (q) { return String(q[0]).replace(/’/g, "'"); }).join(" · "));
     box.append(hc, ctClassCard(pick));
     var btns = el("div", "ckbtns");
     var go = btn(pick === sub ? "Close" : "Bind " + CT_DATA.classes[pick].name, function () {

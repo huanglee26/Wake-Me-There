@@ -54,6 +54,7 @@ function m3Tabs(st) {
 function m3() {
   var game = $("game"), b = $("gbody"), st = G.st || {};
   var old = $("m3nav"); if (old) old.remove();
+  if (typeof CT === "object" && CT.dock && G.tab !== "skills") ctClose(); // v0.45: the docked class tree belongs to the Skills tab
   if (!b || !st.hero || st["new"] || G.creating) { game.classList.remove("m3"); return; }
   game.classList.add("m3");
   [].forEach.call(b.querySelectorAll(":scope > .u2banner, :scope > .ghead, :scope > #gtabs, :scope > .tabs, :scope > .stepline"), function (x) { x.remove(); });
@@ -185,13 +186,21 @@ function cardsTab(b, st) {
 
 // ---------- Skills ----------
 function m3Skills(b, st) {
-  m3Views(b, "skills", [["Class tree", /^Skill tree/], ["Arts", null], ["Trials", /^(Mastery|Adventurers)/], ["Browse", null]], function (x) {
+  var cur = m3Views(b, "skills", [["Class tree", /^Skill tree/], ["Arts", null], ["Trials", /^(Mastery|Adventurers)/], ["Subclass", null]], function (x) {
     if (x.matches(".ctbrowse")) return 3;
     if (x.matches(".ctentry")) return 0;
     if (x.matches(".skarr")) return 1;
     if (x.matches(".gcard.ladder, .gcard.asc, .gcard.xphalf")) return 2;
     return null;
   });
+  // v0.45: once the class tree rules, the Class tree and Subclass tabs show the tree itself, docked in the tab
+  if (typeof ctRules === "function" && ctRules(ctSave()) && (cur === 0 || cur === 3)) {
+    [].forEach.call(b.querySelectorAll(":scope > .ctentry, :scope > .ctbrowse"), function (x) { x.hidden = true; });
+    var e0 = b.querySelector(".m3empty"); if (e0) e0.remove();
+    var was = CT.open && CT.dock && !!CT.browse === (cur === 3);
+    if (!was) { try { ctConvert(); } catch (e) {} CT.sel = null; }
+    CT.open = true; CT.dock = true; CT.browse = cur === 3 ? CT.browse || {} : null; ctDraw();
+  } else if (typeof CT === "object" && CT.dock) ctClose();
 }
 
 // ---------- Craft ----------

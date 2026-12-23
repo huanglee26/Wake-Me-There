@@ -1609,6 +1609,7 @@ final class Hero {
             f.put("hp", (int) (f.getInt("hp") * hk)).put("atk", (int) (f.getInt("atk") * ak)).put("mag", (int) (f.getInt("mag") * ak)).put("def", (int) (f.getInt("def") * 1.15))
              .put("sh", f.getInt("sh") + (alpha ? 2 : 1)).put("elite", alpha ? 2 : 1).put("name", (alpha ? "Alpha " : "Elite ") + f.getString("name"));
         }
+        for (int i = 0; i < foes.length(); i++) dynStats(foes.getJSONObject(i), monsAll, r); // v0.45: every foe rolls its own stats
         for (int i = 0; i < foes.length(); i++) {
             JSONObject f = foes.getJSONObject(i);
             int v = f.optInt("v");
@@ -1684,6 +1685,24 @@ final class Hero {
                 .put("mag", (int) (m.getInt("mag") * (1 + .14 * (lv - 1)) * mb)).put("def", (int) (m.getInt("def") * (1 + .1 * (lv - 1)) * (1 + monBuff(lv) * .5)))
                 .put("spd", m.getInt("spd") + r.nextInt(3)).put("weak", m.getJSONArray("weak")).put("sh", m.getInt("sh"))
                 .put("boss", m.getString("area").equals("boss"));
+    }
+
+    /** v0.45: each stat of a foe moves up to 20% either way from its baseline. Higher tiers (rare, ultra rare, elite, alpha,
+     *  shiny, special, boss, high tower floors) roll a rise more often: 50% for a common foe, up to 85%. */
+    static void dynStats(JSONObject f, JSONObject mons, Random r) throws JSONException {
+        double up = upChance(f, mons);
+        for (String st : new String[]{"hp", "atk", "mag", "def", "spd"}) {
+            int v = f.optInt(st); if (v <= 0) continue;
+            double d = DYN * r.nextDouble() * (r.nextDouble() < up ? 1 : -1);
+            f.put(st, Math.max(1, (int) Math.round(v * (1 + d))));
+        }
+    }
+    static final double DYN = .20;
+    static double upChance(JSONObject f, JSONObject mons) {
+        int tier = f.optInt("v") + f.optInt("elite") + (f.optBoolean("shiny") ? 1 : 0) + (f.optBoolean("boss") ? 2 : 0) + Math.min(2, f.optInt("tower") / 10);
+        JSONObject m = mons == null ? null : mons.optJSONObject(f.optString("id"));
+        if (m != null && !m.optString("special").isEmpty()) tier += 1;
+        return Math.min(.85, .5 + .08 * tier);
     }
 
     /** One monster in this many is shiny. */

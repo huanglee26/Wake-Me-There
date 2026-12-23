@@ -75,7 +75,7 @@ function ctNodes(main, sub) {
 function ctOwned(s, main) { var o = (s.own || {})[main] || []; return o; }
 function ctFree(n) { return n.cost === 0 && n.kind !== "grey" && (n.id === "w" || /(^|:)(t1|y1|r1)$/.test(n.id) || n.kind === "sub"); }
 
-function ctOpen() { CT.open = true; CT.sel = null; try { ctConvert(); } catch (e) { console.error("ctConvert", e); } ctDraw(); }
+function ctOpen() { CT.open = true; CT.sel = null; CT.dock = false; CT.browse = null; try { ctConvert(); } catch (e) { console.error("ctConvert", e); } ctDraw(); }
 /** v0.45: an existing hero's first look at the new tree: the job becomes the main class, the advanced class its subclass and hybrid. */
 var CT_OLDCLS = {paladin: "C", sage: "C", monk: "PI", sniper: "AR", windwalker: "M", bloodlord: "W", dragontamer: "M", guildmaster: "W", plaguedoctor: "VA", artillery: "BS", mogul: "BA", runesmith: "M"};
 function ctConvert() {
@@ -112,8 +112,8 @@ function ctAtGuild() {
     return (map.townsNear ? map.townsNear() || [] : []).some(function (p) { return (p.cls === "city" || p.cls === "town") && metresApart(o, p) < 1500; });
   } catch (e) { return false; }
 }
-function ctBrowse() { try { ctConvert(); } catch (e) {} CT.browse = {}; CT.open = true; CT.sel = null; ctDraw(); }
-function ctClose() { CT.open = false; CT.browse = null; var o = $("ctree"); if (o) o.remove(); }
+function ctBrowse() { try { ctConvert(); } catch (e) {} CT.browse = {}; CT.open = true; CT.dock = false; CT.sel = null; ctDraw(); }
+function ctClose() { CT.open = false; CT.browse = null; CT.dock = false; var o = $("ctree"); if (o) o.remove(); }
 
 function ctDraw() {
   var old = $("ctree"), os = old && old.querySelector(".ctscroll"), sc = os ? [os.scrollTop, os.scrollLeft] : null;
@@ -122,7 +122,7 @@ function ctDraw() {
   // a subclass counts only once this class's Spirit Anchor is allocated; otherwise it is none
   var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main && CT_DATA.classes[s.sub] && ctOwned(s, main).indexOf("r3") >= 0 ? s.sub : null;
   if (CT.browse) { // v0.45: Browse shows another class's subclass part of your tree: its nodes can be bought (with your Spirit Anchor), its hybrid line only by binding it at a guild
-    if (!CT.browse.k || CT.browse.k === main || !CT_DATA.classes[CT.browse.k]) CT.browse.k = CT_KEYS.filter(function (k) { return k !== main; })[0];
+    if (!CT.browse.k || CT.browse.k === main || !CT_DATA.classes[CT.browse.k]) CT.browse.k = sub || CT_KEYS.filter(function (k) { return k !== main; })[0]; // v0.45: opens on your bound subclass
     sub = CT.browse.k;
   }
   var nodes = ctNodes(main, sub), at = {}; nodes.forEach(function (n) { at[n.id] = n; });
@@ -160,7 +160,7 @@ function ctDraw() {
   // header
   var hd = el("div", "cthead"), t1 = el("div", "ctrow");
   var ttl = el("div", ""); var rkN = ["Novice", "Class", "Master", "Legend", "Legend"][Math.min(4, ((G.st || {}).stats || {}).rank || 0)];
-  ttl.append(el("small", "", (CT.browse ? "BROWSE · " + CT_DATA.classes[main].name.toUpperCase() + " + " + CT_DATA.classes[sub].name.toUpperCase() : (ctRules(s) ? rkN.toUpperCase() : "PREVIEW") + " · " + CT_DATA.classes[main].name.toUpperCase())), el("b", "", CT.browse ? "Browse" : "Class Tree")); // v0.45: while in use, the header shows your rank
+  ttl.append(el("small", "", (CT.browse ? "SUBCLASS · " + CT_DATA.classes[main].name.toUpperCase() + " + " + CT_DATA.classes[sub].name.toUpperCase() : (ctRules(s) ? rkN.toUpperCase() : "PREVIEW") + " · " + CT_DATA.classes[main].name.toUpperCase())), el("b", "", CT.browse ? "Subclass" : "Class Tree")); // v0.45: while in use, the header shows your rank
   var pp = el("div", "ctpts"); pp.append(el("b", "", spent + " / " + pts), el("small", "", "points" + (CT.test ? " (test)" : (G.st || {}).ctMiles ? " · +" + Math.min(100, G.st.ctMiles) + " real life" : "")));
   t1.append(ttl, pp); hd.append(t1);
   var t2 = el("div", "ctrow");
@@ -188,8 +188,9 @@ function ctDraw() {
   if (!CT.browse) { var sb = el("button", "ctsel ctmainbtn", "Subclass: " + (sub ? CT_DATA.classes[sub].name : "none")); sb.onclick = ctSubClock; subSel = sb; } // v0.45: the class clock
   if (CT.browse) t2.append(mainSel); else t2.append(mainSel, subSel); hd.append(t2);
   var t3 = el("div", "ctrow");
-  t3.append(btn(CT.guide ? "Close guide" : "Guide", function () { CT.guide = !CT.guide; ctDraw(); }),
-    btn("Close", ctClose));
+  t3.append(btn(CT.guide ? "Close guide" : "Guide", function () { CT.guide = !CT.guide; ctDraw(); }));
+  if (CT.browse) t3.append(btn(s.sub && s.sub === sub ? "Bound" : "Bind " + CT_DATA.classes[sub].name, function () { if (s.sub === sub) return toast(CT_DATA.classes[sub].name + " is your subclass"); ctSubClock(sub); })); // v0.45
+  if (!CT.dock) t3.append(btn("Close", ctClose)); // v0.45: docked in the Skills tab, there is nothing to close
   hd.append(t3); o.append(hd);
   // guide
   if (CT.guide) {
@@ -315,7 +316,11 @@ function ctDraw() {
       return card;
   };
   o.append(mkCard());
-  document.body.append(o);
+  if (CT.dock) { // v0.45: the tree fills the Skills tab between its tabs and the bottom bar
+    var gm = $("game"), sg = gm && gm.querySelector(".m3seg"), nv = $("m3nav");
+    o.classList.add("dock"); o.style.top = (sg ? Math.round(sg.getBoundingClientRect().bottom + 6) : 120) + "px"; o.style.bottom = (nv ? Math.max(0, Math.round(innerHeight - nv.getBoundingClientRect().top)) : 72) + "px";
+    (gm || document.body).append(o);
+  } else document.body.append(o);
   if (sc) { scr.scrollTop = sc[0]; scr.scrollLeft = sc[1]; }
 }
 
@@ -354,7 +359,7 @@ ui2Skills = function (b, st) {
 
 (function () {
   var css = document.createElement("style");
-  css.textContent = "#ctree{position:fixed;inset:0;z-index:2500;background:#f3e6cc;color:#3b2a1c;font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column}" +
+  css.textContent = "#ctree.dock{z-index:2420;border-top:2px solid #d8b98a}#ctree.dock .cthead{padding:8px 12px;gap:6px}#ctree.dock .cthead b{font-size:17px}" + "#ctree{position:fixed;inset:0;z-index:2500;background:#f3e6cc;color:#3b2a1c;font-family:Nunito,system-ui,sans-serif;display:flex;flex-direction:column}" +
     "#ctree .cthead{background:#6b4528;color:#fff3dc;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 0 #4e311c}" +
     "#ctree .ctrow{display:flex;gap:8px;align-items:center;justify-content:space-between}" +
     "#ctree .cthead small{display:block;font-size:11px;color:#f2cf8f;letter-spacing:.04em}#ctree .cthead b{font-size:20px}" +
@@ -670,8 +675,8 @@ function ctGlyph(name, colour, size) {
   return cv;
 }
 /** v0.45: the Subclass picker on the class clock (the mockup's "Class wheel: pick a subclass"): your main is the star; the middle shows the hybrid. */
-function ctSubClock() {
-  var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main ? s.sub : null, pick = sub || CT_KEYS[(CT_KEYS.indexOf(main) + 1) % 20], sh = el("div", "ckcover");
+function ctSubClock(start) {
+  var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main ? s.sub : null, pick = (start && start !== main && CT_DATA.classes[start] ? start : null) || sub || CT_KEYS[(CT_KEYS.indexOf(main) + 1) % 20], sh = el("div", "ckcover");
   var draw = function () {
     sh.innerHTML = ""; var box = el("div", "ckbox"), H = CT_DATA.hybrids[ctPair(main, pick)] || {};
     box.append(el("h3", "", "Subclass"), el("p", "ctnote", "Tap a class to see the hybrid it makes with " + CT_DATA.classes[main].name + ". Binding needs the Spirit Anchor" + (ctRules(s) ? ", a guild, and one change a day." : ".")));

@@ -119,6 +119,24 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
   Crossroads and class arts, trinkets, food, mounts in Catalog7-9 and Hero.java) plus gear effect text and class blurbs.
   Text only; every catalog JSON still parses.
 
+## Card duel in the app, phase 1 (23 Dec 2026, on branch v0.48-updates; not merged, not released)
+- `assets/duel/index.html` is the tested web prototype (tcg/prototype) adapted by `tools/mkduel.py` (run it after
+  changing tcg/prototype/index.html, or edit duel/index.html directly and stop using the script): game art paths
+  (../art/hd, ../art/support, ../art/card2, ../art/duel/mat|table), card backs from the hero's design, data from
+  `window.parent.DUEL_SETUP`, a leave button (counts as a loss), `parent.duelDone(result)` at the end.
+- `duel.js`: the Cards tab gets a third view, Duel. Deck: your sealed monster cards + owned support cards that have duel
+  rules (`DUEL_SUP_OK`, the 31 cards the prototype implements), 10-20 cards, at least 5 monsters, 40 points (monsters by
+  tier 1/2/3/5/8, support C1 U2 R3 E5 L8), up to 3 copies; saved in localStorage "wmt.duelDeck"; "Build for me".
+  `duelMon(id, lv)` turns a game monster into a duel card (the prototype's rescale formula on cardMonster stats; element
+  from tcgElem; 2 moves, at least one that deals damage). Duel runs in a full-screen iframe.
+- Duelists (`DUEL_OPPS`, same lists in SupCards.OPPS): Marisol of the Tide (Lv 8), Kael the Ember (Lv 10), Old Bram
+  (Lv 15, after both), Guildmaster Selene (Lv 22, Duelist Leader, after Bram).
+- Server (SupCards: supduel, suppick): duel XP `h.tcgxp` (Duelist Lv = floor(sqrt(xp/50))+1), Lumens, `duelBeaten`,
+  and on a win (3 rewarded wins per duelist a day, `duelDay`) an offer of 3 cards from the foe's deck (`duelOffer`); the
+  pick adds the support card or a monster card at the foe's card level.
+- Not yet: rules for the other 80 support cards, duelists on the map and in towns, TCG nodes, Full mode, card variants
+  and rolled stats in duels. Harness: s136 (view, editor), s137 (duel start, win, reward pick) clean.
+
 ## Branch v0.48-updates (23 Dec 2026, by the TCG chat; not merged, not released)
 The owner saw updates install with no warning. Now (Updater.java `note()`, channel "updates", low importance):
 - A notification with a progress bar while an update downloads (updated every 5%), "vX is ready, installs when you

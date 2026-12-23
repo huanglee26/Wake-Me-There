@@ -283,6 +283,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <label for="r-ept">Energy gained each turn <select id="r-ept"><option>1</option><option selected>2</option><option>3</option></select></label>
       <label for="r-start">Starting energy <select id="r-start"><option>1</option><option selected>2</option><option>3</option></select></label>
       <label for="r-hand">Starting hand <select id="r-hand"><option>4</option><option selected>5</option><option>6</option></select></label>
+      <p class="note" style="margin:2px 0;font-size:12px;opacity:.8">Max hand: 8 cards. A card drawn with a full hand goes to the grave.</p>
       <label for="r-ko">Knockouts to win <select id="r-ko"><option>4</option><option>5</option><option selected>6</option></select></label>
       <label for="r-sup">Support cards cost energy <select id="r-sup"><option value="1" selected>Yes (by rarity)</option><option value="0">No</option></select></label>
       <label for="r-odds">Trait odds <select id="r-odds"><option value="test" selected>Boosted (for testing)</option><option value="game">Game rates</option></select></label>
@@ -467,10 +468,13 @@ function costOf(h) { return h.k === "mon" ? PLACE[DATA.monsters[h.id].tier] || 0
 function points(h) { return h.k === "mon" ? ({1: 1, 2: 2, 3: 3, 4: 5, 5: 8})[DATA.monsters[h.id].tier] : DATA.support[h.id].cost; }
 function relicFx(P, k) { return P.relics.reduce((s, id) => s + ((SUP[id].relic || {})[k] || 0), 0); }
 
+const HAND_MAX = 8;
 function draw(P, n) {
   for (let i = 0; i < n; i++) {
     if (!P.deck.length) { finish(other(P), nm(P) + " cannot draw: the deck is empty."); return false; }
-    P.hand.push(P.deck.pop());
+    const c = P.deck.pop();
+    if (P.hand.length >= HAND_MAX) { P.grave.push(c); say(nm(P) + " " + (P === G.you ? "have" : "has") + " a full hand, so " + (c.k === "mon" ? DATA.monsters[c.id].name : DATA.support[c.id].name) + " goes to the grave."); }
+    else P.hand.push(c);
   }
   return true;
 }

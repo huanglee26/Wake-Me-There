@@ -1,7 +1,7 @@
 {
-  "version": "0.46",
-  "code": 52,
-  "apk": "builds/WakeMeThere-v0.46.apk",
-  "sha256": "c7f989fc6977e860effb7de7f3cbe5fe9615c836aa58ec81266f475612a4a44f",
-  "notes": "The class tree for all: 20 classes, 190 hybrids, tougher monsters and a cozy new look"
+  "version": "0.47",
+  "code": 53,
+  "apk": "builds/WakeMeThere-v0.47.apk",
+  "sha256": "c45274f223888ea93e82ca813978c6f0a21fecfc11d9c0ef2056a36a1c6068a7",
+  "notes": "Support cards: drops, support binder, Card Parlour, booster packs; new covers and card backs; map pop-in fix"
 }

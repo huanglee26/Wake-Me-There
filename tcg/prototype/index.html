@@ -96,6 +96,14 @@ body.framed #app{padding:31px 36px}
 .fxko{position:fixed;border-radius:9px;pointer-events:none;z-index:43;background:radial-gradient(circle,#fff8 0,#ffd36a55 40%,transparent 70%);animation:fxflash .5s ease-out forwards}
 .fxpiece{position:fixed;pointer-events:none;z-index:44;background-repeat:no-repeat;box-shadow:0 0 2px #0008}
 .fxcard{position:fixed;pointer-events:none;z-index:44;border-radius:5px;border:2px solid #c9933f;background:#1a0f08 center/cover;box-shadow:0 6px 14px #000a}
+
+.fxglyph{position:fixed;pointer-events:none;z-index:45;font-weight:700;text-shadow:0 0 6px currentColor,0 1px 2px #000;line-height:1}
+.fxring{position:fixed;transform:translate(-50%,-50%) scale(.3);border-radius:50%;pointer-events:none;z-index:44;border:3px solid var(--c);box-shadow:0 0 14px var(--c),inset 0 0 14px var(--c);animation:fxring .8s ease-out forwards}
+@keyframes fxring{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0}}
+.fxcloud{position:fixed;pointer-events:none;z-index:44;border-radius:12px;background:radial-gradient(circle at 30% 40%,#2a2040cc,transparent 55%),radial-gradient(circle at 70% 60%,#1a1430cc,transparent 55%);animation:fxcloud 1s ease-out forwards}
+@keyframes fxcloud{0%{opacity:0;transform:scale(.7)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+.fxorb{position:fixed;width:18px;height:18px;border-radius:50%;pointer-events:none;z-index:45;background:radial-gradient(circle,#fff 0,var(--c) 45%,transparent 72%);box-shadow:0 0 16px var(--c),0 0 30px var(--c)}
+.sw[data-gv]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -642,14 +650,14 @@ function swapSheet() {
   });
   $("swapok").onclick = () => { G.swap = false; closeSheet(); if (swapTwo(P, [...picked])) render(); };
 }
-function heal(u, n) { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); if (u.hp > b) pop(u, "+" + (u.hp - b), "heal"); say(u.c.name + " restores " + (u.hp - b) + " HP."); }
-function mark(u, m) { u.marks[m] = 1; say(u.c.name + " is " + (m === "soaked" ? "Soaked" : "Exposed") + "."); }
+function heal(u, n) { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); if (u.hp > b) { pop(u, "+" + (u.hp - b), "heal"); vfxStatus(u, "heal"); } say(u.c.name + " restores " + (u.hp - b) + " HP."); }
+function mark(u, m) { u.marks[m] = 1; vfxStatus(u, m); say(u.c.name + " is " + (m === "soaked" ? "Soaked" : "Exposed") + "."); }
 function ailNeed(P, base, target, att) { return Math.max(2, base - relicFx(P, "ail") - (has(att, "hex") ? 2 : 0)); }
 function tryAil(P, u, st, need) {
   if (MARKS.includes(st)) { mark(u, st); return; }
   if (u.ail) return;
   const r = d20(); showRoll(r, AILNAME[st] + " " + need + "+");
-  if (r >= need) { u.ail = st; u.ailT = 2; pop(u, AILNAME[st], "ail"); say(u.c.name + " is inflicted with " + AILNAME[st] + " (rolled " + r + ")."); }
+  if (r >= need) { u.ail = st; u.ailT = 2; pop(u, AILNAME[st], "ail"); vfxStatus(u, st); say(u.c.name + " is inflicted with " + AILNAME[st] + " (rolled " + r + ")."); }
   else say(AILNAME[st] + " missed (rolled " + r + ", needed " + need + ").");
 }
 function chToNeed(ch) { return ch >= .95 ? 2 : ch >= .8 ? 5 : ch >= .65 ? 8 : ch >= .5 ? 11 : ch >= .33 ? 14 : 17; }
@@ -728,13 +736,17 @@ function playVfx() {
     if (f.t === "hit") { setTimeout(() => fxHit(f), t0); t0 += 260; }
     else if (f.t === "ko") { setTimeout(() => fxKO(f), t0 + 380); t0 += 200; }
     else if (f.t === "grave") { setTimeout(() => fxCardToGrave(f), t0 + 150); }
+    else if (f.t === "st") { setTimeout(() => fxStatus(f), t0 + 120); t0 += f.tick ? 150 : 260; }
   });
 }
 function fxHit(f) {
   const cx = f.tr.x + f.tr.w / 2, cy = f.tr.y + f.tr.h / 2, col = ELC[f.el] || (f.kind === "drain" ? "#ff5a7a" : "#ffffff");
   const a = f.au && document.querySelector(`[data-uid="${f.au}"]`);
   let delay = 0;
-  if (a && f.ar) {
+  const magic = f.kind === "magic" || f.kind === "drain" || f.kind === "poison";
+  if (magic && f.ar) { fxOrb(f.ar, f.tr, col); delay = 300; if (a) a.animate([{filter: "none"}, {filter: `drop-shadow(0 0 12px ${col}) brightness(1.2)`}, {filter: "none"}], {duration: 450}); }
+  if (f.kind === "drain" && f.ar) setTimeout(() => fxOrb(f.ar, f.tr, "#ff5a7a", true), 650);
+  if (a && f.ar && !magic) {
     const dx = (cx - (f.ar.x + f.ar.w / 2)) * .32, dy = (cy - (f.ar.y + f.ar.h / 2)) * .32;
     a.animate([{transform: "none"}, {transform: `translate(${-dx * .15}px,${-dy * .15}px) scale(.97)`, offset: .3}, {transform: `translate(${dx}px,${dy}px) scale(1.06)`, offset: .62}, {transform: "none"}], {duration: 420, easing: "ease-in-out"});
     delay = 250;
@@ -772,6 +784,42 @@ function fxCardToGrave(f) {
   const c = fxDiv("fxcard", {left: sx + "px", top: sy + "px", width: w + "px", height: h + "px", backgroundImage: `url(art/sup/${f.id}.webp)`});
   c.animate([{transform: "scale(1.25)", opacity: 0}, {transform: "scale(1.2)", opacity: 1, offset: .2}, {transform: `translate(${g.x + g.w / 2 - sx - w / 2}px,${g.y + g.h / 2 - sy - h / 2}px) rotate(-200deg) scale(.35)`, opacity: .6}], {duration: 820, easing: "cubic-bezier(.5,0,.6,1)", fill: "forwards"});
   setTimeout(() => { c.remove(); graveBump(f.side); }, 820);
+}
+// status effects: each ailment has its own look; ticks of burn/poison replay a short version
+const STFX = {
+  burn: {c: "#ff7a2a", g: "🔥", rise: 1}, poison: {c: "#9cff5a", g: "●", rise: 1, bubble: 1}, sleep: {c: "#b9c6ff", g: "Z", rise: 1, slow: 1},
+  freeze: {c: "#a8ecff", g: "❄", ring: 1}, stun: {c: "#ffe14a", g: "⚡", jolt: 1}, blind: {c: "#6b5a8a", g: "●", cloud: 1},
+  slow: {c: "#c9a8ff", g: "⧗", ring: 1}, silence: {c: "#e0e0e0", g: "✕", ring: 1}, charm: {c: "#ff8fc8", g: "♥", rise: 1},
+  soaked: {c: "#4aa8ff", g: "💧", fall: 1}, exposed: {c: "#ff5a5a", g: "◎", ring: 1},
+  heal: {c: "#7dffb0", g: "✚", rise: 1}, buff: {c: "#ffd36a", g: "▲", rise: 1}, wall: {c: "#9fd0ff", g: "⬡", ring: 1}
+};
+function vfxStatus(u, st, tick) { const r = boxOf(uidEl(u)); VFX.push({t: "st", r, uid: u.uid, st, tick}); }
+function fxStatus(f) {
+  const el = document.querySelector(`[data-uid="${f.uid}"]`), r = boxOf(el) || f.r; if (!r) return;
+  const d = STFX[f.st] || {c: "#fff", g: "✦", rise: 1}, n = f.tick ? 5 : 10, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  if (el) el.animate([{filter: "none"}, {filter: `drop-shadow(0 0 10px ${d.c}) brightness(1.15)`, offset: .3}, {filter: "none"}], {duration: f.tick ? 500 : 900});
+  if (d.ring) { const g = fxDiv("fxring", {left: cx + "px", top: cy + "px", width: r.w * 1.2 + "px", height: r.w * 1.2 + "px", "--c": d.c}); setTimeout(() => g.remove(), 800); }
+  if (d.cloud) { const g = fxDiv("fxcloud", {left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px"}); setTimeout(() => g.remove(), 1000); }
+  if (d.jolt && el) el.animate([{transform: "none"}, {transform: "translate(2px,-1px)"}, {transform: "translate(-2px,1px)"}, {transform: "translate(1px,1px)"}, {transform: "none"}], {duration: 300, iterations: 2});
+  for (let i = 0; i < n; i++) {
+    const p = fxDiv("fxglyph", {left: r.x + r.w * (.15 + Math.random() * .7) + "px", top: (d.fall ? r.y : r.y + r.h * (.45 + Math.random() * .45)) + "px", color: d.c, fontSize: (d.g.length > 1 ? 13 : 15) + Math.random() * 8 + "px"});
+    p.textContent = d.g;
+    const dy = d.fall ? r.h * .7 : -r.h * (.35 + Math.random() * .4), dx = (Math.random() - .5) * 24;
+    p.animate([{transform: "translate(-50%,0) scale(.4)", opacity: 0}, {opacity: 1, transform: `translate(calc(-50% + ${dx * .3}px),${dy * .25}px) scale(1)`, offset: .25}, {transform: `translate(calc(-50% + ${dx}px),${dy}px) scale(${d.bubble ? 1.3 : .8})`, opacity: 0}], {duration: (d.slow ? 1500 : 1000) + Math.random() * 300, delay: i * (f.tick ? 50 : 70), easing: "ease-out", fill: "backwards"});
+    setTimeout(() => p.remove(), 2400);
+  }
+}
+// magic travels as an orb from the caster; drain sends life back to the attacker
+function fxOrb(from, to, col, back, done) {
+  const sx = from.x + from.w / 2, sy = from.y + from.h / 2, tx = to.x + to.w / 2, ty = to.y + to.h / 2;
+  const n = back ? 7 : 1;
+  for (let i = 0; i < n; i++) {
+    const o = fxDiv(back ? "fxspark" : "fxorb", {left: (back ? tx : sx) + "px", top: (back ? ty : sy) + "px", "--c": col, background: back ? col : ""});
+    const ex = (back ? sx - tx : tx - sx), ey = (back ? sy - ty : ty - sy), bend = (Math.random() - .5) * 60;
+    o.animate([{transform: "translate(-50%,-50%) scale(.6)"}, {transform: `translate(calc(-50% + ${ex * .5 + bend}px),calc(-50% + ${ey * .5}px)) scale(1.1)`}, {transform: `translate(calc(-50% + ${ex}px),calc(-50% + ${ey}px)) scale(.8)`}], {duration: back ? 600 : 300, delay: i * 60, easing: "ease-in", fill: "forwards"});
+    setTimeout(() => o.remove(), (back ? 600 : 300) + i * 60);
+  }
+  if (done) setTimeout(done, 300);
 }
 function graveBump(side) { const el = $(side === "y" ? "ygravebtn" : "fgravebtn"); if (el) el.animate([{transform: "none", boxShadow: "0 0 0 #0000"}, {transform: "scale(1.12)", boxShadow: "0 0 14px #c9933f"}, {transform: "none", boxShadow: "0 0 0 #0000"}], {duration: 420}); }
 // floating numbers over a monster: damage, heals, misses, BREAK
@@ -835,8 +883,8 @@ function useMove(P, u, mi, tgt, over) {
   P.energy -= cost; u.acted = true;
   const O = other(P);
   if (mv.kind === "heal") { units(P).forEach(a => heal(a, 30)); return render(); }
-  if (mv.kind === "buff") { const k = ["atk", "def", "mag", "spd"].includes(mv.el) ? mv.el : "atk"; (tgt || u).buff[k] = ((tgt || u).buff[k] || 0) + 10; say(u.c.name + "'s " + mv.name + " grants " + k.toUpperCase() + " +10 to " + (tgt || u).c.name + "."); return render(); }
-  if (mv.kind === "wall" || mv.kind === "reflect") { u.buff.def = (u.buff.def || 0) + 15; say(u.c.name + " braces: DEF +15."); return render(); }
+  if (mv.kind === "buff") { const k = ["atk", "def", "mag", "spd"].includes(mv.el) ? mv.el : "atk"; (tgt || u).buff[k] = ((tgt || u).buff[k] || 0) + 10; vfxStatus(tgt || u, "buff"); say(u.c.name + "'s " + mv.name + " grants " + k.toUpperCase() + " +10 to " + (tgt || u).c.name + "."); return render(); }
+  if (mv.kind === "wall" || mv.kind === "reflect") { u.buff.def = (u.buff.def || 0) + 15; vfxStatus(u, "wall"); say(u.c.name + " braces: DEF +15."); return render(); }
   if (u.ail === "blind") { const r = d20(); showRoll(r, "blind 9+"); if (r < 9) { pop(u, "Miss", "miss"); say(u.c.name + " is blinded and misses (rolled " + r + ")."); return render(); } }
   const tr = springTraps(O, u, mv);
   if (tr.stop) { say(u.c.name + " loses its turn."); return render(); }
@@ -910,7 +958,7 @@ function startTurn(P, first) {
   units(P).forEach(g => { if (has(g, "glow")) { units(P).forEach(a => { if (a.hp < a.max) a.hp = Math.min(a.max, a.hp + 5); }); reveal(g, "glow"); } });
   units(P).forEach(u => {
     u.acted = false;
-    if (u.ail === "burn" || u.ail === "poison") { const d = Math.max(5, Math.round(u.max * .08 / 5) * 5); u.hp -= d; pop(u, "-" + d, "dot"); say(u.c.name + " takes " + d + " from " + AILNAME[u.ail] + "."); }
+    if (u.ail === "burn" || u.ail === "poison") { const d = Math.max(5, Math.round(u.max * .08 / 5) * 5); u.hp -= d; pop(u, "-" + d, "dot"); vfxStatus(u, u.ail, true); say(u.c.name + " takes " + d + " from " + AILNAME[u.ail] + "."); }
   });
   sweep();
 }
@@ -1299,7 +1347,22 @@ $("endbtn").onclick = () => { if (G.cur === "you" && !G.over) { G.afk = 0; clear
 const showLog = () => openSheet(`<div id="log">${G.log.slice().reverse().map(l => `<p>${esc(l)}</p>`).join("")}</div><div class="acts" style="grid-column:1/-1"><button id="closeb">Close</button></div>`) || ($("closeb").onclick = closeSheet);
 $("logbtn").onclick = () => { showLog(); $("closeb").onclick = closeSheet; };
 $("ticker").onclick = $("logbtn").onclick;
-const graveSheet = P => { openSheet(`<div style="grid-column:1/-1"><h2>${P === G.you ? "Your" : "Opponent's"} Grave</h2>${P.grave.map(g => `<p>${esc(cardOf(g).name)}</p>`).join("") || '<p class="sub">Empty</p>'}<div class="acts"><button id="closeb">Close</button></div></div>`); $("closeb").onclick = closeSheet; };
+const graveSheet = P => {
+  const list = P.grave.slice().reverse();
+  let html = `<div style="grid-column:1/-1"><h2>${P === G.you ? "Your" : esc(G.foeName) + "'s"} Grave</h2><div class="sub">${list.length ? list.length + " card" + (list.length === 1 ? "" : "s") + ", newest first. Tap a card to read it." : "No cards yet."}</div><div class="swapgrid">`;
+  list.forEach((g, i) => { const c = cardOf(g); html += `<div class="sw" data-gv="${i}">${g.k === "mon" ? monFace(c) : supFace(c)}</div>`; });
+  html += `</div><div class="acts"><button id="closeb">Close</button></div></div>`;
+  openSheet(html); fitCards();
+  $("closeb").onclick = closeSheet;
+  document.querySelectorAll("[data-gv]").forEach(el => el.onclick = () => {
+    const g = list[+el.dataset.gv], c = cardOf(g);
+    const body = g.k === "mon"
+      ? `<div class="bigcard">${monFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">Monster · Tier ${c.tier} · ${esc(c.el)} · knocked out</div><div class="stats"><span>HP <b>${c.hp}</b></span><span>ATK <b>${c.atk}</b></span><span>MAG <b>${c.mag}</b></span><span>DEF <b>${c.def}</b></span></div>${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`
+      : `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(c.text)}</div>`;
+    openSheet(body + `<div class="acts"><button id="backb">Back to grave</button><button id="closeb">Close</button></div></div>`); fitCards();
+    $("backb").onclick = () => graveSheet(P); $("closeb").onclick = closeSheet;
+  });
+};
 $("ygravebtn").onclick = () => G && graveSheet(G.you); $("fgravebtn").onclick = () => G && graveSheet(G.ai);
 
 

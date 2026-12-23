@@ -184,6 +184,11 @@ Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
   (a slash streak for physical hits), the target shakes and flashes; crits are bigger and shake the table with a white
   flash. A knocked-out monster breaks into pieces of its art that fly into its owner's Grave. Used support cards fly
   from the middle into the Grave; a sprung trap flips face up, then flies there. The Grave pulses when something lands.
+  Status effects: each ailment has its own look on the card (burn flames rising, freeze ring and snowflakes, poison
+  bubbles, sleep Zs, stun jolts, blind dark cloud, slow/silence rings, charm hearts, Soaked drops, Exposed target ring);
+  burn/poison ticks replay a short version. Heals show green crosses, buffs gold arrows, braces a shield ring. Magic
+  moves fly as an orb from the caster before the burst; drain sends red sparks back to the attacker.
+  Grave viewer: tap either Grave to see its cards (newest first); tap one to read it, then go back to the grave.
 - Playmats change the music (owner decided): each region playmat sets the duel track; with the player-music feature,
   the "card duel" slot can be set per playmat, otherwise a default per region.
 - MAIN VIEW: full-screen landscape, first-person feel, no table drawn (owner approved after mockups). Portrait stays as an

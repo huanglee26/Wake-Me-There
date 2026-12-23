@@ -47,12 +47,12 @@ body{background-size:cover;background-position:center;filter:none}
 #logbtn.pile{background:linear-gradient(#3a2614,#24170c);border:1px solid #8a6a3a;color:#d9c7a6;box-shadow:0 2px 4px #0009}
 
 /* ---- guild table: leather rim and brass frame around the screen (corners never stretch: border-image) ---- */
-#tframe{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;border-style:solid;border-width:26px;border-image:url(art/table/guild.webp) 200 fill / 26px stretch}
-@media (orientation:portrait){#tframe{border-width:22px;border-image:url(art/table/guild_p.webp) 230 fill / 22px stretch}}
+#tframe{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;background:url(art/table/guild.webp) center/100% 100% no-repeat;border-style:solid;border-width:32px;border-image:url(art/table/guild.webp) 200 fill / 32px stretch}
+@media (orientation:portrait){#tframe{background-image:url(art/table/guild_p.webp);border-width:38px;border-image:url(art/table/guild_p.webp) 230 fill / 38px stretch}}
 body.framed #tframe{display:block}
 body.framed{background:#1a0f08}
-body.framed #app{padding:30px 32px}
-@media (orientation:portrait){body.framed #app{padding:26px 24px}}
+body.framed #app{padding:31px 36px}
+@media (orientation:portrait){body.framed #app{padding:36px 34px}}
 /* ---- Gemini notes that apply ---- */
 .unit.empty,.bslot{background:#f4e8c824!important;border:1.5px dashed #e2b75ab3!important}
 .bslot{background:#f4e8c838!important}
@@ -587,7 +587,7 @@ function applyMat(mat, table) {
   try { localStorage.setItem("tcg.mat", mat); localStorage.setItem("tcg.table", table); } catch (e) {}
 }
 (() => {
-  let m = "guildhall", t = "guild"; try { m = localStorage.getItem("tcg.mat") || m; t = localStorage.getItem("tcg.table") || t; } catch (e) {}
+  let m = "guildhall", t = "guild"; try { m = localStorage.getItem("tcg.mat") || m; t = localStorage.getItem("tcg.tablev") === "2" ? (localStorage.getItem("tcg.table") || t) : "guild"; localStorage.setItem("tcg.tablev", "2"); } catch (e) {}
   const sm = $("r-mat"), st = $("r-table");
   if (sm) { sm.value = m; st.value = t; const mus = () => { $("matmusic").textContent = "Music mood: " + sm.selectedOptions[0].dataset.music + "."; applyMat(sm.value, st.value); }; sm.onchange = st.onchange = mus; mus(); }
 })();

@@ -1,7 +1,7 @@
 {
-  "version": "0.48",
-  "code": 54,
-  "apk": "builds/WakeMeThere-v0.48.apk",
-  "sha256": "056ea0927b6e9d74c33767de11d1e00817b752524e2ea14353b00a1a7ec9aecc",
-  "notes": "Card duels: build up to 6 decks and challenge duelists. All 111 support cards work in duels. Hidden passives on every monster. Night tavern table lighting. Update notifications with a progress bar."
+  "version": "0.49",
+  "code": 55,
+  "apk": "builds/WakeMeThere-v0.49.apk",
+  "sha256": "1d0f46e89a2b88391f5880fed4e95120bd372db59fc962ed4fe0c15cdb0ab73e",
+  "notes": "Traits: Appraisal Scrolls, Runes of Change and Destiny. Sealed monsters keep their rolled stats. Card duels: Full mode, stronger Rare and Ultra cards, duel skills, wandering and boss duelists on the map, and card duels with friends. 32 new townsfolk."
 }

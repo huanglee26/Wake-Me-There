@@ -188,6 +188,9 @@ Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
   bubbles, sleep Zs, stun jolts, blind dark cloud, slow/silence rings, charm hearts, Soaked drops, Exposed target ring);
   burn/poison ticks replay a short version. Heals show green crosses, buffs gold arrows, braces a shield ring. Magic
   moves fly as an orb from the caster before the burst; drain sends red sparks back to the attacker.
+  Shields and Break: losing a shield shows a shield that shatters into shards; cracks spread over the card as shields
+  fall (1, 2, 3+ lost). A Broken card is fully cracked, greyed, with a red BROKEN ribbon saying "skips next turn" or
+  "shields back next turn"; a big BREAK! appears the moment it breaks.
   Grave viewer: tap either Grave to see its cards (newest first); tap one to read it, then go back to the grave.
 - Playmats change the music (owner decided): each region playmat sets the duel track; with the player-music feature,
   the "card duel" slot can be set per playmat, otherwise a default per region.

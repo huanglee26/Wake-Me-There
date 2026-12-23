@@ -418,3 +418,11 @@ html body #game.m3.m3 #gbody .gcard.tform .tfrow button{min-height:56px;text-tra
 #ctree .ctnode img.ctframe{position:absolute;left:50%;top:50%;image-rendering:pixelated;pointer-events:none;z-index:2}
 #ctree .ctnode img.ctframe.sel{filter:drop-shadow(0 0 3px #ffd23f) drop-shadow(0 0 2px #fff6c8)}
 #ctree .ctnode .ctdot2::after{display:none}
+/* v0.45: recruits' hybrid passives in the path sheet */
+.rbpas{display:flex;flex-direction:column;gap:8px;margin:8px 0;text-align:left}
+.rbpas .rbp{background:#fff8ea;border:2px solid #d8b98a;border-radius:12px;padding:8px 10px}
+.rbpas .rbp > b{display:block;font-family:Fraunces,Georgia,serif;font-size:15px;color:#3b2a1c;margin-bottom:4px}
+.rbpas .rbprow{display:flex;flex-direction:column;padding:4px 0;border-top:1px solid #f0e2c6;opacity:.62}
+.rbpas .rbprow.on{opacity:1}
+.rbpas .rbprow span{font-weight:800;font-size:12.5px;color:#6b4528}.rbpas .rbprow.on span{color:#2f7a3a}
+.rbpas .rbprow small{font-size:11.5px;color:#6e5640;line-height:1.3}

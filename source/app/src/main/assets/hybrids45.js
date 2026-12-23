@@ -50,7 +50,31 @@ function hyActive() {
   try { if (!ctLive()) return null; var sm = ctSave().sum, h = sm.hy; if (h && HY_P[h.k]) return h; return (sm.hyo || []).length ? {k: "", p: [], sig: false, sig2: false} : null; } catch (e) { return null; } // other hybrids' passives work without a bound one
 }
 /** Every live hook of the bound hybrid: the signature (stronger with Signature II) and the allocated passives. */
-function hyHooks() {
+/** v0.45: a recruit's hybrid passives, from its two path lines: 4, 8 and 12 points open the 3 passives; the leading line works fully,
+ *  the other at 75%; the signature comes when the recruit ascends into the leading hybrid. */
+function hyRecruitSet(a) {
+  var b = a && a.branch; if (!b || !b.pa) return null; var out = [];
+  [["a", b.pa, b.a], ["b", b.pb, b.b]].forEach(function (q) {
+    var k = "hy_" + String(q[1]).replace("|", "_").toLowerCase(); if (!HY_P[k]) return;
+    var p = []; if (q[2] >= 4) p.push(0); if (q[2] >= 8) p.push(1); if (q[2] >= 12) p.push(2);
+    var lead = b.lead === q[0], sig = !!(a.asc && lead); if (!p.length && !sig) return;
+    out.push({k: k, p: p, sig: sig, m: lead || !b.lead ? 1 : CT_PART});
+  });
+  return out.length ? out : null;
+}
+function hyRecHooks(u) {
+  if (!u.hyR) return []; if (u.hyRHooks) return u.hyRHooks; var out = [];
+  u.hyR.forEach(function (h) { var P = HY_P[h.k] || {sig: [], p: []};
+    if (h.sig) P.sig.forEach(function (x) { if (x.t !== "note") out.push(x); });
+    h.p.forEach(function (i) { (P.p[i] || []).forEach(function (x) { if (x.t !== "note") out.push(h.m < 1 ? ctPartHook(x) : x); }); }); });
+  return (u.hyRHooks = out);
+}
+/** Hero, or a recruit with hybrid passives. */
+function hyUnit(u) { return ctHero(u) || !!(u && u.hyR); }
+function hyOn(u) { return !!(u && B && (u.hyR ? true : ctHero(u) && hyActive())); }
+function hyRecs() { return B ? B.party.filter(function (p) { return p.hyR && p.hp > 0; }) : []; }
+function hyHooks(u) {
+  if (u && u.recruit) return hyRecHooks(u);
   var h = hyActive(); if (!h) return [];
   var hkey = h.k + h.p.join("") + h.sig + h.sig2 + JSON.stringify((ctSave().sum || {}).hyo || []);
   if (B && B.hyHooks && B.hyHooksFor === hkey) return B.hyHooks;
@@ -63,7 +87,7 @@ function hyHooks() {
 }
 /** The element of today's real weather: rain and storms carry thunder, snow ice, fog dark, a clear sky light, wind elsewhere. */
 function hyWxEl() { var k = (window.WX && WX.kind) || ""; return /storm|rain/.test(k) ? "thunder" : k === "snow" ? "ice" : k === "fog" ? "dark" : k === "clear" ? (ctNight() ? "dark" : "light") : "wind"; }
-function hyOf(t, u) { return hyHooks().filter(function (x) { return x.t === t && x.w !== "never" && hyW(x.w, u); }); }
+function hyOf(t, u) { return hyHooks(u).filter(function (x) { return x.t === t && x.w !== "never" && hyW(x.w, u); }); }
 /** A hook's value: some grow per hour still, per new place this week, per km, per Chime, per town, per streak day or per round (up to a cap). */
 function hyVal(h) {
   if (!h.per) return h.v || 0;
@@ -266,10 +290,10 @@ function hyCutSp(x) {
 }
 /** The first skill each battle is free with that passive. */
 function hyFree(u, x) {
-  if (!x.sp || !ctHero(u) || u.hyFreeUsed || x.kind === "attack" || !hyHas("firstfree", u)) return false;
+  if (!x.sp || !hyUnit(u) || u.hyFreeUsed || x.kind === "attack" || !hyHas("firstfree", u)) return false;
   u.hyFreeUsed = true; floatTxt(u, "Free cast", "#7dc8ff"); return true;
 }
-function hyRally(u) { if (!ctHero(u)) return; var v = hySum("rally", u); if (v) bAlive(B.party).forEach(function (p) { if (p !== u) p.hyNext = p.hyNext || {v: v}; }); }
+function hyRally(u) { if (!hyUnit(u)) return; var v = hySum("rally", u); if (v) bAlive(B.party).forEach(function (p) { if (p !== u) p.hyNext = p.hyNext || {v: v}; }); }
 
 var _doActionHy = doAction;
 doAction = function (u, x, targets, boost) {
@@ -280,7 +304,7 @@ doAction = function (u, x, targets, boost) {
   if (free && u.sp < sp0) u.sp = sp0; // the first skill each battle costs no SP
   if (x.id && x.kind !== "attack") B.hyLast = {u: u, x: x};
   // free shots and other "every Nth" procs on basic attacks
-  if (ctHero(u) && x.kind === "attack" && hyActive()) {
+  if (hyOn(u) && x.kind === "attack") {
     u.hyAtk = (u.hyAtk || 0) + 1;
     hyOf("proc", u).forEach(function (p) {
       if (u.hyAtk % (p.n || 3)) return;
@@ -300,6 +324,11 @@ var _bStatHy = bStat;
 bStat = function (u, k) {
   var v = _bStatHy.apply(this, arguments);
   if (!B || !u || u.side === "foe") return v;
+  var m0 = 1;
+  try { // v0.45: recruits' hybrid passives: their own stats, and party-wide ones for everyone
+    hyRecs().forEach(function (q) { hyRecHooks(q).forEach(function (h) { if (h.t !== "stat" || h.k !== k || h.w === "never" || !hyW(h.w, q)) return; if (q === u || h.party) m0 += h.per ? hyVal(h) : h.v; }); });
+  } catch (e) {}
+  v *= m0;
   var hk = hyHooks(); if (!hk.length) return v;
   var hero = ctHero(u), pet = u.pet || u.mon, m = 1;
   hk.forEach(function (h) {
@@ -320,11 +349,11 @@ bStat = function (u, k) {
 var _hurtHy = hurt;
 hurt = function (src, t, d, o) {
   o = o || {};
-  if (!B || !t || t.hp <= 0 || o.noreact || !hyActive()) return _hurtHy.apply(this, arguments);
+  if (!B || !t || t.hp <= 0 || o.noreact || !(hyActive() || B.hyRec)) return _hurtHy.apply(this, arguments);
   var types = o.types || [], mine = src && src.side !== "foe", foe = t.side === "foe";
   // hero and allies dealing damage
   if (mine && foe) {
-    var hero = ctHero(src);
+    var hero = hyOn(src);
     if (src.hyNext) { d *= 1 + src.hyNext.v; if (src.hyNext.crit) { d *= 1.8; floatTxt(t, "Critical!", "#ffd23f"); } var nd = src.hyNext.drain; src.hyNext = null; if (nd) o.hyDrainAll = true; }
     if (t.hyMark) d *= 1 + t.hyMark;
     if (hero) {
@@ -346,14 +375,15 @@ hurt = function (src, t, d, o) {
     if (t.hyCut && t.hyCut[1] > 0) d *= 1 - Math.min(1, t.hyCut[0]);
     var heroT = ctHero(t);
     if (heroT || t.pet || t.mon) hyOf("taken", B.party[0]).forEach(function (h) { if (heroT || h.pets) d *= 1 + hyVal(h); });
-    if (heroT) hyOf("res", t).forEach(function (h) { if (types.indexOf(h.el) >= 0) d *= .6; });
+    if (t.hyR) hyOf("taken", t).forEach(function (h) { d *= 1 + hyVal(h); }); // v0.45: a recruit's own hybrid passives
+    if (heroT || t.hyR) hyOf("res", t).forEach(function (h) { if (types.indexOf(h.el) >= 0) d *= .6; });
     if (heroT && t.hyEva && t.hyEva[1] > 0 && o.phys && Math.random() < t.hyEva[0]) { floatTxt(t, "Miss"); return 0; }
     if (heroT && o.magic && t.hyReflect > 0) { floatTxt(t, "Reflect", "#c8b8ff"); _hurtHy.call(this, t, src, d * .5, {magic: true, types: types, noreact: true}); return 0; }
     // the hybrid's guard covers an ally
     var hero0 = B.party[0];
     if (!heroT && hero0 && hero0.hp > 0 && t !== hero0 && (hero0.hyCover > 0 || hyHas("cover", hero0) && t.hp < t.mhp / 2)) { floatTxt(hero0, "Cover", "#8fc7ff"); t = hero0; d *= .8; }
     if (t.hyBar > 0) { var ab = Math.min(t.hyBar, d); t.hyBar -= ab; d -= ab; floatTxt(t, "Barrier", "#8fc7ff"); if (d <= 0) return 0; }
-    if (ctHero(t) && d >= t.hp && !t.hyEndured) {
+    if (hyUnit(t) && d >= t.hp && !t.hyEndured) {
       var en = hyOf("endure", t).filter(function (h) { return !h.refined; })[0];
       if (en) { t.hyEndured = true; d = t.hp - 1; setTimeout(function () { floatTxt(t, "Last stand!", "#ffd23f"); if (en.heal) { t.hp = Math.min(t.mhp, t.hp + Math.round(t.mhp * en.heal)); } }, 200); }
     }
@@ -361,7 +391,7 @@ hurt = function (src, t, d, o) {
   var dealt = _hurtHy.call(this, src, t, d, o);
   if (!dealt || dealt <= 0) return dealt;
   // after hitting a foe
-  if (mine && foe && ctHero(src)) {
+  if (mine && foe && hyOn(src)) {
     var dr = hySum("drain", src, function (h) { return !h.wpn || types.indexOf(h.wpn) >= 0; }) * (o.hy ? 0 : .5) + (o.hyDrainAll ? 1 : 0);
     if (dr && src.hp > 0) { var g = Math.max(1, Math.round(dealt * dr)); src.hp = Math.min(src.mhp, src.hp + g); }
     if (t.hp > 0 && o.weak) hyOf("shred", src).forEach(function () { breakShield(src, t, 1, []); });
@@ -372,7 +402,7 @@ hurt = function (src, t, d, o) {
     if (t.hp > 0 && !t.boss) { var fin = hySum("finish", src); if (fin && t.hp < t.mhp * fin) { floatTxt(t, "Finish!", "#ff5a3a"); _hurtHy.call(this, src, t, t.hp * 3, {noreact: true, types: []}); } }
     if (t.hp <= 0) { B.hyKills = (B.hyKills || 0) + 1; var ks = hySum("killsp", src); if (ks) src.sp = Math.min(src.msp, src.sp + Math.round(src.msp * ks)); }
   }
-  if (!foe && src && src.side === "foe" && ctHero(t)) {
+  if (!foe && src && src.side === "foe" && hyUnit(t)) {
     t.hyHits = (t.hyHits || 0) + 1;
     if (o.magic) { var sg = hyOf("spgain", t)[0]; if (sg) t.sp = Math.min(t.msp, t.sp + sg.v); }
     if (t.hp > 0 && src.hp > 0) {
@@ -390,7 +420,7 @@ hurt = function (src, t, d, o) {
 // status resistance for the hero
 var _addStHy = addSt;
 addSt = function (u, s, ch, turns) {
-  if (B && u && ctHero(u) && hyActive()) { var r = hySum("stres", u); if (r) ch = (ch == null ? 1 : ch) * (1 - Math.min(.9, r)); }
+  if (B && u && hyOn(u)) { var r = hySum("stres", u); if (r) ch = (ch == null ? 1 : ch) * (1 - Math.min(.9, r)); }
   return _addStHy.call(this, u, s, ch, turns);
 };
 var _sealChanceHy = sealChance;
@@ -403,7 +433,16 @@ var _battleStartHy = battleStart;
 battleStart = function () {
   var r = _battleStartHy.apply(this, arguments);
   try {
-    if (!B || !hyActive()) return r;
+    if (!B) return r;
+    B.hyRec = B.party.some(function (p) { return p.hyR; });
+    hyRecs().forEach(function (q) { // v0.45: recruits' hybrid passives at the start (no real-life charges: those are the hero's)
+      q.evade = (q.evade || 0) + hyOf("eva", q).reduce(function (n, h) { return n + h.v; }, 0);
+      if (hyHas("taunt", q)) q.provoke = 2;
+      if (hyOf("prio", q).length && B.queue) { var j = B.queue.indexOf(q); if (j > 0) { B.queue.splice(j, 1); B.queue.unshift(q); } }
+      var fs = hyOf("firstskill", q).reduce(function (n, h) { return n + hyVal(h); }, 0); if (fs) q.hyNext = {v: fs};
+      if (hyHas("golem", q)) { q.hyBar = Math.round(q.mhp * (.15 + hySum("golem", q))); q.hyCover = 3; }
+    });
+    if (!hyActive()) return r;
     var u = B.party[0]; B.hyHooks = null; B.hyKills = 0; B.hyLast = null;
     u.evade = (u.evade || 0) + hyOf("eva", u).reduce(function (n, h) { return n + h.v; }, 0);
     if (hyHas("taunt", u)) u.provoke = 2;
@@ -445,7 +484,7 @@ var _doActionHyItem = doAction;
 doAction = function (u, x, targets, boost) {
   var r = _doActionHyItem.apply(this, arguments);
   try {
-    if (B && x && x.item && ctHero(u) && hyActive()) {
+    if (B && x && x.item && hyOn(u)) {
       if (hyHas("itemguard", u)) u.guard = true;
       var ib = hySum("itembar", u); if (ib) (targets || [u]).forEach(function (t) { if (t && t.hp > 0) t.hyBar = Math.max(t.hyBar || 0, Math.round(t.mhp * (.1 + ib))); });
     }
@@ -491,6 +530,10 @@ nextRound = function () {
         ["hyCut", "hyEva", "hyCrit", "hyRegen"].forEach(function (k) { if (u[k] && --u[k][1] <= 0) u[k] = null; });
         ["hyCover", "hyReflect", "hyCounter"].forEach(function (k) { if (u[k] > 0) u[k]--; });
         if (u.hyRegen && u.hp > 0) { var g = Math.max(1, Math.round(u.mhp * u.hyRegen[0])); u.hp = Math.min(u.mhp, u.hp + g); floatNum(u, g, "heal"); }
+      });
+      hyRecs().forEach(function (q) { // v0.45: recruits' regen and cleanse
+        hyOf("regen", q).forEach(function (h) { (h.party ? bAlive(B.party) : h.pets ? hyPets() : [q]).forEach(function (u) { u.hp = Math.min(u.mhp, u.hp + Math.max(1, Math.round(u.mhp * Math.min(.1, h.v)))); }); });
+        if (hyHas("cleanse", q)) bAlive(B.party).forEach(function (u) { var s = stOf(u), k = Object.keys(s)[0]; if (k) delete s[k]; });
       });
       if (live && hero) {
         hyOf("regen", hero).forEach(function (h) {
@@ -704,3 +747,9 @@ function w2Ctx() { try { return hyCtx(); } catch (e) { return {}; } }
 })();
 /** v0.45 Wave 2, Mapmaker: in a place you visit for the first time, rare and shiny monsters stand out on the map. */
 function w2Mapmark(s) { try { return !!(s && (s.v >= 1 || s.s) && ctLive() && ctSp("Mapmaker") && w2Ctx().newplace); } catch (e) { return false; } }
+
+// v0.45: a recruit brings its hybrid passives into battle
+(function () {
+  var _allyHy = allyUnit;
+  allyUnit = function (a) { var u = _allyHy.apply(this, arguments); try { if (typeof ctLive === "function" && ctLive()) { var set = hyRecruitSet(a); if (set) u.hyR = set; } } catch (e) {} return u; };
+})();

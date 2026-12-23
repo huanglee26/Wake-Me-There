@@ -2299,7 +2299,7 @@ final class Hero {
                 double up = Math.min(.2, (br[0] + br[1]) * .01);
                 for (String k : new String[]{"atk", "mag", "def", "mdef"}) if (al.has(k)) al.put(k, (int) Math.round(al.getInt(k) * (1 + up)));
                 String lead = br[0] > br[1] ? "a" : br[1] > br[0] ? "b" : "";
-                al.put("branch", new JSONObject().put("a", br[0]).put("b", br[1]).put("pts", br[2]).put("set", br[3] == 1).put("A", rh[2]).put("B", rh[4]).put("lead", lead));
+                al.put("branch", new JSONObject().put("a", br[0]).put("b", br[1]).put("pts", br[2]).put("set", br[3] == 1).put("A", rh[2]).put("B", rh[4]).put("pa", rh[1]).put("pb", rh[3]).put("lead", lead));
                 if (al.optBoolean("asc") && !lead.isEmpty()) {
                     String pair = lead.equals("a") ? rh[1] : rh[3], nm = lead.equals("a") ? rh[2] : rh[4], hk = "hy_" + pair.replace("|", "_").toLowerCase();
                     String sk0 = al.optString("skills"), old = al.optString("cls");

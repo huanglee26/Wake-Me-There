@@ -88,7 +88,7 @@ function skillsTab(b, st) {
       if (br) {
         var pr = el("div", "rbranch"), lead = br.lead === "a" ? br.A : br.lead === "b" ? br.B : "";
         var tx = el("span", ""); tx.append(el("b", "", br.A + " " + br.a + "  ·  " + br.B + " " + br.b), el("small", "", (br.set ? "Trained" : "Auto") + " · " + (done ? (lead ? "Now " + lead : "Pure path") : lead ? "Leads: " + lead : "Even"))); pr.append(tx);
-        var tb = btn("Train", function () { rbranchSheet(k, r, br); }); tb.className = "plain"; pr.append(tb);
+        var tb = btn("Train", function () { rbranchSheet(k, Object.assign({}, r, {asc: done}), br); }); tb.className = "plain"; pr.append(tb);
         b.append(pr);
       }
     });
@@ -166,12 +166,24 @@ function dailyCheck() {
 /** v0.45: place a recruit's branch points toward its two hybrids (at a guild; the first time is free, then 200 Lumens). */
 function rbranchSheet(k, r, br) {
   var a = br.a, box = el("div", "dexcard"), inner = el("div", "gcard");
-  var line = el("p", "rbline"), draw = function () { line.textContent = br.A + " " + a + "  ·  " + br.B + " " + (br.pts - a); };
+  var pas = el("div", "rbpas"), drawPas = function () { // v0.45: the hybrid passives each path opens (4, 8 and 12 points; the signature at the Master rank)
+    pas.innerHTML = ""; if (!br.pa || !window.CT_DATA) return;
+    var b2 = br.pts - a, lead = a > b2 ? "a" : b2 > a ? "b" : "";
+    [["a", br.pa, br.A, a], ["b", br.pb, br.B, b2]].forEach(function (q) {
+      var H = CT_DATA.hybrids[q[1]] || CT_DATA.hybrids[q[1].split("|").reverse().join("|")] || {}, box2 = el("div", "rbp");
+      box2.append(el("b", "", q[2] + (lead && lead !== q[0] ? " · works at 75%" : "")));
+      (H.p || []).forEach(function (pp, i) { var need = [4, 8, 12][i], on = q[3] >= need, r2 = el("div", "rbprow" + (on ? " on" : ""));
+        r2.append(el("span", "", (on ? "✓ " : need + " pts · ") + String(pp[0]).replace(/’/g, "'")), el("small", "", pp[1])); box2.append(r2); });
+      if (H.sig) { var r3 = el("div", "rbprow" + (r && r.asc && lead === q[0] ? " on" : "")); r3.append(el("span", "", "Signature · at the Master rank"), el("small", "", H.sig)); box2.append(r3); }
+      pas.append(box2);
+    });
+  };
+  var line = el("p", "rbline"), draw = function () { line.textContent = br.A + " " + a + "  ·  " + br.B + " " + (br.pts - a); drawPas(); };
   inner.append(el("h3", "", (r && r.name || "Adventurer") + " · Paths"), el("p", "sub", "At the Master rank the path with more points decides the hybrid. A tie keeps the pure path."));
   draw(); inner.append(line);
   var row = el("div", "rbrow");
   var mA = btn("+ " + br.A, function () { if (a < br.pts) { a++; draw(); } }), mB = btn("+ " + br.B, function () { if (a > 0) { a--; draw(); } });
-  row.append(mA, mB); inner.append(row);
+  row.append(mA, mB); inner.append(row, pas);
   var save = function (auto) {
     if (typeof ctAtGuild === "function" && !ctAtGuild()) { toast("Train adventurers at a guild in a town"); return; }
     var go = function () { var x = gcall("rbranch", auto ? {id: k, auto: true} : {id: k, a: a}); box.remove(); if (!x.error) { toast("Paths set"); gameDraw(); } };

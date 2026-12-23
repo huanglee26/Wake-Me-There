@@ -1584,9 +1584,10 @@ final class Hero {
             save(c, h);
             area = a.optString("area").matches("wild|town|spirit|sea") ? a.optString("area") : AREAS[r.nextInt(4)];
         } else if (how.equals("boss")) {
-            JSONObject lair = new JSONObject(s.getString("lair", "{}"));
-            if (!lair.has("lat")) return err("Find the boss lair on the map first");
-            int gap = far(c, lair.getDouble("lat"), lair.getDouble("lon"), 120);
+            JSONArray lairs = new JSONArray(s.getString("lairs", "[]")); // v0.51: any lair in sight on the world grid
+            if (lairs.length() == 0) return err("Find a boss lair on the map first");
+            int gap = 99999;
+            for (int i = 0; i < lairs.length(); i++) gap = Math.min(gap, far(c, lairs.getJSONObject(i).getDouble("lat"), lairs.getJSONObject(i).getDouble("lon"), 120));
             if (gap > 0) return err("Walk to the lair: it is " + gap + " m away");
             area = "boss";
         } else return err("?");
@@ -2146,6 +2147,12 @@ final class Hero {
     }
 
     /** Everything on the map around a point: monsters, the day's boss lair and merchant, and lured monsters. */
+    /** v0.51: the nearest of a list of {lat, lon} spots (a copy), or {} for none. */
+    static JSONObject nearestOf(JSONArray l, double la, double lo) throws JSONException {
+        JSONObject best = new JSONObject(); double bd = 1e18;
+        for (int i = 0; i < l.length(); i++) { JSONObject x = l.getJSONObject(i); double d = Scatter.metres(la, lo, x.getDouble("lat"), x.getDouble("lon")); if (d < bd) { bd = d; best = new JSONObject(x.toString()); } }
+        return best;
+    }
     private static JSONObject world(Context c, JSONObject h, JSONObject a) throws JSONException {
         double la = a.optDouble("lat"), lo = a.optDouble("lon");
         if (Double.isNaN(la) || Double.isNaN(lo)) return err("Where are you?");
@@ -2185,21 +2192,21 @@ final class Hero {
             s.edit().putString("lured", lured.toString()).commit();
             for (int i = 0; i < lured.length(); i++) spawns.put(lured.getJSONObject(i));
         }
-        // the boss lair and the merchant: once a day, a short walk from where you first looked
+        // v0.51: the boss lair and the merchant stand on the world grid (Scatter), the same squares for everyone, new spots each day.
+        // The map shows the nearest of each; it is saved so the lair fight can check you walked there.
         String today = day();
-        JSONObject lair = new JSONObject(s.getString("lair", "{}")), merchant = new JSONObject(s.getString("merchant", "{}"));
-        Random r = new SecureRandom();
-        if (!today.equals(lair.optString("day"))) {
-            double ang = r.nextDouble() * Math.PI * 2, dist = 250 + r.nextInt(350);
-            lair = new JSONObject().put("day", today).put("lat", la + Math.sin(ang) * dist / 110540).put("lon", lo + Math.cos(ang) * dist / (111320 * Math.cos(Math.toRadians(la))));
-            ang = r.nextDouble() * Math.PI * 2; dist = 80 + r.nextInt(170);
-            merchant = new JSONObject().put("day", today).put("lat", la + Math.sin(ang) * dist / 110540).put("lon", lo + Math.cos(ang) * dist / (111320 * Math.cos(Math.toRadians(la))));
-            s.edit().putString("lair", lair.toString()).putString("merchant", merchant.toString()).commit();
-        }
-        lair.put("boss", boss()).put("e", catalog().getJSONObject("monsters").getJSONObject(boss()).getString("e"));
-        String md0 = String.valueOf(h.opt("mapDuel")); JSONArray duelists = SupCards.mapDuelists(h, la, lo); // v0.49: wandering duelists
+        JSONArray lairs = new JSONArray(), merchants = new JSONArray();
+        for (Scatter.Spot p : Scatter.near("lair", today, la, lo, 3000, 1, 3000)) lairs.put(new JSONObject().put("day", today).put("lat", p.lat).put("lon", p.lon));
+        for (Scatter.Spot p : Scatter.near("merchant", today, la, lo, 2000, 0.6, 2500)) merchants.put(new JSONObject().put("day", today).put("lat", p.lat).put("lon", p.lon));
+        JSONObject lair = nearestOf(lairs, la, lo), merchant = nearestOf(merchants, la, lo);
+        s.edit().putString("lairs", lairs.toString()).putString("lair", lair.toString()).putString("merchant", merchant.toString()).commit();
+        String be = catalog().getJSONObject("monsters").getJSONObject(boss()).getString("e");
+        lair.put("boss", boss()).put("e", be);
+        for (int i = 0; i < lairs.length(); i++) lairs.getJSONObject(i).put("boss", boss()).put("e", be);
+        String md0 = String.valueOf(h.opt("mapDuel")); JSONArray duelists = SupCards.mapDuelists(h, la, lo); // v0.51: wandering duelists on the world grid
         if (!md0.equals(String.valueOf(h.opt("mapDuel")))) save(c, h);
-        return state(c).put("world", new JSONObject().put("spawns", spawns).put("lair", lair).put("merchant", merchant).put("slot", slot).put("duelists", duelists));
+        return state(c).put("world", new JSONObject().put("spawns", spawns).put("lair", lair).put("merchant", merchant).put("slot", slot).put("duelists", duelists)
+            .put("bosses", SupCards.mapBosses(la, lo)).put("lairs", lairs).put("merchants", merchants));
     }
 
     // ---------- spirit journey: hunt in other parts of the world ----------

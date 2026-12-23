@@ -129,3 +129,18 @@ Epic = violet magical glow; Legendary = radiant rainbow-gold light, the most dra
 - **Fires of Ragnarok** (`fires_of_ragnarok.webp`): Fires of Ragnarok from the folklore of Scandinavia, the magic being unleashed, swirling energy and light as the main subject. Card type: spell. Accent: legendary.
 - **Maui's Fishhook** (`maui_s_fishhook.webp`): a giant carved bone fishhook pulling an island up from the ocean, the magic being unleashed, swirling energy and light as the main subject. Card type: spell. Accent: legendary.
 - **Lamp of the Djinn** (`lamp_of_the_djinn.webp`): an ornate brass oil lamp releasing a swirl of blue smoke shaped like a djinn, a close-up of the small charm or relic, intricate detail, soft magical glow. Card type: trinket. Accent: legendary.
+
+
+## Draw and shuffle cards (added Dec 2026; the prototype shows placeholder art until these are made)
+
+- **Iktomi's Mischief** (`iktomi_s_mischief.webp`): Iktomi the Lakota spider trickster as a grinning spider weaving glowing threads that toss playing-card-like leaves into a whirl, the magic being unleashed. Card type: spell. Accent: common.
+- **Oracle Bones of Shang** (`oracle_bones_of_shang.webp`): ancient cracked ox shoulder bones with carved symbols lying over warm embers, faint light rising from the cracks, a close-up of the relic. Card type: item. Accent: common.
+- **Duwende's Trick** (`duwende_s_trick.webp`): a tiny mischievous duwende peeking from an anthill mound at dusk, slipping a glowing trinket into its sack, playful and secretive. Card type: spell. Accent: uncommon.
+- **Sampo** (`sampo.webp`): the Sampo, a magical mill with a bright lid of many colours, grinding out grain, salt and gold coins in a smoky Finnish forge, a close-up of the relic. Card type: item. Accent: uncommon.
+- **Call of the Pied Piper** (`call_of_the_pied_piper.webp`): the Pied Piper of Hamelin in a patchwork coat playing a pipe on a moonlit cobbled street, small creatures following the music, dynamic pose. Card type: spell. Accent: uncommon.
+- **Sungura's Trade** (`sungura_s_trade.webp`): Sungura the clever hare of Swahili tales bargaining at a riverbank market under a baobab tree, holding out one item to swap for two, warm evening light. Card type: spell. Accent: uncommon.
+- **Kupe's Star Path** (`kupe_s_star_path.webp`): a Polynesian voyaging canoe (waka) on a calm night ocean, the navigator reading a sweeping path of bright stars overhead, the magic as the main subject. Card type: spell. Accent: rare.
+- **Pandora's Jar** (`pandora_s_jar.webp`): Pandora's large ancient Greek clay jar with its lid lifting, swirling shadowy wisps escaping and one small light of hope inside, the magic being unleashed. Card type: spell. Accent: rare.
+- **Churning of the Ocean** (`churning_of_the_ocean.webp`): the Churning of the Ocean of Milk, a great mountain wrapped by a giant serpent whirling a glowing white sea, treasures rising from the foam, epic scale. Card type: spell. Accent: epic.
+- **Tablet of Destinies** (`tablet_of_destinies.webp`): the Tablet of Destinies, a clay tablet with glowing cuneiform marks held aloft on a ziggurat at night, a close-up of the relic. Card type: spell. Accent: epic.
+- **Loom of the Norns** (`loom_of_the_norns.webp`): the three Norns weaving glowing threads of fate on a great loom at the roots of the world tree Yggdrasil, radiant rainbow-gold light. Card type: spell. Accent: legendary.

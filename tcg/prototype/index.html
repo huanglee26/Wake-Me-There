@@ -342,8 +342,52 @@ const SUP = {
   monsoon_of_indra: {field: {thunder: 1.2, fire: .8, soakAll: 1}},
   forge_of_hephaestus: {field: {fire: 1.2, burnNonFire: 10}},
   hamsa_hand: {relic: {crit: 1}},
-  hei_tiki_pendant: {relic: {ail: 1}}
+  hei_tiki_pendant: {relic: {ail: 1}},
+  // draw and shuffle cards
+  iktomi_s_mischief: {ai: P => P.hand.length >= 3, go: P => { const n = P.hand.length; P.deck.push(...P.hand.splice(0)); shuffle(P.deck); say(nm(P) + (P === G.you ? " shuffle " : " shuffles ") + n + " cards back into the deck."); draw(P, n); }},
+  oracle_bones_of_shang: {ai: P => P.deck.length >= 2, go: P => { const top = P.deck.splice(-3).reverse(); if (!top.length) return say("The deck is empty."); pickCards(P, top, 1, "Oracle Bones of Shang", "Take 1 card. The rest go to the bottom of your deck.", (got, rest) => { got.forEach(c => toHand(P, c)); rest.forEach(c => P.deck.unshift(c)); }); }},
+  duwende_s_trick: {ai: P => G.you.hand.length >= 3, go: P => { const O = other(P); if (!O.hand.length) return say(nm(O) + (O === G.you ? " have" : " has") + " no cards in hand."); const c = O.hand.splice(rnd(O.hand.length), 1)[0]; O.deck.push(c); shuffle(O.deck); say(O === G.you ? cardOf(c).name + " is taken from your hand and shuffled into your deck." : "A card from " + nm(O) + "'s hand is shuffled into their deck."); }},
+  sampo: {ai: P => P.grave.length >= 2, go: P => { const back = shuffle(P.grave.slice()).slice(0, 3); back.forEach(c => P.grave.splice(P.grave.indexOf(c), 1)); P.deck.push(...back); shuffle(P.deck); say(back.length + " card" + (back.length === 1 ? "" : "s") + " return from the grave to " + (P === G.you ? "your" : nm(P) + "'s") + " deck."); draw(P, 1); }},
+  call_of_the_pied_piper: {ai: P => P.deck.some(c => c.k === "mon") && units(P).length + P.hand.filter(c => c.k === "mon").length < 3, go: P => drawKind(P, "mon")},
+  sungura_s_trade: {ai: P => P.hand.length >= 2, go: P => { const done = () => draw(P, 2); if (!P.hand.length) return done(); pickCards(P, P.hand, 1, "Sungura's Trade", "Put 1 card on the bottom of your deck. Then draw 2.", got => { got.forEach(c => { P.hand.splice(P.hand.indexOf(c), 1); P.deck.unshift(c); }); say(nm(P) + (P === G.you ? " put " : " puts ") + "a card on the bottom of the deck."); done(); }); }},
+  kupe_s_star_path: {ai: P => P.deck.some(c => c.k === "sup"), go: P => drawKind(P, "sup")},
+  pandora_s_jar: {ai: P => G.you.hand.length >= 4, go: P => { const O = other(P), n = O.hand.length; O.deck.push(...O.hand.splice(0)); shuffle(O.deck); say(nm(O) + (O === G.you ? " shuffle " : " shuffles ") + n + " cards into the deck and draw" + (O === G.you ? " " : "s ") + Math.max(0, n - 1) + "."); draw(O, Math.max(0, n - 1)); }},
+  churning_of_the_ocean: {ai: P => P.grave.length + G.you.grave.length >= 4, go: P => { [G.you, G.ai].forEach(Q => { Q.deck.push(...Q.grave.splice(0)); shuffle(Q.deck); }); say("Both graves are churned back into the decks."); draw(P, 2); }},
+  tablet_of_destinies: {ai: P => P.deck.length >= 1, go: P => { if (!P.deck.length) return say("The deck is empty."); pickCards(P, P.deck.slice().sort((a, b) => (a.k === b.k ? cardOf(a).name.localeCompare(cardOf(b).name) : a.k === "mon" ? -1 : 1)), 1, "Tablet of Destinies", "Choose any card from your deck.", got => { got.forEach(c => { P.deck.splice(P.deck.indexOf(c), 1); toHand(P, c); }); shuffle(P.deck); say((P === G.you ? "Your" : nm(P) + "'s") + " deck is shuffled."); }); }},
+  loom_of_the_norns: {ai: P => P.deck.length >= 2, go: P => { const top = P.deck.splice(-5).reverse(); if (!top.length) return say("The deck is empty."); pickCards(P, top, Math.min(2, top.length), "Loom of the Norns", "Take 2 cards. The rest are shuffled back into your deck.", (got, rest) => { got.forEach(c => toHand(P, c)); P.deck.push(...rest); shuffle(P.deck); }); }}
 };
+function toHand(P, c) {
+  if (P.hand.length >= HAND_MAX) { P.deck.unshift(c); say((P === G.you ? "Your" : nm(P) + "'s") + " hand is full, so " + (P === G.you ? cardOf(c).name : "the card") + " goes to the bottom of the deck."); return; }
+  P.hand.push(c); say(nm(P) + (P === G.you ? " take " + cardOf(c).name : " takes a card") + " into the hand.");
+}
+function drawKind(P, k) {
+  const pool = P.deck.filter(c => c.k === k); if (!pool.length) return say("No " + (k === "mon" ? "monster" : "support") + " cards are left in the deck.");
+  const c = pool[rnd(pool.length)]; P.deck.splice(P.deck.indexOf(c), 1); toHand(P, c);
+}
+// choose cards from a list (you pick in a window; the AI picks on its own)
+function aiCardPick(P, list, n) {
+  const needMon = units(P).length + P.hand.filter(c => c.k === "mon").length < 3;
+  return list.map(c => [(c.k === "mon" ? (needMon ? 10 : 0) + DATA.monsters[c.id].tier : costOf(c)) + Math.random() * .5, c]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
+}
+function pickCards(P, list, n, title, sub, done) {
+  const finish = got => { done(got, list.filter(c => !got.includes(c))); sweep(); render(); };
+  if (P !== G.you) {
+    let got = aiCardPick(P, list, n);
+    if (title === "Sungura's Trade") got = list.map(c => [costOf(c) + Math.random() * .5, c]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
+    return finish(got);
+  }
+  const picked = new Set();
+  let html = `<div style="grid-column:1/-1"><h2>${esc(title)}</h2><div class="sub">${esc(sub)}</div><div class="swapgrid">`;
+  list.forEach((h, i) => { const c = cardOf(h); html += `<div class="sw" data-pk="${i}">${h.k === "mon" ? monFace(c) : supFace(c)}</div>`; });
+  html += `</div><div class="acts"><button id="pickok" disabled>Confirm</button></div></div>`;
+  G.picking = true; openSheet(html);
+  document.querySelectorAll("[data-pk]").forEach(el => el.onclick = () => {
+    const i = +el.dataset.pk;
+    if (picked.has(i)) picked.delete(i); else if (n === 1) { picked.clear(); document.querySelectorAll("[data-pk].on").forEach(x => x.classList.remove("on")); picked.add(i); } else if (picked.size < n) picked.add(i);
+    el.classList.toggle("on", picked.has(i)); $("pickok").disabled = picked.size !== n;
+  });
+  $("pickok").onclick = () => { G.picking = false; closeSheet(); finish([...picked].map(i => list[i])); };
+}
 
 
 // ---- Traits: hidden passives rolled for every monster card (design notes: tier odds, extra slots, max 2 active in a duel) ----
@@ -589,7 +633,7 @@ function sweep() {
   [G.you, G.ai].forEach(P => {
     P.active.forEach((u, i) => {
       if (u && u.hp <= 0) {
-        P.active[i] = null; P.grave.push({k: "mon", id: u.id}); if (u.gear) P.grave.push({k: "sup", id: u.gear.id});
+        P.active[i] = null; P.grave.push({k: "mon", id: u.id, tr: u.all}); if (u.gear) P.grave.push({k: "sup", id: u.gear.id});
         if (has(u, "rally")) { P.rally = (P.rally || 0) + 10; reveal(u, "rally"); say(u.c.name + "'s Rallying Cry: your monsters ATK +10."); }
         const O = other(P); O.ko++; say(u.c.name + " is knocked out! (" + nm(O) + " " + O.ko + "/" + G.rules.ko + ")");
         if (O.ko >= G.rules.ko) finish(O, nm(O) + " knocked out " + O.ko + " monsters.");
@@ -765,7 +809,7 @@ function aiTurn() {
     else if (b.t === "ally") { tgt = h.id === "kava_bowl" ? mine.find(u => u.ail) : mine.find(u => u.hp < u.max * .55); ok = !!tgt; }
     else if (b.t === "foe") { tgt = theirs.slice().sort((a, b2) => a.hp - b2.hp)[0]; ok = !!tgt; }
     else if (b.t === "acted") { tgt = mine.find(u => u.acted && !u.skip); ok = !!tgt && !P.extraUsed; }
-    else ok = P.energy <= 4 && h.id === "soma_draught";
+    else ok = b.ai ? b.ai(P) : (P.energy <= 4 && h.id === "soma_draught");
     if (ok) { playCard(P, hi, tgt); return setTimeout(aiTurn, 650); }
   }
   // attack with each ready monster
@@ -1095,6 +1139,7 @@ setInterval(() => {
   if (idleTurn !== G.turn) { idleTurn = G.turn; idleAt = Date.now(); }
   const left = Math.ceil((G.rules.idle * 1000 - (Date.now() - idleAt)) / 1000);
   btn.textContent = left <= 5 && left > 0 ? "End turn (" + left + ")" : "End turn";
+  if (G.picking) { idleAt = Date.now(); return; }
   if (left <= 0 && G.swap) { G.swap = false; closeSheet(); swapTwo(G.you, aiSwapPick(G.you)); }
   if (left <= 0) { say("No action for " + G.rules.idle + " seconds: turn ended."); clearMode(); closeSheet(); nextTurn(); }
 }, 250);

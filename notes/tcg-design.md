@@ -347,6 +347,23 @@ Saved for later sets: Kusanagi (attack twice), Cintamani Stone (return a used sp
 | Maui's Fishhook | Polynesia | Oceania and the Pacific | Spell | Returns up to 2 fallen Allies to the bench with 30% HP. |
 | Lamp of the Djinn | Arabian Nights | Middle East and Central Asia | Trinket | Three wishes per match. Each: Restores 30 HP, Grants +2 energy, or draws 1 card. |
 
+### Draw and shuffle cards, 11 (owner asked, Dec 2026; in the prototype, art still to make)
+Shuffle cards for your deck and the foe's, a card that draws a monster, and one that searches for any card you choose.
+Cards picked from the deck go to the bottom of the deck if the hand is full (8).
+| Card | Origin | Region | Type | Rarity | Effect |
+|---|---|---|---|---|---|
+| Iktomi's Mischief | Lakota (Great Plains) | The Americas | Spell | Common | Shuffles your hand into your deck. Draw the same number of cards. |
+| Oracle Bones of Shang | China (Shang dynasty) | East Asia | Item | Common | Reveals the top 3 cards of your deck. Take 1. The rest go to the bottom. |
+| Duwende's Trick | Philippines | Southeast Asia | Spell | Uncommon | A random card from the foe's hand is shuffled into their deck. |
+| Sampo | Finland (Kalevala) | Northern and Eastern Europe | Item | Uncommon | Shuffles up to 3 cards from your grave into your deck. Draw 1 card. |
+| Call of the Pied Piper | Germany (Hamelin) | Western Europe | Spell | Uncommon | Draw a random monster card from your deck. |
+| Sungura's Trade | East Africa (Swahili) | Africa | Spell | Uncommon | Put 1 card from your hand on the bottom of your deck. Draw 2 cards. |
+| Kupe's Star Path | Aotearoa (Maori) | Oceania and the Pacific | Spell | Rare | Draw a random support card from your deck. |
+| Pandora's Jar | Greece | Mediterranean | Spell | Rare | The foe shuffles their hand into their deck, then draws 1 card fewer. |
+| Churning of the Ocean | India (Samudra Manthan) | South Asia | Spell | Epic | Shuffles both graves into their decks. Draw 2 cards. |
+| Tablet of Destinies | Mesopotamia | Middle East and Central Asia | Spell | Epic | Choose any card in your deck and add it to your hand. Shuffles your deck. |
+| Loom of the Norns | Scandinavia | Northern and Eastern Europe | Spell | Legendary | Reveals the top 5 cards of your deck. Take 2. Shuffles the rest back. |
+
 ## Hidden passives (decided, Dec 2026)
 Every monster rolls passives when it appears (wild enemies use theirs against you); they stay with the card for life, in RPG fights and the TCG.
 Kinds: self buffs, party buffs, environment, debuffs on foes, and double-edged ones (a strong buff with a drawback).

@@ -1131,7 +1131,7 @@ final class Hero {
         if (op.equals("chest")) { // each chest opens once per run
             int i = a.optInt("i", -1);
             JSONArray opened = run.getJSONArray("chests");
-            if (i < 0 || i > 40 || has(opened, String.valueOf(i))) return err("Empty");
+            if (i < 0 || i > 80 || has(opened, String.valueOf(i))) return err("Empty"); // v0.52: bigger floors, more chests
             opened.put(String.valueOf(i));
             Random r = new SecureRandom();
             JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", 1).put("boss", false);
@@ -2300,7 +2300,7 @@ final class Hero {
     static synchronized JSONObject state(Context c) throws JSONException {
         JSONObject h = me(c), out = new JSONObject().put("coins", Wallet.coins(c)).put("hero", h);
         if (!h.has("job")) return out.put("new", true);
-        if (starterPack(h)) save(c, h);
+        if (starterPack(h)) { save(c, h); Wallet.add(c, STARTER_COINS, "Starter pack"); out.put("coins", Wallet.coins(c)); } // v0.52: 1000 Lumens with it
         if (welcomeTrinkets(h)) save(c, h);
         if (Passives.ensure(h, catalog().getJSONObject("monsters"))) save(c, h); // v0.48: cards owned before hidden passives roll theirs once
         String seasonBefore = h.optJSONObject("season") == null ? "" : h.getJSONObject("season").toString(), titlesBefore = String.valueOf(h.opt("titles")), passBefore = String.valueOf(h.opt("passport"));
@@ -3210,11 +3210,13 @@ final class Hero {
     static boolean starterPack(JSONObject h) throws JSONException {
         if (h.optBoolean("pack")) return false;
         JSONObject items = h.getJSONObject("items");
-        String[][] pack = {{"i_potion", "5"}, {"i_ether", "2"}, {"i_seal", "5"}, {"i_seal2", "1"}, {"m_ore", "6"}, {"i_wbox", "1"}, {"i_abox", "1"}};
+        // v0.52: a richer first gift (was 5 Potions, 2 Ethers, 5 Seals, 1 Great Seal, 6 Ore, 1 Weapon Box, 1 Armor Box)
+        String[][] pack = {{"i_potion", "10"}, {"i_hipotion", "3"}, {"i_ether", "5"}, {"i_seal", "10"}, {"i_seal2", "3"}, {"m_ore", "12"}, {"i_wbox", "2"}, {"i_abox", "2"}, {"i_dkey", "1"}};
         for (String[] p : pack) items.put(p[0], items.optInt(p[0]) + Integer.parseInt(p[1]));
-        h.put("pack", true).put("packNew", true);
+        h.put("pack", true).put("packNew", true).put("packCoins", STARTER_COINS);
         return true;
     }
+    static final int STARTER_COINS = 1000;
     /** v0.37: a welcome gift of two random trinkets, once for every hero, old and new. Shop trinkets only (no rare finds). */
     static boolean welcomeTrinkets(JSONObject h) throws JSONException {
         if (h.optBoolean("welcomeGift") || h.optString("job").isEmpty()) return false;
@@ -3226,7 +3228,7 @@ final class Hero {
         }
         java.util.Collections.shuffle(pool, new SecureRandom());
         JSONArray got = new JSONArray();
-        for (int i = 0; i < Math.min(2, pool.size()); i++) { owned.put(pool.get(i)); got.put(pool.get(i)); }
+        for (int i = 0; i < Math.min(3, pool.size()); i++) { owned.put(pool.get(i)); got.put(pool.get(i)); } // v0.52: three trinkets (was two)
         h.put("welcomeGift", true).put("welcomeNew", got);
         return true;
     }

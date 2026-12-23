@@ -2796,3 +2796,20 @@ html body #dgdash span{display:block;width:100%;text-align:center;font:800 15px 
   .rtpc{flex:none;padding:3px}
   #rtbanner{top:40%}
 }
+/* v0.52: the corner map in dungeons */
+#dgmini{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 78px);z-index:2;width:132px;height:auto;border:2px solid #6b4a2b;border-radius:8px;image-rendering:pixelated;box-shadow:0 3px 8px #0008;pointer-events:none}
+@media (orientation:landscape) and (max-height:600px){#dgmini{top:calc(env(safe-area-inset-top,0px) + 74px);width:120px}}
+/* v0.52: the larger starter pack: readable names, compact rows, never taller than the screen */
+html body .dexcard.pack>.gcard{max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box}
+html body .dexcard.pack .drew{gap:6px 10px;margin:8px 0}
+html body .dexcard.pack .drew div{font:700 13px/1.2 Nunito,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:normal!important;justify-content:flex-start;text-align:left}
+html body .dexcard.pack .drew canvas,html body .dexcard.pack .drew svg,html body .dexcard.pack .drew img{width:28px!important;height:28px!important;flex:none}
+@media (orientation:landscape) and (max-height:600px){
+  html body .dexcard.pack>.gcard{max-width:min(92vw,720px)!important;width:min(92vw,720px)!important;padding-top:10px!important;padding-bottom:10px!important}
+  html body .dexcard.pack .drew{grid-template-columns:repeat(4,1fr)!important}
+  html body .dexcard.pack h3{margin:0!important}
+  html body .dexcard.pack>.gcard>p{margin:4px 0!important}
+  html body .dexcard.pack button{min-height:42px!important;margin-top:6px!important}
+  html body .dexcard.pack>.gcard{display:flex;flex-direction:column}
+}
+html body .dexcard.pack .drew div>span{flex:1;text-align:left!important;margin:0!important}

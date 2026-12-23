@@ -2,7 +2,7 @@
 /* Dungeons you walk through: rooms of monsters, chests and traps over two floors, and a boss at the end.
    Found at real places on the adventure map (caves at parks, crypts at churches and cemeteries, ruins at old sites, grottos by the sea),
    or opened anywhere with a Dungeon Key. The phone (Hero.java "dungeon") keeps the run, pays chests and the treasure room. */
-var DG = {on: false, run: null, grid: null, W: 30, H: 22, x: 0, y: 0, floor: 1, ents: [], fighting: null, hold: 0, busy: false, seenTrap: {}};
+var DG = {on: false, run: null, grid: null, W: 44, H: 32, x: 0, y: 0, floor: 1, ents: [], fighting: null, hold: 0, busy: false, seenTrap: {}};
 var DG_TILE = {
   floor: {cave: 0, crypt: 24, ruins: 48, sea: 49}, wall: {cave: 40, crypt: 14, ruins: 57, sea: 58},
   stairs: 18, chest: 89, open: 91, spikes: 41, portal: 32, torch: 29, door: 45};
@@ -25,7 +25,7 @@ function dgOpen() {
   if (!box) {
     box = el("div"); box.id = "dungeon";
     // v0.52: you walk freely with a stick (like the adventure map); light and darkness on top of the floor
-    box.innerHTML = '<div id="dgview"><div id="dgworld"><canvas id="dgmap"></canvas></div><canvas id="dglight"></canvas></div>' +
+    box.innerHTML = '<div id="dgview"><div id="dgworld"><canvas id="dgmap"></canvas></div><canvas id="dglight"></canvas></div><canvas id="dgmini" width="132" height="96"></canvas>' +
       '<div id="dgtop"><b id="dgtitle"></b><span id="dghp"></span><button id="dgexit">Leave</button></div>' +
       '<div id="dgjoy"><div class="jbase"><div class="jknob"></div></div></div><button id="dgdash" aria-label="Dash"><span>Dash</span></button>' +
       '<p id="dgmsg"></p>';
@@ -70,15 +70,15 @@ function dgFloor(n) {
   DG.floor = n;
   var rnd = dgRand(DG.run.seed + n * 7919), W = DG.W, H = DG.H, g = [], rooms = [];
   for (var y = 0; y < H; y++) { g.push([]); for (var x = 0; x < W; x++) g[y].push(1); } // 1 wall, 0 floor
-  for (var t = 0; t < 60 && rooms.length < 7; t++) {
-    var w = 4 + Math.floor(rnd() * 4), h = 4 + Math.floor(rnd() * 3), rx = 1 + Math.floor(rnd() * (W - w - 2)), ry = 1 + Math.floor(rnd() * (H - h - 2));
+  for (var t = 0; t < 160 && rooms.length < 11; t++) { // v0.52: larger floors: up to 11 rooms (was 7), roomier rooms
+    var w = 5 + Math.floor(rnd() * 5), h = 4 + Math.floor(rnd() * 4), rx = 1 + Math.floor(rnd() * (W - w - 2)), ry = 2 + Math.floor(rnd() * (H - h - 3));
     if (rooms.some(function (q) { return rx < q.x + q.w + 1 && rx + w + 1 > q.x && ry < q.y + q.h + 1 && ry + h + 1 > q.y; })) continue;
     rooms.push({x: rx, y: ry, w: w, h: h, cx: rx + (w >> 1), cy: ry + (h >> 1)});
   }
   rooms.sort(function (a, b) { return a.cx - b.cx; }); // left to right, so the last room is far from the first
   rooms.forEach(function (q) { for (var y = q.y; y < q.y + q.h; y++) for (var x = q.x; x < q.x + q.w; x++) g[y][x] = 0; });
-  for (var i = 1; i < rooms.length; i++) { // an L-shaped corridor to the room before
-    var a = rooms[i - 1], b = rooms[i], x0 = a.cx, y0 = a.cy;
+  for (var i = 1; i < rooms.length + Math.floor(rooms.length / 3); i++) { // an L-shaped corridor to the room before (and a few loops on bigger floors)
+    var a = i < rooms.length ? rooms[i - 1] : rooms[Math.floor(rnd() * (rooms.length - 2))], b = i < rooms.length ? rooms[i] : rooms[Math.min(rooms.length - 1, rooms.indexOf(a) + 2)], x0 = a.cx, y0 = a.cy;
     while (x0 !== b.cx) { g[y0][x0] = 0; x0 += b.cx > x0 ? 1 : -1; }
     while (y0 !== b.cy) { g[y0][x0] = 0; y0 += b.cy > y0 ? 1 : -1; }
   }
@@ -95,7 +95,7 @@ function dgFloor(n) {
   if (n === 1) DG.ents.push({t: "stairs", x: last.cx, y: last.cy});
   else DG.ents.push({t: "boss", x: last.cx, y: last.cy, id: dgPickMon(rnd, true)});
   // v0.52: you and the monsters stand anywhere (tile + fraction); monsters roam their room and give chase when they see you
-  DG.fx = DG.x + .5; DG.fy = DG.y + .5; DG.seen = {}; DG.lastTile = DG.x + "," + DG.y;
+  DG.fx = DG.x + .5; DG.fy = DG.y + .5; DG.seen = {}; DG.seenT = {}; DG.lastTile = DG.x + "," + DG.y;
   DG.ents.forEach(function (e) {
     e.fx = e.x + .5; e.fy = e.y + .5;
     if (e.t === "mon" || e.t === "boss") { var q = rooms.filter(function (r) { return e.x >= r.x && e.x < r.x + r.w && e.y >= r.y && e.y < r.y + r.h; })[0]; e.room = q; e.wx = e.fx; e.wy = e.fy; e.calm = 0; }
@@ -278,6 +278,23 @@ function dgTick(dt, now) {
     var e = d._e; if (e && (e.t === "mon" || e.t === "boss")) { d.classList.toggle("chase", !!e.chase); d.classList.toggle("flip", !!e.flip); }
   });
   dgCam(); dgLight(now);
+  if (!DG.miniAt || now - DG.miniAt > 200) { DG.miniAt = now; dgMini(); }
+}
+/** v0.52: the corner map: the ground you have seen, you, and the stairs or portal once found. */
+function dgMini() {
+  var cv = $("dgmini"); if (!cv || !DG.grid) return;
+  var g = cv.getContext("2d"), k = 3, px = Math.floor(DG.fx), py = Math.floor(DG.fy);
+  for (var y = py - 3; y <= py + 3; y++) for (var x = px - 3; x <= px + 3; x++) DG.seenT[x + "," + y] = 1;
+  (DG.rooms || []).forEach(function (q, i) { if (DG.seen[i]) for (var yy = q.y - 1; yy <= q.y + q.h; yy++) for (var xx = q.x - 1; xx <= q.x + q.w; xx++) DG.seenT[xx + "," + yy] = 1; });
+  cv.width = DG.W * k; cv.height = DG.H * k;
+  g.fillStyle = "rgba(20,12,8,.72)"; g.fillRect(0, 0, cv.width, cv.height);
+  for (var y2 = 0; y2 < DG.H; y2++) for (var x2 = 0; x2 < DG.W; x2++) if (DG.grid[y2][x2] === 0 && DG.seenT[x2 + "," + y2]) { g.fillStyle = "#d9c39a"; g.fillRect(x2 * k, y2 * k, k, k); }
+  DG.ents.forEach(function (e) {
+    if (e.gone || !DG.seenT[e.x + "," + e.y]) return;
+    var c = {stairs: "#ffd23f", portal: "#8ec8ff", chest: e.open ? null : "#e08a2a", boss: "#ff4a3a", godaltar: "#8ec8ff", guardian: "#ff4a3a"}[e.t]; if (!c) return;
+    g.fillStyle = c; g.fillRect(e.x * k - 1, e.y * k - 1, k + 2, k + 2);
+  });
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(DG.fx * k, DG.fy * k, 3, 0, 7); g.fill(); g.strokeStyle = "#2f2218"; g.lineWidth = 1; g.stroke();
 }
 var DG_DARK = {cave: "rgba(10,6,4,.93)", crypt: "rgba(6,6,16,.95)", ruins: "rgba(10,8,6,.9)", sea: "rgba(2,10,20,.92)"};
 var DG_GLOW = {cave: "255,150,70", crypt: "150,170,255", ruins: "255,170,90", sea: "120,210,255"};

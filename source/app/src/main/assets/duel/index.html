@@ -483,6 +483,105 @@ const SUP = {
   pandora_s_jar: {ai: P => G.you.hand.length >= 4, go: P => { const O = other(P), n = O.hand.length; O.deck.push(...O.hand.splice(0)); shuffle(O.deck); say(nm(O) + (O === G.you ? " shuffle " : " shuffles ") + n + " cards into the deck and draw" + (O === G.you ? " " : "s ") + Math.max(0, n - 1) + "."); draw(O, Math.max(0, n - 1)); }},
   churning_of_the_ocean: {ai: P => P.grave.length + G.you.grave.length >= 4, go: P => { [G.you, G.ai].forEach(Q => { Q.deck.push(...Q.grave.splice(0)); shuffle(Q.deck); }); say("Both graves are churned back into the decks."); draw(P, 2); }},
   tablet_of_destinies: {ai: P => P.deck.length >= 1, go: P => { if (!P.deck.length) return say("The deck is empty."); pickCards(P, P.deck.slice().sort((a, b) => (a.k === b.k ? cardOf(a).name.localeCompare(cardOf(b).name) : a.k === "mon" ? -1 : 1)), 1, "Tablet of Destinies", "Choose any card from your deck.", got => { got.forEach(c => { P.deck.splice(P.deck.indexOf(c), 1); toHand(P, c); }); shuffle(P.deck); say((P === G.you ? "Your" : nm(P) + "'s") + " deck is shuffled."); }); }},
+  // ---- v0.48: duel rules for the other 80 support cards ----
+  // weapons
+  druid_s_oak_staff: {t: "allyg", gear: {mag: 10}},
+  ogun_s_iron: {t: "allyg", gear: {atk: 5, def: 5}},
+  robin_s_longbow: {t: "allyg", gear: {wt: "bow", first: 10}},
+  viking_round_shield: {t: "allyg", gear: {def: 10}},
+  axe_of_gilgamesh: {t: "allyg", gear: {wt: "axe", hitier: 15}},
+  staff_of_shango: {t: "allyg", gear: {mag: 15, cheap: "thunder"}},
+  xiuhcoatl_blade: {t: "allyg", gear: {wt: "sword", burn: 14}},
+  gada_of_hanuman: {t: "allyg", gear: {atk: 15, brk: 1}},
+  kris_of_mpu_gandring: {t: "allyg", gear: {wt: "dagger", exec: 1}},
+  bow_of_sundiata: {t: "allyg", gear: {wt: "bow", keen: 1, shred: 1}},
+  ruyi_jingu_bang: {t: "allyg", gear: {atk: 20, splash: 1}},
+  // summons: they act once, then depart
+  baba_yaga_s_mortar: {t: "foe", go: (P, u) => { spell(P, u, 30, ""); if (u.hp > 0 && !u.ail) { u.ail = "slow"; u.ailT = 2; pop(u, "Slow", "ail"); vfxStatus(u, "slow"); } }},
+  bakeneko: {t: "foe", go: (P, u) => spell(P, u, 30, "dark", {st: "stun", n: 17})},
+  brownie: {t: "ally", go: (P, u) => heal(u, 15)},
+  hound_of_annwn: {t: "foe", go: (P, u) => spell(P, u, 30, "")},
+  yaksha_guardian: {t: "ally", go: (P, u) => { u.guard = 1; vfxStatus(u, "wall"); say(u.c.name + " is guarded: the next hit is halved."); }},
+  naga_of_the_mekong: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => mark(u, "soaked"))},
+  rakhsh_steed_of_rostam: {t: "foe", go: (P, u) => { spell(P, u, 50, ""); P.placeDisc = 1; say("Your next monster costs 1 less energy to place."); }},
+  taniwha_guardian: {t: "ally", go: (P, u) => { u.guard = 1; u.guardKeep = 1; vfxStatus(u, "wall"); say(u.c.name + " is guarded for 2 rounds."); }},
+  tikbalang_runner: {ai: P => units(P).filter(u => !u.acted).length >= 2, go: P => { units(P).forEach(u => { u.buff.atk = (u.buff.atk || 0) + 10; vfxStatus(u, "buff"); }); say("Your side ATK +10 this turn."); }},
+  wild_hunt_rider: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => spell(P, u, 30, ""))},
+  kapre_s_smoke: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => { if (!u.ail) { u.ail = "blind"; u.ailT = 1; pop(u, "Blind", "ail"); vfxStatus(u, "blind"); } })},
+  knight_of_the_round_table: {ai: P => units(P).length >= 2, go: P => { units(P).forEach(u => { u.guard = 1; vfxStatus(u, "wall"); }); say("Your whole side is guarded."); }},
+  mokele_mbembe: {t: "foe", go: (P, u) => { spell(P, u, 80, ""); if (u.hp > 0) mark(u, "soaked"); }},
+  thunderbird: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => spell(P, u, 50, "thunder", {st: "stun", n: 14}))},
+  cry_of_the_bennu: {can: P => P.grave.some(g => g.k === "mon") && !!emptySpot(P), need: "Needs a fallen Ally and an empty slot", ai: P => P.grave.some(g => g.k === "mon") && !!emptySpot(P), go: P => reviveCard(P, .5, 1, "Cry of the Bennu")},
+  garuda_s_descent: {t: "foe", go: (P, u) => spell(P, u, 80, "wind", {shred: 2})},
+  diwata_s_blessing: {ai: P => units(P).some(u => u.hp < u.max * .5 || u.ail), go: P => units(P).forEach(u => { heal(u, u.max); u.ail = null; u.ailT = 0; vfxStatus(u, "cleanse"); })},
+  // traps
+  curupira_s_tracks: {trap: "tracks"},
+  manananggal_s_flight: {trap: "sting"},
+  patupaiarehe_mist: {trap: "mist"},
+  thorns_of_briar_rose: {trap: "thorns"},
+  kumbhakarna_s_slumber: {trap: "slumber"},
+  lakshmana_rekha: {trap: "rekha"},
+  gleipnir_s_thread: {trap: "gleipnir"},
+  mirror_of_mami_wata: {trap: "mami"},
+  seal_of_solomon: {trap: "seal"},
+  fury_of_bakunawa: {trap: "bakunawa"},
+  // spells
+  breath_of_yuki_onna: {t: "foe", go: (P, u) => { spell(P, u, 30, "ice"); if (u.hp > 0 && !u.ail) { u.ail = "slow"; u.ailT = 2; pop(u, "Slow", "ail"); vfxStatus(u, "slow"); } }},
+  coyote_s_taunt: {t: "ally", ai: P => units(P).length >= 2, go: (P, u) => { u.taunt = 1; vfxStatus(u, "buff"); say(u.c.name + " taunts: foes must aim at it."); }},
+  humbaba_s_roar: {t: "foe", go: (P, u) => tryAil(P, u, "blind", ailNeed(P, 14, u))},
+  achilles_heel: {t: "foe", go: (P, u) => { u.seen = u.tr.slice(); say(u.c.name + " is laid bare. Weak: " + u.weak.join(", ") + (u.tr.length ? ". Traits revealed." : ".")); }},
+  eshu_s_crossroads: {t: "foe", go: (P, u) => { const O = other(P), i = O.active.indexOf(u), bi = O.bench.findIndex(Boolean);
+    if (bi >= 0) { const b = O.bench[bi]; O.bench[bi] = u; O.active[i] = b; mark(b, "exposed"); say(b.c.name + " is pulled forward and Exposed."); }
+    else { const j = O.active.findIndex((x, k) => x && k !== i); if (j >= 0) { const t = O.active[j]; O.active[j] = u; O.active[i] = t; } mark(u, "exposed"); say(u.c.name + " is moved and Exposed."); } }},
+  raven_steals_the_light: {go: P => { if (G.field) { G[G.field.owner].grave.push({k: "sup", id: G.field.id}); say("The field is dispelled."); G.field = null; } draw(P, 1); }},
+  kantele_of_vainamoinen: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => tryAil(P, u, "sleep", ailNeed(P, 11, u)))},
+  moly_herb: {t: "foe", go: (P, u) => { const O = other(P);
+    if (u.gear) { O.grave.push({k: "sup", id: u.gear.id}); say(u.c.name + " loses " + DATA.support[u.gear.id].name + "."); u.gear = null; }
+    else if (Object.keys(u.buff).length) { u.buff = {}; say(u.c.name + "'s buffs are dispelled."); }
+    else if (G.field) { G[G.field.owner].grave.push({k: "sup", id: G.field.id}); G.field = null; say("The field is dispelled."); } }},
+  sudarshana_chakra: {t: "foe", go: (P, u) => { const n = neighbours(other(P), u); spell(P, u, 80, ""); n.forEach(x => spell(P, x, 30, "")); }},
+  wave_of_namaka: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => { spell(P, u, 80, ""); if (u.hp > 0) mark(u, "soaked"); })},
+  wrath_of_susanoo: {ai: P => units(G.you).length >= 1, go: P => units(other(P)).forEach(u => { spell(P, u, 50, "wind"); if (u.hp > 0) spell(P, u, 50, "thunder"); })},
+  fires_of_ragnarok: {ai: P => units(G.you).length >= units(P).length + 1, go: P => {
+    [G.you, G.ai].forEach(Q => units(Q).forEach(u => spell(P, u, 80, "fire", {st: "burn", n: 2})));
+    if (G.field) G[G.field.owner].grave.push({k: "sup", id: G.field.id});
+    G.field = {id: "forge_of_hephaestus", owner: P.side}; say("The field becomes Forge of Hephaestus."); }},
+  maui_s_fishhook: {can: P => P.grave.some(g => g.k === "mon") && P.bench.some(x => !x), need: "Needs a fallen Ally and an empty bench slot", ai: P => P.grave.filter(g => g.k === "mon").length >= 1 && P.bench.some(x => !x), go: P => reviveCard(P, .3, 2, "Maui's Fishhook", true)},
+  // items
+  gold_of_el_dorado: {go: P => { P.energy = Math.min(6, P.energy + 1); draw(P, 1); say(nm(P) + (P === G.you ? " gain" : " gains") + " 1 energy."); }},
+  menehune_s_craft: {t: "ally", ai: P => units(P).some(u => u.sh < u.msh && !u.broken), go: (P, u) => { if (!u.broken && u.sh < u.msh) { u.sh++; vfxStatus(u, "wall"); say(u.c.name + " regains a shield."); } else say("Nothing to mend."); }},
+  mugwort_bundle: {ai: P => units(P).filter(u => u.hp < u.max).length >= 2, go: P => units(P).forEach(u => heal(u, 10))},
+  rapunzel_s_braid: {ai: () => false, go: P => { P.freeSwap = 1; say("Your next swap is free."); }},
+  tortoise_s_shell: {t: "ally", go: (P, u) => { u.guard = 1; vfxStatus(u, "wall"); say(u.c.name + " hides in a shell: the next hit is halved."); }},
+  flying_carpet: {ai: () => false, go: P => { P.freeSwap = 1; say("Your next swap is free, and the one brought in may act."); }},
+  foxfire_veil: {ai: () => false, go: P => { P.freeSwap = 1; P.veil = 1; say("Your next swap is free, and the next attack on the one brought in misses."); }},
+  haoma_elixir: {t: "ally", go: (P, u) => heal(u, 60)},
+  feather_of_the_simurgh: {can: P => P.grave.some(g => g.k === "mon") && !!emptySpot(P), need: "Needs a fallen Ally and an empty slot", ai: P => P.grave.some(g => g.k === "mon") && !!emptySpot(P), go: P => reviveCard(P, .25, 1, "Feather of the Simurgh")},
+  milk_of_kamadhenu: {ai: P => units(P).filter(u => u.hp < u.max * .7).length >= 2, go: P => units(P).forEach(u => heal(u, 40))},
+  // fields
+  amaterasu_leaves_the_cave: {can: () => !!G.field, need: "There is no field to dispel", ai: P => G.field && G.field.owner !== P.side, go: P => { G[G.field.owner].grave.push({k: "sup", id: G.field.id}); G.field = null; say("The sun returns: the field is dispelled."); }},
+  baobab_of_life: {field: {regenAll: 5}},
+  bunyip_s_swamp: {field: {ice: 1.2, wind: .8}},
+  sedna_s_depths: {field: {ice: 1.2, fire: .8}},
+  winds_of_aeolus: {field: {wind: 1.2}},
+  night_of_the_aswang: {field: {dark: 1.2, light: .8}},
+  sky_of_quetzalcoatl: {field: {wind: 1.2, light: 1.2, regenOwner: 5}},
+  // trinkets (relics) and once-off charms
+  sack_of_daikoku: {go: P => { draw(P, P.turns <= 1 ? 2 : 1); }},
+  mana_stone: {go: P => { P.mana = (P.mana || 0) + 3; say("Your next 3 moves each cost 1 less energy."); }},
+  pele_s_tear: {relic: {fire: .1}},
+  sinbad_s_compass: {ai: P => P.deck.length >= 2, go: P => { const top = P.deck.splice(-3).reverse(); if (!top.length) return say("The deck is empty."); pickCards(P, top, 1, "Sinbad's Compass", "Take 1 card. The rest go to the bottom of your deck.", (got, rest) => { got.forEach(c => toHand(P, c)); rest.forEach(c => P.deck.unshift(c)); }); }},
+  eye_of_the_oracle: {ai: P => P.deck.length >= 1, go: P => { const c = P.deck[P.deck.length - 1]; if (!c) return say("The deck is empty."); if (c.k === "sup") { P.deck.pop(); toHand(P, c); } else say(nm(P) + (P === G.you ? " see " + cardOf(c).name + " on top of the deck." : " looks at the top of the deck.")); }},
+  spindle_of_the_norns: {relic: {spindle: 1}},
+  lamp_of_the_djinn: {relic: {lamp: 1}},
+  // combos
+  rama_setu: {can: P => new Set(units(P).map(u => u.c.el)).size >= 2, need: "Needs two Allies of different elements", go: P => draw(P, 1)},
+  romulus_and_remus: {can: P => units(P).filter(isBeast).length >= 2, need: "Needs two beasts on your side", go: P => { units(P).filter(isBeast).slice(0, 2).forEach(u => { u.buff.atk = (u.buff.atk || 0) + 10; vfxStatus(u, "buff"); }); say("The twins rally: ATK +10 this turn."); }},
+  yin_and_yang: {go: P => { P.yin = 1; say("Your next element reaction deals +50%."); }},
+  hero_twins_of_xibalba: {t: "foe", can: P => { const c = {}; units(P).forEach(u => c[u.c.el] = (c[u.c.el] || 0) + 1); return Object.values(c).some(n => n >= 2); }, need: "Needs two Allies of one element",
+    go: (P, f) => { const c = {}; units(P).forEach(u => (c[u.c.el] = c[u.c.el] || []).push(u)); const pair = Object.values(c).find(a => a.length >= 2) || [];
+      pair.slice(0, 2).forEach(u => { if (f.hp > 0) hitUnit(P, u, {name: "Twin Strike", kind: "hit", el: u.c.el, cost: 2}, f, {noCrit: 1}); }); sweep(); }},
+  wu_xing_convergence: {can: P => ["fire", "ice", "thunder"].every(e => units(P).some(u => u.c.el === e)), need: "Needs fire, ice and thunder Allies in play", go: P => units(other(P)).forEach(u => spell(P, u, 110, ""))},
   loom_of_the_norns: {ai: P => P.deck.length >= 2, go: P => { const top = P.deck.splice(-5).reverse(); if (!top.length) return say("The deck is empty."); pickCards(P, top, Math.min(2, top.length), "Loom of the Norns", "Take 2 cards. The rest are shuffled back into your deck.", (got, rest) => { got.forEach(c => toHand(P, c)); P.deck.push(...rest); shuffle(P.deck); }); }}
 };
 function toHand(P, c) {
@@ -545,8 +644,8 @@ function reveal(u, k) { if (u.owner === "ai" && !u.seen.includes(k)) { u.seen.pu
 function stat(u, k) {
   const P = u.owner === "you" ? G.you : G.ai; let v = u.c[k] + (u.buff[k] || 0);
   if (k === "atk") { v += ((u.gear || {}).atk || 0) + (has(u, "claws") ? 3 : 0) + (has(u, "berserk") ? 8 : 0) + (P.rally || 0); v += units(P).filter(a => a !== u && has(a, "pack")).length * 2; }
-  if (k === "mag") v += has(u, "mind") ? 3 : 0;
-  if (k === "def") v += (has(u, "thick") ? 3 : 0) - (has(u, "berserk") ? 5 : 0);
+  if (k === "mag") v += (has(u, "mind") ? 3 : 0) + ((u.gear || {}).mag || 0);
+  if (k === "def") v += (has(u, "thick") ? 3 : 0) - (has(u, "berserk") ? 5 : 0) + ((u.gear || {}).def || 0);
   return v;
 }
 const nm = P => P === G.you ? "You" : G.foeName;
@@ -645,7 +744,7 @@ function mkPlayer(deckKey, side) {
 }
 function units(P) { return P.active.filter(Boolean); }
 function cardOf(h) { return h.k === "mon" ? DATA.monsters[h.id] : DATA.support[h.id]; }
-function costOf(h) { return h.k === "mon" ? PLACE[DATA.monsters[h.id].tier] || 0 : (G.rules.sup ? SUPE[DATA.support[h.id].rarity] : 0) + (h.id === "sandals_of_hermes" ? 1 : 0); }
+function costOf(h) { const PP = G && (G.you.hand.includes(h) ? G.you : G.ai.hand.includes(h) ? G.ai : null); return h.k === "mon" ? Math.max(0, (PLACE[DATA.monsters[h.id].tier] || 0) - (PP && PP.placeDisc ? 1 : 0)) : (G.rules.sup ? SUPE[DATA.support[h.id].rarity] : 0) + (h.id === "sandals_of_hermes" ? 1 : 0); }
 function points(h) { return h.k === "mon" ? ({1: 1, 2: 2, 3: 3, 4: 5, 5: 8})[DATA.monsters[h.id].tier] : DATA.support[h.id].cost; }
 function relicFx(P, k) { return P.relics.reduce((s, id) => s + ((SUP[id].relic || {})[k] || 0), 0); }
 
@@ -691,7 +790,9 @@ function swapSheet() {
 function heal(u, n) { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); if (u.hp > b) { pop(u, "+" + (u.hp - b), "heal"); vfxStatus(u, "heal"); } say(u.c.name + " restores " + (u.hp - b) + " HP."); }
 function mark(u, m) { u.marks[m] = 1; vfxStatus(u, m); say(u.c.name + " is " + (m === "soaked" ? "Soaked" : "Exposed") + "."); }
 function ailNeed(P, base, target, att) { return Math.max(2, base - relicFx(P, "ail") - (has(att, "hex") ? 2 : 0)); }
-function tryAil(P, u, st, need) {
+function tryAil(P, u, st, need, src) {
+  if (src && !MARKS.includes(st)) { const Q = u.owner === "you" ? G.you : G.ai, i = Q.traps.indexOf("mirror_of_mami_wata");
+    if (i >= 0) { Q.traps.splice(i, 1); Q.grave.push({k: "sup", id: "mirror_of_mami_wata"}); say(nm(Q) + "'s trap springs: Mirror of Mami Wata!"); trapFlip(Q, "mirror_of_mami_wata"); if (!src.ail) { src.ail = st; src.ailT = 2; pop(src, AILNAME[st], "ail"); vfxStatus(src, st); say(AILNAME[st] + " is turned back on " + src.c.name + "."); } return; } }
   if (MARKS.includes(st)) { mark(u, st); return; }
   if (u.ail) return;
   const r = d20(); showRoll(r, AILNAME[st] + " " + need + "+");
@@ -714,6 +815,14 @@ function hitUnit(P, att, move, tgt, opt) {
   const wt = strike && att && att.gear ? att.gear.wt : "";
   if ((el && tgt.weak.includes(el)) || (wt && tgt.weak.includes(wt))) { mul *= 1.5; shred += 1; notes.push("weakness"); }
   if (strike && att && att.gear && att.gear.shred) shred += att.gear.shred;
+  if (opt.shred) shred += opt.shred;
+  if (tgt.dodge) { tgt.dodge = 0; pop(tgt, "Miss", "miss"); say((att ? att.c.name + "'s " + move.name : move.name) + " misses " + tgt.c.name + " (Foxfire Veil)."); return 0; }
+  const G1 = att && att.gear;
+  if (strike && G1 && G1.brk && notes.length === 0 && (el && tgt.weak.includes(el) || wt && tgt.weak.includes(wt))) shred += 1;
+  if (G1 && G1.first && !att.firstUsed) { raw += G1.first; att.firstUsed = 1; }
+  if (strike && G1 && G1.hitier && tgt.c.tier > att.c.tier) raw += G1.hitier;
+  if (G1 && G1.exec && tgt.hp < tgt.max * .25) { mul *= 2; notes.push("Execute"); }
+  if (el === "fire") mul *= 1 + relicFx(P, "fire");
   if (tgt.broken) { mul *= 1.5; notes.push("broken"); }
   if (tgt.marks.exposed) { mul *= 1.3; delete tgt.marks.exposed; notes.push("exposed"); }
   if (el) mul *= fieldMul(el);
@@ -726,10 +835,11 @@ function hitUnit(P, att, move, tgt, opt) {
   if (el === "wind" && tgt.ail === "burn") { neighbours(T, tgt).forEach(n => { if (!n.ail) { n.ail = "burn"; n.ailT = 2; } }); notes.push("Wildfire!"); }
   if (opt.over) { mul *= 1.5; shred += 1; notes.push("overcharged"); }
   if (att && !opt.noCrit) {
-    const keen = 20 - relicFx(P, "crit") - (has(att, "glass") ? 2 : 0); const r = d20(); showRoll(r, "crit " + keen + "+");
+    const keen = (att.gear && att.gear.keen ? 18 : 20) - relicFx(P, "crit") - (has(att, "glass") ? 2 : 0); const r = d20(); showRoll(r, "crit " + keen + "+");
     if (r >= keen) { mul *= 1.5; shred += 1; notes.push("critical (" + r + ")"); }
   }
   if (opt.web) { mul *= .7; notes.push("web"); }
+  if (P.yin && notes.some(x => x.endsWith("!"))) { mul *= 1.5; P.yin = 0; notes.push("Yin and Yang"); }
   if (has(tgt, "adapt")) { mul *= .85; reveal(tgt, "adapt"); }
   if (has(tgt, "glass")) { mul *= 1.1; reveal(tgt, "glass"); }
   if (units(T).some(a => a !== tgt && has(a, "guard"))) { mul *= .9; units(T).forEach(a => a !== tgt && has(a, "guard") && reveal(a, "guard")); }
@@ -751,11 +861,13 @@ function hitUnit(P, att, move, tgt, opt) {
   if (att && move.kind === "drain") heal(att, Math.round(dmg / 2));
   if (att && att.gear && att.gear.steal) heal(att, Math.round(dmg * att.gear.steal));
   if (att && strike && att.gear && att.gear.soak && tgt.hp > 0) mark(tgt, "soaked");
+  if (att && G1 && G1.burn && tgt.hp > 0) tryAil(P, tgt, "burn", ailNeed(P, G1.burn, tgt, att), att);
+  if (att && G1 && G1.splash && !opt.splash) units(T).filter(n => n !== tgt).forEach(n => { const d2 = Math.max(5, Math.round(dmg / 2 / 5) * 5); n.hp -= d2; pop(n, "-" + d2, ""); say("Ruyi Jingu Bang strikes " + n.c.name + " for " + d2 + "."); });
   return dmg;
 }
 function spell(P, u, power, el, ail) {
-  hitUnit(P, null, {name: "The spell", kind: "magic", el, cost: power >= 50 ? 2 : 1}, u, {noCrit: 1});
-  if (u.hp > 0 && ail) tryAil(P, u, ail.st, ailNeed(P, ail.n, u));
+  hitUnit(P, null, {name: "The spell", kind: "magic", el, cost: power >= 110 ? 4 : power >= 80 ? 3 : power >= 50 ? 2 : 1}, u, {noCrit: 1, shred: ail && ail.shred});
+  if (u.hp > 0 && ail && ail.st) tryAil(P, u, ail.st, ailNeed(P, ail.n, u));
   sweep();
 }
 function flash(u) { u._hit = 1; }
@@ -884,6 +996,39 @@ function reviveFrom(P, u) {
     say(u.c.name + " rekindles " + nu.c.name + " from the Grave (" + nu.hp + " HP).");
   });
 }
+const isBeast = u => u.c.moves.some(m => m.kind === "hit");
+// duel wording where the duel rule differs from the card's adventure text (the duel has no SPD, water or Ultimates)
+const SUPTXT = {
+  tikbalang_runner: "Your side ATK +10 this round.",
+  bunyip_s_swamp: "Ice moves +20%, wind moves -20%.",
+  sedna_s_depths: "Ice moves +20%, fire moves -20%.",
+  winds_of_aeolus: "Wind moves +20%.",
+  night_of_the_aswang: "Dark moves +20%, light moves -20%.",
+  sky_of_quetzalcoatl: "Wind and light moves +20%. Your Allies Restore 5 HP each turn.",
+  sack_of_daikoku: "Draw 1 card, or 2 on your first turn.",
+  mana_stone: "Your next 3 moves each cost 1 less energy.",
+  sinbad_s_compass: "Look at your top 3 cards. Take 1; the rest go to the bottom.",
+  eye_of_the_oracle: "Reveal your top card. If it is a support card, take it.",
+  coyote_s_taunt: "Choose an Ally: foes must target it this round.",
+  romulus_and_remus: "Two Allies with a strike move: both ATK +10 this turn.",
+  lamp_of_the_djinn: "Three wishes. At the start of each of your turns one wish Restores 30 HP, Grants +2 energy or draws 1 card.",
+  baobab_of_life: "All monsters Restore 5 HP at the end of each turn.",
+  breath_of_yuki_onna: "Deals light ice damage. Inflicts Slow.",
+  mokele_mbembe: "Deals heavy damage to one foe. Inflicts Soaked.",
+  wave_of_namaka: "Deals heavy damage to all foes. Inflicts Soaked.",
+  flying_carpet: "Your next swap is free.",
+  rapunzel_s_braid: "Your next swap is free.",
+  foxfire_veil: "Your next swap is free; the next attack on the one brought in misses.",
+  rakhsh_steed_of_rostam: "Deals medium damage to one foe. Your next monster costs 1 less energy to place.",
+};
+function reviveCard(P, pct, n, title, bench) {
+  const dead = P.grave.filter(g => g.k === "mon"); if (!dead.length) return say("No monsters in the Grave.");
+  const spots = []; (bench ? [] : P.active.map((x, i) => x ? null : ["active", i])).concat(P.bench.map((x, i) => x ? null : ["bench", i])).forEach(s2 => s2 && spots.push(s2));
+  const k = Math.min(n, dead.length, spots.length); if (!k) return say("No empty slot to revive into.");
+  pickCards(P, dead, k, title, "Choose " + (k === 1 ? "a monster" : k + " monsters") + " to return with " + Math.round(pct * 100) + "% HP.", got => {
+    got.forEach((g, j) => { P.grave.splice(P.grave.indexOf(g), 1); const nu = mkUnit(g, P === G.you ? "you" : "ai"); nu.hp = Math.max(10, Math.round(nu.max * pct / 5) * 5); nu.acted = true; P[spots[j][0]][spots[j][1]] = nu; vfxStatus(nu, "revive"); say(nu.c.name + " returns (" + nu.hp + " HP)."); });
+  });
+}
 function vfxShield(u, n, broke) { VFX.push({t: "shield", uid: u.uid, r: boxOf(uidEl(u)), n, broke}); }
 function fxShield(f) {
   const el = document.querySelector(`[data-uid="${f.uid}"]`), r = boxOf(el) || f.r; if (!r) return;
@@ -953,12 +1098,15 @@ function sweep() {
       if (u && u.hp <= 0) {
         vfxKO(P, u);
         P.active[i] = null; P.grave.push({k: "mon", id: u.id, tr: u.all}); if (u.gear) P.grave.push({k: "sup", id: u.gear.id});
+        const bi = P.traps.indexOf("fury_of_bakunawa");
+        if (bi >= 0 && !G.over) { P.traps.splice(bi, 1); P.grave.push({k: "sup", id: "fury_of_bakunawa"}); say(nm(P) + "'s trap springs: Fury of Bakunawa!"); trapFlip(P, "fury_of_bakunawa"); units(other(P)).forEach(f => hitUnit(P, null, {name: "Fury of Bakunawa", kind: "magic", el: "", cost: 3}, f, {noCrit: 1})); }
         if (has(u, "rally")) { P.rally = (P.rally || 0) + 10; reveal(u, "rally"); say(u.c.name + "'s Rallying Cry: your monsters ATK +10."); }
         const O = other(P); O.ko++; say(u.c.name + " is knocked out! (" + nm(O) + " " + O.ko + "/" + G.rules.ko + ")");
         if (O.ko >= G.rules.ko) finish(O, nm(O) + " knocked out " + O.ko + " monsters.");
       }
     });
   });
+  if (!G.over && [G.you, G.ai].some(Q => Q.active.some(u => u && u.hp <= 0))) sweep();
 }
 
 // traps: called before a foe's monster move lands on P's side
@@ -969,11 +1117,15 @@ function trapFlip(P, id) {
   document.body.append(w); fitCards();
   setTimeout(() => w.classList.add("go"), 30); setTimeout(() => { w.remove(); vfxToGrave(P, id, true); playVfx(); }, 1700);
 }
-function springTraps(P, att, move) {
+function springTraps(P, att, move, tgt) {
   const out = {};
   for (let i = 0; i < P.traps.length; i++) {
     const t = P.traps[i], k = SUP[t].trap;
     if (k === "stop") { out.stop = 1; }
+    else if (k === "tracks") { out.stop = 1; mark(att, "exposed"); }
+    else if (k === "sting") { att.hp -= 10; pop(att, "-10", ""); }
+    else if (k === "slumber") { out.stop = 1; if (!att.ail) { att.ail = "sleep"; att.ailT = 1; pop(att, "Sleep", "ail"); vfxStatus(att, "sleep"); } }
+    else if (k === "rekha" && tgt && units(P).length && tgt === units(P).slice().sort((a, b) => a.hp - b.hp)[0] && move.target !== "all") { out.stop = 1; }
     else if (k === "web" && move.kind !== "status") { out.web = 1; }
     else if (k === "mirror" && move.kind === "magic") { out.mirror = 1; }
     else continue;
@@ -990,7 +1142,7 @@ function useMove(P, u, mi, tgt, over) {
   const mv = u.c.moves[mi], cost = moveCost(u, mv) + (over ? 2 : 0);
   if (u.acted || P.energy < cost) return;
   if (u.skip || SKIP.includes(u.ail)) { u.acted = true; say(u.c.name + " cannot act" + (u.skip ? " (broken)." : " (" + AILNAME[u.ail] + ").")); return render(); }
-  P.energy -= cost; u.acted = true;
+  P.energy -= cost; u.acted = true; if ((P.mana || 0) > 0) P.mana--;
   const O = other(P);
   if (mv.kind === "heal") { units(P).forEach(a => heal(a, 30)); return render(); }
   if (mv.kind === "cleanse") { const t = tgt || u; heal(t, 40); if (t.ail) { t.ail = null; t.ailT = 0; vfxStatus(t, "cleanse"); say(t.c.name + " is cleansed."); } return render(); }
@@ -1000,7 +1152,7 @@ function useMove(P, u, mi, tgt, over) {
   if (mv.kind === "buff") { const k = ["atk", "def", "mag", "spd"].includes(mv.el) ? mv.el : "atk"; (tgt || u).buff[k] = ((tgt || u).buff[k] || 0) + 10; vfxStatus(tgt || u, "buff"); say(u.c.name + "'s " + mv.name + " grants " + k.toUpperCase() + " +10 to " + (tgt || u).c.name + "."); return render(); }
   if (mv.kind === "wall" || mv.kind === "reflect") { u.buff.def = (u.buff.def || 0) + 15; vfxStatus(u, "wall"); say(u.c.name + " braces: DEF +15."); return render(); }
   if (u.ail === "blind") { const r = d20(); showRoll(r, "blind 9+"); if (r < 9) { pop(u, "Miss", "miss"); say(u.c.name + " is blinded and misses (rolled " + r + ")."); return render(); } }
-  const tr = springTraps(O, u, mv);
+  const tr = springTraps(O, u, mv, tgt);
   if (tr.stop) { say(u.c.name + " loses its turn."); return render(); }
   const tg = mv.target === "all" ? units(O) : [tgt];
   tg.forEach(t => {
@@ -1009,12 +1161,12 @@ function useMove(P, u, mi, tgt, over) {
       const d = hitUnit(P, u, mv, t, {over, web: tr.web, splitAll: mv.target === "all"});
       if (tr.mirror) { pop(u, "-" + Math.round(d / 2), ""); u.hp -= Math.round(d / 2); say("The mirror returns " + Math.round(d / 2) + " to " + u.c.name + "."); }
     }
-    if (t.hp > 0) mv.fx.forEach(e => { if (e.st) { if (has(u, "hex")) reveal(u, "hex"); tryAil(P, t, e.st, ailNeed(P, chToNeed(e.ch), t, u)); } });
+    if (t.hp > 0) mv.fx.forEach(e => { if (e.st) { if (has(u, "hex")) reveal(u, "hex"); tryAil(P, t, e.st, ailNeed(P, chToNeed(e.ch), t, u), u); } });
     if (mv.kind === "steal") { P.energy = Math.min(6, P.energy + 1); say(u.c.name + " steals 1 energy."); }
   });
   sweep(); render();
 }
-function moveCost(u, mv) { return mv.cost + (u.ail === "slow" ? 1 : 0); }
+function moveCost(u, mv) { const P = u.owner === "you" ? G.you : G.ai; return Math.max(0, mv.cost + (u.ail === "slow" ? 1 : 0) - (u.gear && u.gear.cheap && mv.el === u.gear.cheap ? 1 : 0) - ((P.mana || 0) > 0 ? 1 : 0)); }
 function canUse(u, mv) { return !(u.ail === "silence" && mv.cost > 1); }
 
 // play a card from hand
@@ -1025,17 +1177,20 @@ function playCard(P, hi, target) {
   const s = DATA.support[h.id], b = SUP[h.id];
   if (h.k === "mon") {
     const [zone, idx] = target; if (P[zone][idx]) return false;
-    P.energy -= cost; P.hand.splice(hi, 1); const nu = mkUnit(h, P.side); P[zone][idx] = nu;
+    P.energy -= cost; P.hand.splice(hi, 1); const nu = mkUnit(h, P.side); P[zone][idx] = nu; if (P.placeDisc) P.placeDisc = 0;
     if (zone === "active") onPlaced(P, nu);
     if (G.field && SUP[G.field.id].field.soakAll && zone === "active") P[zone][idx].marks.soaked = 1;
     say(nm(P) + (P === G.you ? " place " : " places ") + DATA.monsters[h.id].name + (zone === "bench" ? " on the bench." : "."));
   } else {
     if (b.trap && P.traps.length >= G.rules.traps) return false;
     if (h.id === "sandals_of_hermes" && P.extraUsed) return false;
+    if (b.can && !b.can(P)) return false;
     P.energy -= cost; P.hand.splice(hi, 1);
+    { const O = other(P), si = O.traps.indexOf("seal_of_solomon");
+      if (si >= 0) { O.traps.splice(si, 1); O.grave.push({k: "sup", id: "seal_of_solomon"}); P.grave.push({k: "sup", id: h.id}); say(nm(P) + (P === G.you ? " play " : " plays ") + s.name + ", but " + nm(O) + "'s Seal of Solomon cancels it!"); trapFlip(O, "seal_of_solomon"); sweep(); render(); return true; } }
     say(nm(P) + (b.trap ? (P === G.you ? " set a trap." : " sets a trap.") : (P === G.you ? " play " : " plays ") + s.name + "."));
     if (b.trap) P.traps.push(h.id);
-    else if (b.relic) { if (P.relics.length >= G.rules.relics) P.grave.push({k: "sup", id: P.relics.shift()}); P.relics.push(h.id); }
+    else if (b.relic) { if (P.relics.length >= G.rules.relics) P.grave.push({k: "sup", id: P.relics.shift()}); P.relics.push(h.id); if (h.id === "lamp_of_the_djinn") P.wishes = 3; }
     else if (b.field) { if (G.field) G[G.field.owner].grave.push({k: "sup", id: G.field.id}); G.field = {id: h.id, owner: P.side}; if (b.field.soakAll) [G.you, G.ai].forEach(Q => units(Q).forEach(u => u.marks.soaked = 1)); }
     else if (b.gear) { const u = target; if (u.gear) P.grave.push({k: "sup", id: u.gear.id}); u.gear = Object.assign({id: h.id}, b.gear); say(u.c.name + " equips " + s.name + "."); }
     else { b.go(P, target); P.grave.push({k: "sup", id: h.id}); vfxToGrave(P, h.id); }
@@ -1044,16 +1199,25 @@ function playCard(P, hi, target) {
 }
 function onPlaced(P, u) {
   const O = other(P), foes = units(O);
+  for (let i = 0; i < O.traps.length; i++) {
+    const t = O.traps[i], k = SUP[t].trap;
+    if (!["thorns", "mist", "gleipnir"].includes(k)) continue;
+    O.traps.splice(i, 1); O.grave.push({k: "sup", id: t}); say(nm(O) + "'s trap springs: " + DATA.support[t].name + "!"); trapFlip(O, t);
+    if (k === "thorns") { u.hp -= 15; pop(u, "-15", ""); say(u.c.name + " takes 15 from the thorns."); }
+    else if (!u.ail) { u.ail = k === "mist" ? "blind" : "slow"; u.ailT = k === "mist" ? 1 : 2; pop(u, AILNAME[u.ail], "ail"); vfxStatus(u, u.ail); }
+    break;
+  }
   if (has(u, "rain") && foes.length) { reveal(u, "rain"); mark(foes[rnd(foes.length)], "soaked"); }
   if (has(u, "dread") && foes.length) { reveal(u, "dread"); foes.forEach(f => { if (!f.ail) { f.ail = "slow"; f.ailT = 2; } }); say(u.c.name + "'s Dread Aura slows its foes."); }
 }
 // swapping costs 1 energy; moving a benched monster into an empty active slot is free
-function swapCost(P, ai, bi) { return P.active[ai] && P.bench[bi] ? 1 : 0; }
+function swapCost(P, ai, bi) { return P.active[ai] && P.bench[bi] && !P.freeSwap ? 1 : 0; }
 function swap(P, ai, bi) {
   if (P === G.you) G.moved = true;
   const cost = swapCost(P, ai, bi);
   if (P.energy < cost) return;
   P.energy -= cost; const a = P.active[ai], b = P.bench[bi];
+  if (P.freeSwap && a && b) { P.freeSwap = 0; if (P.veil) { b.dodge = 1; P.veil = 0; } }
   P.active[ai] = b; P.bench[bi] = a;
   if (b) onPlaced(P, b);
   if (b && G.field && SUP[G.field.id].field.soakAll) b.marks.soaked = 1;
@@ -1063,12 +1227,20 @@ function swap(P, ai, bi) {
 
 // turns
 function startTurn(P, first) {
-  units(P).forEach(u => { u.guard = 0; });
+  units(P).forEach(u => { if (u.guardKeep) u.guardKeep = 0; else u.guard = 0; u.firstUsed = 0; if (u.taunt) u.taunt = 0; });
+  P.turns = (P.turns || 0) + 1;
+  if (P.relics.includes("spindle_of_the_norns") && P.turns % 3 === 0) { P.energy = Math.min(6, P.energy + 1); say("Spindle of the Norns: +1 energy."); }
   P.extraUsed = false;
   P.energy = Math.min(6, P.energy + (first ? G.rules.start : G.rules.ept));
   if (!(first && G.firstSkipDraw === P.side)) {
     if (P.hand.length >= HAND_MAX) { if (P === G.you) G.swap = true; else if (!swapTwo(P, aiSwapPick(P))) return; }
     else if (!draw(P, 1)) return;
+  }
+  if (P.relics.includes("lamp_of_the_djinn") && (P.wishes || 0) > 0) {
+    P.wishes--; const hurt = units(P).filter(a => a.hp < a.max * .6).sort((a, b) => a.hp - b.hp)[0];
+    if (hurt) { heal(hurt, 30); say("A wish from the lamp heals " + hurt.c.name + " (" + P.wishes + " left)."); }
+    else if (P.energy < 3) { P.energy = Math.min(6, P.energy + 2); say("A wish from the lamp: +2 energy (" + P.wishes + " left)."); }
+    else { draw(P, 1); say("A wish from the lamp: a card (" + P.wishes + " left)."); }
   }
   units(P).forEach(g => { if (has(g, "glow")) { units(P).forEach(a => { if (a.hp < a.max) a.hp = Math.min(a.max, a.hp + 5); }); reveal(g, "glow"); } });
   units(P).forEach(u => {
@@ -1078,6 +1250,9 @@ function startTurn(P, first) {
   sweep();
 }
 function endTurn(P) {
+  if (G.field) { const f = SUP[G.field.id].field || {};
+    if (f.regenAll) [G.you, G.ai].forEach(Q => units(Q).forEach(u => { if (u.hp < u.max) { u.hp = Math.min(u.max, u.hp + f.regenAll); pop(u, "+" + f.regenAll, "heal"); } }));
+    if (f.regenOwner && G.field.owner === P.side) units(P).forEach(u => { if (u.hp < u.max) { u.hp = Math.min(u.max, u.hp + f.regenOwner); pop(u, "+" + f.regenOwner, "heal"); } }); }
   units(P).forEach(u => {
     if (u.ail) { u.ailT--; if (u.ailT <= 0) u.ail = null; }
     if (u.skip && u.broken) u.skip = 0; else if (u.broken) { u.broken--; if (!u.broken) { u.sh = u.msh; say(u.c.name + "'s shields return."); } }
@@ -1133,16 +1308,20 @@ function aiTurn() {
   const hb = P.hand.findIndex(h => h.k === "mon" && costOf(h) === 0);
   if (benchFree >= 0 && hb >= 0 && P.hand.filter(h => h.k === "mon").length > 1) { playCard(P, hb, ["bench", benchFree]); return setTimeout(aiTurn, 500); }
   // support cards worth playing
-  const mine = units(P), theirs = units(O);
+  const mine = units(P), theirs0 = units(O), theirs = theirs0.some(t => t.taunt) ? theirs0.filter(t => t.taunt) : theirs0;
   for (let hi = 0; hi < P.hand.length; hi++) {
     const h = P.hand[hi]; if (h.k !== "sup") continue;
     const b = SUP[h.id], c = costOf(h); if (c > P.energy || c > P.energy - 1 && mine.some(u => !u.acted)) continue;
+    if (b.can && !b.can(P)) continue;
+    if (b.t && b.ai && !b.ai(P)) continue;
     let tgt = null, ok = false;
     if (b.trap) ok = P.traps.length < G.rules.traps;
     else if (b.relic) ok = !P.relics.length;
     else if (b.field) ok = !G.field || G.field.owner !== "ai";
     else if (b.gear) { tgt = mine.find(u => !u.gear); ok = !!tgt; }
-    else if (b.t === "ally") { tgt = h.id === "kava_bowl" ? mine.find(u => u.ail) : mine.find(u => u.hp < u.max * .55); ok = !!tgt; }
+    else if (b.t === "ally") { tgt = h.id === "kava_bowl" ? mine.find(u => u.ail) : h.id === "coyote_s_taunt" ? mine.slice().sort((a, b2) => b2.hp - a.hp)[0] : h.id === "menehune_s_craft" ? mine.find(u => !u.broken && u.sh < u.msh) : mine.find(u => u.hp < u.max * .55 && !u.guard); ok = !!tgt; }
+    else if (h.id === "moly_herb") { tgt = theirs.find(u => u.gear || Object.keys(u.buff).length); ok = !!tgt || !!(G.field && G.field.owner !== "ai"); tgt = tgt || theirs[0]; }
+    else if (h.id === "achilles_heel") ok = false;
     else if (b.t === "foe") { tgt = theirs.slice().sort((a, b2) => a.hp - b2.hp)[0]; ok = !!tgt; }
     else if (b.t === "acted") { tgt = mine.find(u => u.acted && !u.skip); ok = !!tgt && !P.extraUsed; }
     else ok = b.ai ? b.ai(P) : (P.energy <= 4 && h.id === "soma_draught");
@@ -1216,7 +1395,7 @@ function supFace(c) {
   return `<div class="cardbox"><div class="card r-${c.rarity}"><div class="cart" style="background-image:url(../art/support/${c.id}.webp)"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
   <div class="cframe" style="filter:${R.f}"></div><div class="cname">${esc(c.name)}</div><div class="chp ctype">${esc(c.type)}</div>
   <div class="cgem" style="background:${R.g}"><span>${TYPESYM[c.type] || "✦"}</span></div><div class="clv">COST ${c.cost}</div>
-  <div class="ctext">${esc(c.text)}</div><div class="cweak corig">${esc(c.origin)}</div></div></div>`;
+  <div class="ctext">${esc(SUPTXT[c.id] || c.text)}</div><div class="cweak corig">${esc(c.origin)}</div></div></div>`;
 }
 
 // scale every card to its box, and shrink any text line that does not fit its place on the card
@@ -1340,7 +1519,7 @@ function unitSheet(u, mine, zone, idx) {
     else if (mv.kind === "rally" || mv.kind === "revive") { closeSheet(); useMove(P, u, mi, null, over); }
     else if (mv.kind === "buff") setMode("Choose an Ally for " + mv.name, (s, z, i) => s === "you" && z === "active" && !!slotUnit(s, z, i), (s, z, i) => useMove(P, u, mi, slotUnit(s, z, i), over));
     else if (mv.kind === "heal" || mv.kind === "wall" || mv.kind === "reflect" || mv.target === "all") { closeSheet(); useMove(P, u, mi, null, over); }
-    else setMode("Choose a foe for " + mv.name, (s, z, i) => s === "ai" && z === "active" && !!slotUnit(s, z, i), (s, z, i) => useMove(P, u, mi, slotUnit(s, z, i), over));
+    else setMode("Choose a foe for " + mv.name, (s, z, i) => { const t = s === "ai" && z === "active" && slotUnit(s, z, i); return !!t && (t.taunt || !units(G.ai).some(x => x.taunt)); }, (s, z, i) => useMove(P, u, mi, slotUnit(s, z, i), over));
   });
 }
 function handSheet(i) {
@@ -1352,7 +1531,7 @@ function handSheet(i) {
     <div class="stats"><span>HP <b>${c.hp}</b></span><span>ATK <b>${c.atk}</b></span><span>MAG <b>${c.mag}</b></span><span>DEF <b>${c.def}</b></span><span>Shields <b>${c.sh}</b></span></div>
     <div class="sub">Weak: ${esc(c.weak.join(", "))}</div>${traitHTML(activeTraits(h.tr), h.tr, [], true)}${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`;
   } else {
-    html = `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)} · deck cost ${c.cost} · play cost ${cost} ⚡</div><div class="eff">${esc(c.text)}</div>`;
+    html = `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)} · deck cost ${c.cost} · play cost ${cost} ⚡</div><div class="eff">${esc(SUPTXT[c.id] || c.text)}</div>`;
   }
   html += `<div class="acts">${playable ? '<button class="pri" id="playb">Play</button>' : `<span class="sub">${G.cur === "you" ? "Not enough energy" : "Wait for your turn"}</span>`}<button id="closeb">Close</button></div></div>`;
   openSheet(html);
@@ -1377,6 +1556,7 @@ function playPlan(i) {
   if (h.id === "sandals_of_hermes" && P.extraUsed) return {err: "Already used this turn"};
   if (b.t === "ally" || b.t === "allyg") return {text: "Choose an Ally", valid: (s, z, j) => s === "you" && z === "active" && !!slotUnit(s, z, j), go: (s, z, j) => go(slotUnit(s, z, j))};
   if (b.t === "acted") return {text: "Choose an Ally that has acted", valid: (s, z, j) => { const u = s === "you" && z === "active" && slotUnit(s, z, j); return !!u && u.acted; }, go: (s, z, j) => go(slotUnit(s, z, j))};
+  if (b.can && !b.can(P)) return {err: b.need || "Not ready to play"};
   if (b.t === "foe") return {text: "Choose a foe", valid: (s, z, j) => s === "ai" && z === "active" && !!slotUnit(s, z, j), go: (s, z, j) => go(slotUnit(s, z, j))};
   return {go: () => go(null), anywhere: true};
 }
@@ -1399,7 +1579,7 @@ function attackPicker(u, foe) {
 }
 function supSheet(id, extra) {
   const c = DATA.support[id];
-  openSheet(`<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(c.text)}</div>${extra || ""}<div class="acts"><button id="closeb">Close</button></div></div>`);
+  openSheet(`<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(SUPTXT[c.id] || c.text)}</div>${extra || ""}<div class="acts"><button id="closeb">Close</button></div></div>`);
   $("closeb").onclick = closeSheet;
 }
 
@@ -1488,7 +1668,7 @@ const graveSheet = P => {
     const g = list[+el.dataset.gv], c = cardOf(g);
     const body = g.k === "mon"
       ? `<div class="bigcard">${monFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">Monster · Tier ${c.tier} · ${esc(c.el)} · knocked out</div><div class="stats"><span>HP <b>${c.hp}</b></span><span>ATK <b>${c.atk}</b></span><span>MAG <b>${c.mag}</b></span><span>DEF <b>${c.def}</b></span></div>${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`
-      : `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(c.text)}</div>`;
+      : `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(SUPTXT[c.id] || c.text)}</div>`;
     openSheet(body + `<div class="acts"><button id="backb">Back to grave</button><button id="closeb">Close</button></div></div>`); fitCards();
     $("backb").onclick = () => graveSheet(P); $("closeb").onclick = closeSheet;
   });

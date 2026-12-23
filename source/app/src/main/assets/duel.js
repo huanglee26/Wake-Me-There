@@ -1,7 +1,32 @@
 /* v0.48: the card duel, phase 1. Your sealed monster cards and owned support cards make a Quick deck (20 cards,
    40 points); AI duelists wait in the Cards tab. The duel itself runs in duel/index.html (the tested web prototype,
    fed with game data through window.DUEL_SETUP). Rewards are on the server (SupCards.java: supduel, suppick). */
-var DUEL_SUP_OK = ["albularyo_s_salve", "soma_draught", "rain_of_tlaloc", "spark_of_perun", "agni_s_ember", "firebird_feather", "kava_bowl", "curse_of_the_evil_eye", "sandals_of_hermes", "hoplite_s_xiphos", "skadi_s_spear", "gae_bolg", "fang_of_the_strigoi", "will_o_the_wisp_lure", "anansi_s_web", "perseus_s_mirror_shield", "monsoon_of_indra", "forge_of_hephaestus", "hamsa_hand", "hei_tiki_pendant", "iktomi_s_mischief", "oracle_bones_of_shang", "duwende_s_trick", "sampo", "call_of_the_pied_piper", "sungura_s_trade", "kupe_s_star_path", "pandora_s_jar", "churning_of_the_ocean", "tablet_of_destinies", "loom_of_the_norns"];
+var DUEL_SUP_OK = ["druid_s_oak_staff", "hoplite_s_xiphos", "ogun_s_iron", "robin_s_longbow", "viking_round_shield", "baba_yaga_s_mortar", "bakeneko", "brownie", "hound_of_annwn", "yaksha_guardian", "anansi_s_web", "curupira_s_tracks", "manananggal_s_flight", "patupaiarehe_mist", "thorns_of_briar_rose", "will_o_the_wisp_lure", "agni_s_ember", "breath_of_yuki_onna", "coyote_s_taunt", "humbaba_s_roar", "rain_of_tlaloc", "spark_of_perun", "albularyo_s_salve", "gold_of_el_dorado", "kava_bowl", "menehune_s_craft", "mugwort_bundle", "rapunzel_s_braid", "soma_draught", "tortoise_s_shell", "amaterasu_leaves_the_cave", "baobab_of_life", "bunyip_s_swamp", "sedna_s_depths", "winds_of_aeolus", "hamsa_hand", "hei_tiki_pendant", "sack_of_daikoku", "rama_setu", "romulus_and_remus", "axe_of_gilgamesh", "skadi_s_spear", "staff_of_shango", "xiuhcoatl_blade", "naga_of_the_mekong", "rakhsh_steed_of_rostam", "taniwha_guardian", "tikbalang_runner", "wild_hunt_rider", "kumbhakarna_s_slumber", "lakshmana_rekha", "perseus_s_mirror_shield", "achilles_heel", "eshu_s_crossroads", "firebird_feather", "raven_steals_the_light", "sandals_of_hermes", "flying_carpet", "foxfire_veil", "haoma_elixir", "monsoon_of_indra", "mana_stone", "pele_s_tear", "sinbad_s_compass", "yin_and_yang", "gada_of_hanuman", "gae_bolg", "kris_of_mpu_gandring", "kapre_s_smoke", "knight_of_the_round_table", "mokele_mbembe", "thunderbird", "gleipnir_s_thread", "mirror_of_mami_wata", "curse_of_the_evil_eye", "kantele_of_vainamoinen", "moly_herb", "feather_of_the_simurgh", "milk_of_kamadhenu", "night_of_the_aswang", "eye_of_the_oracle", "hero_twins_of_xibalba", "bow_of_sundiata", "fang_of_the_strigoi", "cry_of_the_bennu", "garuda_s_descent", "seal_of_solomon", "sudarshana_chakra", "wave_of_namaka", "wrath_of_susanoo", "forge_of_hephaestus", "sky_of_quetzalcoatl", "spindle_of_the_norns", "wu_xing_convergence", "ruyi_jingu_bang", "diwata_s_blessing", "fury_of_bakunawa", "fires_of_ragnarok", "maui_s_fishhook", "lamp_of_the_djinn", "iktomi_s_mischief", "oracle_bones_of_shang", "duwende_s_trick", "sampo", "call_of_the_pied_piper", "sungura_s_trade", "kupe_s_star_path", "pandora_s_jar", "churning_of_the_ocean", "tablet_of_destinies", "loom_of_the_norns"]; // v0.48: every support card has duel rules
+// v0.48: duel wording where a card works differently in duels (no SPD, water or Ultimates there); the same table is in duel/index.html
+var DUEL_TXT = {
+  tikbalang_runner: "Your side ATK +10 this round.",
+  bunyip_s_swamp: "Ice moves +20%, wind moves -20%.",
+  sedna_s_depths: "Ice moves +20%, fire moves -20%.",
+  winds_of_aeolus: "Wind moves +20%.",
+  night_of_the_aswang: "Dark moves +20%, light moves -20%.",
+  sky_of_quetzalcoatl: "Wind and light moves +20%. Your Allies Restore 5 HP each turn.",
+  sack_of_daikoku: "Draw 1 card, or 2 on your first turn.",
+  mana_stone: "Your next 3 moves each cost 1 less energy.",
+  sinbad_s_compass: "Look at your top 3 cards. Take 1; the rest go to the bottom.",
+  eye_of_the_oracle: "Reveal your top card. If it is a support card, take it.",
+  coyote_s_taunt: "Choose an Ally: foes must target it this round.",
+  romulus_and_remus: "Two Allies with a strike move: both ATK +10 this turn.",
+  lamp_of_the_djinn: "Three wishes. At the start of each of your turns one wish Restores 30 HP, Grants +2 energy or draws 1 card.",
+  baobab_of_life: "All monsters Restore 5 HP at the end of each turn.",
+  breath_of_yuki_onna: "Deals light ice damage. Inflicts Slow.",
+  mokele_mbembe: "Deals heavy damage to one foe. Inflicts Soaked.",
+  wave_of_namaka: "Deals heavy damage to all foes. Inflicts Soaked.",
+  flying_carpet: "Your next swap is free.",
+  rapunzel_s_braid: "Your next swap is free.",
+  foxfire_veil: "Your next swap is free; the next attack on the one brought in misses.",
+  rakhsh_steed_of_rostam: "Deals medium damage to one foe. Your next monster costs 1 less energy to place.",
+};
+function duelSc(sc) { return sc && DUEL_TXT[sc.id] ? Object.assign({}, sc, {text: DUEL_TXT[sc.id]}) : sc; }
 var DUEL_OPPS = [
   {id: "marisol", name: "Marisol of the Tide", title: "Harbour duelist", lv: 8, mat: "seasia", back: "oceanwave", needs: [],
     mon: ["jelly", "nessie", "yukionna", "hawk", "frostjelly", "icewolf", "naga", "barracuda", "nurikabe", "reefserpent"],
@@ -107,7 +132,7 @@ function duelView(host) {
   dk.append(el("p", "duelh", "Your deck · " + (d.mon.length + d.sup.length) + " cards · " + duelPoints(d) + " / " + DUEL_PTS + " points"));
   var row = el("div", "duelrow"), byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
   d.mon.slice(0, 6).forEach(function (k) { var c = byKey[k]; if (c) row.append(tcgCard(c, .32)); });
-  d.sup.slice(0, 4).forEach(function (id) { var sc = supById(id); if (sc) row.append(supportCard(sc, .32)); });
+  d.sup.slice(0, 4).forEach(function (id) { var sc = supById(id); if (sc) row.append(supportCard(duelSc(sc), .32)); });
   dk.append(row);
   if (prob) dk.append(el("p", "duelwarn", prob));
   var acts = el("div", "duelacts");
@@ -152,7 +177,7 @@ function duelEditor(host) {
     Object.keys(all).filter(function (id) { return all[id] > 0 && supById(id); }).sort(function (a, b) { return supById(a).name.localeCompare(supById(b).name); }).forEach(function (id) {
       var sc = supById(id), ok = DUEL_SUP_OK.indexOf(id) >= 0, n = d.sup.filter(function (x) { return x === id; }).length, max = Math.min(own[id] || 0, DUEL_SUP_COPIES);
       var cell = el("div", "duelcell" + (n ? " on" : "") + (ok ? "" : " no"));
-      cell.append(supportCard(sc, .3), el("small", "", ok ? n + " / " + max + " · " + DUEL_PTS_SUP[sc.rarity] + " pt" : "No duel rules yet"));
+      cell.append(supportCard(duelSc(sc), .3), el("small", "", ok ? n + " / " + max + " · " + DUEL_PTS_SUP[sc.rarity] + " pt" : "No duel rules yet"));
       cell.onclick = function () { if (!ok) return; if (n < max) d.sup.push(id); else d.sup = d.sup.filter(function (x) { return x !== id; }); draw(); };
       g2.append(cell);
     });
@@ -197,7 +222,7 @@ function duelFinish(res) {
     var row = el("div", "duelrow pick");
     offer.forEach(function (it, i) {
       var cell = el("div", "duelcell");
-      if (it.k === "sup") { var sc = supById(it.id); if (sc) cell.append(supportCard(sc, .42)); }
+      if (it.k === "sup") { var sc = supById(it.id); if (sc) cell.append(supportCard(duelSc(sc), .42)); }
       else cell.append(tcgCard({id: it.id, lv: it.lv, v: 0}, .42));
       cell.onclick = function () {
         var p = gcall("suppick", {i: i}); if (p.error) return;

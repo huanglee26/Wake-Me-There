@@ -454,3 +454,6 @@ Duel wins give coins, seal cards and duel-only card backs; duels give card XP to
 2. Item and gear cards; full mode; more AI duelists on the map with rewards.
 3. Support cards: drops, the Card Parlour, the first 60-card set.
 4. Friends and seasons.
+
+## Duel rules for every support card (v0.48)
+All 111 support cards now work in duels. Where a card's adventure text needs something duels don't have (SPD, the water element, Ultimates), it gets duel wording instead, for example Mana Stone: "Your next 3 moves each cost 1 less energy"; Lamp of the Djinn: one wish at the start of each of your turns (30 HP if an Ally is hurt, else +2 energy if low, else a card). Fires of Ragnarok hits both sides, as its text says.

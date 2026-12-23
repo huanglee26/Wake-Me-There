@@ -125,7 +125,7 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
   (../art/hd, ../art/support, ../art/card2, ../art/duel/mat|table), card backs from the hero's design, data from
   `window.parent.DUEL_SETUP`, a leave button (counts as a loss), `parent.duelDone(result)` at the end.
 - `duel.js`: the Cards tab gets a third view, Duel. Deck: your sealed monster cards + owned support cards that have duel
-  rules (`DUEL_SUP_OK`, the 31 cards the prototype implements), 10-20 cards, at least 5 monsters, 40 points (monsters by
+  rules (`DUEL_SUP_OK`, now all 111 support cards), 10-20 cards, at least 5 monsters, 40 points (monsters by
   tier 1/2/3/5/8, support C1 U2 R3 E5 L8), up to 3 copies; saved in localStorage "wmt.duelDeck"; "Build for me".
   `duelMon(id, lv)` turns a game monster into a duel card (the prototype's rescale formula on cardMonster stats; element
   from tcgElem; 2 moves, at least one that deals damage). Duel runs in a full-screen iframe.
@@ -406,3 +406,10 @@ Contains one D6 model (.blend, .fbx, .obj, .abc) with albedo and normal textures
 use allowed with credit to @JDSherbert, but "do not copy, modify, edit or redistribute without prior consent". So: never
 put its raw files in the public repo (encrypt them like the other restricted packs), do not recolour or edit the files,
 and credit @JDSherbert if it is used. The TCG prototype uses its own CSS-built dice instead (no licence needed).
+
+### Duel rules for all 111 support cards (branch v0.48-updates)
+- The prototype (`tcg/prototype/index.html`, `const SUP`) now has rules for the other 80 cards; `duel/index.html` is regenerated from it with `tools/mkduel.py`, and `DUEL_SUP_OK` in duel.js lists all 111.
+- New engine hooks: gear `mag/def/first/hitier/cheap/burn/brk/exec/keen/splash`; traps `tracks/sting/slumber/rekha` (on attack), `mist/thorns/gleipnir` (on a foe being placed, in `onPlaced`), `mami` (turns an Ailment back, in `tryAil` with a source), `seal` (cancels the next support card, in `playCard`), `bakunawa` (when an Ally falls, in `sweep`); fields `regenAll/regenOwner` (end of turn); relics Pele's Tear (`fire`), Spindle (every 3rd turn), Lamp (3 wishes, one each turn start); player flags `placeDisc`, `freeSwap`, `veil`, `mana`, `yin`; unit flags `guardKeep`, `taunt`, `dodge`; `reviveCard(P, pct, n, title, bench)`; card conditions `can`/`need` (combos, revives, dispels) that the AI respects.
+- Duels have no SPD, water element or Ultimates, so those cards have duel wording: `SUPTXT` in the prototype and `DUEL_TXT` in duel.js (shown on cards in the deck editor and on the table). Water damage is typeless but still Soaks.
+- "Beasts" for Romulus and Remus = Allies with a strike (hit) move.
+- Tests: every card played for both sides (no errors), effect checks (traps, gear, fields, relics, swaps, combos), 16 AI-vs-AI duels with decks of the new cards, t7 regression, harness s136/s137/s138.

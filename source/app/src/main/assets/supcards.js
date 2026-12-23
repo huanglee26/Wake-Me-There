@@ -122,7 +122,6 @@ function supParlour(host) {
     var sc = supById(id); if (!sc) return;
     var cell = el("div", "parcell"), price = P.prices[supRar(sc)], sold = (P.bought || []).indexOf(id) >= 0;
     cell.append(supportCard(sc, .5));
-    cell.append(el("small", "", (own[id] ? "Have " + own[id] : "New") + " · " + sc.rarity));
     var b = btn(sold ? "Sold" : price.toLocaleString() + " Lumens", function () { var res = gcall("supbuy", {id: id}); if (res.error) return; box.remove(); supReveal([id], function () { if (host) supBinder(host); supParlour(host); }); });
     b.className = "plain"; b.disabled = sold || (r.coins || 0) < price; cell.append(b);
     cell.firstChild.onclick = function () { supCardSheet(sc, host); };

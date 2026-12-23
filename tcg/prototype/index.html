@@ -370,7 +370,7 @@ body.framed #app{padding:31px 36px}
       <label for="r-ept">Energy gained each turn <select id="r-ept"><option>1</option><option selected>2</option><option>3</option></select></label>
       <label for="r-start">Starting energy <select id="r-start"><option>1</option><option selected>2</option><option>3</option></select></label>
       <label for="r-hand">Starting hand <select id="r-hand"><option>4</option><option selected>5</option><option>6</option></select></label>
-      <p class="note" style="margin:2px 0;font-size:12px;opacity:.8">Max hand: 8 cards. With a full hand, your turn draw becomes: put 2 cards on the bottom of your deck, then draw 2.</p>
+      <p class="note" style="margin:2px 0;font-size:12px;opacity:.8">Max hand: 8 cards. With a full hand, your turn draw becomes: put 2 cards on the bottom of your deck, then draw 2 (if time runs out, 2 random cards). 3 turns in a row with no moves (turn ended by the idle timer) loses the duel.</p>
       <label for="r-ko">Knockouts to win <select id="r-ko"><option>4</option><option>5</option><option selected>6</option></select></label>
       <label for="r-sup">Support cards cost energy <select id="r-sup"><option value="1" selected>Yes (by rarity)</option><option value="0">No</option></select></label>
       <label for="r-odds">Trait odds <select id="r-odds"><option value="test" selected>Boosted (for testing)</option><option value="game">Game rates</option></select></label>
@@ -828,6 +828,7 @@ function springTraps(P, att, move) {
 
 // use a monster move
 function useMove(P, u, mi, tgt, over) {
+  if (P === G.you) G.moved = true;
   const mv = u.c.moves[mi], cost = moveCost(u, mv) + (over ? 2 : 0);
   if (u.acted || P.energy < cost) return;
   if (u.skip || SKIP.includes(u.ail)) { u.acted = true; say(u.c.name + " cannot act" + (u.skip ? " (broken)." : " (" + AILNAME[u.ail] + ").")); return render(); }
@@ -856,6 +857,7 @@ function canUse(u, mv) { return !(u.ail === "silence" && mv.cost > 1); }
 
 // play a card from hand
 function playCard(P, hi, target) {
+  if (P === G.you) G.moved = true;
   const h = P.hand[hi], cost = costOf(h);
   if (P.energy < cost) return false;
   const s = DATA.support[h.id], b = SUP[h.id];
@@ -886,6 +888,7 @@ function onPlaced(P, u) {
 // swapping costs 1 energy; moving a benched monster into an empty active slot is free
 function swapCost(P, ai, bi) { return P.active[ai] && P.bench[bi] ? 1 : 0; }
 function swap(P, ai, bi) {
+  if (P === G.you) G.moved = true;
   const cost = swapCost(P, ai, bi);
   if (P.energy < cost) return;
   P.energy -= cost; const a = P.active[ai], b = P.bench[bi];
@@ -928,7 +931,7 @@ function nextTurn() {
   if (G.over) return;
   endTurn(G.cur === "you" ? G.you : G.ai);
   if (G.over) return render();
-  G.cur = G.cur === "you" ? "ai" : "you"; G.turn++;
+  G.cur = G.cur === "you" ? "ai" : "you"; G.turn++; if (G.cur === "you") G.moved = false;
   const P = G.cur === "you" ? G.you : G.ai;
   startTurn(P, G.turn <= 2);
   render();
@@ -1292,7 +1295,7 @@ document.addEventListener("click", e => {
 });
 $("field").onclick = () => G && G.field && supSheet(G.field.id);
 $("bancancel").onclick = clearMode;
-$("endbtn").onclick = () => { if (G.cur === "you" && !G.over) { clearMode(); nextTurn(); } };
+$("endbtn").onclick = () => { if (G.cur === "you" && !G.over) { G.afk = 0; clearMode(); nextTurn(); } };
 const showLog = () => openSheet(`<div id="log">${G.log.slice().reverse().map(l => `<p>${esc(l)}</p>`).join("")}</div><div class="acts" style="grid-column:1/-1"><button id="closeb">Close</button></div>`) || ($("closeb").onclick = closeSheet);
 $("logbtn").onclick = () => { showLog(); $("closeb").onclick = closeSheet; };
 $("ticker").onclick = $("logbtn").onclick;
@@ -1310,8 +1313,13 @@ setInterval(() => {
   const left = Math.ceil((G.rules.idle * 1000 - (Date.now() - idleAt)) / 1000);
   btn.textContent = left <= 5 && left > 0 ? "End turn (" + left + ")" : "End turn";
   if (G.picking) { idleAt = Date.now(); return; }
-  if (left <= 0 && G.swap) { G.swap = false; closeSheet(); swapTwo(G.you, aiSwapPick(G.you)); }
-  if (left <= 0) { say("No action for " + G.rules.idle + " seconds: turn ended."); clearMode(); closeSheet(); nextTurn(); }
+  if (left <= 0 && G.swap) { G.swap = false; closeSheet(); const ids = shuffle(G.you.hand.map((_, i) => i)).slice(0, 2); swapTwo(G.you, ids); say("Time ran out: 2 random cards went to the bottom of your deck."); }
+  if (left <= 0) {
+    G.afk = G.moved ? 0 : (G.afk || 0) + 1;
+    if (G.afk >= 3) { clearMode(); closeSheet(); say("No moves for 3 turns: you forfeit."); finish(G.ai, "You made no moves for 3 turns in a row."); return render(); }
+    say("No action for " + G.rules.idle + " seconds: turn ended." + (G.afk === 2 ? " One more idle turn and you forfeit." : ""));
+    clearMode(); closeSheet(); nextTurn();
+  }
 }, 250);
 
 // ---- start ----

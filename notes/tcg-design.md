@@ -28,6 +28,9 @@ Card art: the gold-template front (`card2.js`, `art/card2/`) and ten painted bac
 - Energy: +1 a turn, up to 6. Move costs 1 to 4 (already in the card data).
 - Turn: draw; place monsters or swap one from the bench; attach gear or play items; one move per active monster.
 - Hand limit: 8 cards (owner, Dec 2026). With a full hand, the turn draw becomes: pick 2 cards, put them on the bottom of the deck (not the grave), then draw 2. A card effect that draws with a full hand draws nothing.
+  If the turn timer runs out while choosing, 2 random cards go to the bottom instead (owner, Dec 2026).
+- Idle rule (owner, Dec 2026): 3 turns in a row with no moves, each ended by the idle timer, loses the duel (forfeit).
+  Any action (place, play, move, swap) or pressing End turn yourself resets the count; a warning shows after the 2nd.
 - Damage: move power against the target's DEF, same rules as the RPG battles.
 - Weak spots and shields: hitting a weakness breaks a shield point; a broken monster takes double damage for a turn.
 - From the RPG: element reactions (Conduct, Flash Freeze, Melt, Wildfire, Toxic Blast...), roles as passives

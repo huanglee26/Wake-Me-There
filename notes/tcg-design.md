@@ -347,7 +347,7 @@ Saved for later sets: Kusanagi (attack twice), Cintamani Stone (return a used sp
 | Maui's Fishhook | Polynesia | Oceania and the Pacific | Spell | Returns up to 2 fallen Allies to the bench with 30% HP. |
 | Lamp of the Djinn | Arabian Nights | Middle East and Central Asia | Trinket | Three wishes per match. Each: Restores 30 HP, Grants +2 energy, or draws 1 card. |
 
-### Draw and shuffle cards, 11 (owner asked, Dec 2026; in the prototype, art still to make)
+### Draw and shuffle cards, 11 (owner asked, Dec 2026; owner's art in tcg/art/support)
 Shuffle cards for your deck and the foe's, a card that draws a monster, and one that searches for any card you choose.
 Cards picked from the deck go to the bottom of the deck if the hand is full (8).
 | Card | Origin | Region | Type | Rarity | Effect |

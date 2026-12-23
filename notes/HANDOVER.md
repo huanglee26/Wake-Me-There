@@ -200,6 +200,16 @@ Small, separate from the class overhaul (touches only overworld.js, map-sharp.mj
 - Art: assets/art/support/<id>.webp, 432x576 (3.2 MB total); full-size originals in tcg/art/support/.
 - Harness: s121 (cards) and s122 (gallery) clean. s112 shows an old error that is also on main (test out of date).
 - Merge after the class overhaul; it touches only support*.js, index.html (2 script tags after card2.js), game.css (end).
+- Later on the same branch (Dec 23):
+  - 11 draw and shuffle cards added (now 111), with the owner's art; list in tcg-design.md.
+  - 3 new card back sigils from the owner's art: Rose Gold (700), Royal Burgundy (800), Starlight Sonata (1000).
+    Hero.java DESIGNS has 3 more entries (one-line change); names in DESIGN_INFO (tcg.js and card2.js);
+    art/card2/back_rosegold|burgundy|sonata.webp, cropped to the card shape (204:285), plain margins trimmed.
+  - Binder covers: a "Cover" button in the binder bar cycles Classic, Crimson Sonata, Pastel Velvet, Starlight Lavender
+    (saved in localStorage "wmt.binderskin"). The page art (art/binder/*.webp) has painted pockets; game.css places the
+    3x3 grid over them per cover and binderFit() scales each card to its pocket. Classic is unchanged.
+  - Full-size originals: tcg/art/binders/, tcg/art/cardbacks/, tcg/art/support/<rarity>/.
+  - Harness: s124 (covers and sigils), s127 (gallery, 111) clean.
 
 ## TCG web prototype (Dec 2026, by the TCG-planning chat)
 `tcg/prototype/` is a playable test of the duel rules (also an artifact on the owner's claude.ai). Plain HTML/JS, no build.

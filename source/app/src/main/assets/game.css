@@ -1008,6 +1008,51 @@ body #game .tile.card.tcgtile .tcgwrap .tcg{filter:none}
 .binderhost .bnav{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
 .binderhost .bnav button{width:56px;min-height:40px;margin:0;padding:0;font-size:16px}
 .binderhost .bnav span{font-family:KMini,monospace;font-size:13px;color:#3a2410}
+/* binder covers: the page art holds painted pockets; the grid is placed over them */
+.binder[class*=skin-]:not(.skin-classic){background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;padding:0;box-shadow:0 4px 10px #0006;aspect-ratio:3/4;border-radius:4px}
+.binder[class*=skin-]:not(.skin-classic)::before{display:none}
+.binder.skin-crimson{background-image:url(art/binder/crimson.webp)}
+.binder.skin-pink{background-image:url(art/binder/pink.webp)}
+.binder.skin-lavender{background-image:url(art/binder/lavender.webp)}
+.binder[class*=skin-]:not(.skin-classic) .bpage{position:absolute;background:none;box-shadow:none;padding:0;border-radius:0;grid-template-rows:repeat(3,minmax(0,1fr))}
+.binder.skin-crimson .bpage{left:19.68%;top:8.68%;width:69.9%;height:82.99%;column-gap:4.97%;row-gap:4.18%}
+.binder.skin-pink .bpage{left:15.05%;top:9.55%;width:75.93%;height:81.25%;column-gap:2.13%;row-gap:3.21%}
+.binder.skin-lavender .bpage{left:13.43%;top:9.03%;width:75.93%;height:82.47%;column-gap:3.35%;row-gap:3.58%}
+.binder.skin-ambersun{background-image:url(art/binder/ambersun.webp)}
+.binder.skin-ambersun .bpage{left:16.67%;top:9.03%;width:74.07%;height:82.64%;column-gap:3.12%;row-gap:2.52%}
+.binder.skin-catstar{background-image:url(art/binder/catstar.webp)}
+.binder.skin-catstar .bpage{left:16.20%;top:7.29%;width:76.39%;height:84.72%;column-gap:1.82%;row-gap:1.64%}
+.binder.skin-clover{background-image:url(art/binder/clover.webp)}
+.binder.skin-clover .bpage{left:16.67%;top:9.90%;width:73.38%;height:80.38%;column-gap:3.47%;row-gap:3.24%}
+.binder.skin-iceballet{background-image:url(art/binder/iceballet.webp)}
+.binder.skin-iceballet .bpage{left:14.81%;top:7.81%;width:76.39%;height:84.20%;column-gap:1.82%;row-gap:1.65%}
+.binder.skin-mintfeather{background-image:url(art/binder/mintfeather.webp)}
+.binder.skin-mintfeather .bpage{left:13.89%;top:6.94%;width:78.70%;height:87.67%;column-gap:1.76%;row-gap:1.58%}
+.binder.skin-tarot{background-image:url(art/binder/tarot.webp)}
+.binder.skin-tarot .bpage{left:17.59%;top:8.16%;width:73.15%;height:83.85%;column-gap:3.80%;row-gap:3.31%}
+.binder.skin-oceanwave{background-image:url(art/binder/oceanwave.webp)}
+.binder.skin-oceanwave .bpage{left:12.50%;top:6.60%;width:80.56%;height:85.76%;column-gap:2.59%;row-gap:2.63%}
+.binder.skin-sweetberry{background-image:url(art/binder/sweetberry.webp)}
+.binder.skin-sweetberry .bpage{left:15.28%;top:9.03%;width:74.54%;height:81.25%;column-gap:2.48%;row-gap:1.71%}
+.covershop .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 12px}
+.covershop .ccell{text-align:center;cursor:pointer;border-radius:8px;padding:4px}
+.covershop .ccell.on{outline:2px solid #e9b52c}
+.covershop .ccell b{display:block;font-size:11px;margin-top:4px}
+.covershop .cpic{aspect-ratio:3/4;border-radius:4px;background:center/100% 100% no-repeat;box-shadow:0 2px 5px #0006}
+.covershop .cp-classic{background:repeating-linear-gradient(90deg,transparent 0 31%,#cfc6b4 31% 34.5%) 0 0/100% 100%,repeating-linear-gradient(0deg,transparent 0 31%,#cfc6b4 31% 34.5%),#e9e2d4;border:6px solid #3a2416;border-left-width:12px;box-sizing:border-box}
+.covershop .cp-crimson{background-image:url(art/binder/crimson.webp)}
+.covershop .cp-pink{background-image:url(art/binder/pink.webp)}
+.covershop .cp-lavender{background-image:url(art/binder/lavender.webp)}
+.covershop .cp-ambersun{background-image:url(art/binder/ambersun.webp)}
+.covershop .cp-catstar{background-image:url(art/binder/catstar.webp)}
+.covershop .cp-clover{background-image:url(art/binder/clover.webp)}
+.covershop .cp-iceballet{background-image:url(art/binder/iceballet.webp)}
+.covershop .cp-mintfeather{background-image:url(art/binder/mintfeather.webp)}
+.covershop .cp-tarot{background-image:url(art/binder/tarot.webp)}
+.covershop .cp-oceanwave{background-image:url(art/binder/oceanwave.webp)}
+.covershop .cp-sweetberry{background-image:url(art/binder/sweetberry.webp)}
+.binder[class*=skin-]:not(.skin-classic) .pocket{aspect-ratio:auto;border:0;background:none;border-radius:2px}
+.binder[class*=skin-]:not(.skin-classic) .pocket.empty{background:none}
 .bpage.turnL{animation:turnL .22s ease-in forwards}.bpage.turnR{animation:turnR .22s ease-in forwards}
 .bpage.inR{animation:inR .25s ease-out}.bpage.inL{animation:inL .25s ease-out}
 @keyframes turnL{to{transform:rotateY(-80deg);opacity:.4}}
@@ -2608,3 +2653,23 @@ html body #battle #foes .foe .wk:not(.wkc) i{width:15px!important;height:15px!im
 html body #battle #foes .foe .wk:not(.wkc) i span{font-size:10px!important}
 html body #battle #foes .foe .wk:not(.wkc) i canvas{width:12px!important;height:12px!important}
 html body #battle #foes .foe .wk > .wkhide{display:none!important}
+/* v0.44: text fits on every card; support card fronts; the support card gallery */
+.tcg2 .c2name{text-overflow:clip}
+.tcg2 .c2move b{text-overflow:clip}
+.tcg2 .c2weak{left:22%;width:56%;top:90.2%;height:4.4%;overflow:hidden;gap:2px}
+.tcg2 .c2weak canvas{width:8px!important;height:8px!important;flex:none}
+.tcg2s .c2sart{width:100%;height:100%;object-fit:cover}
+.tcg2s .c2type{font:800 7.5px/1 var(--ui-small);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;padding:0 2px}
+.tcg2s .c2stext{left:13%;width:74%;top:68.4%;height:73.2px;display:block;text-align:center;font:700 8.6px/24.4px var(--ui-small);line-height:24.4px!important;color:#3a2410;overflow:hidden}
+.tcg2s .c2stext.one{padding-top:24.4px;height:48.8px}
+.tcg2s .c2origin{font-style:italic}
+.tcg2s.r-legendary .c2frame{animation:suprain 6s linear infinite}
+@keyframes suprain{0%{filter:saturate(1.5) brightness(1.1) hue-rotate(0)}100%{filter:saturate(1.5) brightness(1.1) hue-rotate(360deg)}}
+.supopen{display:block;margin:10px auto;padding:8px 14px}
+.supgal{position:fixed;inset:0;z-index:9000;background:#0c1220;overflow:auto;padding:10px}
+.supgalhead{display:flex;justify-content:space-between;align-items:center;color:#f0e6c8;margin-bottom:6px;position:sticky;top:0;background:#0c1220;padding:6px 0;z-index:2}
+.supgrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.supgrid .tcgwrap{margin:0;cursor:pointer}
+.supgalr{width:100%;color:#e8c46a;margin:8px 0 2px;font-weight:700}
+.supbig{position:fixed;inset:0;z-index:9100;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.supbigo{color:#e8dcc0;font-style:italic}

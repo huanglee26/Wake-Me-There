@@ -2,6 +2,28 @@
    Turn pages, tap a card to read it or take it into battle, and arrange the pockets yourself. */
 
 var BINDER_KEY = "wmt.binder", BIND = {page: 0, arrange: false, pick: null};
+// binder covers (owner's art, Dec 2026): the cards sit in the pockets painted on each page
+var BINDER_SKINS = [["classic", "Classic"], ["crimson", "Crimson Sonata"], ["pink", "Pastel Velvet"], ["lavender", "Starlight Lavender"], ["ambersun", "Amber Sun"], ["catstar", "Cat Star"], ["clover", "Emerald Clover"], ["iceballet", "Ice Ballet"], ["mintfeather", "Mint Feather"], ["tarot", "Mystic Tarot"], ["oceanwave", "Ocean Wave"], ["sweetberry", "Sweet Berry"]];
+function binderSkin() { try { var s = localStorage.getItem("wmt.binderskin"); return BINDER_SKINS.some(function (x) { return x[0] === s; }) ? s : "classic"; } catch (e) { return "classic"; } }
+function binderCovers(host) {
+  var box = el("div", "dexcard"), inner = el("div", "gcard covershop"), cur = binderSkin(), grid = el("div", "cgrid");
+  inner.append(el("h3", "", "Binder covers"), el("p", "sub", "Choose the binder your cards rest in."));
+  BINDER_SKINS.forEach(function (sk) {
+    var cell = el("div", "ccell" + (sk[0] === cur ? " on" : "")), pic = el("div", "cpic cp-" + sk[0]);
+    cell.append(pic, el("b", "", sk[1]));
+    cell.onclick = function () { try { localStorage.setItem("wmt.binderskin", sk[0]); } catch (e) {} box.remove(); binderDraw(host); };
+    grid.append(cell);
+  });
+  var c = btn("Close", function () { box.remove(); }); c.className = "plain";
+  inner.append(grid, c); box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
+  document.body.append(box);
+}
+function binderFit(book) {
+  if (binderSkin() === "classic") return;
+  [].forEach.call(book.querySelectorAll(".pocket .tcgwrap"), function (w) {
+    var p = w.parentNode, s = Math.min(p.clientWidth / 204, p.clientHeight / 285) * .97; if (s > 0) w.style.setProperty("--s", s.toFixed(3));
+  });
+}
 function cardKey(cd) { return cd.id + ":" + (cd.v || 0) + ":" + (cd.s ? 1 : 0); }
 function binderLoad() { try { return JSON.parse(localStorage.getItem(BINDER_KEY) || "[]"); } catch (e) { return []; } }
 function binderSave(list) { try { localStorage.setItem(BINDER_KEY, JSON.stringify(list)); } catch (e) {} }
@@ -52,11 +74,12 @@ function binderDraw(host) {
   var ar = btn(BIND.arrange ? "Done" : "Arrange", function () { BIND.arrange = !BIND.arrange; BIND.pick = null; binderDraw(host); });
   ar.className = BIND.arrange ? "gbig on" : "plain";
   var so = btn("Sort", function () { binderSort(cards); binderDraw(host); }); so.className = "plain";
-  bar.append(ar, so, el("span", "bcount", cards.length + " cards · " + Object.keys(group).length + " kinds"));
+  var cv = btn("Cover", function () { binderCovers(host); }); cv.className = "plain";
+  bar.append(ar, so, cv, el("span", "bcount", cards.length + " cards · " + Object.keys(group).length + " kinds"));
   host.append(bar);
   if (BIND.arrange) host.append(el("p", "bhint", BIND.pick ? "Now choose the pocket where it shall rest. Turn the page to carry it further." : "Choose a card, then the pocket where it shall rest."));
   // the page
-  var book = el("div", "binder"), pageEl = el("div", "bpage");
+  var book = el("div", "binder skin-" + binderSkin()), pageEl = el("div", "bpage");
   for (var i = 0; i < 9; i++) (function (slot) {
     var k = list[slot], pocket = el("div", "pocket" + (k ? "" : " empty") + (BIND.pick === slot ? " picked" : ""));
     if (k) {
@@ -73,6 +96,7 @@ function binderDraw(host) {
     pageEl.append(pocket);
   })(BIND.page * 9 + i);
   book.append(pageEl); host.append(book);
+  binderFit(book); requestAnimationFrame(function () { binderFit(book); });
   // turning pages
   var nav = el("div", "bnav");
   var prev = btn("◀", function () { binderTurn(host, -1); }), next = btn("▶", function () { binderTurn(host, 1); });

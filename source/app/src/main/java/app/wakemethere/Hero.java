@@ -1436,7 +1436,7 @@ final class Hero {
     private static String cut(String s, int n) { s = s == null ? "" : s.trim(); return s.length() > n ? s.substring(0, n) : s; }
 
     /** Seal card designs and their prices; -1 for an unknown one. */
-    static final String[] DESIGNS = {"classic:0", "retro:250", "forest:300", "sakura:350", "ocean:350", "celestial:450", "abyss:500", "dragon:650", "gilded:900", "phoenix:1200"};
+    static final String[] DESIGNS = {"classic:0", "retro:250", "forest:300", "sakura:350", "ocean:350", "celestial:450", "abyss:500", "dragon:650", "gilded:900", "phoenix:1200", "rosegold:700", "burgundy:800", "sonata:1000", "ambersun:600", "catstar:650", "clover:700", "iceballet:750", "mintfeather:750", "tarot:900", "oceanwave:800", "sweetberry:850"};
     static int designPrice(String id) { for (String d : DESIGNS) { String[] p = d.split(":"); if (p[0].equals(id)) return Integer.parseInt(p[1]); } return -1; }
     private static boolean has(JSONArray a, String v) {
         for (int i = 0; i < a.length(); i++) if (v.equals(a.optString(i))) return true;

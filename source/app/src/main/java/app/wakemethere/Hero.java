@@ -719,6 +719,7 @@ final class Hero {
     }
 
     private static void save(Context c, JSONObject h) { p(c).edit().putString("me", h.toString()).commit(); }
+    static void saveHero(Context c, JSONObject h) { save(c, h); } // v0.47: for SupCards
 
     static String day() { return Steps.day(System.currentTimeMillis()); }
 
@@ -894,7 +895,8 @@ final class Hero {
             if (sells.equals("church")) { d = new JSONObject(); pr = new JSONObject(); for (String[] r : CHURCH) pr.put(r[0], Integer.parseInt(r[1])); }
             JSONArray stk = new JSONArray(); for (String id : stock(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon"))) stk.put(id);
             return state(c).put("deals", d).put("prices", pr).put("stock", stk);
-        } else if (action.equals("encounter")) return encounter(c, h, a);
+        } else if (action.startsWith("sup") && action.length() > 3) return SupCards.act(c, h, action, a); // v0.47: support cards
+        else if (action.equals("encounter")) return encounter(c, h, a);
         else if (action.equals("end")) return end(c, h, a);
         else if (action.equals("spirit")) return spirit(c, a);
         else if (action.equals("world")) return world(c, h, a);
@@ -1956,6 +1958,7 @@ final class Hero {
                 JSONObject ns = stats(h);
                 h.put("cur", new JSONObject().put("hp", ns.getInt("hp")).put("sp", ns.getInt("sp")).put("at", System.currentTimeMillis()));
             }
+            { String sd = SupCards.battleDrop(c, h, fight, gone); if (sd != null) out.put("supDrop", sd); } // v0.47: a support card, very rarely
             out.put("won", true).put("coins", fight.getInt("coins") + Math.max(0, Math.min(20, a.optInt("stolen")))).put("xp", fight.getInt("xp")).put("share", fight.optInt("share")).put("halved", fight.optBoolean("halved")).put("cardUp", fight.optJSONArray("cardUp") == null ? new JSONArray() : fight.getJSONArray("cardUp")).put("drops", drops)
                     .put("levelUp", level(h.optInt("xp")) > before);
         }
@@ -3362,6 +3365,7 @@ final class Hero {
                     if (g != null) { loot.put(g, loot.optInt(g) + 1); items.put(g, items.optInt(g) + 1); }
                 }
                 if (coins > 0) Wallet.add(c, coins, "Auto-battles");
+                java.util.List<String> sdl = SupCards.idleDrops(h, fights, c); if (!sdl.isEmpty()) got.put("supDrops", new JSONArray(sdl)); // v0.47
                 h.put("xp", h.optInt("xp") + xp).put("idleWins", h.optInt("idleWins") + fights);
                 int lv2 = level(h.optInt("xp"));
                 if (lv2 > lv) { JSONObject ns = stats(h); h.put("cur", new JSONObject().put("hp", ns.getInt("hp")).put("sp", ns.getInt("sp")).put("at", now)); }

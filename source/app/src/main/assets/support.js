@@ -86,17 +86,4 @@ function supportGallery() {
   ov.append(head, grid);
   document.body.append(ov);
 }
-// a button under the binder that opens the gallery
-if (typeof binderDraw === "function") {
-  var _binderDrawSup = binderDraw;
-  binderDraw = function (host) {
-    var r = _binderDrawSup.apply(this, arguments);
-    try {
-      if (host && !host.querySelector(".supopen")) {
-        var b = el("button", "supopen", "Support card set (" + SUPPORT_CARDS.length + ")");
-        b.onclick = supportGallery; host.append(b);
-      }
-    } catch (e) {}
-    return r;
-  };
-}
+// v0.47: the support cards now have their own binder (supcards.js), so the gallery button under the monster binder is gone

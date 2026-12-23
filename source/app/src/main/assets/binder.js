@@ -5,13 +5,13 @@ var BINDER_KEY = "wmt.binder", BIND = {page: 0, arrange: false, pick: null};
 // binder covers (owner's art, Dec 2026): the cards sit in the pockets painted on each page
 var BINDER_SKINS = [["classic", "Classic"], ["crimson", "Crimson Sonata"], ["pink", "Pastel Velvet"], ["lavender", "Starlight Lavender"], ["ambersun", "Amber Sun"], ["catstar", "Cat Star"], ["clover", "Emerald Clover"], ["iceballet", "Ice Ballet"], ["mintfeather", "Mint Feather"], ["tarot", "Mystic Tarot"], ["oceanwave", "Ocean Wave"], ["sweetberry", "Sweet Berry"]];
 function binderSkin() { try { var s = localStorage.getItem("wmt.binderskin"); return BINDER_SKINS.some(function (x) { return x[0] === s; }) ? s : "classic"; } catch (e) { return "classic"; } }
-function binderCovers(host) {
+function binderCovers(host, after) {
   var box = el("div", "dexcard"), inner = el("div", "gcard covershop"), cur = binderSkin(), grid = el("div", "cgrid");
   inner.append(el("h3", "", "Binder covers"), el("p", "sub", "Choose the binder your cards rest in."));
   BINDER_SKINS.forEach(function (sk) {
     var cell = el("div", "ccell" + (sk[0] === cur ? " on" : "")), pic = el("div", "cpic cp-" + sk[0]);
     cell.append(pic, el("b", "", sk[1]));
-    cell.onclick = function () { try { localStorage.setItem("wmt.binderskin", sk[0]); } catch (e) {} box.remove(); binderDraw(host); };
+    cell.onclick = function () { try { localStorage.setItem("wmt.binderskin", sk[0]); } catch (e) {} box.remove(); if (after) after(); else binderDraw(host); };
     grid.append(cell);
   });
   var c = btn("Close", function () { box.remove(); }); c.className = "plain";

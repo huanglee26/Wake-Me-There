@@ -1,0 +1,154 @@
+package app.wakemethere;
+
+import android.content.Context;
+import android.location.Location;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Random;
+
+/** v0.47: support cards you own. Drops after battles (very rare), the Card Parlour (3 cards a day and booster packs),
+ *  Card Dust from spare copies. Owned cards stack: h.sup = {id: copies}. Rates agreed with the owner on 23 Dec 2026. */
+final class SupCards {
+    private SupCards() {}
+    static final String DATA = "{\"regions\":[\"Western Europe\",\"Mediterranean\",\"Africa\",\"Northern and Eastern Europe\",\"East Asia\",\"South Asia\",\"The Americas\",\"Southeast Asia\",\"Oceania and the Pacific\",\"Middle East and Central Asia\"],\"cards\":{\"druid_s_oak_staff\":[0,0],\"hoplite_s_xiphos\":[0,1],\"ogun_s_iron\":[0,2],\"robin_s_longbow\":[0,0],\"viking_round_shield\":[0,3],\"baba_yaga_s_mortar\":[0,3],\"bakeneko\":[0,4],\"brownie\":[0,0],\"hound_of_annwn\":[0,0],\"yaksha_guardian\":[0,5],\"anansi_s_web\":[0,2],\"curupira_s_tracks\":[0,6],\"manananggal_s_flight\":[0,7],\"patupaiarehe_mist\":[0,8],\"thorns_of_briar_rose\":[0,0],\"will_o_the_wisp_lure\":[0,0],\"agni_s_ember\":[0,5],\"breath_of_yuki_onna\":[0,4],\"coyote_s_taunt\":[0,6],\"humbaba_s_roar\":[0,9],\"rain_of_tlaloc\":[0,6],\"spark_of_perun\":[0,3],\"albularyo_s_salve\":[0,7],\"gold_of_el_dorado\":[0,6],\"kava_bowl\":[0,8],\"menehune_s_craft\":[0,8],\"mugwort_bundle\":[0,4],\"rapunzel_s_braid\":[0,0],\"soma_draught\":[0,5],\"tortoise_s_shell\":[0,2],\"amaterasu_leaves_the_cave\":[0,4],\"baobab_of_life\":[0,2],\"bunyip_s_swamp\":[0,8],\"sedna_s_depths\":[0,6],\"winds_of_aeolus\":[0,1],\"hamsa_hand\":[0,9],\"hei_tiki_pendant\":[0,8],\"sack_of_daikoku\":[0,4],\"rama_setu\":[0,5],\"romulus_and_remus\":[0,1],\"axe_of_gilgamesh\":[1,9],\"skadi_s_spear\":[1,3],\"staff_of_shango\":[1,2],\"xiuhcoatl_blade\":[1,6],\"naga_of_the_mekong\":[1,7],\"rakhsh_steed_of_rostam\":[1,9],\"taniwha_guardian\":[1,8],\"tikbalang_runner\":[1,7],\"wild_hunt_rider\":[1,0],\"kumbhakarna_s_slumber\":[1,5],\"lakshmana_rekha\":[1,5],\"perseus_s_mirror_shield\":[1,1],\"achilles_heel\":[1,1],\"eshu_s_crossroads\":[1,2],\"firebird_feather\":[1,3],\"raven_steals_the_light\":[1,6],\"sandals_of_hermes\":[1,1],\"flying_carpet\":[1,9],\"foxfire_veil\":[1,4],\"haoma_elixir\":[1,9],\"monsoon_of_indra\":[1,5],\"mana_stone\":[1,8],\"pele_s_tear\":[1,8],\"sinbad_s_compass\":[1,9],\"yin_and_yang\":[1,4],\"gada_of_hanuman\":[2,5],\"gae_bolg\":[2,0],\"kris_of_mpu_gandring\":[2,7],\"kapre_s_smoke\":[2,7],\"knight_of_the_round_table\":[2,0],\"mokele_mbembe\":[2,2],\"thunderbird\":[2,6],\"gleipnir_s_thread\":[2,3],\"mirror_of_mami_wata\":[2,2],\"curse_of_the_evil_eye\":[2,1],\"kantele_of_vainamoinen\":[2,3],\"moly_herb\":[2,1],\"feather_of_the_simurgh\":[2,9],\"milk_of_kamadhenu\":[2,5],\"night_of_the_aswang\":[2,7],\"eye_of_the_oracle\":[2,1],\"hero_twins_of_xibalba\":[2,6],\"bow_of_sundiata\":[3,2],\"fang_of_the_strigoi\":[3,3],\"cry_of_the_bennu\":[3,2],\"garuda_s_descent\":[3,7],\"seal_of_solomon\":[3,9],\"sudarshana_chakra\":[3,5],\"wave_of_namaka\":[3,8],\"wrath_of_susanoo\":[3,4],\"forge_of_hephaestus\":[3,1],\"sky_of_quetzalcoatl\":[3,6],\"spindle_of_the_norns\":[3,3],\"wu_xing_convergence\":[3,4],\"ruyi_jingu_bang\":[4,4],\"diwata_s_blessing\":[4,7],\"fury_of_bakunawa\":[4,7],\"fires_of_ragnarok\":[4,3],\"maui_s_fishhook\":[4,8],\"lamp_of_the_djinn\":[4,9],\"iktomi_s_mischief\":[0,6],\"oracle_bones_of_shang\":[0,4],\"duwende_s_trick\":[1,7],\"sampo\":[1,3],\"call_of_the_pied_piper\":[1,0],\"sungura_s_trade\":[1,2],\"kupe_s_star_path\":[2,8],\"pandora_s_jar\":[2,1],\"churning_of_the_ocean\":[3,5],\"tablet_of_destinies\":[3,9],\"loom_of_the_norns\":[4,3]}}";
+    static final String[] RAR = {"Common", "Uncommon", "Rare", "Epic", "Legendary"};
+    static final int[] DUST_GET = {5, 15, 40, 100, 300}, DUST_MAKE = {30, 90, 240, 600, 1800}, PRICE = {300, 900, 2500, 7000, 0};
+    static final int PACK_PRICE = 1500, PITY = 150;
+    static final double[] TIER_CH = {0, .005, .008, .012, .018, .025};
+    // rarity odds (Common..Legendary) by the strength of the monster that dropped the card
+    static final double[][] ODDS = {{70, 22, 6.5, 1.3, .2}, {55, 28, 12, 4, 1}, {40, 30, 19, 9, 2}, {0, 0, 60, 32, 8}};
+    static final double[] PACK_ODDS = {60, 28, 9, 2.6, .4};
+    private static JSONObject cat;
+    static synchronized JSONObject cat() { if (cat == null) try { cat = new JSONObject(DATA); } catch (JSONException e) { throw new RuntimeException(e); } return cat; }
+    static int rarOf(String id) { JSONArray a = cat().optJSONObject("cards").optJSONArray(id); return a == null ? -1 : a.optInt(0); }
+    static String regionName(int i) { return cat().optJSONArray("regions").optString(i); }
+
+    /** The lore region a place belongs to (rough boxes, checked in this order). */
+    static String regionAt(double la, double lo) {
+        if (lo < -30) return "The Americas";
+        if ((la < -10 && lo > 110) || lo > 150) return "Oceania and the Pacific";
+        if (la >= -11 && la < 24 && lo >= 92 && lo <= 142) return "Southeast Asia";
+        if (la >= 18 && la <= 56 && lo > 92 && lo <= 150) return "East Asia";
+        if (la >= 5 && la <= 37 && lo >= 67 && lo <= 92) return "South Asia";
+        if (la >= 12 && la <= 56 && lo > 36 && lo <= 92) return "Middle East and Central Asia";
+        if (la < 20 && lo >= -20 && lo <= 52) return "Africa";
+        if (la >= 20 && la <= 46 && lo >= -18 && lo <= 36) return "Mediterranean";
+        if (la > 63 || (la > 55 && lo > 4)) return "Northern and Eastern Europe"; // Scandinavia, Iceland
+        if (la > 46 && la <= 60 && lo >= -11 && lo <= 15) return "Western Europe";
+        return "Northern and Eastern Europe";
+    }
+    static String hereRegion(Context c) { Location l = TripService.lastKnown(c); return l == null ? "" : regionAt(l.getLatitude(), l.getLongitude()); }
+
+    static int roll(double[] odds, Random r) { double t = 0; for (double o : odds) t += o; double x = r.nextDouble() * t; for (int i = 0; i < odds.length; i++) { x -= odds[i]; if (x < 0) return i; } return odds.length - 1; }
+
+    /** A random card of this rarity; with a region given, 60% of the time it comes from that region. */
+    static String pick(int rar, String region, Random r) {
+        List<String> all = new ArrayList<String>(), local = new ArrayList<String>();
+        JSONObject cs = cat().optJSONObject("cards");
+        for (Iterator<String> i = cs.keys(); i.hasNext(); ) {
+            String id = i.next(); JSONArray a = cs.optJSONArray(id);
+            if (a.optInt(0) != rar) continue; all.add(id);
+            if (region.equals(regionName(a.optInt(1)))) local.add(id);
+        }
+        if (all.isEmpty()) return null;
+        List<String> from = !local.isEmpty() && r.nextDouble() < .6 ? local : all;
+        return from.get(r.nextInt(from.size()));
+    }
+    static JSONObject owned(JSONObject h) throws JSONException { JSONObject s = h.optJSONObject("sup"); if (s == null) h.put("sup", s = new JSONObject()); return s; }
+    static void give(JSONObject h, String id) throws JSONException {
+        JSONObject s = owned(h); s.put(id, s.optInt(id) + 1);
+        JSONArray nw = h.optJSONArray("supNew"); if (nw == null) h.put("supNew", nw = new JSONArray());
+        nw.put(id); while (nw.length() > 12) nw.remove(0);
+    }
+
+    /** After a won battle: each foe that did not flee may drop a card (at most one a battle), with a safety net after 150 dry battles. */
+    static String battleDrop(Context c, JSONObject h, JSONObject fight, boolean[] gone) throws JSONException {
+        Random r = new SecureRandom();
+        JSONArray fs = fight.getJSONArray("foes"); JSONObject mons = Hero.catalog().getJSONObject("monsters");
+        boolean bossFight = fight.optString("how").equals("boss");
+        int best = -1, bestBand = 0; String got = null;
+        for (int i = 0; i < fs.length(); i++) {
+            if (gone != null && i < gone.length && gone[i]) continue;
+            JSONObject f = fs.getJSONObject(i), m = mons.optJSONObject(f.optString("id"));
+            int tier = Math.max(1, Math.min(5, m == null ? 1 : m.optInt("tier", 1)));
+            boolean boss = f.optBoolean("boss") || f.optBoolean("dboss") || bossFight;
+            boolean roamer = m != null && (!m.optString("region").isEmpty() || Hero.TIER5.contains(f.optString("id")));
+            double ch;
+            if (roamer) ch = .5; else if (boss) ch = .15;
+            else {
+                ch = TIER_CH[tier];
+                int v = f.optInt("v"), el = f.optInt("elite");
+                if (v == 1) ch *= 1.5; else if (v >= 2) ch *= 2;
+                if (el == 1) ch *= 2; else if (el >= 2) ch *= 3;
+                if (f.optBoolean("shiny")) ch *= 3;
+            }
+            int band = roamer || boss ? 3 : tier >= 4 ? 2 : tier == 3 ? 1 : 0;
+            if (band > bestBand || best < 0) { best = i; bestBand = band; }
+            if (got == null && r.nextDouble() < ch) got = pick(roll(ODDS[band], r), hereRegion(c), r);
+        }
+        if (got == null && best >= 0 && h.optInt("supPity") + 1 >= PITY) got = pick(roll(ODDS[bestBand], r), hereRegion(c), r);
+        if (got == null) { h.put("supPity", h.optInt("supPity") + 1); return null; }
+        h.put("supPity", 0); give(h, got); return got;
+    }
+    /** Auto-battles: 0.1% a fight, Common or Uncommon only. */
+    static List<String> idleDrops(JSONObject h, int fights, Context c) throws JSONException {
+        Random r = new SecureRandom(); List<String> out = new ArrayList<String>();
+        for (int i = 0; i < fights && out.size() < 3; i++) if (r.nextDouble() < .001) { String id = pick(r.nextDouble() < .76 ? 0 : 1, hereRegion(c), r); if (id != null) { give(h, id); out.add(id); } }
+        return out;
+    }
+    /** Today's 3 cards at the Card Parlour (never Legendary), the same all day for this hero. */
+    static JSONArray stock(JSONObject h) {
+        Random r = new Random((Hero.day() + "|" + h.optString("name") + "|" + h.optLong("born")).hashCode());
+        JSONArray out = new JSONArray(); List<String> seen = new ArrayList<String>();
+        double[] odds = {50, 32, 14, 4, 0};
+        for (int g = 0; out.length() < 3 && g < 40; g++) { String id = pick(roll(odds, r), "", r); if (id != null && !seen.contains(id)) { seen.add(id); out.put(id); } }
+        return out;
+    }
+    static JSONObject err(String m) throws JSONException { return new JSONObject().put("error", m); }
+
+    static JSONObject act(Context c, JSONObject h, String action, JSONObject a) throws JSONException {
+        String id = a.optString("id");
+        if (action.equals("suppack")) {
+            if (!Wallet.spend(c, PACK_PRICE, "Booster pack")) return err("Not enough Lumens");
+            Random r = new SecureRandom(); JSONArray got = new JSONArray(); boolean upper = false;
+            for (int i = 0; i < 3; i++) {
+                int rar = roll(PACK_ODDS, r); if (i == 2 && !upper && rar == 0) rar = 1 + roll(new double[]{70, 22, 7, 1}, r);
+                if (rar > 0) upper = true;
+                String g = pick(rar, "", r); give(h, g); got.put(g);
+            }
+            Hero.saveHero(c, h); return Hero.state(c).put("pack", got);
+        }
+        if (action.equals("supbuy")) {
+            JSONArray st = stock(h); boolean ok = false; for (int i = 0; i < st.length(); i++) ok |= st.optString(i).equals(id);
+            if (!ok) return err("The Parlour does not have that card today");
+            JSONObject pb = h.optJSONObject("parlour"); if (pb == null || !Hero.day().equals(pb.optString("day"))) h.put("parlour", pb = new JSONObject().put("day", Hero.day()).put("bought", new JSONArray()));
+            JSONArray bought = pb.getJSONArray("bought"); for (int i = 0; i < bought.length(); i++) if (bought.optString(i).equals(id)) return err("Sold out until tomorrow");
+            int rar = rarOf(id); if (rar < 0 || rar > 3) return err("Not for sale");
+            if (!Wallet.spend(c, PRICE[rar], "Card Parlour")) return err("Not enough Lumens");
+            bought.put(id); give(h, id); Hero.saveHero(c, h); return Hero.state(c);
+        }
+        if (action.equals("supdust")) { // turn one spare copy into Card Dust; the last copy stays
+            JSONObject s = owned(h); int n = s.optInt(id), rar = rarOf(id), times = Math.max(1, Math.min(99, a.optInt("n", 1)));
+            if (rar < 0 || n < 2) return err("Keep at least one copy");
+            times = Math.min(times, n - 1); s.put(id, n - times); h.put("dust", h.optInt("dust") + DUST_GET[rar] * times);
+            Hero.saveHero(c, h); return Hero.state(c);
+        }
+        if (action.equals("supcraft")) {
+            int rar = rarOf(id); if (rar < 0) return err("Unknown card");
+            if (h.optInt("dust") < DUST_MAKE[rar]) return err("Not enough Card Dust");
+            h.put("dust", h.optInt("dust") - DUST_MAKE[rar]); give(h, id); Hero.saveHero(c, h); return Hero.state(c);
+        }
+        if (action.equals("supseen")) { h.remove("supNew"); Hero.saveHero(c, h); return Hero.state(c); }
+        if (action.equals("supinfo")) return Hero.state(c).put("parlour", new JSONObject().put("stock", stock(h)).put("prices", new JSONArray(PRICE)).put("pack", PACK_PRICE)
+                .put("dustGet", new JSONArray(DUST_GET)).put("dustMake", new JSONArray(DUST_MAKE)).put("bought", h.optJSONObject("parlour") != null && Hero.day().equals(h.getJSONObject("parlour").optString("day")) ? h.getJSONObject("parlour").optJSONArray("bought") : new JSONArray())
+                .put("pity", h.optInt("supPity")).put("pityAt", PITY).put("here", hereRegion(c)));
+        return err("Unknown action");
+    }
+}

@@ -398,6 +398,14 @@ Cards picked from the deck go to the bottom of the deck if the hand is full (8).
 | Tablet of Destinies | Mesopotamia | Middle East and Central Asia | Spell | Epic | Choose any card in your deck and add it to your hand. Shuffles your deck. |
 | Loom of the Norns | Scandinavia | Northern and Eastern Europe | Spell | Legendary | Reveals the top 5 cards of your deck. Take 2. Shuffles the rest back. |
 
+## Support card drops and the Card Parlour (approved by the owner, 23 Dec 2026; built on branch v0.47-supcards)
+Drop chance per defeated foe: tier 1-5 0.5/0.8/1.2/1.8/2.5%; rare x1.5, ultra x2, Elite x2, Alpha x3, shiny x3; bosses
+15%; legendary roamers 50%; at most 1 a battle; auto-battles 0.1% (Common/Uncommon). Rarity: T1-2 70/22/6.5/1.3/0.2,
+T3 55/28/12/4/1, T4-5 40/30/19/9/2, bosses/roamers Rare 60, Epic 32, Legendary 8. 60% from the lore region you stand in.
+Safety net: a card after 150 dry battles. Copies stack in a separate support binder (owner). Spare copies -> Card Dust
+(5/15/40/100/300), make any card from dust (30/90/240/600/1800). Card Parlour: 3 cards a day (300/900/2,500/7,000
+Lumens, no Legendary), booster pack 1,500 Lumens (3 cards, at least one Uncommon+).
+
 ## Rolled stats and boss cards (owner, 23 Dec 2026)
 - A sealed card keeps the stats its monster rolled in the RPG (each of HP, ATK, MAG, DEF, SPD up to 20% either way),
   in RPG fights and in duels. Duel stats are rescaled from those rolled stats.

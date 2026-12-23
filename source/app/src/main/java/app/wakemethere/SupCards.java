@@ -165,10 +165,24 @@ final class SupCards {
             return new String[]{id, String.valueOf(w.optInt("lv")), "", join(w.getJSONArray("mon")), join(w.getJSONArray("sup"))}; }
         return null;
     }
+    static final java.util.Map<String, Integer> TREE_MAX = new java.util.HashMap<String, Integer>();
+    static { TREE_MAX.put("hp", 3); TREE_MAX.put("hand", 1); TREE_MAX.put("hex", 2); TREE_MAX.put("place", 1); TREE_MAX.put("pts", 5); }
+    static int treePoints(JSONObject h) { return duelLv(h.optInt("tcgxp")) - 1 + (beaten(h, "selene") ? 1 : 0); }
+    static int treeSpent(JSONObject t) { int n = 0; for (String k : TREE_MAX.keySet()) n += t.optInt(k); return n; }
     static String join(JSONArray a) { StringBuilder b = new StringBuilder(); for (int i = 0; i < a.length(); i++) { if (i > 0) b.append(','); b.append(a.optString(i)); } return b.toString(); }
     static boolean beaten(JSONObject h, String id) { JSONArray b = h.optJSONArray("duelBeaten"); if (b != null) for (int i = 0; i < b.length(); i++) if (id.equals(b.optString(i))) return true; return false; }
     static int duelLv(int xp) { return (int) Math.floor(Math.sqrt(xp / 50.0)) + 1; }
     static JSONObject duelEnd(Context c, JSONObject h, JSONObject a) throws JSONException {
+        if ("pvp".equals(a.optString("opp"))) { // v0.49: a card duel with a friend: duel XP and a few Lumens, rewarded 5 times a day
+            boolean won = a.optBoolean("won"); int xp = won ? 40 : 15, coins = won ? 60 : 15, lv0 = duelLv(h.optInt("tcgxp"));
+            JSONObject day = h.optJSONObject("duelDay"); if (day == null || !Hero.day().equals(day.optString("day"))) h.put("duelDay", day = new JSONObject().put("day", Hero.day()));
+            if (day.optInt("pvp") >= 5) { xp = 5; coins = 0; } else day.put("pvp", day.optInt("pvp") + 1);
+            h.put("tcgxp", h.optInt("tcgxp") + xp).put("duels", h.optInt("duels") + 1).put("pvpDuels", h.optInt("pvpDuels") + 1);
+            if (won) h.put("pvpWins", h.optInt("pvpWins") + 1);
+            if (coins > 0) Wallet.add(c, coins, won ? "Card duel won" : "Card duel");
+            Hero.saveHero(c, h);
+            return Hero.state(c).put("duel", new JSONObject().put("xp", xp).put("coins", coins).put("lvUp", duelLv(h.optInt("tcgxp")) > lv0));
+        }
         String[] o = oppAny(h, a.optString("opp")); if (o == null) return err("That duelist has moved on");
         boolean full = "full".equals(a.optString("mode")), wander = o[0].startsWith("w:");
         for (String need : o[2].isEmpty() ? new String[0] : o[2].split(",")) if (!beaten(h, need)) return err("Beat the earlier duelists first");
@@ -241,6 +255,19 @@ final class SupCards {
             int rar = rarOf(id); if (rar < 0) return err("Unknown card");
             if (h.optInt("dust") < DUST_MAKE[rar]) return err("Not enough Card Dust");
             h.put("dust", h.optInt("dust") - DUST_MAKE[rar]); give(h, id); Hero.saveHero(c, h); return Hero.state(c);
+        }
+        if (action.equals("suptree")) { // v0.49: the duel skill tree (design notes, "TCG node"): 1 point per Duelist level, +1 for beating the Duelist Leader
+            String node = a.optString("node"); int max = TREE_MAX.containsKey(node) ? TREE_MAX.get(node) : 0;
+            if (max == 0) return err("Unknown duel skill");
+            JSONObject t = h.optJSONObject("tcgTree"); if (t == null) h.put("tcgTree", t = new JSONObject());
+            if (t.optInt(node) >= max) return err("That duel skill is maxed");
+            if (treeSpent(t) >= treePoints(h)) return err("No duel skill points left: win duels to level up");
+            t.put(node, t.optInt(node) + 1); Hero.saveHero(c, h); return Hero.state(c);
+        }
+        if (action.equals("suptreereset")) {
+            if (h.optJSONObject("tcgTree") == null || treeSpent(h.getJSONObject("tcgTree")) == 0) return err("Nothing to reset");
+            if (!Wallet.spend(c, 500, "Duel skills reset")) return err("Not enough Lumens");
+            h.remove("tcgTree"); Hero.saveHero(c, h); return Hero.state(c);
         }
         if (action.equals("supduel")) return duelEnd(c, h, a);
         if (action.equals("suppick")) return duelPick(c, h, a);

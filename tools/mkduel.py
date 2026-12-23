@@ -30,11 +30,11 @@ let FOEKEY = "B";
 function mkPlayer(deckKey, side) {''',1)
 s=s.replace('lead = (DATA.decks[pick === "A" ? "B" : "A"] || {}).mon;','lead = (DATA.decks[FOEKEY] || {}).mon;',1)
 old='''  const foeKey = pick === "A" ? "B" : "A";
-  G = {rules: r, turn: 1, log: [], field: null, over: false, foeName: foeKey === "B" ? "Kael the Ember" : "Marisol of the Tide"};'''
+  G = {rules: r, turn: 1, log: [], field: null, over: false, perks: window.DUEL_PERKS || {}, foeName: foeKey === "B" ? "Kael the Ember" : "Marisol of the Tide"};'''
 assert old in s
 s=s.replace(old,'''  const foeKey = SETUP ? "foe" : pick === "A" ? "B" : "A"; FOEKEY = foeKey;
   if (SETUP) { pick = "you"; Object.assign(r, SETUP.rules || {}); }
-  G = {rules: r, turn: 1, log: [], field: null, over: false, foeName: SETUP ? SETUP.foeName : foeKey === "B" ? "Kael the Ember" : "Marisol of the Tide"};''',1)
+  G = {rules: r, turn: 1, log: [], field: null, over: false, perks: (SETUP && SETUP.perks) || {}, foeName: SETUP ? SETUP.foeName : foeKey === "B" ? "Kael the Ember" : "Marisol of the Tide"};''',1)
 old='''  $("overt").textContent = winner === G.you ? "Victory" : "Defeat"; $("overs").textContent = why; $("over").style.display = "flex";'''
 assert old in s
 s=s.replace(old,old+'''
@@ -55,10 +55,14 @@ s=s.replace(old,'''if (SETUP) {
   applyMat(SETUP.mat || "guildhall", SETUP.table || "guild");
   $("start").style.display = "none"; document.body.classList.add("ingame");
   const lv = document.createElement("button"); lv.id = "leave"; lv.textContent = "✕"; lv.title = "Leave the duel";
-  lv.onclick = () => { if (G && !G.over && confirm("Leave the duel? It counts as a loss.")) finish(G.ai, "You left the duel."); };
+  lv.onclick = () => { if (G && !G.over && confirm("Leave the duel? It counts as a loss.")) { if (window.pvpGuestLeave) pvpGuestLeave(); finish(G.ai, "You left the duel."); } };
   document.body.append(lv);
-  setTimeout(newGame, 50);
+  setTimeout(() => (SETUP.pvp && SETUP.pvp.role === "guest" && window.pvpGuestStart) ? pvpGuestStart() : newGame(), 50);
 } else fetch("data.json").then(r => r.json()).then(d => {''',1)
 s=s.replace('const HAND_MAX = 8;','const HAND_MAX = 8; window.DUELT = () => ({G, finish, DATA});',1)
+# v0.49: friend duels (tools/duel-pvp.js) run inside the engine's block, so they can replace its functions (aiTurn, render, playCard...)
+_pv=open('/home/claude/wake-me-there/tools/duel-pvp.js').read().replace('"use strict";','')
+_i=s.rindex('}\n</script>')
+s=s[:_i]+'// ---- friend duels ----\n'+_pv+'\n'+s[_i:]
 open('/home/claude/wake-me-there/source/app/src/main/assets/duel/index.html','w').write(s)
 print('ok', len(s))

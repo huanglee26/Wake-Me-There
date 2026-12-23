@@ -45,7 +45,11 @@ var DUEL_PTS_MON = {1: 1, 2: 2, 3: 3, 4: 5, 5: 8}, DUEL_PTS_SUP = {Common: 1, Un
 var DUEL_MAX = 20, DUEL_MIN = 10, DUEL_PTS = 40, DUEL_SUP_COPIES = 3;
 /** v0.49: the two modes from the design notes: Quick (10-20 cards, 40 points, 6 KOs) and Full (30-40 cards, 80 points, 10 KOs).
  *  Copy caps: at most 1 Legendary support card in Quick (2 in Full), at most 3 Epic. */
-function duelLim(d) { return d && d.mode === "full" ? {mode: "full", name: "Full", min: 30, max: 40, pts: 80, ko: 10, leg: 2, epic: 3, mons: 18} : {mode: "quick", name: "Quick", min: 10, max: 20, pts: 40, ko: 6, leg: 1, epic: 3, mons: 10}; }
+function duelLim(d) {
+  var x = d && d.mode === "full" ? {mode: "full", name: "Full", min: 30, max: 40, pts: 80, ko: 10, leg: 2, epic: 3, mons: 18} : {mode: "quick", name: "Quick", min: 10, max: 20, pts: 40, ko: 6, leg: 1, epic: 3, mons: 10};
+  try { x.pts += (G.st.hero.tcgTree || {}).pts || 0; } catch (e) {} // duel skill "Bigger Deck"
+  return x;
+}
 function duelIsLegend(id) { var m = gcat().monsters[id] || {}; return !!(m.region && (m.tier || 1) >= 4); }
 
 function duelTier(id) { var m = gcat().monsters[id] || {}; return Math.max(1, Math.min(5, m.tier || 1)); }
@@ -156,6 +160,30 @@ cardsTab = function (b, st) {
   }
 };
 function duelLv(xp) { return Math.floor(Math.sqrt((xp || 0) / 50)) + 1; }
+// ---------- v0.49: duel skills (the design notes' "TCG nodes"): 1 point per Duelist level, +1 for beating the Duelist Leader ----------
+var DUEL_SKILLS = [
+  ["hp", "Hardy Monsters", "Your monsters +5 HP in duels.", 3],
+  ["hand", "Quick Draw", "Start every duel with 1 extra card.", 1],
+  ["hex", "Sharp Eye", "Your Ailment numbers -1.", 2],
+  ["place", "First Step", "The first monster you place costs 1 less energy.", 1],
+  ["pts", "Bigger Deck", "+1 deck point.", 5]];
+function duelPerks() { return (G.st && G.st.hero && G.st.hero.tcgTree) || {}; }
+function duelSkillPts() { var h = (G.st && G.st.hero) || {}, b = h.duelBeaten || []; return duelLv(h.tcgxp) - 1 + (b.indexOf("selene") >= 0 ? 1 : 0); }
+function duelSkillsBox(host) {
+  var P = duelPerks(), spent = 0; DUEL_SKILLS.forEach(function (k) { spent += P[k[0]] || 0; });
+  var left = duelSkillPts() - spent, box = el("div", "duelskills");
+  var hd = el("div", "dskhead"); hd.append(el("p", "duelh", "Duel skills"), el("small", "", left > 0 ? left + " point" + (left > 1 ? "s" : "") + " to spend" : "Level up by winning duels"));
+  box.append(hd);
+  DUEL_SKILLS.forEach(function (k) {
+    var n = P[k[0]] || 0, row = el("div", "dskrow"), t = el("div", "dsktxt");
+    t.append(el("b", "", k[1] + " " + n + "/" + k[3]), el("small", "", k[2]));
+    var b = btn("+", function () { var r = gcall("suptree", {node: k[0]}); if (r.error) return toast(r.error); duelView(host); });
+    b.className = "dskplus"; if (n >= k[3] || left <= 0) b.disabled = true;
+    row.append(t, b); box.append(row);
+  });
+  if (spent) { var rs = btn("Reset for 500 Lumens", function () { if (!confirm("Reset your duel skills for 500 Lumens?")) return; var r = gcall("suptreereset", {}); if (r.error) return toast(r.error); duelView(host); }); rs.className = "plain dskreset"; box.append(rs); }
+  return box;
+}
 function duelView(host) {
   var h = G.st.hero, d = duelDeckLoad(), prob = duelDeckProblem(d), beaten = h.duelBeaten || [];
   host.replaceChildren();
@@ -180,6 +208,7 @@ function duelView(host) {
   var au = btn("Build for me", function () { duelDeckSave(duelAuto(d.mode)); duelView(host); }); au.className = "plain";
   acts.append(ed, au); dk.append(acts);
   host.append(dk);
+  host.append(duelSkillsBox(host));
   // the duelists
   host.append(el("p", "duelh", "Duelists"));
   DUEL_OPPS.forEach(function (o) {
@@ -314,7 +343,7 @@ function duelStart(o, d) {
   d.sup.concat(o.sup).forEach(function (id) { var sc = supById(id); if (sc) data.support[id] = sc; });
   var mat = "guildhall", table = "guild"; try { mat = localStorage.getItem("tcg.mat") || o.mat; table = localStorage.getItem("tcg.table") || "guild"; } catch (e) {}
   window.DUEL_SETUP = {data: data, foeName: o.name, opp: o.id, backY: G.st.hero.design || "classic", backF: o.back, mat: o.mat || mat, table: table,
-    rules: {ko: duelLim(d).ko, sup: true, traps: 2, relics: 1}, mode: duelLim(d).mode};
+    rules: {ko: duelLim(d).ko, sup: true, traps: 2, relics: 1}, mode: duelLim(d).mode, perks: duelPerks()};
   var ov = el("div", "duelov"), fr = document.createElement("iframe");
   fr.src = "duel/index.html"; fr.title = "Card duel"; ov.append(fr); document.body.append(ov);
   DUEL_NOW = {opp: o, ov: ov, mode: duelLim(d).mode};
@@ -327,6 +356,7 @@ function duelFinish(res) {
   if (!cur) return;
   if (res && res.rev && Object.keys(res.rev).length) gcall("pasreveal", {reveal: res.rev}); // v0.48: passives your cards showed in the duel
   var r = gcall("supduel", {opp: cur.opp.id, won: !!(res && res.won), kos: (res && res.kos) || 0, mode: cur.mode || "quick"});
+  if (cur.rid && cur.host) setTimeout(function () { lvNet("delete", "rooms/" + cur.rid); }, 30000); // v0.49: tidy the friend duel's room
   if (r.error) toast(r.error);
   else if (res && res.won && cur.opp.id.indexOf("w:") === 0 && window.WD && WD.data) (WD.data.duelists || []).forEach(function (q) { if (q.id === cur.opp.id) q.done = true; }); // the wanderer moves on
   if (r.error) return;
@@ -354,3 +384,109 @@ function duelFinish(res) {
   box = supSheet(inner);
   box.onclick = null;
 }
+
+// ---------- v0.49: card duels with a friend nearby (phase 2 of the design notes) ----------
+// The challenger hosts the duel on their phone; the friend's phone shows it and sends its moves (duel/pvp.js).
+window.pvpNet = function (op, path, data, cb) { lvNet(op, path, data, function (d, ok) { if (cb) cb(d, ok); }, true); };
+var PVPD = {rid: "", wait: null, timer: 0};
+/** Your deck, as the duel needs it: the monster cards turned into duel cards, and the support card ids. */
+function pvpDeck(d, tag) {
+  var byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
+  var mons = {}, keys = [];
+  d.mon.forEach(function (k, i) { var c = byKey[k]; if (!c) return; var key = tag + i + "_" + c.id, m = duelMon(c.id, c.lv || 1, key, c.roll, c);
+    if (m) { if (window.pasDuel) { m.tr = pasDuel(c); m.seen = pasSeen(c).filter(function (q) { return m.tr.indexOf(q) >= 0; }); } mons[key] = m; keys.push(key); } });
+  var sup = {}; d.sup.forEach(function (id) { var sc = supById(id); if (sc) sup[id] = duelSc(sc); });
+  return {name: G.st.hero.name || "Hero", mode: d.mode || "quick", back: G.st.hero.design || "classic", monsters: mons, mon: keys, sup: d.sup.slice(), supData: sup};
+}
+function pvpOverlay(text, onCancel) {
+  pvpOverlayClose();
+  var ov = el("div", "dexcard pvpwaitov"), inner = el("div", "gcard");
+  inner.append(el("h3", "", "Card duel"), el("p", "", text));
+  var c = btn("Cancel", function () { pvpOverlayClose(); if (onCancel) onCancel(); }); c.className = "plain"; inner.append(c);
+  ov.append(inner); document.body.append(ov); PVPD.wait = ov;
+}
+function pvpOverlayClose() { if (PVPD.wait) PVPD.wait.remove(); PVPD.wait = null; }
+/** Challenge a friend nearby to a card duel with your current deck. */
+function pvpChallenge(f) {
+  var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) return toast(prob + " Edit your deck in Cards → Duel.");
+  lvMe(function (me) {
+    if (!me) return toast("Connect to your friend server first");
+    var rid = me.slice(0, 12) + "_tcg" + Date.now().toString(36), members = {}, lobby = {};
+    members[me] = true; members[f.uid] = true;
+    lobby[me] = pvpDeck(d, "h");
+    var room = {host: me, at: Date.now(), kind: "tcg", members: members, lobby: lobby, mode: d.mode || "quick", what: "a card duel"};
+    lvNet("put", "rooms/" + rid, room, function (x, ok) {
+      if (!ok) return toast("Your friend server needs the newest rules for live battles");
+      lvNet("put", "invites/" + f.uid + "/" + me, {rid: rid, at: Date.now(), kind: "tcg", what: "a card duel", name: G.st.hero.name || "A friend", mode: d.mode || "quick"});
+      PVPD.rid = rid;
+      pvpOverlay("Waiting for " + (f.name || "your friend") + " to accept...", function () { lvNet("delete", "rooms/" + rid); lvNet("delete", "invites/" + f.uid + "/" + me); PVPD.rid = ""; clearTimeout(PVPD.timer); });
+      var t0 = Date.now(), wait = function () {
+        if (!PVPD.rid) return;
+        lvNet("get", "rooms/" + rid, null, function (rm) {
+          if (!PVPD.rid) return;
+          var guest = rm && rm.lobby && Object.keys(rm.lobby).filter(function (u) { return u !== me; })[0];
+          if (guest) { pvpOverlayClose(); return pvpStartHost(rid, me, guest, rm, f); }
+          if (Date.now() - t0 > 120000) { pvpOverlayClose(); toast((f.name || "Your friend") + " didn't answer"); lvNet("delete", "rooms/" + rid); PVPD.rid = ""; return; }
+          PVPD.timer = setTimeout(wait, 1500);
+        });
+      };
+      wait();
+    });
+  });
+}
+function pvpSetup(rm, me, guest) {
+  var A = rm.lobby[me], B = rm.lobby[guest], data = {monsters: {}, support: {}, decks: {you: {name: A.name, mon: A.mon, sup: A.sup}, foe: {name: B.name, mon: B.mon, sup: B.sup}}};
+  [A, B].forEach(function (p) { Object.keys(p.monsters || {}).forEach(function (k) { data.monsters[k] = p.monsters[k]; }); Object.keys(p.supData || {}).forEach(function (k) { data.support[k] = p.supData[k]; }); });
+  var L = duelLim({mode: rm.mode});
+  return {data: data, hostName: A.name, guestName: B.name, backH: A.back, backG: B.back, rules: {ko: L.ko, sup: true, traps: 2, relics: 1}};
+}
+function pvpOpen(setup, role, rid, foeName, foeBack, opp) {
+  var mat = "guildhall", table = "guild"; try { mat = localStorage.getItem("tcg.mat") || "guildhall"; table = localStorage.getItem("tcg.table") || "guild"; } catch (e) {}
+  window.DUEL_SETUP = {data: setup.data, foeName: foeName, opp: "pvp", backY: G.st.hero.design || "classic", backF: foeBack || "burgundy", mat: mat, table: table, rules: setup.rules, mode: "pvp", perks: {},
+    pvp: {role: role, rid: rid, foeName: foeName, selfName: role === "guest" ? setup.guestName : setup.hostName}};
+  var ov = el("div", "duelov"), fr = document.createElement("iframe");
+  fr.src = "duel/index.html"; fr.title = "Card duel"; ov.append(fr); document.body.append(ov);
+  DUEL_NOW = {opp: opp, ov: ov, mode: "pvp", rid: rid, host: role === "host"};
+}
+function pvpStartHost(rid, me, guest, rm, f) {
+  var setup = pvpSetup(rm, me, guest);
+  lvNet("put", "rooms/" + rid + "/setup", setup, function () {
+    pvpOpen(setup, "host", rid, setup.guestName, setup.backG, {id: "pvp", name: setup.guestName});
+  });
+}
+/** The friend accepts: their deck goes into the room, then they wait for the host's duel. */
+function pvpJoin(from, iv) {
+  var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) { toast(prob + " Edit your deck in Cards → Duel first."); lvNet("delete", "invites/" + LV.me + "/" + from); return; }
+  lvNet("put", "rooms/" + iv.rid + "/lobby/" + LV.me, pvpDeck(d, "g"), function (x, ok) {
+    lvNet("delete", "invites/" + LV.me + "/" + from);
+    if (!ok) return toast("That duel is over");
+    pvpOverlay("Getting the duel ready...", function () { PVPD.rid = ""; });
+    PVPD.rid = iv.rid;
+    var t0 = Date.now(), wait = function () {
+      if (!PVPD.rid) return;
+      lvNet("get", "rooms/" + iv.rid + "/setup", null, function (setup) {
+        if (!PVPD.rid) return;
+        if (setup && setup.data) { pvpOverlayClose(); return pvpOpen(setup, "guest", iv.rid, setup.hostName, setup.backH, {id: "pvp", name: setup.hostName}); }
+        if (Date.now() - t0 > 60000) { pvpOverlayClose(); PVPD.rid = ""; return toast("The duel didn't start"); }
+        PVPD.timer = setTimeout(wait, 1200);
+      });
+    };
+    wait();
+  });
+}
+// the live invite flow knows card duels too
+if (typeof lvJoin === "function") { var _lvJoinTcg = lvJoin; lvJoin = function (from, iv) { if (iv && iv.kind === "tcg") return pvpJoin(from, iv); return _lvJoinTcg.apply(this, arguments); }; }
+if (typeof lvAsk === "function") { var _lvAskTcg = lvAsk; lvAsk = function (from, iv) {
+  _lvAskTcg.apply(this, arguments);
+  if (iv && iv.kind === "tcg") { var box = $("gpopin"), h = box.querySelector("h3"), p = box.querySelector("p"), b = box.querySelector("button.gbig");
+    if (h) h.textContent = "A card duel!"; if (p) p.textContent = iv.name + " challenges you to a card duel (" + (iv.mode === "full" ? "Full: 40 cards, 10 KOs" : "Quick: 20 cards, 6 KOs") + "). You play with your current deck."; if (b) b.textContent = "Accept the card duel"; }
+}; }
+// a friend's card on the map offers a card duel
+if (typeof lvFriendCard === "function") { var _lvFriendCardTcg = lvFriendCard; lvFriendCard = function (f, o) {
+  _lvFriendCardTcg.apply(this, arguments);
+  var d = o ? Math.round(metresApart(o, f.adv)) : null;
+  if (f.adv && !f.adv.here && d != null && d <= LIVE_NEAR) {
+    var box = $("gpopin"), tr = [].filter.call(box.querySelectorAll("button.gbig"), function (b) { return b.textContent === "Trade"; })[0];
+    var cd = btn("Card duel", function () { $("gpop").hidden = true; pvpChallenge(f); }, true); cd.className = "gbig"; box.insertBefore(cd, tr || null);
+  }
+}; }

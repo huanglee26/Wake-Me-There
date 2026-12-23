@@ -145,6 +145,8 @@ function worldTick2() {
   if (w.lair && w.lair.lat) list.push({id: "lair", lat: w.lair.lat, lon: w.lair.lon, make: function () { return thingEl("lair", (window.mapSprite || monsterCanvas)(w.lair.boss), "Boss lair"); }});
   if (w.merchant && w.merchant.lat) list.push({id: "merchant", lat: w.merchant.lat, lon: w.merchant.lon, make: function () {
     return thingEl("merchant", srwCanvas(28, "down", 40, false), "Merchant"); }});
+  bossSpots().forEach(function (q) { // v0.49: the four boss duelists keep their own spots around you for the week
+    list.push({id: "bd:" + q.id, lat: q.lat, lon: q.lon, make: function () { return thingEl("duelistm boss", npcCanvas("boss_" + q.id, "down", 46, true), q.name); }}); });
   (w.duelists || []).forEach(function (q) { if (q.done || !q.lat) return; // v0.49: wandering duelists
     list.push({id: "dl:" + q.id, lat: q.lat, lon: q.lon, make: function () { return thingEl("duelistm", duelistSprite(q, 40), q.name.split(" ")[0] + " · Lv " + q.lv); }}); });
   WD.shops.forEach(function (s) { list.push({id: s.id, lat: s.lat, lon: s.lon, make: function () { return thingEl("shopm " + s.sells, shopCanvas(s.sells), s.title); }}); });
@@ -202,6 +204,18 @@ function worldTap(id) {
     if (nearB.length) go("Raid together · " + nearB.map(function (x) { return x.name || "Friend"; }).join(", "), function () {
       if (dl > 120) return toast("Walk within about 100 m"); card.hidden = true;
       lvInvite("coop", nearB, {what: bm.name + " (raid)", foes: [{id: w.lair.boss, lv: Math.max(5, (G.st.level || 1) + 2), boss: true}], area: "boss"});
+    });
+  } else if (String(id).indexOf("bd:") === 0) { // v0.49: a boss duelist
+    var bo = (window.DUEL_OPPS || []).filter(function (x) { return "bd:" + x.id === id; })[0], bs = bossSpots().filter(function (x) { return "bd:" + x.id === id; })[0]; if (!bo || !bs) return;
+    var beat = (G.st.hero.duelBeaten || []), open = bo.needs.every(function (n) { return beat.indexOf(n) >= 0; }), db = Math.round(metresApart(o, bs));
+    row(npcCanvas("boss_" + bo.id, "down", 48, true), bo.name, bo.title + " · cards Lv " + bo.lv + (beat.indexOf(bo.id) >= 0 ? " · beaten" : "") + " · " + db + " m away");
+    if (!open) box.append(el("p", "sub", "Beat " + bo.needs.map(function (n) { return DUEL_OPPS.filter(function (x) { return x.id === n; })[0].name; }).join(" and ") + " first."));
+    else box.append(el("p", "sub", "A boss duelist. Win to pick a card from their deck."));
+    go(!open ? "Locked" : db <= 150 ? "Duel" : "Walk to them (" + db + " m)", function () {
+      if (!open) return toast("Beat the earlier duelists first");
+      if (db > 150) return toast("Walk within about 150 m");
+      var d = duelDeckLoad(), prob = duelDeckProblem(d); if (prob) { toast(prob + " Edit your deck in Cards → Duel."); return; }
+      card.hidden = true; duelStart(bo, d);
     });
   } else if (String(id).indexOf("dl:") === 0) { // v0.49: a wandering duelist
     var q = (w.duelists || []).filter(function (x) { return "dl:" + x.id === id; })[0]; if (!q) return;
@@ -389,4 +403,21 @@ function duelistSprite(q, tall) {
   if (typeof npcCanvas !== "function") return duelistIcon(q);
   var h = 0; String(q.id + q.name).split("").forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) | 0; });
   return npcCanvas(DUELIST_LOOKS[Math.abs(h) % DUELIST_LOOKS.length], "down", tall || 40, true);
+}
+
+/** v0.49: where the four boss duelists stand this week: 350 to 800 m from where you first opened the map, one in each direction. */
+function bossSpots() {
+  if (!window.DUEL_OPPS || typeof npcCanvas !== "function") return [];
+  var o = worldOrigin(); if (!o) return [];
+  var wk = Math.floor(Date.now() / (7 * 86400000)), S = null;
+  try { S = JSON.parse(localStorage.getItem("wmt.bossSpots") || "null"); } catch (e) {}
+  if (!S || S.wk !== wk || !S.spots || metresApart(o, S.o) > 5000) {
+    var rnd = function (k) { var x = Math.sin(wk * 97 + k * 13.7) * 43758.5453; return x - Math.floor(x); };
+    S = {wk: wk, o: {lat: o.lat, lon: o.lon}, spots: DUEL_OPPS.map(function (b, i) {
+      var ang = (i / DUEL_OPPS.length + rnd(i) * .2) * Math.PI * 2, dist = 350 + rnd(i + 9) * 450;
+      return {id: b.id, name: b.name, lat: o.lat + Math.sin(ang) * dist / 110540, lon: o.lon + Math.cos(ang) * dist / (111320 * Math.cos(o.lat * Math.PI / 180))};
+    })};
+    try { localStorage.setItem("wmt.bossSpots", JSON.stringify(S)); } catch (e) {}
+  }
+  return S.spots;
 }

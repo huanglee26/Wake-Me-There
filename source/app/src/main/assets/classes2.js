@@ -38,7 +38,7 @@ skillsTab = function (b, st) {
     }
     // the crossroads
     var cross = (tree && tree.nodes || []).filter(function (n) { return n.cross; });
-    if (cross.length) {
+    if (cross.length && b.querySelector(".tree")) { // v0.45: no old tree in view, no crossroads
       var grid = b.querySelector(".tree"), box = el("div", "crossroads");
       box.append(el("h2", "", "Crossroads"));
       box.append(el("p", "sub", "Paths between the branches: a bridge opens from either branch it joins, so you can cross over to build your own way. Deep links join the ends of two branches, and the Keystone needs any two crossroads skills."));

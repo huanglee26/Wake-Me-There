@@ -16,6 +16,7 @@ function skillLong(x) {
   tags.push({t: kind});
   String(x.type || "").split(",").forEach(function (t) { if (t && EL_NAME[t]) tags.push({t: EL_NAME[t], c: EL_COL[t]}); });
   tags.push({t: x.sp ? x.sp + " SP" : "Special"}); // a recruit's Special costs no SP
+  if (x.part) tags.push({t: "75% · unbound", c: "#8a5bb0"}); // v0.45: a skill from a class you have not bound
   var pct = function (p) { return Math.round(p * 100) + "%"; };
   // v0.45: a buff can name one stat (stat + pow) or several at once (buff: {atk: 1.3, mag: 1.3})
   var buffs = function (o) { return Object.keys(o).map(function (k) { return (STAT_TAG[k] || STAT_NAME[k] || k.toUpperCase()) + " +" + pct((o[k] || 1) - 1); }).join(", "); };

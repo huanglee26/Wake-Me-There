@@ -205,6 +205,7 @@ function dqFoeCard(f, i) {
   inner.append(cv, el("h3", "", f.name + " · Lv " + f.lv)); // the picture was made but never shown (fixed in v0.45)
   var hp = el("p", "", "HP " + Math.max(0, f.hp) + " / " + f.mhp); inner.append(hp, bBar("dqbar hp", f.hp, f.mhp));
   inner.append(el("p", "", "Shields: " + (f.broken > 0 ? "broken" : f.sh)));
+  var tw = typeof twiceText === "function" ? twiceText(f) : ""; if (tw) inner.append(el("p", "", "Speed: " + tw)); // v0.45
   var wk = el("p", "dqwkrow", "Weak to: ");
   (f.weak || []).forEach(function (w) { if (f.known[w]) wk.append(ico(w, 18)); else wk.append(el("b", "", " ? ")); });
   inner.append(wk);

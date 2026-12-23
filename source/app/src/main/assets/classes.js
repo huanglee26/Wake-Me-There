@@ -1,6 +1,7 @@
 "use strict";
 /* v0.15: what makes each of the newer classes fight differently. Loaded after rpg.js, so it wraps the battle there. */
-var SRW_MORE = {archer: 5, vampire: 23, tamer: 12, merchant: 7, apothecary: 14, gunner: 26, business: 9, smith: 18};
+var SRW_MORE = {archer: 5, vampire: 23, tamer: 12, merchant: 7, apothecary: 14, gunner: 26, business: 9, smith: 18,
+  guardian: 4, cartographer: 6, wayfarer: 8, stargazer: 10, geomancer: 11, chronomancer: 13, hermit: 15, pilgrim: 16, bard: 17}; // v0.45 Wave 2
 Object.assign(SRW_JOB, SRW_MORE);
 Object.assign(ICO, {gun: [478, "#d6dde4"], whip: [45, "#c08a4a"]});
 if (typeof ARM_T !== "undefined") Object.assign(ARM_T, {gun: 478, whip: 45});
@@ -12,7 +13,17 @@ Object.assign(JOB_LIMIT, {
   apothecary: {name: "Elixir of Life", kind: "revive", full: true, to: "party", fx: "heal"},
   gunner: {name: "Bullet Hell", kind: "hit", type: "gun", pow: .55, hits: 10, to: "rnd", fx: "xboom"},
   business: {name: "Hostile Acquisition", kind: "hit", type: "fist", pow: 1.3, to: "all", st: "charm", ch: .4, fx: "magic"},
-  smith: {name: "Forge of Ages", kind: "hit", type: "axe", pow: 2.4, to: "one", brk: 4, fx: "bighit"}});
+  smith: {name: "Forge of Ages", kind: "hit", type: "axe", pow: 2.4, to: "one", brk: 4, fx: "bighit"},
+  // v0.45 Wave 2
+  guardian: {name: "Unbreakable", kind: "revive", to: "party", buff: {def: 1.5, mdef: 1.4}, fx: "ring"},
+  cartographer: {name: "World Reader", kind: "hit", type: "bow", pow: .7, hits: 7, to: "rnd", reveal: true, fx: "stars"},
+  wayfarer: {name: "Endless Road", kind: "hit", type: "spear", pow: 1.5, to: "all", fx: "bighit"},
+  stargazer: {name: "Celestial Mind", kind: "magic", type: "light", pow: 1.4, to: "all", st: "blind", ch: .4, fx: "stars"},
+  geomancer: {name: "World Shaper's Will", kind: "magic", type: "earth", pow: 1.6, to: "all", st: "stun", ch: .3, fx: "bighit"},
+  chronomancer: {name: "Timeless Body", kind: "magic", type: "dark", pow: 1.3, to: "all", st: "slow", ch: .6, fx: "magic"},
+  hermit: {name: "Mountain Heart", kind: "hit", type: "fist", pow: 3, to: "one", fx: "bighit"},
+  pilgrim: {name: "Eternal Path", kind: "revive", full: true, to: "party", fx: "heal"},
+  bard: {name: "Golden Voice", kind: "hit", type: "wind", pow: .6, hits: 6, to: "rnd", st: "sleep", ch: .3, fx: "magic"}});
 function isNight() { var h = new Date().getHours(); return h >= 19 || h < 5; }
 // damage: vampires drain and grow stronger at night but fear light; gunners pierce armor
 var _hurtCls = hurt;

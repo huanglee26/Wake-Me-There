@@ -354,3 +354,16 @@ gearIco = function (id, fallback, size) {
   if (it && (it.gen || id === "w_blaster" || id === "w_railgun")) { var c = gearLook(id, it, size); if (c) return c; }
   return _gearIcoLook(id, fallback, size);
 };
+
+// v0.45: the Main Class Change Scroll opens the class tree, where the main class is changed
+var _bagCardScroll = bagCard;
+bagCard = function (x, eq) {
+  var r = _bagCardScroll.apply(this, arguments);
+  try {
+    if (x && x.id === "i_mscroll") {
+      var all = document.querySelectorAll(".dexcard"), box = all[all.length - 1], inner = box && box.querySelector(".gcard");
+      if (inner) { var u = btn("Use", function () { box.remove(); ctOpen(); toast("Pick the new main class at the top"); }); u.className = "gbig"; inner.insertBefore(u, inner.querySelector("button.plain")); }
+    }
+  } catch (e) {}
+  return r;
+};

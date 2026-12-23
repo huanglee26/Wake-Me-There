@@ -16,7 +16,13 @@ function skillsTab(b, st) {
   if (s.clsName) ac.append(el("small", "", "Class ascended! +3 skill points and a new class skill."));
   else if (!q.open) ac.append(el("small", "", "At level " + (q.level || 10) + " your " + cat.jobs[h.job].name + " can take the ascension quest and evolve into a stronger class."));
   else {
+    var live = typeof ctLive === "function" && ctLive(); // v0.45: with the class tree in use, the tree decides the path and the trial has a pure or a hybrid version
+    if (live && q.version) { var hb = ac.querySelector("b"); if (hb) hb.textContent = "Master trial"; var vp = el("p", "ascver", q.version === "hybrid" ? "Hybrid version · " + ((ctSave().sum || {}).title || "") : "Pure version · " + cat.jobs[h.job].name); vp.style.cssText = "margin:2px 0 8px;font-weight:700;color:#8a5a2b"; ac.append(vp); }
     (q.steps || []).forEach(function (x) { var r = el("div", "qstep" + (x.n >= x.need ? " done" : "")); r.append(el("span", "", x.t), el("i", "", x.n + " / " + x.need)); ac.append(r); });
+    if (live) {
+      var mb = btn("Take the Master rank", function () { var r = gcall("ascend", {}); if (!r.error) { toast("Master rank: " + ((G.st.stats || {}).rankName || "")); gameDraw(); } });
+      mb.className = "classpick"; mb.disabled = !q.done; ac.append(mb);
+    } else
     (cat.classes[h.job] || []).forEach(function (c) {
       var x = btn("", function () { var r = gcall("ascend", {cls: c.id}); if (!r.error) { toast("You are now a " + c.name + "!"); gameDraw(); } });
       x.append(el("b", "", c.name), el("small", "", c.about + " · " + bonusText(c.bonus) + " · " + (cat.skills[c.skill] || {}).name));
@@ -24,7 +30,9 @@ function skillsTab(b, st) {
     });
   }
   b.append(ac);
-  // the tree: three paths
+  // the tree: three paths (v0.45: once the class tree rules, the old tree is gone from view; its points stay saved)
+  var ctOn = typeof ctRules === "function" && ctRules(ctSave()), items = h.items || {};
+  if (!ctOn) {
   b.append(el("h2", "", "Skill tree"));
   b.append(el("p", "sub", "Skill points: " + s.points + ". You get one each level. Each path learns from the top down."));
   var grid = el("div", "tree");
@@ -53,10 +61,12 @@ function skillsTab(b, st) {
   });
   b.append(tr);
   if (mine.length || Object.keys(at).length) { var rs = btn("Reset the tree (100 Lumens)", function () { var r = gcall("reset"); if (!r.error) { toast("Skill points returned"); gameDraw(); } }); rs.className = "plain"; b.append(rs); }
-  // spells grow with use
+  }
+  // spells grow with use (v0.45: with the class tree, Fork nodes evolve skills instead)
+  if (!ctOn) {
   b.append(el("h2", "", "Mastery"));
   b.append(el("p", "sub", "Hold a skill to inspect it. Use it 20 times to master it, then evolve it with Arcane Dust and a Mana Crystal (monster drops; sold at churches)."));
-  var ms = h.mastery || {}, ev = h.evolved || [], items = h.items || {};
+  var ms = h.mastery || {}, ev = h.evolved || [];
   s.skills.forEach(function (id) {
     var x = skillOf(id), n = ms[id] || 0, done = ev.indexOf(id) >= 0, ready = !done && n >= 20;
     var row = gearRow(skillIco(x), x.name + (done ? " (evolved)" : ""), done ? "Evolved: greater power and effect" : "Mastery " + Math.min(n, 20) + " / 20" + (ready ? " · ready to evolve into " + (EVO_NAME[id] || x.name + " II") : ""),
@@ -66,6 +76,7 @@ function skillsTab(b, st) {
     if (typeof holdTip === "function") holdTip(row, function () { return x; });
     b.append(row);
   });
+  }
   // adventurers ascend too
   var party = h.party || [];
   if (party.length) {
@@ -73,10 +84,18 @@ function skillsTab(b, st) {
     b.append(el("p", "sub", "Ally Ascension: win 30 battles together and offer a Monster Heart. Grants a new title and a stronger ultimate."));
     party.forEach(function (k) {
       var r = (st.recruits || {})[k], wins = (h.bond || {})[k] || 0, done = (h.allyAsc || []).indexOf(k) >= 0; if (!r) return;
-      var row = gearRow(srwCanvas(RECRUIT[k] ? RECRUIT[k].srw : 1, "down", 32), done ? ASC_TITLE[k] || r.name : r.name, done ? "Ascended" : "Battles together " + Math.min(wins, 30) + " / 30",
-        done ? "" : "Ascend", function () { if (window.allyAscPick) return allyAscPick(k, r); var x = gcall("allyAscend", {id: k}); if (!x.error) { toast(r.name + " is now " + (ASC_TITLE[k] || r.name) + "!"); gameDraw(); } },
+      var alT = (st.team || []).concat(st.bench || []).filter(function (q) { return q.id === k; })[0], liveT = done && alT && alT.branch && alT.clsName ? r.name.split(" the ")[0] + " the " + alT.clsName : null; // v0.45
+      var row = gearRow(srwCanvas(RECRUIT[k] ? RECRUIT[k].srw : 1, "down", 32), done ? liveT || ASC_TITLE[k] || r.name : r.name, done ? "Ascended" : "Battles together " + Math.min(wins, 30) + " / 30",
+        done ? "" : "Ascend", function () { if (window.allyAscPick && !(typeof ctLive === "function" && ctLive())) return allyAscPick(k, r); var x = gcall("allyAscend", {id: k}); if (!x.error) { toast(r.name + " is now " + (ASC_TITLE[k] || r.name) + "!"); gameDraw(); } },
         wins < 30 || !items.m_heart);
       b.append(row);
+      var al = (st.team || []).concat(st.bench || []).filter(function (q) { return q.id === k; })[0], br = al && al.branch; // v0.45: the two paths toward the recruit's hybrids
+      if (br) {
+        var pr = el("div", "rbranch"), lead = br.lead === "a" ? br.A : br.lead === "b" ? br.B : "";
+        var tx = el("span", ""); tx.append(el("b", "", br.A + " " + br.a + "  ·  " + br.B + " " + br.b), el("small", "", (br.set ? "Trained" : "Auto") + " · " + (done ? (lead ? "Now " + lead : "Pure path") : lead ? "Leads: " + lead : "Even"))); pr.append(tx);
+        var tb = btn("Train", function () { rbranchSheet(k, Object.assign({}, r, {asc: done}), br); }); tb.className = "plain"; pr.append(tb);
+        b.append(pr);
+      }
     });
   }
 }
@@ -147,4 +166,37 @@ function dailyCheck() {
   var ok = btn("Thanks!", function () { box.remove(); }); ok.className = "gbig"; inner.append(ok);
   box.append(inner); document.body.append(box);
   if (typeof hudDraw === "function") hudDraw();
+}
+
+/** v0.45: place a recruit's branch points toward its two hybrids (at a guild; the first time is free, then 200 Lumens). */
+function rbranchSheet(k, r, br) {
+  var a = br.a, box = el("div", "dexcard"), inner = el("div", "gcard");
+  var pas = el("div", "rbpas"), drawPas = function () { // v0.45: the hybrid passives each path opens (4, 8 and 12 points; the signature at the Master rank)
+    pas.innerHTML = ""; if (!br.pa || !window.CT_DATA) return;
+    var b2 = br.pts - a, lead = a > b2 ? "a" : b2 > a ? "b" : "";
+    [["a", br.pa, br.A, a], ["b", br.pb, br.B, b2]].forEach(function (q) {
+      var H = CT_DATA.hybrids[q[1]] || CT_DATA.hybrids[q[1].split("|").reverse().join("|")] || {}, box2 = el("div", "rbp");
+      box2.append(el("b", "", q[2] + (lead && lead !== q[0] ? " · works at 75%" : "")));
+      (H.p || []).forEach(function (pp, i) { var need = [4, 8, 12][i], on = q[3] >= need, r2 = el("div", "rbprow" + (on ? " on" : ""));
+        r2.append(el("span", "", (on ? "✓ " : need + " pts · ") + String(pp[0]).replace(/’/g, "'")), el("small", "", pp[1])); box2.append(r2); });
+      if (H.sig) { var r3 = el("div", "rbprow" + (r && r.asc && lead === q[0] ? " on" : "")); r3.append(el("span", "", "Signature · at the Master rank"), el("small", "", H.sig)); box2.append(r3); }
+      pas.append(box2);
+    });
+  };
+  var line = el("p", "rbline"), draw = function () { line.textContent = br.A + " " + a + "  ·  " + br.B + " " + (br.pts - a); drawPas(); };
+  inner.append(el("h3", "", (r && r.name || "Adventurer") + " · Paths"), el("p", "sub", "At the Master rank the path with more points decides the hybrid. A tie keeps the pure path."));
+  draw(); inner.append(line);
+  var row = el("div", "rbrow");
+  var mA = btn("+ " + br.A, function () { if (a < br.pts) { a++; draw(); } }), mB = btn("+ " + br.B, function () { if (a > 0) { a--; draw(); } });
+  row.append(mA, mB); inner.append(row, pas);
+  var save = function (auto) {
+    if (typeof ctAtGuild === "function" && !ctAtGuild()) { toast("Train adventurers at a guild in a town"); return; }
+    var go = function () { var x = gcall("rbranch", auto ? {id: k, auto: true} : {id: k, a: a}); box.remove(); if (!x.error) { toast("Paths set"); gameDraw(); } };
+    if (br.set) m3Ask("Train again", "Change " + (r && r.name || "their") + " paths for 200 Lumens?", "Train · 200", go); else go();
+  };
+  var ok = btn("Save", function () { save(false); }); ok.className = "gbig"; inner.append(ok);
+  var au = btn("Auto (their own way)", function () { save(true); }); au.className = "plain"; inner.append(au);
+  var c = btn("Close", function () { box.remove(); }); c.className = "plain"; inner.append(c);
+  box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
+  document.body.append(box); if (typeof m3Sheet === "function") m3Sheet();
 }

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="maplibre-gl.css">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="game.css"><link rel="stylesheet" href="menu3.css"><link rel="stylesheet" href="battle45.css">
+<link rel="stylesheet" href="game.css"><link rel="stylesheet" href="menu3.css"><link rel="stylesheet" href="battle45.css"><link rel="stylesheet" href="cozy.css">
 
 <style>
 :root{--card:#fff;--ink:#14171c;--soft:#5b6470;--line:#e3e6ea;--fill:#f1f3f5;--amber:#ffb300;--deep:#8a5a00;--bad:#b3261e;--map:#dfe5e8}
@@ -684,7 +684,7 @@ function toast(s) {
   clearTimeout(tt); tt = setTimeout(function () { $("toast").hidden = true; }, 4000);
 }
 
-var st = {ok: {}}, dest = null, places = read("places", []), job = 0, nameJob = 0, centred = false, wasTrip = false, mapWas = "";
+var st = {ok: {}}, dest = null, places = (function (p) { return Array.isArray(p) ? p : []; })(read("places", [])), job = 0, nameJob = 0, centred = false, wasTrip = false, mapWas = "";
 var radius = read("radius", 2000);
 var view = read("view", {lat: 12.6, lon: 122.6, z: 5});
 
@@ -1600,7 +1600,7 @@ function initial(n) { return (n || "?").trim().charAt(0).toUpperCase() || "?"; }
 function nameOf(uid) { var f = (FR.friends || []).filter(function (x) { return x.uid === uid; })[0]; return f ? f.name || "Friend" : "Friend"; }
 
 function drawPals() {
-  if (!map || !map.friends) return;
+  if (!map || !map.friends || typeof FR === "undefined" || !FR) return; // the simple map can start before friends are read
   var list = (window.WD && WD.on ? [] : FR.friends || []).filter(function (f) { return f.loc && f.loc.lat != null; }).map(function (f) {
     var old = Date.now() - (f.loc.at || 0) > 30 * 60000;
     return {uid: f.uid, lat: f.loc.lat, lon: f.loc.lon, html: '<div class="pal' + (old ? " old" : "") + '"><i class="' + (f.loc.trip ? "trip" : "") + '">'
@@ -2020,7 +2020,12 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
 <script src="acc2.js"></script>
 <script src="battle43.js"></script>
 <script src="classtree-data.js"></script>
-<script src="classtree.js"></script><script src="menu3.js"></script><script src="battle45.js"></script>
+<script src="classtree.js"></script><script src="menu3.js"></script><script src="battle45.js"></script><script src="skills45.js"></script>
+<script src="real45.js"></script>
+<script src="hybrids-data.js"></script>
+<script src="hybrids45.js"></script>
+<script src="shred45.js"></script>
+<script src="aim45.js"></script>
 <script>
 // the adventure button, with how many encounters are waiting
 function gameBadge() {

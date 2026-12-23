@@ -1,0 +1,85 @@
+
+
+--- approximated ---
+hy_w_ar_1 Hunter’s Lunge: minor: +25% on a marked foe
+hy_w_ca_1 Banner Strike: minor: +5% per new place this week
+hy_w_m_2 Spell Parry: minor: your next sword hit carries its element
+hy_w_ge_2 Aftershock: minor: weaker than fault line
+hy_w_ch_1 Patient Blade: minor: +10% per round passed
+hy_w_he_1 Still Cut: minor: +10% per hour still
+hy_w_pi_1 Oath Strike: minor: +30% while a vow is held
+hy_w_ap_2 Battlefield Tonic: item use as a heal
+hy_gd_ch_u Guardian of Hours: minor: cuts it in half
+hy_gd_he_1 Rooted Stance: minor: cannot be pushed
+hy_gd_he_2 Stillness Guard: minor: cannot be moved
+hy_gd_ap_1 Shield Draught: item use as a heal
+hy_gd_me_1 Paid Escort: coins: none spent
+hy_bs_ch_1 Gear Wind-Up: item use as a heal
+hy_bs_ch_u Grand Clockmaker: item use as a heal
+hy_bs_he_1 Patient Hammer: minor: +10% per hour still
+hy_bs_ap_1 Transmute: item use as a heal
+hy_bs_ta_u Grand Golem: summon: one big strike
+hy_gu_sg_1 Charged Shot: delayed: lands now
+hy_gu_ge_2 Quake Round: ground foes: all foes
+hy_gu_ge_u Lord of Tremors: ground foes: all foes
+hy_gu_ch_1 Timed Salvo: delayed: lands now
+hy_gu_he_1 Dug-In Shot: minor: +10% per hour still
+hy_gu_me_1 Special Order: item use as a heal
+hy_gu_me_2 Premium Ammo: coins: none spent
+hy_ar_he_1 Silent Aim: minor: +10% per hour still
+hy_ca_ge_1 Read the Land: time/terrain bonus: party ATK/MAG +15%
+hy_ca_ge_2 Terrain Shift: weather: party ATK/MAG +10%
+hy_ca_pi_1 Questing Strike: minor: +20% on quest foes
+hy_wf_t_2 Roadside Heist: minor: priority after a walk
+hy_wf_ch_1 Express Strike: +5% per chime: small buff; minor: +5% per chime
+hy_wf_ta_1 Trail Call: bond +1: small buff
+hy_wf_ta_2 Trail Bond: all your monsters gain bond +1: small buff
+hy_wf_me_1 Haggle: lowers one shop price: small buff; coin damage as ATK damage
+hy_wf_me_u Silk Road King: coin damage as ATK damage
+hy_t_sg_1 Moonlight Heist: minor: sure on a new moon
+hy_t_sg_2 Moon Theft: minor: better at new moon
+hy_t_sg_u Thief of Moons: minor: all succeed
+hy_t_ch_1 Stolen Moment: minor: gives it to an ally
+hy_t_he_2 Patient Knife: delayed: lands now
+hy_va_ch_u Lord of Eternity: minor: pushes each back
+hy_va_he_2 Coffin Rest: minor: skips next turn
+hy_va_pi_1 Penance: minor: gives it to an ally
+hy_va_ba_u Eternal Court: summon: one big strike
+hy_va_me_2 Compound Interest: coins: none spent
+hy_sg_ch_1 Sun Dial: time/terrain bonus: party ATK/MAG +15%
+hy_sg_ch_2 Turning Hours: time/terrain bonus: party ATK/MAG +15%
+hy_sg_ch_u Celestial Hours: time/terrain bonus: party ATK/MAG +15%
+hy_sg_he_1 Star Beam: minor: +10% per hour still
+hy_sg_ap_1 Moonbrew: item use as a heal
+hy_sg_ta_1 Star Binding: grants one monster its star-sign boost: small buff
+hy_sg_ta_2 Zodiac: grants all monsters their star-sign boost at half power: small buff
+hy_sg_ta_u Binder of Constellations: every monster gets its star-sign boost at full power: small buff
+hy_m_ch_1 Time Weave: delayed: lands now
+hy_m_ch_u Weaver of Eras: delayed: lands now
+hy_m_he_2 Trance: minor: skips next turn
+hy_m_me_1 Enchant Item: item use as a heal
+hy_m_me_2 Charm Item: item effect: next action +30%
+hy_m_me_u Arcane Magnate: item use as a heal
+hy_ge_ch_1 Slow Stone: minor: +20% per turn it waits
+hy_ge_he_1 Rooted Spell: minor: +10% per hour still
+hy_ge_ap_1 Crystal Draught: item use as a heal
+hy_ge_ta_2 Land’s Call: summon: one big strike
+hy_ge_ba_1 Rain Song: weather: party ATK/MAG +10%
+hy_ge_ba_2 Thunder Song: weather: party MAG +10%
+hy_ge_ba_u Rain Prophet: weather: party ATK/MAG +10%
+hy_ge_me_u Gold Rush King: coin damage as ATK damage
+hy_ch_ta_1 Bond of Ages: grants one monster bond +1 and stats up: small buff
+hy_ch_ta_u Tamer of Ages: summon: one big strike
+hy_ch_me_2 Time Loan: minor: it skips 1 later
+hy_he_me_1 Counter Service: coins: none spent
+hy_he_me_2 Open Shop: coins: none spent
+hy_he_me_u Golden Counter: coins: none spent
+hy_c_ap_2 Triage: minor: most to the lowest
+hy_c_me_1 Patronage: coins: none spent
+hy_pi_me_1 Alms: spends coins: grants all allies a blessing: small buff
+hy_pi_me_2 Charity Feast: coins: none spent
+hy_ap_ba_1 Snake Oil: item use as a heal
+hy_ap_ba_2 Miracle Tonic: item use as a heal
+hy_ap_ba_u Grand Charlatan: item use as a heal
+hy_ap_me_1 Elixir Sale: coins: none spent
+hy_ap_me_2 Bulk Brew: coins: none spent

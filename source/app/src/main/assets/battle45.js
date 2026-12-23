@@ -18,7 +18,7 @@ function b45() {
   // foes never stand on each other: spread them apart, and shrink them a little only when the row is too narrow.
   // Measured only when the field changes (a foe falls, the screen turns); otherwise the same places are put back.
   var sig = innerWidth + "x" + innerHeight + ":" + B.foes.map(function (f) { return f.id + (f.hp > 0 ? "" : "x"); }).join(",");
-  if (box.dataset.b45 !== sig) { b45Spread(box); box.dataset.b45 = sig; b45Keep(box, true); } else b45Keep(box, false);
+  if (box.dataset.b45 !== sig) { b45Spread(box); box.dataset.b45 = sig; b45Keep(box, true); b45Again(box, sig); } else b45Keep(box, false);
   // party cards: one height for all, so their tops line up (measured when the party changes)
   var psig = B.party.map(function (u) { return u.name; }).join(",");
   if (heroes && heroes.dataset.b45 !== psig) {
@@ -28,6 +28,8 @@ function b45() {
     var hmax = 0; minis.forEach(function (m) { hmax = Math.max(hmax, m.offsetHeight); });
     if (hmax) minis.forEach(function (m) { m.style.minHeight = Math.round(hmax) + "px"; });
   }
+  // going down and getting back up: a puff of dust as one falls, a spring as one rises
+  b45Down(heroes);
   // the command panel: one frame for every menu
   b45Cmds();
   // a big foe's labels slide up over its own sprite rather than onto the party
@@ -78,6 +80,19 @@ setInterval(function () {
   try { wkCycle(true); } catch (e) {}
 }, 400);
 
+// foes slide in when a battle starts: measured mid-slide they land in the wrong spots, so spread them again once the slide ends
+function b45Again(box, sig) {
+  var an = [];
+  try { [].forEach.call(box.querySelectorAll(":scope > .foe"), function (d) { d.getAnimations({subtree: true}).forEach(function (x) { var t = x.effect && x.effect.getComputedTiming(); if (x.playState === "running" && t && isFinite(t.endTime)) an.push(x.finished.catch(function () {})); }); }); } catch (e) { return; }
+  var again = function () {
+    if (!B || box.dataset.b45 !== sig) return;
+    [].forEach.call(box.querySelectorAll(":scope > .foe"), function (d) { if (d.dataset.l0) d.style.left = d.dataset.l0; });
+    b45Spread(box); b45Keep(box, true);
+  };
+  // the first draw can come before the field has its final size: look again a moment later, and once any entry slide ends
+  setTimeout(again, 450); setTimeout(again, 1400);
+  if (an.length) Promise.all(an).then(again);
+}
 function b45Spread(box) {
   var fs = [].slice.call(box.querySelectorAll(":scope > .foe"));
   fs.forEach(function (d) {
@@ -144,6 +159,10 @@ function b45Cmds() {
   for (var i = slots; i < want; i++) body.append(el("span", "b45gap"));
   c.replaceChildren(head, body);
   if (pager || back) { var foot = el("div", "b45foot"); if (pager) foot.append(pager); if (back) foot.append(back); c.append(foot); }
+  // a skill's name in its own span, so a long one ends in "…" and the cost always shows
+  [].forEach.call(body.querySelectorAll(":scope > button > .icot"), function (ic) {
+    [].slice.call(ic.childNodes).forEach(function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) { var sp = el("span", "b45name", n.nodeValue); ic.replaceChild(sp, n); } });
+  });
   // the gold cursor: the first button you can use
   var bs = [].slice.call(body.querySelectorAll(":scope > button"));
   if (bs.length && !body.querySelector(":scope > button.sel")) {
@@ -151,4 +170,43 @@ function b45Cmds() {
     bs.forEach(function (b) { b.addEventListener("pointerenter", function () { mark(b); }); });
     mark(bs.filter(function (b) { return !b.disabled; })[0] || bs[0]);
   }
+}
+
+// ---------- damage numbers: drawn over each fighter's sprite, above the battle (z 5600: over the battle at 5200, under pop-ups at 6000) (the old ones sat inside hidden cards or faded at once) ----------
+function b45Anchor(u) {
+  if (!B || !u) return null;
+  if (u.side === "foe") { var d = $("foes").children[B.foes.indexOf(u)]; return d && (d.querySelector(".em") || d); }
+  var hz = $("heroes"), i = B.party.indexOf(u); return hz && i >= 0 ? hz.children[B.party.length - 1 - i] : null;
+}
+function b45Float(u, text, cls, color) {
+  var a = b45Anchor(u); if (!a) return;
+  var q = a.getBoundingClientRect(); if (!q.width) return;
+  var now = Date.now(); if (!u._numT || now - u._numT > 450) u._numK = 0; u._numT = now; var k = u._numK++; // several at once stack upward
+  var d = el("div", "b45num " + (cls || ""), text);
+  if (color) d.style.color = color;
+  d.style.left = Math.round(q.left + q.width / 2) + "px";
+  d.style.top = Math.round(q.top + q.height * (u.side === "foe" ? .38 : .3) - k * 26) + "px";
+  document.body.append(d);
+  setTimeout(function () { d.remove(); }, 1150);
+}
+var _floatNum45 = floatNum;
+floatNum = function (u, n, cls) {
+  if (!B) return _floatNum45.apply(this, arguments);
+  b45Float(u, (cls === "heal" ? "+" : "") + n, cls === "heal" ? "heal" : cls === "weak" ? "weak" : cls || "hit");
+};
+var _floatTxt45 = floatTxt;
+floatTxt = function (u, s, color) {
+  if (!B) return _floatTxt45.apply(this, arguments);
+  b45Float(u, s, "tag", color);
+  if (/Critical|Shatter/i.test(s) && typeof dqImpact === "function") dqImpact(u);
+};
+
+function b45Down(hz) {
+  if (!hz || !B) return;
+  B.party.forEach(function (u, i) {
+    var d = hz.children[B.party.length - 1 - i]; if (!d) return;
+    var down = u.hp <= 0, was = d.dataset.down === "1";
+    if (down && !was) { d.dataset.down = "1"; try { setTimeout(function () { fxOn(u, "puff", {size: 90}); }, 420); } catch (e) {} }
+    else if (!down && was) { d.dataset.down = ""; d.classList.add("rise"); setTimeout(function () { d.classList.remove("rise"); }, 650); }
+  });
 }

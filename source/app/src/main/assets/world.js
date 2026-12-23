@@ -133,7 +133,7 @@ function worldTick2() {
   if (far) { map.things(list, worldTap); return; }
   (w.spawns || []).forEach(function (s) {
     var p = wander(s, t);
-    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.s ? " shiny" : "") + (gcat().monsters[s.id] && gcat().monsters[s.id].special ? " special" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), shinyIt((window.mapSprite || monsterCanvas)(s.id, s.v), s.s)); }});
+    list.push({id: s.sid, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("mon" + (s.lured ? " lured" : "") + (s.s ? " shiny" : "") + (window.w2Mapmark && w2Mapmark(s) ? " mapmark" : "") + (gcat().monsters[s.id] && gcat().monsters[s.id].special ? " special" : "") + (s.v === 2 ? " ultra" : s.v === 1 ? " rare" : ""), shinyIt((window.mapSprite || monsterCanvas)(s.id, s.v), s.s)); }});
   });
   friendsExploring().forEach(function (f) {
     list.push({id: "fr:" + f.uid, lat: f.adv.lat, lon: f.adv.lon, make: function () {
@@ -232,13 +232,16 @@ function monsterPreview(box, s, m, d) {
     var c = el("div"); c.append(el("i", "", x[0]), el("b", "", String(Math.round(x[1] * (x[0] === "Speed" ? 1 : k))))); stats.append(c);
   });
   box.append(stats);
+  var dv = el("p", "mline"); dv.append(el("b", "", "Stats: "), document.createTextNode("each varies up to 20%; " + (s.v || s.s ? "this one rolls high more often" : "rarer foes roll high more often"))); box.append(dv); // v0.45
+  var tw = typeof twiceText === "function" ? twiceText({side: "foe", id: s.id, v: s.v || 0, boss: m.area === "boss", name: ""}) : ""; // v0.45
+  if (tw) { var tl = el("p", "mline"); tl.append(el("b", "", "Speed: "), document.createTextNode(tw)); box.append(tl); }
   if (m.special) { var sp0 = el("p", "dealnote", "★ Special: " + (m.about || "pays far better than other monsters")); box.append(sp0); }
   var tr = window.TRAITS && TRAITS[s.id] || {};
   var line = function (label, text) { var p = el("p", "mline"); p.append(el("b", "", label + ": "), document.createTextNode(text)); box.append(p); };
   line("Moves", (abilities(s.id) || []).map(function (a) { return a[0]; }).join(", ") || "Attack");
   var tt = Object.keys(tr).filter(function (x) { return TRAIT_TEXT[x]; }).map(function (x) { return TRAIT_TEXT[x]; });
   if (tt.length) line("Tricks", tt.join(" · "));
-  line("Shields", String(m.sh + (s.v || 0)));
+  line("Shields", String(Math.min(9, m.sh + (s.v || 0) + (m.area === "boss" ? 2 : m.region ? ((m.tier || 0) >= 4 ? 2 : 1) : (m.tier || 0) >= 4 ? 1 : 0)))); // v0.45: as the battle gives them
   line("Weak to", known ? m.weak.join(", ") : "hidden (beat it 3 times to learn them)");
   var mats = (gcat().drops || {})[m.area] || [];
   line("May drop", mats.map(function (id) { return gcat().shop[id].name; }).join(", ") + ", and rare finds up to Mythical" + (s.v ? " (better odds)" : ""));

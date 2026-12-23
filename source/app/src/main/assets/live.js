@@ -160,6 +160,10 @@ function lvStart() {
       var hp = Math.round(m.hp * k * (1 + .9 * (players - 1)));
       units.push({key: "foe:" + i, side: "b", ai: true, foe: true, id: f.id, v: f.v || 0, shiny: !!f.s, boss: !!f.boss, name: monPrefix(f.v, f.s) + m.name, lv: f.lv,
         mhp: hp, hp: hp, atk: Math.round(m.atk * k), mag: Math.round(m.mag * k), def: Math.round(m.def * k), mdef: Math.round(m.def * .8 * k), spd: m.spd, weak: m.weak || [], buff: {}, st: {}});
+      // v0.45: each stat rolls up to 20% either way, as in solo battles; rarer foes roll a rise more often (the host rolls, everyone sees the same)
+      var fu = units[units.length - 1], up = Math.min(.85, .5 + .08 * ((f.v || 0) + (f.s ? 1 : 0) + (f.boss ? 2 : 0) + (m.special ? 1 : 0)));
+      ["mhp", "atk", "mag", "def", "mdef", "spd"].forEach(function (q) { if (fu[q] > 0) fu[q] = Math.max(1, Math.round(fu[q] * (1 + .2 * Math.random() * (Math.random() < up ? 1 : -1)))); });
+      fu.hp = fu.mhp;
     });
   }
   units.forEach(function (u) { u.g = Math.random() * 40; });

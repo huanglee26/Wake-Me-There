@@ -184,9 +184,25 @@ battleStart = function (fight) {
 };
 
 // ---------- rounds and turns ----------
+/** v0.45: the chance a monster takes a second turn this round (1 = every round). */
+function twiceChance(f) {
+  if (!f || f.side !== "foe") return 0;
+  var m = (gcat().monsters || {})[f.id] || {}, tier = m.tier || 0, elite = f.elite || (/^Alpha /.test(f.name || "") ? 2 : /^Elite /.test(f.name || "") ? 1 : 0);
+  if (f.boss || elite === 2) return 1;
+  var c = 0;
+  if (m.region) c = tier >= 4 ? 1 : .5; // a legend of this land
+  if (f.v === 2) c = Math.max(c, .5); else if (f.v === 1) c = Math.max(c, .25);
+  if (elite === 1) c = Math.max(c, .35);
+  if (tier >= 5) c = Math.max(c, .5); else if (tier === 4) c = Math.max(c, .3);
+  return c;
+}
+function twiceText(f) { var c = twiceChance(f); return c >= 1 ? "Acts twice every round" : c >= .5 ? "Often acts twice a round" : c > 0 ? "Sometimes acts twice a round" : ""; }
 nextRound = function () {
   if (!B || B.over) return;
+  // v0.45: Break lasts the rest of the round it happened in and the whole next round; shields come back as the round after that begins
+  B.foes.forEach(function (f) { if (f.broken > 0 && f.brokeAt == null) f.brokeAt = B.round || 0; });
   B.round++;
+  B.foes.forEach(function (f) { if (f.broken > 0 && f.hp > 0 && f.brokeAt != null && B.round >= f.brokeAt + 2) { f.broken = 0; f.brokeAt = null; f.sh = f.msh; blog(f.name + " recovers from the break"); } });
   var alive = bAlive(B.party).concat(bAlive(B.foes));
   B.queue = alive.map(function (u) {
     var s = bStat(u, "spd") * (.85 + Math.random() * .3);
@@ -197,7 +213,16 @@ nextRound = function () {
   }).sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.u; });
   B.foes.forEach(function (f) {
     if (f.hp <= 0) return;
-    if ((f.boss && f.phase2) || f.heads) B.queue.push(f); // bosses in their second phase, and hydras, act twice
+    // v0.45: some monsters act twice a round: bosses and Alphas always, legends of the land often, the stronger kinds sometimes.
+    // The second action comes later in the round, not straight after the first. Hydras keep their extra heads' turn.
+    var n = f.heads ? 1 : 0, ch = twiceChance(f);
+    if (ch >= 1 || Math.random() < ch) n++;
+    if (f.boss && f.phase2 && Math.random() < .3) n++; // a boss in its second phase may take a third turn
+    for (var k = 0; k < n; k++) {
+      var i0 = B.queue.lastIndexOf(f), lo = Math.min(B.queue.length, Math.max(i0 + 2, Math.ceil(B.queue.length / 2)));
+      B.queue.splice(lo + Math.floor(Math.random() * (B.queue.length - lo + 1)), 0, f);
+    }
+    f.twice = n > 0 ? B.round : 0;
   });
   // heal-over-time from adventurers
   var regen = (hasPassive("regen") ? .03 : 0) + (hasPassive("encore") ? .02 : 0);
@@ -260,16 +285,16 @@ nextTurn = function () {
     }
   }
   if (u.side === "foe") {
-    if (u.broken > 0) {
-      u.broken--;
-      if (u.broken === 0) { u.sh = u.msh; blog(u.name + " recovers from the break"); } else blog(u.name + " is broken and cannot move!");
+    if (u.broken > 0) { // v0.45: recovery happens at the start of a round (nextRound), not on its turn
+      blog(u.name + " is broken and cannot move!");
       bdraw(); return setTimeout(nextTurn, 800);
     }
     bdraw(); return setTimeout(function () { foeAct(u); }, 600);
   }
   if (u.jumping) { // Kaya lands
     var jt = bAlive(B.foes); u.jumping = false;
-    if (jt.length) { runEffect(u, {name: "Jump", kind: "hit", type: "spear", pow: 2.6, to: "one"}, [jt[Math.floor(Math.random() * jt.length)]]); }
+    if (jt.length) { runEffect(u, u.leap || {name: "Jump", kind: "hit", type: "spear", pow: 2.6, to: "one"}, [jt[Math.floor(Math.random() * jt.length)]]); }
+    u.leap = null; // v0.45: Dragoon's Leap lands with its own name and power
     bdraw(); return setTimeout(nextTurn, 800);
   }
   if (!u.boosted) u.bp = Math.min(6, u.bp + 1);
@@ -347,13 +372,13 @@ function spawnFoe(f) {
   B.foes.push(f); plan(f);
 }
 function phase2(f) {
-  f.phase2 = true; f.atk = Math.round(f.atk * 1.2); f.mag = Math.round(f.mag * 1.2); f.sh = f.msh; f.broken = 0;
+  f.phase2 = true; f.atk = Math.round(f.atk * 1.2); f.mag = Math.round(f.mag * 1.2); f.sh = f.msh; f.broken = 0; f.brokeAt = null;
   blog((BOSS_PHASE[f.id] || {}).line || f.name + " is enraged!"); shake(); fxOn(f, "charge", {size: 160});
   floatTxt(f, "Phase 2", "#ff5a3a");
 }
 function chimeraHead(f, k, quiet) {
   f.head = k; var h = CHIMERA_HEADS[k];
-  f.weak = h.weak.slice(); f.known = {}; f.sh = f.msh; f.broken = 0; f.charging = null;
+  f.weak = h.weak.slice(); f.known = {}; f.sh = f.msh; f.broken = 0; f.brokeAt = null; f.charging = null;
   if (!quiet) { blog("The Chimera turns its " + h.name.toLowerCase() + " to you: its weak spots change!"); shake(); fxOn(f, "charge", {size: 160}); }
 }
 function chimeraCheck(f) { var k = f.hp < f.mhp / 3 ? 2 : f.hp < f.mhp * 2 / 3 ? 1 : 0; if (k > f.head) chimeraHead(f, k); }
@@ -394,7 +419,7 @@ doAction = function (u, x, targets, boost) {
     }
     if (x.poison && t.hp > 0) addSt(t, "poison", 1);
     if (x.kind === "steal" && t.hp > 0) {
-      if (Math.random() < .55) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; said += ": stole " + got + " Lumens!"; }
+      if (Math.random() < .55 + (B.stealBoost || 0)) { /* v0.45: Light Fingers */ var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; said += ": stole " + got + " Lumens!"; }
       else said += ": nothing to steal";
     }
   });
@@ -586,7 +611,7 @@ var _bAct = bAct;
 bAct = function (targets) {
   var x = B.pick, u = B.now;
   if (x && x.item) {
-    var k = hasPassive("herbalist") ? 1.5 : 1, t = targets[0];
+    var k = hasPassive("herbalist") ? 1 + .5 * (typeof ctLive === "function" && ctLive() ? ctSp("Item Lore") || 1 : 1) : 1, t = targets[0];
     if (x.cure) { B.used[x.item] = (B.used[x.item] || 0) + 1; cureAll(t); fxOn(t, "heal"); blog(u.name + " uses " + x.name); B.menu = null; bdraw(); return setTimeout(nextTurn, 700); }
     if (x.heal) x = Object.assign({}, x, {heal: Math.round(x.heal * k)}); B.pick = x;
     fxOn(t, "heal");

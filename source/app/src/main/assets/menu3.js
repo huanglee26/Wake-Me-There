@@ -54,13 +54,14 @@ function m3Tabs(st) {
 function m3() {
   var game = $("game"), b = $("gbody"), st = G.st || {};
   var old = $("m3nav"); if (old) old.remove();
+  if (typeof CT === "object" && CT.dock && G.tab !== "skills") ctClose(); // v0.45: the docked class tree belongs to the Skills tab
   if (!b || !st.hero || st["new"] || G.creating) { game.classList.remove("m3"); return; }
   game.classList.add("m3");
   [].forEach.call(b.querySelectorAll(":scope > .u2banner, :scope > .ghead, :scope > #gtabs, :scope > .tabs, :scope > .stepline"), function (x) { x.remove(); });
   b.prepend(m3Head(st));
   // bottom tabs
   var nav = el("nav"); nav.id = "m3nav"; nav.setAttribute("aria-label", "Adventure menu");
-  var badges = {party: typeof readyRecruits === "function" ? readyRecruits(st) : 0, skills: (st.stats || {}).points || 0};
+  var badges = {party: typeof readyRecruits === "function" ? readyRecruits(st) : 0, skills: typeof ctRules === "function" && ctRules(ctSave()) ? 0 : (st.stats || {}).points || 0}; // v0.45: old skill points no longer count once the class tree rules
   m3Tabs(st).forEach(function (t) {
     var on = G.tab === t[0], ic = el("span", "m3ti"); ic.append(m3svg(t[0], 22));
     var n = badges[t[0]]; if (n) ic.append(el("i", "m3badge", n > 99 ? "99+" : String(n)));
@@ -147,6 +148,7 @@ function m3Hero(b, st) {
     if (v[1] == null) return; var c = el("div", "m3stat"); c.append(el("span", "m3tag", v[0]), el("b", "", String(v[1]))); grid.append(c);
   });
   box.append(grid);
+  try { var rc = typeof rlCard === "function" && rlCard(); if (rc) box.append(rc); } catch (e) {} // v0.45: real life for the bound hybrid
   if (typeof ctOpen === "function") box.append(m3btn("m3big", [m3svg("tree", 18), document.createTextNode(" Class tree")], ctOpen));
   b.querySelector(".m3head").after(box);
   var cur2 = m3Views(b, "hero", [["Status", null], ["Gear", /^Gear/], ["Style", /^(Mount|Titles|Passport|Look)/]], function (x) {
@@ -165,7 +167,7 @@ function m3Party(b, st) {
   var drop = false;
   [].slice.call(b.children).forEach(function (x) {
     if (x.tagName === "H2") drop = /^(Cards|Pet)$/.test(x.textContent.trim());
-    if (drop || x.matches(".gcard.evo, .designbtn, .binderhost")) x.remove();
+    if ((drop && !x.matches(".gcard.rows")) || x.matches(".gcard.evo, .designbtn, .binderhost")) x.remove(); // v0.45: Battle rows is kept
   });
   m3Views(b, "party", [["Team", /^Team/], ["Recruit", /^Recruit/]], function (x) { return x.matches(".gcard.rows, .teachrow") ? 0 : null; });
 }
@@ -184,12 +186,21 @@ function cardsTab(b, st) {
 
 // ---------- Skills ----------
 function m3Skills(b, st) {
-  m3Views(b, "skills", [["Class tree", /^Skill tree/], ["Arts", null], ["Trials", /^(Mastery|Adventurers)/]], function (x) {
+  var cur = m3Views(b, "skills", [["Class tree", /^Skill tree/], ["Arts", null], ["Trials", /^(Mastery|Adventurers)/], ["Subclass", null]], function (x) {
+    if (x.matches(".ctbrowse")) return 3;
     if (x.matches(".ctentry")) return 0;
     if (x.matches(".skarr")) return 1;
     if (x.matches(".gcard.ladder, .gcard.asc, .gcard.xphalf")) return 2;
     return null;
   });
+  // v0.45: once the class tree rules, the Class tree and Subclass tabs show the tree itself, docked in the tab
+  if (typeof ctRules === "function" && ctRules(ctSave()) && (cur === 0 || cur === 3)) {
+    [].forEach.call(b.querySelectorAll(":scope > .ctentry, :scope > .ctbrowse"), function (x) { x.hidden = true; });
+    var e0 = b.querySelector(".m3empty"); if (e0) e0.remove();
+    var was = CT.open && CT.dock && !!CT.browse === (cur === 3);
+    if (!was) { try { ctConvert(); } catch (e) {} CT.sel = null; }
+    CT.open = true; CT.dock = true; CT.browse = cur === 3 ? CT.browse || {} : null; ctDraw();
+  } else if (typeof CT === "object" && CT.dock) ctClose();
 }
 
 // ---------- Craft ----------

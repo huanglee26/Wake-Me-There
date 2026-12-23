@@ -159,7 +159,8 @@ function creator(b) {
   var h = G.st && G.st.hero && G.st.hero.job ? G.st.hero : null;
   if (h && !G.creating) { G.look = Object.assign({}, h.look); G.job = h.job; G.name = h.name; }
   c.append(el("h2", "", h ? "Change your hero" : "Make your hero"));
-  var cv = heroCanvas(G.look, G.job, ({warrior: "sword", mage: "staff", thief: "dagger", cleric: "staff", archer: "bow", vampire: "dagger", tamer: "whip", merchant: "axe", apothecary: "staff", gunner: "gun", business: "fist", smith: "axe"})[G.job]);
+  var cv = heroCanvas(G.look, G.job, ({warrior: "sword", mage: "staff", thief: "dagger", cleric: "staff", archer: "bow", vampire: "dagger", tamer: "whip", merchant: "axe", apothecary: "staff", gunner: "gun", business: "fist", smith: "axe",
+    guardian: "spear", cartographer: "bow", wayfarer: "spear", stargazer: "staff", geomancer: "staff", chronomancer: "staff", hermit: "staff", pilgrim: "staff", bard: "dagger"})[G.job]);
   c.append(cv);
   var nm = el("input", "txt"); nm.maxLength = 16; nm.placeholder = "Hero name"; nm.value = G.name || ""; nm.oninput = function () { G.name = nm.value; };
   c.append(nm);
@@ -182,18 +183,36 @@ function creator(b) {
     x.onclick = function () { G.look.srw = n; gameDraw(); }; looks.append(x);
   })(n);
   c.append(looks);
-  c.append(el("h2", "", "Job"));
+  c.append(el("h2", "", "Main class"));
   var jobs = el("div", "jobs");
   var about = {warrior: "Sword, axe, spear · High HP and DEF", mage: "Fire, Ice, Thunder · High MAG", thief: "Dagger, bow · High SPD · Steals", cleric: "Restores HP · Light magic",
     archer: "Bow · Priority · Never misses", vampire: "Absorbs HP · Stronger at night · Weak to Light", tamer: "Whip · Two pets that hit harder",
     merchant: "Coin arts · Shop prices -15% · Better loot", apothecary: "Brews potions · Item healing +50%", gunner: "Gun · Heavy damage that pierces DEF",
-    business: "Battle Lumens +25% · Invests, bribes", smith: "Hammer · Better refines · Opens potentials · Forges seals"};
-  Object.keys(gcat().jobs).forEach(function (j) {
-    var x = el("button"); x.append(el("b", "", gcat().jobs[j].name), el("small", "", about[j]));
-    x.setAttribute("aria-pressed", G.job === j); x.onclick = function () { G.job = j; gameDraw(); };
-    jobs.append(x);
-  });
-  c.append(jobs);
+    business: "Battle Lumens +25% · Invests, bribes", smith: "Hammer · Better refines · Opens potentials · Forges seals",
+    guardian: "Spear, hammer · Taunts and shields allies", cartographer: "Bow, dagger · Reveals weaknesses · Stronger in new places",
+    wayfarer: "Spear, bow · Grows with distance walked", stargazer: "Staff, bow · Light magic · Stronger at night",
+    geomancer: "Staff, hammer · Earth magic · Calls the rain", chronomancer: "Staff, dagger · Bends the turn order",
+    hermit: "Staff, fist · Stronger when you stay still", pilgrim: "Staff, fist · Heals and revives · Saved places",
+    bard: "Dagger, staff · Songs that carry the party"};
+  var ctLocked = h && typeof ctRules === "function" && ctRules(ctSave()); // v0.45: with the class tree the main class changes there, not here
+  if (ctLocked) {
+    c.append(el("p", "sub ckhint", "Your main class changes in the Class tree (Skills tab)."), ctClassCard(CT_JOB[h.job] || "W"));
+    var go2 = btn("Open the Class tree", function () { G.creating = false; gameDraw(); ctOpen(); }); go2.className = "plain"; c.append(go2);
+  } else if (typeof ctClock === "function") { // v0.45: the class clock: the 20 classes around a dial; Businessman shares Merchant's place
+    var ck = CT_JOB[G.job] || "W";
+    c.append(el("p", "sub ckhint", "Turn the wheel: tap a class."));
+    c.append(ctClock({sel: ck, onPick: function (k) { G.job = k === "ME" && G.job === "business" ? "business" : ctJobOf(k); gameDraw(); }, desc: function (k) { return about[G.job] || CT_ABOUT[k]; }}));
+    if (ck === "ME") { var mt = el("div", "ckpair"); [["merchant", "Merchant"], ["business", "Businessman"]].forEach(function (p) { var x = btn(p[1], function () { G.job = p[0]; gameDraw(); }); x.setAttribute("aria-pressed", G.job === p[0]); mt.append(x); }); c.append(mt); }
+    c.append(ctClassCard(ck));
+    c.append(el("h2", "", "Hybrids with " + CT_DATA.classes[ck].name), el("p", "sub", "Bind a subclass at a guild later; together they make a hybrid."), ctClockHybrids(ck));
+  } else {
+    Object.keys(gcat().jobs).forEach(function (j) {
+      var x = el("button"); x.append(el("b", "", gcat().jobs[j].name), el("small", "", about[j]));
+      x.setAttribute("aria-pressed", G.job === j); x.onclick = function () { G.job = j; gameDraw(); };
+      jobs.append(x);
+    });
+    c.append(jobs);
+  }
   if (h && G.job !== h.job) c.append(el("p", "sub", "Changing your job costs 100 Lumens. Each class has its own level, skill tree and ascension: a new one starts at level 1, and an old one comes back as you left it. Lumens, gear and items are shared."));
   c.append(btn(h ? "Save" : "Begin the adventure", function () {
     var r = h && G.job === h.job ? gcall("look", {look: G.look, name: G.name}) : gcall("create", {job: G.job, look: G.look, name: G.name});
@@ -212,15 +231,27 @@ function partyTab(b, st) {
   var joined = Object.keys(rs).filter(function (k) { return rs[k].joined; }), waiting = Object.keys(rs).filter(function (k) { return !rs[k].joined; });
   var setTeam = function (ids) { var r = gcall("team", {ids: ids}); if (r.error) toast(r.error); gameDraw(); };
   var face = function (k, r) { var ri = window.RECRUIT && RECRUIT[k]; return srwCanvas(ri ? ri.srw : srwOf(r.look, r.job), "down", 40); };
-  b.append(el("h2", "", "Team " + team.length + " of 3"));
-  b.append(el("p", "sub", "Party: you and up to 3 allies, plus a pet and one summoned friend. Reserves sit on the bench and can swap in mid-battle."));
+  var cap = st.teamCap != null ? st.teamCap : 3;
+  b.append(el("h2", "", "Team " + team.length + " of " + cap));
+  b.append(el("p", "sub", st.tform ? (st.tform === "pack" ? "Beast Pack: you and 3 monsters. Recruits rest on the bench." : "Mixed: you, 2 monsters and 1 recruit. Reserves sit on the bench and can swap in mid-battle.")
+    : "Party: you and up to 3 allies, plus a pet and one summoned friend. Reserves sit on the bench and can swap in mid-battle."));
+  if (st.tform) {
+    var tf = el("div", "gcard tform"), tfr = el("div", "tfrow");
+    tf.append(el("b", "", "Formation"), el("small", "", st.tform === "pack" ? "Beast Pack: you and 3 monsters, your recruits rest on the bench. Pack Bond: your monsters' ATK, MAG, DEF, MDEF and HP +15%."
+      : "Mixed: you, 2 monsters and 1 recruit. A Beast Pack trades the recruit for a third monster, and its monsters gain Pack Bond (+15%)."));
+    [["pack", "Beast Pack", "3 monsters"], ["mixed", "Mixed", "2 monsters + 1 recruit"]].forEach(function (o) {
+      var x = btn("", function () { var r = gcall("tform", {f: o[0]}); if (r && r.error) toast(r.error); gameDraw(); });
+      x.append(el("b", "", o[1]), el("small", "", o[2])); x.className = st.tform === o[0] ? "on" : "off"; tfr.append(x);
+    });
+    tf.append(tfr); b.append(tf);
+  }
   if (!joined.length) b.append(el("p", "sub", "No allies yet. Complete a Contract below to recruit one."));
   joined.forEach(function (k) {
     var r = rs[k], on = team.indexOf(k) >= 0, row = el("div", "grow" + (on ? " on" : "")), t = el("span"), bond = Math.min(5, Math.floor(((h.bond || {})[k] || 0) / 10));
     t.append(el("b", "", r.name), el("small", "", gcat().jobs[r.job].name + " · Bond " + bond + " · " + (on ? "In the team" : "On the bench")));
     row.append(face(k, r), t);
     var x = btn(on ? "Bench" : "Add", function () { setTeam(on ? team.filter(function (q) { return q !== k; }) : team.concat([k])); });
-    if (!on && team.length >= 3) { x.disabled = true; x.className = "off"; }
+    if (!on && team.length >= cap) { x.disabled = true; x.className = "off"; }
     row.append(x); b.append(row);
   });
   // the pet: a monster you sealed fights in every battle
@@ -237,11 +268,14 @@ function partyTab(b, st) {
       var tamer = h.job === "tamer", r;
       if (pet === key) r = gcall("pet", {key: ""});
       else if (tamer && h.pet2 === key) r = gcall("pet", {key: "", slot: 2});
+      else if (tamer && h.pet3 === key && st.tform === "pack") r = gcall("pet", {key: "", slot: 3});
       else if (tamer && pet && !h.pet2) r = gcall("pet", {key: key, slot: 2});
+      else if (tamer && pet && h.pet2 && st.tform === "pack" && !h.pet3) r = gcall("pet", {key: key, slot: 3});
       else r = gcall("pet", {key: key});
       if (r.error) toast(r.error); gameDraw();
     };
     if (h.job === "tamer" && h.pet2 === key) { t2.classList.add("pet"); t2.querySelector(".pr").textContent = "Your pet 2"; }
+    if (h.job === "tamer" && st.tform === "pack" && h.pet3 === key) { t2.classList.add("pet"); t2.querySelector(".pr").textContent = "Your pet 3"; }
     cg.append(t2);
   });
   b.append(cg);
@@ -314,7 +348,7 @@ function heroTab(b, st) {
 
   var lv = gcat().jobs[h.job].skills.filter(function (q) { return q[0] > st.level; });
   if (lv.length) b.append(el("p", "sub", "Next skill: " + sk[lv[0][1]].name + " at level " + lv[0][0] + ". Spell tomes in the shop teach more."));
-  var ch = btn("Change look or job", function () { G.creating = true; G.look = Object.assign({}, h.look); G.job = h.job; G.name = h.name; gameDraw(); });
+  var ch = btn(typeof ctRules === "function" && ctRules(ctSave()) ? "Change look" : "Change look or job", function () { G.creating = true; G.look = Object.assign({}, h.look); G.job = h.job; G.name = h.name; gameDraw(); });
   ch.className = "plain"; b.append(ch);
 }
 function skillText(x) {
@@ -485,12 +519,14 @@ function battleStart(fight) {
   if (!G.st || !G.st.stats) gstate();
   B = {fight: fight, party: [unitFromHero(G.st)], foes: fight.foes.map(function (f, i) {
     return {side: "foe", i: i, id: f.id, v: f.v || 0, shiny: !!f.shiny, special: f.special || "", name: monPrefix(f.v, f.shiny) + f.name, e: f.e, lv: f.lv, mhp: f.hp, hp: f.hp, atk: f.atk, mag: f.mag, def: f.def, mdef: Math.round(f.def * .8), spd: f.spd,
-      weak: f.weak, msh: f.sh, sh: f.sh, known: {}, broken: 0, boss: f.boss, buff: {}};
+      weak: f.weak, msh: f.sh, sh: f.sh, known: {}, broken: 0, boss: f.boss, elite: f.elite || 0, tower: f.tower || 0, buff: {}};
   }), used: {}, stolen: 0, sealed: [], round: 0, queue: [], boost: 0, pick: null, over: false, called: false};
   (G.st.team || (G.st.ally ? [G.st.ally] : [])).forEach(function (a) { B.party.push(allyUnit(a)); });
   B.bench = (G.st.bench || []).map(allyUnit);
   if (G.st.pet && gcat().monsters[G.st.pet.id]) { var pu = petUnit(G.st.pet); pu.pet = true; B.party.push(pu); B.petIn = true; }
   if (G.st.pet2 && gcat().monsters[G.st.pet2.id]) { var pu2 = petUnit(G.st.pet2); pu2.pet = true; B.party.push(pu2); }
+  if (G.st.pet3 && G.st.tform === "pack" && gcat().monsters[G.st.pet3.id]) { var pu3 = petUnit(G.st.pet3); pu3.pet = true; B.party.push(pu3); } // v0.45: a Beast Pack's third monster
+  if (G.st.tform === "pack") B.party.forEach(function (u) { if (u.pet || u.mon) { ["atk", "mag", "def", "mdef"].forEach(function (k) { u[k] = Math.round(u[k] * 1.15); }); u.mhp = Math.round(u.mhp * 1.15); u.hp = u.mhp; u.packBond = true; } }); // Pack Bond
   $("battle").className = fight.area; $("battle").hidden = false; $("bresult").hidden = true;
   $("foes").replaceChildren(); $("heroes").replaceChildren();
   stage(fight.area);
@@ -503,7 +539,10 @@ function bAlive(list) { return list.filter(function (u) { return u.hp > 0; }); }
 function bStat(u, k) { return u[k] * (u.buff[k] && u.buff[k][1] > 0 ? u.buff[k][0] : 1); }
 function nextRound() {
   if (!B || B.over) return;
+  // v0.45: Break lasts the rest of the round it happened in and the whole next round; shields come back as the round after that begins
+  B.foes.forEach(function (f) { if (f.broken > 0 && f.brokeAt == null) f.brokeAt = B.round || 0; });
   B.round++;
+  B.foes.forEach(function (f) { if (f.broken > 0 && f.hp > 0 && f.brokeAt != null && B.round >= f.brokeAt + 2) { f.broken = 0; f.brokeAt = null; f.sh = f.msh; blog(f.name + " recovers from the break"); } });
   B.queue = bAlive(B.party).concat(bAlive(B.foes)).map(function (u) { return {u: u, s: bStat(u, "spd") * (.85 + Math.random() * .3)}; })
     .sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.u; });
   // a strong boss acts twice when hurt
@@ -522,9 +561,8 @@ function nextTurn() {
   if (u.poison > 0) { var p = Math.max(1, Math.round(u.mhp * .06)); u.hp = Math.max(0, u.hp - p); u.poison--; floatNum(u, p, ""); if (u.hp <= 0) { bdraw(); return setTimeout(nextTurn, 500); } }
   Object.keys(u.buff).forEach(function (k) { u.buff[k][1]--; });
   if (u.side === "foe") {
-    if (u.broken > 0) {
-      u.broken--;
-      if (u.broken === 0) { u.sh = u.msh; blog(u.name + " recovers from the break"); } else blog(u.name + " is broken and cannot move!");
+    if (u.broken > 0) { // v0.45: recovery happens at the start of a round (nextRound), not on its turn
+      blog(u.name + " is broken and cannot move!");
       bdraw(); return setTimeout(nextTurn, 800);
     }
     bdraw(); return setTimeout(function () { foeAct(u); }, 600 * (window.PACE || 1));
@@ -590,7 +628,7 @@ function doAction(u, x, targets, boost) {
     }
     if (x.poison && t.hp > 0) t.poison = 3;
     if (x.kind === "steal" && t.hp > 0) {
-      if (Math.random() < .55) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; said += ": stole " + got + " Lumens!"; }
+      if (Math.random() < .55 + (B.stealBoost || 0)) { var got = 1 + Math.floor(Math.random() * (2 + (t.lv || 1) / 3)); B.stolen += got; said += ": stole " + got + " Lumens!"; } // v0.45: Light Fingers
       else said += ": nothing to steal";
     }
   });
@@ -707,7 +745,7 @@ function bAct(targets) {
 }
 function itemsLeft() {
   var have = (G.st.hero.items || {}), out = [];
-  Object.keys(have).forEach(function (id) { var n = have[id] - (B.used[id] || 0), it = gcat().shop[id]; if (n > 0 && it && it.kind === "item" && !it.lure && !it.spirit && !it.seal) out.push([id, n]); });
+  Object.keys(have).forEach(function (id) { var n = have[id] - (B.used[id] || 0), it = gcat().shop[id]; if (n > 0 && it && it.kind === "item" && !it.lure && !it.spirit && !it.seal && !it.merchant) out.push([id, n]); /* v0.45: not the Main Class Change Scroll */ });
   return out;
 }
 function bSummon(uid) {
@@ -901,7 +939,7 @@ function cmds() {
       var ch = sealChance(f, +shop[B.sealWith].seal || 1), lens = G.st && G.st.stats && G.st.stats.lens;
       var word = ch >= .6 ? "High chance" : ch >= .3 ? "Moderate chance" : "Low chance", lab = el("span", "tgname");
       lab.append(el("b", "", f.name), el("small", "chance " + (ch >= .6 ? "hi" : ch >= .3 ? "mid" : "lo"), lens ? Math.round(ch * 100) + "% chance" : word));
-      add(lab, function () { sealTry(f); }, "tgbtn");
+      add(lab, function () { sealTry(f); }, "tgbtn").dataset.fi = B.foes.indexOf(f);
     });
     add("Back", function () { if (sealKinds().length > 1) { B.sealWith = null; bdraw(); } else heroCmd("back"); }, "wide");
   } else if (B.menu === "swap") {
@@ -916,12 +954,13 @@ function cmds() {
       if (B.pick && (B.pick.to === "all" || B.pick.to === "rnd")) add(icoText("skull", "All foes"), function () { bAct(bAlive(B.foes)); }, "tgbtn wide");
       else bAlive(B.foes).forEach(function (f) {
         var lab = el("span", "tgname"); lab.append(el("b", "", f.name), el("small", "", "Lv " + f.lv + " · " + Math.max(0, Math.round(f.hp / f.mhp * 100)) + "% HP"));
-        add(lab, function () { bAct([f]); }, "tgbtn");
+        add(lab, function () { bAct([f]); }, "tgbtn").dataset.fi = B.foes.indexOf(f);
       });
     } else B.party.forEach(function (u) {
       var pk = B.pick || {}, hpT = Math.max(0, u.hp) + "/" + u.mhp + " HP", spT = u.msp ? Math.max(0, u.sp || 0) + "/" + u.msp + " SP" : "";
       var lab = el("span", "tgname"); lab.append(el("b", "", u.name), el("small", "", pk.sp && !pk.heal && spT ? spT : pk.sp && pk.heal && spT ? hpT + " · " + spT : hpT)); // an Ether shows SP
-      add(lab, function () { bAct([u]); }, "tgbtn", B.pick && ((B.pick.kind === "revive" || B.pick.revive ? u.hp > 0 : u.hp <= 0) || (pk.sp && !pk.heal && !u.msp)));
+      add(lab, function () { bAct([u]); }, "tgbtn", B.pick && !B.pick.life && ((B.pick.kind === "revive" || B.pick.revive ? u.hp > 0 : u.hp <= 0) || (pk.sp && !pk.heal && !u.msp))); // Elixir of Life: anyone
+      c.lastChild.dataset.ai = B.party.indexOf(u); // v0.45: which ally this button aims at
     });
     add("Back", function () { heroCmd("back"); }, "wide");
   }

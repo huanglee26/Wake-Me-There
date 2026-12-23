@@ -101,10 +101,17 @@ final class Friends {
         throw new IOException("bad op");
     }
 
+    static final JSONObject LEGACY_JOB;
+    static { JSONObject m = new JSONObject(); try { m.put("guardian", "warrior").put("cartographer", "archer").put("wayfarer", "warrior").put("stargazer", "mage").put("geomancer", "mage")
+        .put("chronomancer", "mage").put("hermit", "cleric").put("pilgrim", "cleric").put("bard", "thief"); } catch (JSONException e) { } LEGACY_JOB = m; }
     /** Your hero for friends to see and summon, and your guild progress this week. Sent only when it changed. */
     void hero(JSONObject card) throws IOException, JSONException {
         if (card == null || card.toString().equals(s.get("fr.hero"))) return;
-        f.put("heroes/" + f.uid(), card);
+        try { f.put("heroes/" + f.uid(), card); }
+        catch (Fire.Denied d) { // v0.45: a server whose rules predate the Wave 2 classes: share the hero as the nearest older class
+            String j = card.optString("job"), old = LEGACY_JOB.optString(j, null); if (old == null) throw d;
+            f.put("heroes/" + f.uid(), new JSONObject(card.toString()).put("job", old));
+        }
         s.put("fr.hero", card.toString());
     }
 

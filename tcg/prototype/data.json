@@ -227,11 +227,11 @@
      "fx": []
     },
     {
-     "name": "Blizzard Howl",
-     "kind": "magic",
-     "el": "ice",
+     "name": "Pack Howl",
+     "kind": "rally",
+     "el": "atk",
      "cost": 2,
-     "target": "all",
+     "target": "allies",
      "fx": []
     }
    ]
@@ -254,11 +254,11 @@
    ],
    "moves": [
     {
-     "name": "Coil",
-     "kind": "hit",
+     "name": "Healing Spring",
+     "kind": "cleanse",
      "el": "",
      "cost": 2,
-     "target": "one",
+     "target": "ally",
      "fx": []
     },
     {
@@ -337,11 +337,11 @@
      "fx": []
     },
     {
-     "name": "Glimmer",
-     "kind": "magic",
-     "el": "light",
-     "cost": 2,
-     "target": "one",
+     "name": "Living Wall",
+     "kind": "guard",
+     "el": "",
+     "cost": 1,
+     "target": "ally",
      "fx": []
     }
    ]
@@ -412,11 +412,11 @@
      "fx": []
     },
     {
-     "name": "Illusion",
-     "kind": "buff",
-     "el": "spd",
+     "name": "Foxfire Blessing",
+     "kind": "rally",
+     "el": "mag",
      "cost": 2,
-     "target": "one",
+     "target": "allies",
      "fx": []
     }
    ]
@@ -606,11 +606,11 @@
      "fx": []
     },
     {
-     "name": "Talon",
-     "kind": "hit",
+     "name": "Sacred Wing",
+     "kind": "guard",
      "el": "",
-     "cost": 2,
-     "target": "one",
+     "cost": 1,
+     "target": "ally",
      "fx": []
     }
    ]
@@ -724,11 +724,11 @@
      "fx": []
     },
     {
-     "name": "Wail",
-     "kind": "magic",
-     "el": "dark",
-     "cost": 2,
-     "target": "all",
+     "name": "Rekindle",
+     "kind": "revive",
+     "el": "",
+     "cost": 3,
+     "target": "self",
      "fx": []
     }
    ]

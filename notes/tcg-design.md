@@ -191,6 +191,13 @@ Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
   Shields and Break: losing a shield shows a shield that shatters into shards; cracks spread over the card as shields
   fall (1, 2, 3+ lost). A Broken card is fully cracked, greyed, with a red BROKEN ribbon saying "skips next turn" or
   "shields back next turn"; a big BREAK! appears the moment it breaks.
+  Element hits: fire flames rise, ice shards converge and shatter, thunder drops a lightning bolt with a flash, wind
+  spins gust rings, dark wisps close in, light rays fan out, earth drops rocks, water splashes, poison drips venom.
+  Support moves (prototype, Dec 2026): Cleanse (40 HP + removes the Ailment, one Ally), Rally (all Allies ATK or MAG
+  +10 this turn), Guard (one Ally takes half damage from the next hit, until your next turn; shows a Guard tag),
+  Revive (a monster from your Grave returns to an empty slot with 30% HP, with a light pillar). Given to: Naga
+  Healing Spring (cleanse), Nurikabe Living Wall (guard), Frost Wolf Pack Howl (rally ATK) in Tide and Storm;
+  Kitsune Foxfire Blessing (rally MAG), Garuda Sacred Wing (guard), Candle Wraith Rekindle (revive) in Ember and Shade.
   Grave viewer: tap either Grave to see its cards (newest first); tap one to read it, then go back to the grave.
 - Playmats change the music (owner decided): each region playmat sets the duel track; with the player-music feature,
   the "card duel" slot can be set per playmat, otherwise a default per region.

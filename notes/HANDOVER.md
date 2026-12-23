@@ -458,3 +458,6 @@ and credit @JDSherbert if it is used. The TCG prototype uses its own CSS-built d
 
 ### v0.50-updates
 - Bug (owner video, 23 Dec): boss duelists followed the explorer. Cause: the app's WebView had DOM storage off, so `localStorage` was null and every read/write silently failed; `bossSpots()` recomputed around the roaming explorer each time. Fixes: `setDomStorageEnabled(true)` in MainActivity (so saved decks, binder order, table/mat choices and boss spots now persist on phones), and `bossSpots()` anchors to your real location (`st.here`), keeps the spots in memory (`BOSS_SPOTS`) and only moves them when you are 5 km away or a new week starts. Harness: s149 (storage off + roaming).
+
+### v0.51-updates
+- Bug (owner video, 23 Dec): the Summon binder flickered in battle when turning pages (sheet blanked or went see-through). Causes: the 3D `rotateY` page flip inside a scrolling sheet (phone WebViews drop that layer for a frame) and the binder rebuild collapsing the sheet height. Fixes: flat translate3d slides (binder page turns everywhere), host height held during the turn (`binderTurn`, also blocks double taps mid-turn), and m3 sheets get their own layer (`translateZ(0)`). Harness: s150 (height never dips).

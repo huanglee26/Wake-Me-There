@@ -14,7 +14,8 @@ var CT_MASTER = 30, CT_LEGEND = 60, CT_CAP = 300;
 function ctSave() { var h = (G.st || {}).hero || {}; return h.cs2 || {}; }
 function ctStore(s) { s = Object.assign({}, s); try { s.sum = ctSummary(s); } catch (e) { console.error("ctSummary", e); } var r = gcall("classtree", {set: s}); if (!r.error) ctDraw(); }
 function ctLevel() { return (G.st || {}).level || 1; }
-function ctPoints() { return CT.test ? CT_CAP : Math.min(CT_CAP, Math.min(ctLevel(), 100) * 2); }
+/** Tree points: 2 a level to Lv 100, then 1 every 2 levels, plus real-life milestones (up to +100); 300 at most. */
+function ctPoints() { var lv = ctLevel(); return CT.test ? CT_CAP : Math.min(CT_CAP, Math.min(lv, 100) * 2 + Math.floor(Math.max(0, lv - 100) / 2) + Math.min(100, (G.st || {}).ctMiles || 0)); }
 function ctPair(a, b) { var D = CT_DATA.classes; return D[a].ring < D[b].ring ? a + "|" + b : b + "|" + a; }
 function ctKin(a, b) { var d = Math.abs(CT_DATA.classes[a].ring - CT_DATA.classes[b].ring); d = Math.min(d, 20 - d); return d <= 3 ? ["Kin", 1] : d <= 7 ? ["Kith", 3] : ["Stranger", 5]; }
 function ctMain(s) { s = s || ctSave(); if (s.main && CT_DATA.classes[s.main]) return s.main; var j = (((G.st || {}).hero || {}).job || ""); return CT_JOB[j] || "W"; }
@@ -152,7 +153,7 @@ function ctDraw() {
   var hd = el("div", "cthead"), t1 = el("div", "ctrow");
   var ttl = el("div", ""); var rkN = ["Novice", "Class", "Master", "Legend", "Legend"][Math.min(4, ((G.st || {}).stats || {}).rank || 0)];
   ttl.append(el("small", "", (s.live ? rkN.toUpperCase() : "PREVIEW") + " · " + CT_DATA.classes[main].name.toUpperCase()), el("b", "", "Class Tree")); // v0.45: while in use, the header shows your rank
-  var pp = el("div", "ctpts"); pp.append(el("b", "", spent + " / " + pts), el("small", "", "points" + (CT.test ? " (test)" : "")));
+  var pp = el("div", "ctpts"); pp.append(el("b", "", spent + " / " + pts), el("small", "", "points" + (CT.test ? " (test)" : (G.st || {}).ctMiles ? " · +" + Math.min(100, G.st.ctMiles) + " real life" : "")));
   t1.append(ttl, pp); hd.append(t1);
   var t2 = el("div", "ctrow");
   var mainSel = el("select", "ctsel");
@@ -393,11 +394,33 @@ function ctSummary(s) {
     // specials and real-world nodes of the Misc line (their effects come in a later step)
     if (/(^|:)t\d+$/.test(n.id) && !/ \+\d+%$/.test(n.name) && n.fx !== "All stats +5%") specials.push((isSub ? key + ":" : "") + n.name);
   });
+  // v0.45: every other tree you bought into stays on: its stats, general skills and passive nodes, and the other hybrids' skills and passives.
+  // A class's unique passive, signature and ultimate work only while it is the bound subclass.
+  var hyo = [], seen = {};
+  owned.forEach(function (id) { var m1 = id.match(/^s:([A-Z]+):/), q1 = id.match(/^h:([A-Z]+)\|([A-Z]+):/), k = m1 ? m1[1] : q1 ? (q1[1] === main ? q1[2] : q1[1]) : null; if (k && k !== sub && k !== main && CT_DATA.classes[k]) seen[k] = 1; });
+  Object.keys(seen).forEach(function (k) {
+    var hp2 = "h:" + ctPair(main, k) + ":", C2 = CT_DATA.classes[k], ho = null, mul2 = own("r1") ? 1.05 : 1;
+    ctNodes(main, k).forEach(function (n) {
+      if (owned.indexOf(n.id) < 0 || n.kind === "grey" || !/^[sh]:/.test(n.id)) return;
+      var m2;
+      if ((m2 = n.name.match(/^(HP|SP|ATK|MAG|DEF|MDEF|SPD|Crit|DEX) \+(\d+)%$/))) addFx(CT_STAT[m2[1]], m2[2] / 100 * mul2);
+      else if (/^Hybrid stats/.test(n.name)) n.fx.split(", ").forEach(function (p) { var q = p.match(/^(\w+) \+(\d+)%$/); if (q) addFx(CT_STAT[q[1]], q[2] / 100); });
+      if (/^s:[A-Z]+:y\d+$/.test(n.id) && !/ (II|III|fork)$/.test(n.name) && C2.skills.some(function (x) { return x[0] === n.name; })) { var id2 = ctSkillId(n.name, k); if (id2 && skills.indexOf(id2) < 0) skills.push(id2); }
+      if (/^s:[A-Z]+:t\d+$/.test(n.id) && !/ \+\d+%$/.test(n.name) && n.fx !== "All stats +5%") specials.push(k + ":" + n.name);
+      if (n.id.indexOf(hp2) === 0 && (m2 = n.id.slice(hp2.length).match(/^b(\d+)$/))) {
+        var hk2 = "hy_" + ctPair(main, k).replace("|", "_").toLowerCase(), b2 = +m2[1];
+        if (b2 === 3 || b2 === 6) { var sid2 = hk2 + "_" + (b2 === 3 ? 1 : 2); if (skills.indexOf(sid2) < 0) skills.push(sid2); }
+        var pi2 = {4: 0, 7: 1, 9: 2}[b2]; if (pi2 != null) { ho = ho || {k: hk2, p: []}; ho.p.push(pi2); }
+      }
+    });
+    if (ho) hyo.push(ho);
+  });
   // the hybrid's passives that always apply: stats into fx, out-of-battle numbers into hyx (the server checks both)
-  if (hy && window.HY_P && HY_P[hy.k]) {
-    var P = HY_P[hy.k], list = [];
-    if (hy.sig) P.sig.forEach(function (x) { list.push(hy.sig2 && x.v ? Object.assign({}, x, {v: x.v * 1.5}) : x); });
-    hy.p.forEach(function (i) { list = list.concat(P.p[i] || []); });
+  if (window.HY_P && ((hy && HY_P[hy.k]) || hyo.length)) {
+    var P = (hy && HY_P[hy.k]) || {sig: [], p: []}, list = [];
+    if (hy && hy.sig) P.sig.forEach(function (x) { list.push(hy.sig2 && x.v ? Object.assign({}, x, {v: x.v * 1.5}) : x); });
+    if (hy) hy.p.forEach(function (i) { list = list.concat(P.p[i] || []); });
+    hyo.forEach(function (o) { var Q = HY_P[o.k]; if (Q) o.p.forEach(function (i) { list = list.concat(Q.p[i] || []); }); });
     list.forEach(function (x) {
       if (x.t === "stat" && !x.w && !x.each && CT_STAT_K[x.k]) addFx(CT_STAT_K[x.k], x.v);
       if (/^(shop|sell|coins|drops|exp)$/.test(x.t) && !x.w) hyx[x.t] = Math.round(((hyx[x.t] || 0) + (x.v || 0)) * 1000) / 1000;
@@ -406,7 +429,7 @@ function ctSummary(s) {
   }
   var title = hy && hy.sig && sub && CT_DATA.hybrids[ctPair(main, sub)] ? CT_DATA.hybrids[ctPair(main, sub)].name.replace(/[^A-Za-z '\u2019-]/g, "") : "";
   var ltitle = title ? String(CT_DATA.hybrids[ctPair(main, sub)].legend || "").replace(/[^A-Za-z '\u2019-]/g, "") : "";
-  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing, hy: hy, hyx: hyx, hyx2: hyx2, title: title, ltitle: ltitle};
+  return {main: main, sub: sub, job: ctJobOf(main), subJob: sub ? ctJobOf(sub) : null, fx: fx, skills: skills, rank: rank, evo: evo, specials: specials, missing: missing, hy: hy, hyx: hyx, hyx2: hyx2, title: title, ltitle: ltitle, hyo: hyo};
 }
 function ctLive() { var s = ctSave(); return !!(s.live && s.sum); }
 // Rank II: more power, less SP. Rank III: more again. A fork evolves the skill. (Only while the tree is in use.)

@@ -2199,6 +2199,10 @@ final class Hero {
         out.put("rankQuest", rankQuest(c, h)).put("ascension", ascension(c, h)).put("daily", !day().equals(h.optString("dailyDay")));
         JSONObject ro = roamNow(c);
         if (ro != null) out.put("roam", ro);
+        try { // v0.45: real-life milestones add class tree points: every 100,000 steps, 10 alarm trips, 5 shrines and 5 dungeons cleared (up to +100)
+            JSONObject hm = out.optJSONObject("hero");
+            if (hm != null) out.put("ctMiles", (int) Math.min(100, measure(c, hm, "steps") / 100000 + measure(c, hm, "trips") / 10 + measure(c, hm, "shrines") / 5 + measure(c, hm, "dungeons") / 5));
+        } catch (Exception e) {}
         // steps: whether the phone lets us count, and today's count (read again at most once a minute while you play)
         try {
             out.put("steps", Steps.has(c) ? Steps.allowed(c) ? "on" : "ask" : "none").put("stepsToday", Steps.today(c)).put("stepsAt", Steps.lastAt(c));

@@ -47,16 +47,18 @@ function hyW(w, u) {
 
 // ---------- which hybrid is bound, and which of its passives are allocated ----------
 function hyActive() {
-  try { if (!ctLive()) return null; var h = ctSave().sum.hy; return h && HY_P[h.k] ? h : null; } catch (e) { return null; }
+  try { if (!ctLive()) return null; var sm = ctSave().sum, h = sm.hy; if (h && HY_P[h.k]) return h; return (sm.hyo || []).length ? {k: "", p: [], sig: false, sig2: false} : null; } catch (e) { return null; } // other hybrids' passives work without a bound one
 }
 /** Every live hook of the bound hybrid: the signature (stronger with Signature II) and the allocated passives. */
 function hyHooks() {
   var h = hyActive(); if (!h) return [];
-  if (B && B.hyHooks && B.hyHooksFor === h.k + h.p.join("") + h.sig + h.sig2) return B.hyHooks;
-  var P = HY_P[h.k], out = [];
+  var hkey = h.k + h.p.join("") + h.sig + h.sig2 + JSON.stringify((ctSave().sum || {}).hyo || []);
+  if (B && B.hyHooks && B.hyHooksFor === hkey) return B.hyHooks;
+  var P = HY_P[h.k] || {sig: [], p: []}, out = [];
   if (h.sig) P.sig.forEach(function (x) { if (x.t !== "note") out.push(h.sig2 && x.v ? Object.assign({}, x, {v: x.v * 1.5}) : x); });
   h.p.forEach(function (i) { (P.p[i] || []).forEach(function (x) { if (x.t !== "note") out.push(x); }); });
-  if (B) { B.hyHooks = out; B.hyHooksFor = h.k + h.p.join("") + h.sig + h.sig2; }
+  try { (ctSave().sum.hyo || []).forEach(function (o) { var Q = HY_P[o.k]; if (Q) o.p.forEach(function (i) { (Q.p[i] || []).forEach(function (x) { if (x.t !== "note") out.push(x); }); }); }); } catch (e) {} // other hybrids' passives stay on
+  if (B) { B.hyHooks = out; B.hyHooksFor = hkey; }
   return out;
 }
 /** The element of today's real weather: rain and storms carry thunder, snow ice, fog dark, a clear sky light, wind elsewhere. */

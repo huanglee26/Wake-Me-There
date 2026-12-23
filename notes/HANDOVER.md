@@ -208,8 +208,13 @@ Small, separate from the class overhaul (touches only overworld.js, map-sharp.mj
   - Binder covers: a "Cover" button in the binder bar cycles Classic, Crimson Sonata, Pastel Velvet, Starlight Lavender
     (saved in localStorage "wmt.binderskin"). The page art (art/binder/*.webp) has painted pockets; game.css places the
     3x3 grid over them per cover and binderFit() scales each card to its pocket. Classic is unchanged.
+  - Second series (8 more of each): card backs Amber Sun 600, Cat Star 650, Emerald Clover 700, Ice Ballet 750,
+    Mint Feather 750, Ocean Wave 800, Sweet Berry 850, Mystic Tarot 900 (ids ambersun, catstar, clover, iceballet,
+    mintfeather, oceanwave, sweetberry, tarot); binder covers with the same names. The "Cover" button now opens a picker
+    with thumbnails (12 covers). The series' crimson designs were the same images as Starlight Sonata / Crimson Sonata,
+    so they were not added twice. Source file names mention a series; the game uses only the plain theme names.
   - Full-size originals: tcg/art/binders/, tcg/art/cardbacks/, tcg/art/support/<rarity>/.
-  - Harness: s124 (covers and sigils), s127 (gallery, 111) clean.
+  - Harness: s124 (covers and sigils), s127 (gallery, 111), s128 (8 new covers, picker; 21 sigils) clean.
 
 ## TCG web prototype (Dec 2026, by the TCG-planning chat)
 `tcg/prototype/` is a playable test of the duel rules (also an artifact on the owner's claude.ai). Plain HTML/JS, no build.

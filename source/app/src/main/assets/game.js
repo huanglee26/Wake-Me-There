@@ -771,7 +771,7 @@ function defeat() {
 }
 function battleEnd(won, ran) {
   var hero = B.party[0];
-  var r = gcall("end", {token: B.fight.token, won: !!won, ran: !!ran, used: B.used, stolen: B.stolen, sealed: B.sealed, sealBy: B.sealBy || {}, hp: hero.hp, sp: hero.sp});
+  var r = gcall("end", {token: B.fight.token, won: !!won, ran: !!ran, used: B.used, stolen: B.stolen, sealed: B.sealed, sealBy: B.sealBy || {}, pasShown: B.pasShown || {}, pasReveal: B.pasCard || {}, hp: hero.hp, sp: hero.sp});
   var box = $("bresult").firstElementChild; box.replaceChildren();
   var res = r.result || {};
   if (won) {

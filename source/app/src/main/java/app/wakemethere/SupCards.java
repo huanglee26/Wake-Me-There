@@ -113,6 +113,54 @@ final class SupCards {
     }
     static JSONObject err(String m) throws JSONException { return new JSONObject().put("error", m); }
 
+    // ---------- v0.48: card duels (phase 1) against AI duelists; the decks match duel.js DUEL_OPPS ----------
+    static final String[][] OPPS = {
+        {"marisol", "8", "", "jelly,nessie,yukionna,hawk,frostjelly,icewolf,naga,barracuda,nurikabe,reefserpent", "albularyo_s_salve,rain_of_tlaloc,spark_of_perun,kava_bowl,skadi_s_spear,anansi_s_web,monsoon_of_indra,hamsa_hand,oracle_bones_of_shang,call_of_the_pied_piper"},
+        {"kael", "10", "", "kitsune,ghost,tiyanak,imp,lantern,garuda,vampbat,wraith,candlewraith,wyvern", "soma_draught,agni_s_ember,firebird_feather,curse_of_the_evil_eye,sandals_of_hermes,gae_bolg,fang_of_the_strigoi,will_o_the_wisp_lure,perseus_s_mirror_shield,hei_tiki_pendant"},
+        {"bram", "15", "marisol,kael", "golem,treant,mossling,boar,wolf,kapre,tikbalang,leshy,thornhog,beetle", "hoplite_s_xiphos,forge_of_hephaestus,albularyo_s_salve,kava_bowl,hamsa_hand,anansi_s_web,perseus_s_mirror_shield,sampo,oracle_bones_of_shang,call_of_the_pied_piper"},
+        {"selene", "22", "bram", "stormhawk,impundulu,banshee,strigoi,nue,tengu,kamaitachi,jorogumo,gumiho,manticore", "spark_of_perun,gae_bolg,fang_of_the_strigoi,curse_of_the_evil_eye,monsoon_of_indra,will_o_the_wisp_lure,pandora_s_jar,tablet_of_destinies,loom_of_the_norns,hei_tiki_pendant"}};
+    static String[] opp(String id) { for (String[] o : OPPS) if (o[0].equals(id)) return o; return null; }
+    static boolean beaten(JSONObject h, String id) { JSONArray b = h.optJSONArray("duelBeaten"); if (b != null) for (int i = 0; i < b.length(); i++) if (id.equals(b.optString(i))) return true; return false; }
+    static int duelLv(int xp) { return (int) Math.floor(Math.sqrt(xp / 50.0)) + 1; }
+    static JSONObject duelEnd(Context c, JSONObject h, JSONObject a) throws JSONException {
+        String[] o = opp(a.optString("opp")); if (o == null) return err("Unknown duelist");
+        for (String need : o[2].isEmpty() ? new String[0] : o[2].split(",")) if (!beaten(h, need)) return err("Beat the earlier duelists first");
+        boolean won = a.optBoolean("won"); int kos = Math.max(0, Math.min(10, a.optInt("kos")));
+        int xp = won ? 30 + 2 * Integer.parseInt(o[1]) / 2 : 8 + kos * 2, coins = won ? 30 + Integer.parseInt(o[1]) * 3 : 10;
+        int lv0 = duelLv(h.optInt("tcgxp"));
+        h.put("tcgxp", h.optInt("tcgxp") + xp).put("duels", h.optInt("duels") + 1);
+        Wallet.add(c, coins, won ? "Duel won" : "Duel");
+        h.remove("duelOffer");
+        if (won) {
+            h.put("duelWins", h.optInt("duelWins") + 1);
+            if (!beaten(h, o[0])) { JSONArray b = h.optJSONArray("duelBeaten"); if (b == null) h.put("duelBeaten", b = new JSONArray()); b.put(o[0]); }
+            JSONObject day = h.optJSONObject("duelDay"); if (day == null || !Hero.day().equals(day.optString("day"))) h.put("duelDay", day = new JSONObject().put("day", Hero.day()));
+            if (day.optInt(o[0]) < 3) {
+                day.put(o[0], day.optInt(o[0]) + 1);
+                List<JSONObject> pool = new ArrayList<JSONObject>();
+                for (String m : o[3].split(",")) pool.add(new JSONObject().put("k", "mon").put("id", m).put("lv", Integer.parseInt(o[1])));
+                for (String sp : o[4].split(",")) pool.add(new JSONObject().put("k", "sup").put("id", sp));
+                java.util.Collections.shuffle(pool, new SecureRandom());
+                JSONArray items = new JSONArray(); for (int i = 0; i < 3 && i < pool.size(); i++) items.put(pool.get(i));
+                h.put("duelOffer", new JSONObject().put("opp", o[0]).put("items", items));
+            }
+        }
+        Hero.saveHero(c, h);
+        return Hero.state(c).put("duel", new JSONObject().put("xp", xp).put("coins", coins).put("lvUp", duelLv(h.optInt("tcgxp")) > lv0));
+    }
+    static JSONObject duelPick(Context c, JSONObject h, JSONObject a) throws JSONException {
+        JSONObject of = h.optJSONObject("duelOffer"); if (of == null) return err("No card to pick");
+        JSONObject it = of.getJSONArray("items").optJSONObject(a.optInt("i", -1)); if (it == null) return err("Pick one of the cards");
+        h.remove("duelOffer");
+        if ("sup".equals(it.optString("k"))) give(h, it.getString("id"));
+        else {
+            JSONArray cards = h.optJSONArray("cards"); if (cards == null) h.put("cards", cards = new JSONArray());
+            if (cards.length() >= 99) return err("Your binder is full");
+            cards.put(new JSONObject().put("id", it.getString("id")).put("lv", it.optInt("lv", 1)).put("v", 0).put("at", System.currentTimeMillis()).put("from", "duel"));
+        }
+        Hero.saveHero(c, h); return Hero.state(c);
+    }
+
     static JSONObject act(Context c, JSONObject h, String action, JSONObject a) throws JSONException {
         String id = a.optString("id");
         if (action.equals("suppack")) {
@@ -145,6 +193,8 @@ final class SupCards {
             if (h.optInt("dust") < DUST_MAKE[rar]) return err("Not enough Card Dust");
             h.put("dust", h.optInt("dust") - DUST_MAKE[rar]); give(h, id); Hero.saveHero(c, h); return Hero.state(c);
         }
+        if (action.equals("supduel")) return duelEnd(c, h, a);
+        if (action.equals("suppick")) return duelPick(c, h, a);
         if (action.equals("supseen")) { h.remove("supNew"); Hero.saveHero(c, h); return Hero.state(c); }
         if (action.equals("supinfo")) return Hero.state(c).put("parlour", new JSONObject().put("stock", stock(h)).put("prices", new JSONArray(PRICE)).put("pack", PACK_PRICE)
                 .put("dustGet", new JSONArray(DUST_GET)).put("dustMake", new JSONArray(DUST_MAKE)).put("bought", h.optJSONObject("parlour") != null && Hero.day().equals(h.getJSONObject("parlour").optString("day")) ? h.getJSONObject("parlour").optJSONArray("bought") : new JSONArray())

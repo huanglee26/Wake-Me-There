@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Wake Me There card duel test</title>
 <meta name="claude:search" content="A playable test version of the Wake Me There trading card game: a Quick duel against a simple computer opponent with real monster and lore support cards. Place monsters, attack with their moves, break shields, inflict ailments, roll a d20 for crits, and play items, gear, traps, fields and relics. Landscape card table with a fanned hand, in the game's dark gold style.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +20,21 @@ body{background:#1a120b center/cover no-repeat var(--table, none)}
 #app{background:none}
 .center{background:center/cover no-repeat var(--mat-l, none);border-radius:14px;padding:8px;box-shadow:0 6px 18px #000a,inset 0 0 0 2px #e2b75a99,inset 0 0 0 5px #0006,inset 0 0 0 6px #e2b75a44}
 @media (orientation:portrait){.center{background-image:var(--mat-p, none)}}
+/* a tavern at night: one oil lamp hangs over the middle of the table. Its warm pool of light falls on the mat and the cards,
+   everything past it sinks into shade, the flame flickers a little, and the cards cast soft shadows away from it */
+#tavern,#tavern2{position:fixed;inset:0;pointer-events:none;z-index:25}
+#tavern{mix-blend-mode:multiply;background:radial-gradient(ellipse 64% 58% at 50% 46%,#fff 0,#f6e6cc 40%,#a8845e 78%,#6e4c30 100%)}
+#tavern2{mix-blend-mode:soft-light;background:radial-gradient(ellipse 46% 36% at 50% 44%,#ffd28acc 0,#ffb85c55 45%,#0000 75%);animation:oillamp 4.2s ease-in-out infinite}
+@keyframes oillamp{0%,100%{opacity:.9}12%{opacity:1}19%{opacity:.82}33%{opacity:.97}47%{opacity:.88}58%{opacity:1}71%{opacity:.85}84%{opacity:.95}}
+@media (prefers-reduced-motion:reduce){#tavern2{animation:none}}
+#yactive .unit:not(.empty) .card{filter:drop-shadow(0 0 .6cqh var(--rimc,#4f8fd6)) drop-shadow(0 1.3cqh 1.8cqh #000c)}
+#factive .unit:not(.empty) .card{filter:drop-shadow(0 0 .6cqh var(--rimc,#c0504d)) drop-shadow(0 -1.1cqh 1.8cqh #000b)}
+#yactive .unit:first-child:not(.empty) .card{filter:drop-shadow(0 0 .6cqh var(--rimc,#4f8fd6)) drop-shadow(-1cqh 1.2cqh 1.8cqh #000c)}
+#yactive .unit:last-child:not(.empty) .card{filter:drop-shadow(0 0 .6cqh var(--rimc,#4f8fd6)) drop-shadow(1cqh 1.2cqh 1.8cqh #000c)}
+#factive .unit:first-child:not(.empty) .card{filter:drop-shadow(0 0 .6cqh var(--rimc,#c0504d)) drop-shadow(-1cqh -1cqh 1.8cqh #000b)}
+#factive .unit:last-child:not(.empty) .card{filter:drop-shadow(0 0 .6cqh var(--rimc,#c0504d)) drop-shadow(1cqh -1cqh 1.8cqh #000b)}
+#yactive .unit.isbroken .card,#factive .unit.isbroken .card{filter:saturate(.45) brightness(.8)}
+#hand .hc:not(.no){filter:drop-shadow(0 8px 9px #00000085)}
 .sidebox,.who,.pair{text-shadow:0 1px 2px #000,0 0 6px #000}
 .unit.empty,.bslot{background:#0b131b2e!important;border:1.5px dashed #e2b75acc!important;color:#f1e8d2!important;text-shadow:0 1px 2px #000}
 .slotsm:not(.trap):not(.relic){background-color:#0b131b8c;border-color:#e2b75a88;color:#e8e1cf}
@@ -27,16 +42,16 @@ body{background:#1a120b center/cover no-repeat var(--table, none)}
 
 /* the table as a real surface: lamp light pooled on the mat, darker edges, mat casting a shadow, things on the table look physical */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:radial-gradient(ellipse 70% 65% at 50% 48%,#ffd9a01f 0,#ffd9a00a 45%,transparent 70%),radial-gradient(ellipse 85% 85% at 50% 50%,transparent 45%,#0000008c 100%)}
+  background:radial-gradient(ellipse 70% 65% at 50% 48%,#ffd9a026 0,#ffd9a00a 45%,transparent 70%),radial-gradient(ellipse 85% 85% at 50% 50%,transparent 40%,#000000b3 100%)}
 body{background-size:cover;background-position:center;filter:none}
 #app{position:relative;z-index:1}
 .center{position:relative;box-shadow:0 1px 1px #000c,0 3px 0 -1px #5a4426,0 10px 14px -4px #000b,0 26px 40px -10px #000c!important}
 .center::after{content:"";position:absolute;inset:5px;border:1.5px dashed #e2b75ab3;border-radius:10px;pointer-events:none;box-shadow:0 0 0 1px #0000004d}
 /* deck: a real stack of face-down cards */
 .pile.deckp{position:relative;border:0;border-radius:5px;background:center/100% 100% url(art/back/you.webp);color:transparent;
-  box-shadow:1px 1px 0 #d8cfbd,2px 2px 0 #b8ad98,3px 3px 0 #d8cfbd,4px 4px 0 #9a8f7c,5px 6px 8px #000a;max-width:32px;height:44px;margin-right:4px}
+  box-shadow:1px 1px 0 #d8cfbd,2px 2px 0 #b8ad98,3px 3px 0 #d8cfbd,4px 4px 0 #9a8f7c,5px 6px 8px #000a;max-width:32px;height:44px;margin-right:10px}
 .pile.deckp.foe{background-image:url(art/back/foe.webp)}
-.pile.deckp b{position:absolute;bottom:-6px;right:-8px;min-width:20px;padding:1px 4px;border-radius:9px;background:#140d07e6;border:1px solid #e2b75a;color:#ffe6a8;font-size:12px;text-align:center;text-shadow:none}
+.pile.deckp b{position:absolute;bottom:-4px;right:-6px;min-width:20px;padding:1px 4px;border-radius:9px;background:#140d07e6;border:1px solid #e2b75a;color:#ffe6a8;font-size:12px;text-align:center;text-shadow:none}
 /* grave: a dark felt tray pressed into the table */
 .pile.gravep{background:linear-gradient(#1b120ccc,#2a1c12cc);border:1px solid #00000080;box-shadow:inset 0 2px 6px #000c,0 1px 0 #ffffff1a;color:#cdbb9a}
 .pile.gravep b{color:#f1e8d2}
@@ -57,7 +72,9 @@ body.framed #app{padding:31px 36px}
 .unit.empty,.bslot{background:#f4e8c824!important;border:1.5px dashed #e2b75ab3!important}
 .bslot{background:#f4e8c838!important}
 .unit.empty{color:#fff4dc!important}
-#field.none{background:transparent;border:1px solid #e2b75a66;color:#f1e8d299;opacity:.75}
+#field.none{display:none}
+.strip:has(#field.none){grid-template-columns:54px minmax(0,1fr) 54px}
+.strip:has(#field.none) #ticker{justify-content:center;text-align:center}
 #ticker{background:#1e130ae6!important;border:1px solid #b8893f;color:#f3e7cc!important;transition:opacity .6s}
 #ticker.old{opacity:.55}
 .slotsm:not(.trap):not(.relic){background:#0e0905a6!important;border:1px dashed #d4af5f8c!important;box-shadow:inset 0 2px 5px #000a;color:#d9c49a!important}
@@ -106,7 +123,13 @@ body.framed #app{padding:31px 36px}
 .sw[data-gv]{cursor:pointer}
 
 /* shields cracking and the Broken mark */
-.card .ccrack{position:absolute;inset:0;z-index:6;pointer-events:none;background:center/100% 100% no-repeat;opacity:.9}
+.card .ccrack{position:absolute;inset:0;z-index:6;pointer-events:none;background:center/100% 100% no-repeat;opacity:1}
+.card .ccrack.hot{animation:crkglow 2.4s ease-in-out infinite}
+@keyframes crkglow{50%{filter:brightness(1.35) saturate(1.2)}}
+/* a soft lamp that breathes a little over the table */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 55% 45% at 50% 40%,#ffd9a014,transparent 70%);animation:lampb 5.5s ease-in-out infinite}
+@keyframes lampb{0%,100%{opacity:.75}37%{opacity:1}52%{opacity:.85}70%{opacity:1}}
+#lightfx{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:42;mix-blend-mode:screen;display:none}
 .card .cbroken{position:absolute;left:-4%;right:-4%;top:38%;z-index:7;pointer-events:none;transform:rotate(-14deg);background:linear-gradient(90deg,#5a0b0bdd,#b3161add 20%,#b3161add 80%,#5a0b0bdd);border-top:1.5px solid #ffb3a8;border-bottom:1.5px solid #ffb3a8;text-align:center;padding:1.2cqh 0;box-shadow:0 2px 8px #000a}
 .card .cbroken span{display:block;font:800 7cqh/1 Cinzel,serif;color:#fff;letter-spacing:.6cqh;text-shadow:0 1px 2px #000}
 .card .cbroken small{display:block;font-size:3cqh;color:#ffd9d3;margin-top:.4cqh}
@@ -156,6 +179,7 @@ body.framed #app{padding:31px 36px}
 @media (orientation:landscape){.center{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1.1fr) minmax(0,1.35fr);grid-template-areas:"fa fb" "st st" "ya yb" "hd hd"}
  .row.fbench,.row.bench{border-left:1px solid var(--line);padding-left:6px}}
 .tag{font-size:9px!important;padding:0 4px!important}
+.card .ctags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.6cqh;align-content:flex-start}
 .row{display:flex;justify-content:center;align-items:center;gap:8px;min-height:0;container-type:size}
 /* bench: whole cards lying sideways */
 .bslot{flex:none;height:min(100cqh,calc((100cqw - 16px) / 3 * .75));aspect-ratio:4/3;border:1px dashed var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);position:relative;container-type:size;cursor:pointer}
@@ -211,6 +235,7 @@ body.framed #app{padding:31px 36px}
 .bslot.target{border:2px solid var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 14px #e2b75a88}
 #app.dropany .center{outline:2px dashed var(--gold);outline-offset:-4px;border-radius:12px}
 .hc,.unit.mine,.bslot{touch-action:none}
+html,body,#sheet,#sheet .box{touch-action:pan-x pan-y}
 .tag.tr{background:#5b4a12;color:#ffe08a}
 .traits{display:flex;flex-direction:column;gap:4px;margin:4px 0 6px}
 .trt{border-radius:7px;padding:4px 8px;background:#0f1a24;border-left:3px solid #9a7a3a;font-size:13px}
@@ -224,7 +249,7 @@ body.framed #app{padding:31px 36px}
 @keyframes popup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-140%)}}
 .r-Uncommon{border-color:#c9d2db}.r-Rare{border-color:#f0c040}.r-Epic{border-color:#a970f0}.r-Legendary{border-color:#7fffd4}
 </style>
-<div id="tframe" aria-hidden="true"></div>
+<div id="tframe" aria-hidden="true"></div><div id="tavern" aria-hidden="true"></div><div id="tavern2" aria-hidden="true"></div>
 <div id="app" aria-label="Card duel table">
   <div class="side">
     <div class="sidebox sb-a">
@@ -262,7 +287,7 @@ body.framed #app{padding:31px 36px}
 </div>
 
 <style>
-#banner{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#e2b75a;color:#2a1d08;font-weight:700;border-radius:20px;padding:6px 14px;display:none;gap:10px;align-items:center;z-index:20;box-shadow:0 4px 18px #0008;max-width:90vw}
+#banner{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#e2b75a;color:#2a1d08;font-weight:700;z-index:26!important;border-radius:20px;padding:6px 14px;display:none;gap:10px;align-items:center;z-index:20;box-shadow:0 4px 18px #0008;max-width:90vw}
 #banner button{border:0;background:#2a1d08;color:#f1e8d2;border-radius:12px;padding:3px 10px;font-size:13px}
 #sheet{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:30;padding:12px}
 #sheet .box{background:var(--bg2);border:1px solid #c9a24e66;border-radius:14px;max-width:720px;width:100%;max-height:100%;overflow:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:12px;align-items:start}
@@ -475,6 +500,105 @@ const SUP = {
   pandora_s_jar: {ai: P => G.you.hand.length >= 4, go: P => { const O = other(P), n = O.hand.length; O.deck.push(...O.hand.splice(0)); shuffle(O.deck); say(nm(O) + (O === G.you ? " shuffle " : " shuffles ") + n + " cards into the deck and draw" + (O === G.you ? " " : "s ") + Math.max(0, n - 1) + "."); draw(O, Math.max(0, n - 1)); }},
   churning_of_the_ocean: {ai: P => P.grave.length + G.you.grave.length >= 4, go: P => { [G.you, G.ai].forEach(Q => { Q.deck.push(...Q.grave.splice(0)); shuffle(Q.deck); }); say("Both graves are churned back into the decks."); draw(P, 2); }},
   tablet_of_destinies: {ai: P => P.deck.length >= 1, go: P => { if (!P.deck.length) return say("The deck is empty."); pickCards(P, P.deck.slice().sort((a, b) => (a.k === b.k ? cardOf(a).name.localeCompare(cardOf(b).name) : a.k === "mon" ? -1 : 1)), 1, "Tablet of Destinies", "Choose any card from your deck.", got => { got.forEach(c => { P.deck.splice(P.deck.indexOf(c), 1); toHand(P, c); }); shuffle(P.deck); say((P === G.you ? "Your" : nm(P) + "'s") + " deck is shuffled."); }); }},
+  // ---- v0.48: duel rules for the other 80 support cards ----
+  // weapons
+  druid_s_oak_staff: {t: "allyg", gear: {mag: 10}},
+  ogun_s_iron: {t: "allyg", gear: {atk: 5, def: 5}},
+  robin_s_longbow: {t: "allyg", gear: {wt: "bow", first: 10}},
+  viking_round_shield: {t: "allyg", gear: {def: 10}},
+  axe_of_gilgamesh: {t: "allyg", gear: {wt: "axe", hitier: 15}},
+  staff_of_shango: {t: "allyg", gear: {mag: 15, cheap: "thunder"}},
+  xiuhcoatl_blade: {t: "allyg", gear: {wt: "sword", burn: 14}},
+  gada_of_hanuman: {t: "allyg", gear: {atk: 15, brk: 1}},
+  kris_of_mpu_gandring: {t: "allyg", gear: {wt: "dagger", exec: 1}},
+  bow_of_sundiata: {t: "allyg", gear: {wt: "bow", keen: 1, shred: 1}},
+  ruyi_jingu_bang: {t: "allyg", gear: {atk: 20, splash: 1}},
+  // summons: they act once, then depart
+  baba_yaga_s_mortar: {t: "foe", go: (P, u) => { spell(P, u, 30, ""); if (u.hp > 0 && !u.ail) { u.ail = "slow"; u.ailT = 2; pop(u, "Slow", "ail"); vfxStatus(u, "slow"); } }},
+  bakeneko: {t: "foe", go: (P, u) => spell(P, u, 30, "dark", {st: "stun", n: 17})},
+  brownie: {t: "ally", go: (P, u) => heal(u, 15)},
+  hound_of_annwn: {t: "foe", go: (P, u) => spell(P, u, 30, "")},
+  yaksha_guardian: {t: "ally", go: (P, u) => { u.guard = 1; vfxStatus(u, "wall"); say(u.c.name + " is guarded: the next hit is halved."); }},
+  naga_of_the_mekong: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => mark(u, "soaked"))},
+  rakhsh_steed_of_rostam: {t: "foe", go: (P, u) => { spell(P, u, 50, ""); P.placeDisc = 1; say("Your next monster costs 1 less energy to place."); }},
+  taniwha_guardian: {t: "ally", go: (P, u) => { u.guard = 1; u.guardKeep = 1; vfxStatus(u, "wall"); say(u.c.name + " is guarded for 2 rounds."); }},
+  tikbalang_runner: {ai: P => units(P).filter(u => !u.acted).length >= 2, go: P => { units(P).forEach(u => { u.buff.atk = (u.buff.atk || 0) + 10; vfxStatus(u, "buff"); }); say("Your side ATK +10 this turn."); }},
+  wild_hunt_rider: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => spell(P, u, 30, ""))},
+  kapre_s_smoke: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => { if (!u.ail) { u.ail = "blind"; u.ailT = 1; pop(u, "Blind", "ail"); vfxStatus(u, "blind"); } })},
+  knight_of_the_round_table: {ai: P => units(P).length >= 2, go: P => { units(P).forEach(u => { u.guard = 1; vfxStatus(u, "wall"); }); say("Your whole side is guarded."); }},
+  mokele_mbembe: {t: "foe", go: (P, u) => { spell(P, u, 80, ""); if (u.hp > 0) mark(u, "soaked"); }},
+  thunderbird: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => spell(P, u, 50, "thunder", {st: "stun", n: 14}))},
+  cry_of_the_bennu: {can: P => P.grave.some(g => g.k === "mon") && !!emptySpot(P), need: "Needs a fallen Ally and an empty slot", ai: P => P.grave.some(g => g.k === "mon") && !!emptySpot(P), go: P => reviveCard(P, .5, 1, "Cry of the Bennu")},
+  garuda_s_descent: {t: "foe", go: (P, u) => spell(P, u, 80, "wind", {shred: 2})},
+  diwata_s_blessing: {ai: P => units(P).some(u => u.hp < u.max * .5 || u.ail), go: P => units(P).forEach(u => { heal(u, u.max); u.ail = null; u.ailT = 0; vfxStatus(u, "cleanse"); })},
+  // traps
+  curupira_s_tracks: {trap: "tracks"},
+  manananggal_s_flight: {trap: "sting"},
+  patupaiarehe_mist: {trap: "mist"},
+  thorns_of_briar_rose: {trap: "thorns"},
+  kumbhakarna_s_slumber: {trap: "slumber"},
+  lakshmana_rekha: {trap: "rekha"},
+  gleipnir_s_thread: {trap: "gleipnir"},
+  mirror_of_mami_wata: {trap: "mami"},
+  seal_of_solomon: {trap: "seal"},
+  fury_of_bakunawa: {trap: "bakunawa"},
+  // spells
+  breath_of_yuki_onna: {t: "foe", go: (P, u) => { spell(P, u, 30, "ice"); if (u.hp > 0 && !u.ail) { u.ail = "slow"; u.ailT = 2; pop(u, "Slow", "ail"); vfxStatus(u, "slow"); } }},
+  coyote_s_taunt: {t: "ally", ai: P => units(P).length >= 2, go: (P, u) => { u.taunt = 1; vfxStatus(u, "buff"); say(u.c.name + " taunts: foes must aim at it."); }},
+  humbaba_s_roar: {t: "foe", go: (P, u) => tryAil(P, u, "blind", ailNeed(P, 14, u))},
+  achilles_heel: {t: "foe", go: (P, u) => { u.seen = u.tr.slice(); say(u.c.name + " is laid bare. Weak: " + u.weak.join(", ") + (u.tr.length ? ". Traits revealed." : ".")); }},
+  eshu_s_crossroads: {t: "foe", go: (P, u) => { const O = other(P), i = O.active.indexOf(u), bi = O.bench.findIndex(Boolean);
+    if (bi >= 0) { const b = O.bench[bi]; O.bench[bi] = u; O.active[i] = b; mark(b, "exposed"); say(b.c.name + " is pulled forward and Exposed."); }
+    else { const j = O.active.findIndex((x, k) => x && k !== i); if (j >= 0) { const t = O.active[j]; O.active[j] = u; O.active[i] = t; } mark(u, "exposed"); say(u.c.name + " is moved and Exposed."); } }},
+  raven_steals_the_light: {go: P => { if (G.field) { G[G.field.owner].grave.push({k: "sup", id: G.field.id}); say("The field is dispelled."); G.field = null; } draw(P, 1); }},
+  kantele_of_vainamoinen: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => tryAil(P, u, "sleep", ailNeed(P, 11, u)))},
+  moly_herb: {t: "foe", go: (P, u) => { const O = other(P);
+    if (u.gear) { O.grave.push({k: "sup", id: u.gear.id}); say(u.c.name + " loses " + DATA.support[u.gear.id].name + "."); u.gear = null; }
+    else if (Object.keys(u.buff).length) { u.buff = {}; say(u.c.name + "'s buffs are dispelled."); }
+    else if (G.field) { G[G.field.owner].grave.push({k: "sup", id: G.field.id}); G.field = null; say("The field is dispelled."); } }},
+  sudarshana_chakra: {t: "foe", go: (P, u) => { const n = neighbours(other(P), u); spell(P, u, 80, ""); n.forEach(x => spell(P, x, 30, "")); }},
+  wave_of_namaka: {ai: P => units(G.you).length >= 2, go: P => units(other(P)).forEach(u => { spell(P, u, 80, ""); if (u.hp > 0) mark(u, "soaked"); })},
+  wrath_of_susanoo: {ai: P => units(G.you).length >= 1, go: P => units(other(P)).forEach(u => { spell(P, u, 50, "wind"); if (u.hp > 0) spell(P, u, 50, "thunder"); })},
+  fires_of_ragnarok: {ai: P => units(G.you).length >= units(P).length + 1, go: P => {
+    [G.you, G.ai].forEach(Q => units(Q).forEach(u => spell(P, u, 80, "fire", {st: "burn", n: 2})));
+    if (G.field) G[G.field.owner].grave.push({k: "sup", id: G.field.id});
+    G.field = {id: "forge_of_hephaestus", owner: P.side}; say("The field becomes Forge of Hephaestus."); }},
+  maui_s_fishhook: {can: P => P.grave.some(g => g.k === "mon") && P.bench.some(x => !x), need: "Needs a fallen Ally and an empty bench slot", ai: P => P.grave.filter(g => g.k === "mon").length >= 1 && P.bench.some(x => !x), go: P => reviveCard(P, .3, 2, "Maui's Fishhook", true)},
+  // items
+  gold_of_el_dorado: {go: P => { P.energy = Math.min(6, P.energy + 1); draw(P, 1); say(nm(P) + (P === G.you ? " gain" : " gains") + " 1 energy."); }},
+  menehune_s_craft: {t: "ally", ai: P => units(P).some(u => u.sh < u.msh && !u.broken), go: (P, u) => { if (!u.broken && u.sh < u.msh) { u.sh++; vfxStatus(u, "wall"); say(u.c.name + " regains a shield."); } else say("Nothing to mend."); }},
+  mugwort_bundle: {ai: P => units(P).filter(u => u.hp < u.max).length >= 2, go: P => units(P).forEach(u => heal(u, 10))},
+  rapunzel_s_braid: {ai: () => false, go: P => { P.freeSwap = 1; say("Your next swap is free."); }},
+  tortoise_s_shell: {t: "ally", go: (P, u) => { u.guard = 1; vfxStatus(u, "wall"); say(u.c.name + " hides in a shell: the next hit is halved."); }},
+  flying_carpet: {ai: () => false, go: P => { P.freeSwap = 1; say("Your next swap is free, and the one brought in may act."); }},
+  foxfire_veil: {ai: () => false, go: P => { P.freeSwap = 1; P.veil = 1; say("Your next swap is free, and the next attack on the one brought in misses."); }},
+  haoma_elixir: {t: "ally", go: (P, u) => heal(u, 60)},
+  feather_of_the_simurgh: {can: P => P.grave.some(g => g.k === "mon") && !!emptySpot(P), need: "Needs a fallen Ally and an empty slot", ai: P => P.grave.some(g => g.k === "mon") && !!emptySpot(P), go: P => reviveCard(P, .25, 1, "Feather of the Simurgh")},
+  milk_of_kamadhenu: {ai: P => units(P).filter(u => u.hp < u.max * .7).length >= 2, go: P => units(P).forEach(u => heal(u, 40))},
+  // fields
+  amaterasu_leaves_the_cave: {can: () => !!G.field, need: "There is no field to dispel", ai: P => G.field && G.field.owner !== P.side, go: P => { G[G.field.owner].grave.push({k: "sup", id: G.field.id}); G.field = null; say("The sun returns: the field is dispelled."); }},
+  baobab_of_life: {field: {regenAll: 5}},
+  bunyip_s_swamp: {field: {ice: 1.2, wind: .8}},
+  sedna_s_depths: {field: {ice: 1.2, fire: .8}},
+  winds_of_aeolus: {field: {wind: 1.2}},
+  night_of_the_aswang: {field: {dark: 1.2, light: .8}},
+  sky_of_quetzalcoatl: {field: {wind: 1.2, light: 1.2, regenOwner: 5}},
+  // trinkets (relics) and once-off charms
+  sack_of_daikoku: {go: P => { draw(P, P.turns <= 1 ? 2 : 1); }},
+  mana_stone: {go: P => { P.mana = (P.mana || 0) + 3; say("Your next 3 moves each cost 1 less energy."); }},
+  pele_s_tear: {relic: {fire: .1}},
+  sinbad_s_compass: {ai: P => P.deck.length >= 2, go: P => { const top = P.deck.splice(-3).reverse(); if (!top.length) return say("The deck is empty."); pickCards(P, top, 1, "Sinbad's Compass", "Take 1 card. The rest go to the bottom of your deck.", (got, rest) => { got.forEach(c => toHand(P, c)); rest.forEach(c => P.deck.unshift(c)); }); }},
+  eye_of_the_oracle: {ai: P => P.deck.length >= 1, go: P => { const c = P.deck[P.deck.length - 1]; if (!c) return say("The deck is empty."); if (c.k === "sup") { P.deck.pop(); toHand(P, c); } else say(nm(P) + (P === G.you ? " see " + cardOf(c).name + " on top of the deck." : " looks at the top of the deck.")); }},
+  spindle_of_the_norns: {relic: {spindle: 1}},
+  lamp_of_the_djinn: {relic: {lamp: 1}},
+  // combos
+  rama_setu: {can: P => new Set(units(P).map(u => u.c.el)).size >= 2, need: "Needs two Allies of different elements", go: P => draw(P, 1)},
+  romulus_and_remus: {can: P => units(P).filter(isBeast).length >= 2, need: "Needs two beasts on your side", go: P => { units(P).filter(isBeast).slice(0, 2).forEach(u => { u.buff.atk = (u.buff.atk || 0) + 10; vfxStatus(u, "buff"); }); say("The twins rally: ATK +10 this turn."); }},
+  yin_and_yang: {go: P => { P.yin = 1; say("Your next element reaction deals +50%."); }},
+  hero_twins_of_xibalba: {t: "foe", can: P => { const c = {}; units(P).forEach(u => c[u.c.el] = (c[u.c.el] || 0) + 1); return Object.values(c).some(n => n >= 2); }, need: "Needs two Allies of one element",
+    go: (P, f) => { const c = {}; units(P).forEach(u => (c[u.c.el] = c[u.c.el] || []).push(u)); const pair = Object.values(c).find(a => a.length >= 2) || [];
+      pair.slice(0, 2).forEach(u => { if (f.hp > 0) hitUnit(P, u, {name: "Twin Strike", kind: "hit", el: u.c.el, cost: 2}, f, {noCrit: 1}); }); sweep(); }},
+  wu_xing_convergence: {can: P => ["fire", "ice", "thunder"].every(e => units(P).some(u => u.c.el === e)), need: "Needs fire, ice and thunder Allies in play", go: P => units(other(P)).forEach(u => spell(P, u, 110, ""))},
   loom_of_the_norns: {ai: P => P.deck.length >= 2, go: P => { const top = P.deck.splice(-5).reverse(); if (!top.length) return say("The deck is empty."); pickCards(P, top, Math.min(2, top.length), "Loom of the Norns", "Take 2 cards. The rest are shuffled back into your deck.", (got, rest) => { got.forEach(c => toHand(P, c)); P.deck.push(...rest); shuffle(P.deck); }); }}
 };
 function toHand(P, c) {
@@ -533,12 +657,17 @@ function rollTraits(mon) {
 // the 2 best Traits are active in a duel
 function activeTraits(tr) { return (tr || []).slice().sort((a, b) => TRAITS[b].t - TRAITS[a].t).slice(0, 2); }
 const has = (u, k) => u && u.tr && u.tr.includes(k);
-function reveal(u, k) { if (u.owner === "ai" && !u.seen.includes(k)) { u.seen.push(k); say(u.c.name + "'s Trait revealed: " + TRAITS[k].n + "."); } }
+// a hidden Trait shows itself the first time it acts; your own cards' reveals go back to the game after the duel
+function reveal(u, k) {
+  if (u.seen.includes(k)) return;
+  u.seen.push(k); say((u.owner === "you" ? "Your " : "") + u.c.name + "'s Trait revealed: " + TRAITS[k].n + ".");
+  if (u.owner === "you" && u.c.at) { G.rev = G.rev || {}; (G.rev[u.c.at] = G.rev[u.c.at] || []).push(k); }
+}
 function stat(u, k) {
   const P = u.owner === "you" ? G.you : G.ai; let v = u.c[k] + (u.buff[k] || 0);
   if (k === "atk") { v += ((u.gear || {}).atk || 0) + (has(u, "claws") ? 3 : 0) + (has(u, "berserk") ? 8 : 0) + (P.rally || 0); v += units(P).filter(a => a !== u && has(a, "pack")).length * 2; }
-  if (k === "mag") v += has(u, "mind") ? 3 : 0;
-  if (k === "def") v += (has(u, "thick") ? 3 : 0) - (has(u, "berserk") ? 5 : 0);
+  if (k === "mag") v += (has(u, "mind") ? 3 : 0) + ((u.gear || {}).mag || 0);
+  if (k === "def") v += (has(u, "thick") ? 3 : 0) - (has(u, "berserk") ? 5 : 0) + ((u.gear || {}).def || 0);
   return v;
 }
 const nm = P => P === G.you ? "You" : G.foeName;
@@ -620,7 +749,7 @@ function nextRoll() {
 
 function mkUnit(h, owner) {
   const id = h.id, c = DATA.monsters[id], tr = activeTraits(h.tr);
-  const u = {uid: Math.random().toString(36).slice(2), id, c, owner, hp: c.hp, max: c.hp, sh: c.sh, broken: 0, ail: null, ailT: 0, marks: {}, buff: {}, gear: null, acted: false, skip: 0, weak: c.weak.slice(), tr, all: h.tr || [], seen: [], used: {}};
+  const u = {uid: Math.random().toString(36).slice(2), id, c, owner, hp: c.hp, max: c.hp, sh: c.sh, broken: 0, ail: null, ailT: 0, marks: {}, buff: {}, gear: null, acted: false, skip: 0, weak: c.weak.slice(), tr, all: h.tr || [], seen: c.seen ? c.seen.slice() : owner === "you" ? (h.tr || []).slice() : [], used: {}};
   if (has(u, "sturdy")) { u.max += 10; u.hp += 10; }
   if (has(u, "shell")) u.sh += 1;
   u.msh = u.sh;
@@ -628,16 +757,19 @@ function mkUnit(h, owner) {
 }
 function mkPlayer(deckKey, side) {
   const d = DATA.decks[deckKey];
-  const cards = d.mon.map(id => ({k: "mon", id, tr: rollTraits(DATA.monsters[id])})).concat(d.sup.map(id => ({k: "sup", id})));
+  const cards = d.mon.map(id => ({k: "mon", id, tr: DATA.monsters[id].tr ? DATA.monsters[id].tr.slice() : rollTraits(DATA.monsters[id])})).concat(d.sup.map(id => ({k: "sup", id})));
   const theme = [...new Set(d.mon.map(id => DATA.monsters[id].el))];
   return {side, deckKey, deck: shuffle(cards), hand: [], grave: [], active: [null, null, null], bench: [null, null, null], traps: [], relics: [], energy: 0, ko: 0, extraUsed: false, theme};
 }
 function units(P) { return P.active.filter(Boolean); }
 function cardOf(h) { return h.k === "mon" ? DATA.monsters[h.id] : DATA.support[h.id]; }
-function costOf(h) { return h.k === "mon" ? PLACE[DATA.monsters[h.id].tier] || 0 : (G.rules.sup ? SUPE[DATA.support[h.id].rarity] : 0) + (h.id === "sandals_of_hermes" ? 1 : 0); }
+function costOf(h) { const PP = G && (G.you.hand.includes(h) ? G.you : G.ai.hand.includes(h) ? G.ai : null); return h.k === "mon" ? Math.max(0, (PLACE[DATA.monsters[h.id].tier] || 0) - (PP && PP.placeDisc ? 1 : 0)) : (G.rules.sup ? SUPE[DATA.support[h.id].rarity] : 0) + (h.id === "sandals_of_hermes" ? 1 : 0); }
 function points(h) { return h.k === "mon" ? ({1: 1, 2: 2, 3: 3, 4: 5, 5: 8})[DATA.monsters[h.id].tier] : DATA.support[h.id].cost; }
 function relicFx(P, k) { return P.relics.reduce((s, id) => s + ((SUP[id].relic || {})[k] || 0), 0); }
 
+// no pinch zoom anywhere on the duel screen (sheets like the grave included)
+["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
 const HAND_MAX = 8;
 function applyMat(mat, table) {
   const r = document.documentElement.style;
@@ -680,7 +812,9 @@ function swapSheet() {
 function heal(u, n) { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); if (u.hp > b) { pop(u, "+" + (u.hp - b), "heal"); vfxStatus(u, "heal"); } say(u.c.name + " restores " + (u.hp - b) + " HP."); }
 function mark(u, m) { u.marks[m] = 1; vfxStatus(u, m); say(u.c.name + " is " + (m === "soaked" ? "Soaked" : "Exposed") + "."); }
 function ailNeed(P, base, target, att) { return Math.max(2, base - relicFx(P, "ail") - (has(att, "hex") ? 2 : 0)); }
-function tryAil(P, u, st, need) {
+function tryAil(P, u, st, need, src) {
+  if (src && !MARKS.includes(st)) { const Q = u.owner === "you" ? G.you : G.ai, i = Q.traps.indexOf("mirror_of_mami_wata");
+    if (i >= 0) { Q.traps.splice(i, 1); Q.grave.push({k: "sup", id: "mirror_of_mami_wata"}); say(nm(Q) + "'s trap springs: Mirror of Mami Wata!"); trapFlip(Q, "mirror_of_mami_wata"); if (!src.ail) { src.ail = st; src.ailT = 2; pop(src, AILNAME[st], "ail"); vfxStatus(src, st); say(AILNAME[st] + " is turned back on " + src.c.name + "."); } return; } }
   if (MARKS.includes(st)) { mark(u, st); return; }
   if (u.ail) return;
   const r = d20(); showRoll(r, AILNAME[st] + " " + need + "+");
@@ -703,6 +837,14 @@ function hitUnit(P, att, move, tgt, opt) {
   const wt = strike && att && att.gear ? att.gear.wt : "";
   if ((el && tgt.weak.includes(el)) || (wt && tgt.weak.includes(wt))) { mul *= 1.5; shred += 1; notes.push("weakness"); }
   if (strike && att && att.gear && att.gear.shred) shred += att.gear.shred;
+  if (opt.shred) shred += opt.shred;
+  if (tgt.dodge) { tgt.dodge = 0; pop(tgt, "Miss", "miss"); say((att ? att.c.name + "'s " + move.name : move.name) + " misses " + tgt.c.name + " (Foxfire Veil)."); return 0; }
+  const G1 = att && att.gear;
+  if (strike && G1 && G1.brk && notes.length === 0 && (el && tgt.weak.includes(el) || wt && tgt.weak.includes(wt))) shred += 1;
+  if (G1 && G1.first && !att.firstUsed) { raw += G1.first; att.firstUsed = 1; }
+  if (strike && G1 && G1.hitier && tgt.c.tier > att.c.tier) raw += G1.hitier;
+  if (G1 && G1.exec && tgt.hp < tgt.max * .25) { mul *= 2; notes.push("Execute"); }
+  if (el === "fire") mul *= 1 + relicFx(P, "fire");
   if (tgt.broken) { mul *= 1.5; notes.push("broken"); }
   if (tgt.marks.exposed) { mul *= 1.3; delete tgt.marks.exposed; notes.push("exposed"); }
   if (el) mul *= fieldMul(el);
@@ -715,10 +857,11 @@ function hitUnit(P, att, move, tgt, opt) {
   if (el === "wind" && tgt.ail === "burn") { neighbours(T, tgt).forEach(n => { if (!n.ail) { n.ail = "burn"; n.ailT = 2; } }); notes.push("Wildfire!"); }
   if (opt.over) { mul *= 1.5; shred += 1; notes.push("overcharged"); }
   if (att && !opt.noCrit) {
-    const keen = 20 - relicFx(P, "crit") - (has(att, "glass") ? 2 : 0); const r = d20(); showRoll(r, "crit " + keen + "+");
+    const keen = (att.gear && att.gear.keen ? 18 : 20) - relicFx(P, "crit") - (has(att, "glass") ? 2 : 0); const r = d20(); showRoll(r, "crit " + keen + "+");
     if (r >= keen) { mul *= 1.5; shred += 1; notes.push("critical (" + r + ")"); }
   }
   if (opt.web) { mul *= .7; notes.push("web"); }
+  if (P.yin && notes.some(x => x.endsWith("!"))) { mul *= 1.5; P.yin = 0; notes.push("Yin and Yang"); }
   if (has(tgt, "adapt")) { mul *= .85; reveal(tgt, "adapt"); }
   if (has(tgt, "glass")) { mul *= 1.1; reveal(tgt, "glass"); }
   if (units(T).some(a => a !== tgt && has(a, "guard"))) { mul *= .9; units(T).forEach(a => a !== tgt && has(a, "guard") && reveal(a, "guard")); }
@@ -740,11 +883,13 @@ function hitUnit(P, att, move, tgt, opt) {
   if (att && move.kind === "drain") heal(att, Math.round(dmg / 2));
   if (att && att.gear && att.gear.steal) heal(att, Math.round(dmg * att.gear.steal));
   if (att && strike && att.gear && att.gear.soak && tgt.hp > 0) mark(tgt, "soaked");
+  if (att && G1 && G1.burn && tgt.hp > 0) tryAil(P, tgt, "burn", ailNeed(P, G1.burn, tgt, att), att);
+  if (att && G1 && G1.splash && !opt.splash) units(T).filter(n => n !== tgt).forEach(n => { const d2 = Math.max(5, Math.round(dmg / 2 / 5) * 5); n.hp -= d2; pop(n, "-" + d2, ""); say("Ruyi Jingu Bang strikes " + n.c.name + " for " + d2 + "."); });
   return dmg;
 }
 function spell(P, u, power, el, ail) {
-  hitUnit(P, null, {name: "The spell", kind: "magic", el, cost: power >= 50 ? 2 : 1}, u, {noCrit: 1});
-  if (u.hp > 0 && ail) tryAil(P, u, ail.st, ailNeed(P, ail.n, u));
+  hitUnit(P, null, {name: "The spell", kind: "magic", el, cost: power >= 110 ? 4 : power >= 80 ? 3 : power >= 50 ? 2 : 1}, u, {noCrit: 1, shred: ail && ail.shred});
+  if (u.hp > 0 && ail && ail.st) tryAil(P, u, ail.st, ailNeed(P, ail.n, u));
   sweep();
 }
 function flash(u) { u._hit = 1; }
@@ -773,7 +918,7 @@ function fxHit(f) {
   const a = f.au && document.querySelector(`[data-uid="${f.au}"]`);
   let delay = 0;
   const magic = f.kind === "magic" || f.kind === "drain" || f.kind === "poison";
-  if (magic && f.ar) { fxOrb(f.ar, f.tr, col); delay = 300; if (a) a.animate([{filter: "none"}, {filter: `drop-shadow(0 0 12px ${col}) brightness(1.2)`}, {filter: "none"}], {duration: 450}); }
+  if (magic && f.ar) { lightAt(f.ar, col, .8, 420, {k: .9, atk: 160}); fxOrb(f.ar, f.tr, col); delay = 300; if (a) a.animate([{filter: "none"}, {filter: `drop-shadow(0 0 12px ${col}) brightness(1.2)`}, {filter: "none"}], {duration: 450}); }
   if (f.kind === "drain" && f.ar) setTimeout(() => fxOrb(f.ar, f.tr, "#ff5a7a", true), 650);
   if (a && f.ar && !magic) {
     const dx = (cx - (f.ar.x + f.ar.w / 2)) * .32, dy = (cy - (f.ar.y + f.ar.h / 2)) * .32;
@@ -783,6 +928,8 @@ function fxHit(f) {
   setTimeout(() => {
     const big = f.crit ? 1.7 : f.weak ? 1.3 : 1, sz = Math.max(f.tr.w, f.tr.h) * 1.3 * big;
     const b = fxDiv("fxburst", {left: cx + "px", top: cy + "px", width: sz + "px", height: sz + "px", "--c": col}); setTimeout(() => b.remove(), 600);
+    LIGHT.add(cx, cy, sz * (f.crit ? 1.5 : 1.1), col === "#ffffff" ? "#ffe6c0" : col, f.crit ? 1.7 : f.weak ? 1.3 : 1, f.el === "fire" ? 760 : 460, {flick: f.el === "fire"});
+    if (f.crit) LIGHT.add(cx, cy, Math.max(innerWidth, innerHeight) * .6, "#fff4dc", .55, 320, {spill: false});
     elemFx(f.kind === "poison" ? "poison" : f.el, cx, cy, sz, f.tr, f.crit);
     if (f.kind === "hit" || f.kind === "steal" || !f.el) { const sl = fxDiv("fxslash", {left: cx + "px", top: cy + "px", width: sz * 1.1 + "px", "--c": col}); setTimeout(() => sl.remove(), 450); }
     for (let i = 0; i < (f.crit ? 16 : 9); i++) {
@@ -810,6 +957,7 @@ function elemFx(el, cx, cy, sz, tr, crit) {
     const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "fxbolt"); sv.setAttribute("width", innerWidth); sv.setAttribute("height", innerHeight);
     sv.innerHTML = `<polyline points="${pts.join(" ")}" fill="none" stroke="#fff7b0" stroke-width="${crit ? 6 : 4}" stroke-linejoin="bevel"/><polyline points="${pts.join(" ")}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
     document.body.append(sv); rm(sv, 380);
+    LIGHT.add(cx, Math.max(0, tr.y - 60), Math.max(innerWidth, innerHeight) * .55, "#fff2a0", 1.5, 360, {atk: 20});
     const fl = fxDiv("fxflash", {background: "#fff6a0"}); rm(fl, 250);
   }
   else if (el === "wind") burst("w", 3, i => { const d = fxDiv("fxgust", {left: cx + "px", top: cy + "px", width: sz * (.6 + i * .25) + "px", height: sz * (.6 + i * .25) + "px"});
@@ -827,6 +975,7 @@ function elemFx(el, cx, cy, sz, tr, crit) {
 function fxKO(f) {
   const r = f.r, cols = 6, rows = 8, pw = r.w / cols, ph = r.h / rows, g = graveBox(f.side);
   const glow = fxDiv("fxko", {left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px"}); setTimeout(() => glow.remove(), 500);
+  lightAt(r, "#ffcf7a", 1.3, 700, {k: 1.6});
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const p = fxDiv("fxpiece", {left: r.x + x * pw + "px", top: r.y + y * ph + "px", width: pw + 1 + "px", height: ph + 1 + "px", backgroundImage: `url(art/mon/${f.id}.webp)`, backgroundSize: r.w + "px " + r.h + "px", backgroundPosition: `${-x * pw}px ${-y * ph}px`});
     const sx = (Math.random() - .5) * 60, sy = -20 - Math.random() * 40;
@@ -851,17 +1000,130 @@ const STFX = {
   soaked: {c: "#4aa8ff", g: "💧", fall: 1}, exposed: {c: "#ff5a5a", g: "◎", ring: 1},
   heal: {c: "#7dffb0", g: "✚", rise: 1}, cleanse: {c: "#bff7ff", g: "✧", rise: 1, ring: 1}, revive: {c: "#ffe9a8", g: "✦", rise: 1, ring: 1, pillar: 1}, buff: {c: "#ffd36a", g: "▲", rise: 1}, wall: {c: "#9fd0ff", g: "⬡", ring: 1}
 };
-// crack marks: more cracks spread over the card as shields fall; a Broken card is fully cracked
-const CRACKS = (() => {
-  const g = [
-    "M120,95 L150,60 L168,22 M150,60 L190,52 M120,95 L104,52 L112,14",
-    "M120,95 L80,108 L40,98 L8,110 M80,108 L62,140 M120,95 L156,124 L196,130",
-    "M120,95 L128,150 L110,196 L118,238 M128,150 L160,178 M120,95 L86,70 L52,40 L30,46",
-    "M156,124 L170,170 L204,200 M110,196 L72,214 L40,248 M40,98 L22,66 M168,22 L200,10 M62,140 L30,176"
-  ];
-  const svg = n => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 300' preserveAspectRatio='none'><g fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='${g.slice(0, n).join(" ")}' stroke='#000a' stroke-width='5'/><path d='${g.slice(0, n).join(" ")}' stroke='#f4fbff' stroke-width='2'/></g>${n >= 1 ? "<circle cx='120' cy='95' r='7' fill='#fff8'/>" : ""}</svg>`;
-  const o = {}; [1, 2, 3, 4].forEach(n => o[n] = `url(data:image/svg+xml,${encodeURIComponent(svg(n)).replace(/'/g, "%27").replace(/[(]/g, "%28").replace(/[)]/g, "%29")})`); return o;
+// crack marks: glass-like fractures from an impact point, drawn once per card and level on a canvas:
+// a soft shadow, a dark tapered fissure, a bright chipped edge and faint lifted facets; Broken cards glow from inside
+const CRK = {};
+function crkRng(seed) { let v = seed >>> 0 || 7; return () => (v = (Math.imul(v, 1664525) + 1013904223) >>> 0) / 4294967296; }
+function crkHash(t) { let h = 2166136261; for (const ch of String(t)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+function crackURL(uid, lvl, hot) {
+  const key = uid + ":" + lvl + (hot ? "h" : ""); if (CRK[key]) return CRK[key];
+  const W = 408, H = 570, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d"), R = crkRng(crkHash(uid));
+  const cx = W * (.34 + R() * .32), cy = H * (.3 + R() * .16);
+  // fractures: jagged rays out of the impact, each with side branches
+  const rays = [], NR = 9;
+  for (let i = 0; i < NR; i++) {
+    const a0 = i / NR * Math.PI * 2 + (R() - .5) * .55, len = (.45 + R() * .6) * Math.hypot(W, H) * .55;
+    const pts = [[cx, cy]]; let a = a0, px = cx, py = cy; const seg = 11;
+    for (let k = 1; k <= seg; k++) { a += (R() - .5) * (R() < .25 ? .7 : .16); const st = len / seg * (.7 + R() * .6); px += Math.cos(a) * st; py += Math.sin(a) * st; pts.push([px, py]); }
+    const br = [];
+    for (let k = 3; k < seg - 1; k++) if (R() < .14) {
+      const b = [pts[k]]; let ba = a0 + (R() < .5 ? -1 : 1) * (.45 + R() * .5), bx = pts[k][0], by = pts[k][1];
+      for (let m = 0; m < 4; m++) { ba += (R() - .5) * .5; const st = len / seg * (.5 + R() * .5); bx += Math.cos(ba) * st; by += Math.sin(ba) * st; b.push([bx, by]); }
+      br.push({at: k, pts: b});
+    }
+    rays.push({pts, br, w: 1.5 + R() * 1.1});
+  }
+  // how much shows at each level: 1 a few short cracks, 2 more and longer, 3 a spider web, 4 (Broken) shattered
+  const show = {1: [4, .4, 0], 2: [6, .6, 1], 3: [8, .8, 1], 4: [9, 1, 2]}[lvl] || [9, 1, 2];
+  const order = rays.map((r, i) => i).sort((a, b) => (crkHash(uid + a) % 97) - (crkHash(uid + b) % 97)).slice(0, show[0]);
+  const paths = [];
+  order.forEach(i => { const r = rays[i], n = Math.max(2, Math.round(r.pts.length * show[1])); paths.push({p: r.pts.slice(0, n), w: r.w});
+    r.br.forEach(b => { if (b.at < n - 1 && (lvl >= 2)) paths.push({p: b.pts.slice(0, lvl >= 3 ? 5 : 3), w: r.w * .55}); }); });
+  // concentric rings between neighbouring rays (the spider web)
+  const ringsAt = show[2] >= 1 ? (show[2] === 2 ? [2, 5, 8] : lvl >= 3 ? [2, 5] : [2]) : [];
+  ringsAt.forEach(k => { for (let i = 0; i < NR; i++) { const a = rays[i], b = rays[(i + 1) % NR]; if (!order.includes(i) || !order.includes((i + 1) % NR) || R() < .25) continue;
+    const p0 = a.pts[k], p1 = b.pts[k], mx = (p0[0] + p1[0]) / 2 + (R() - .5) * 14, my = (p0[1] + p1[1]) / 2 + (R() - .5) * 14; paths.push({p: [p0, [mx, my], p1], w: 1.3}); } });
+  const line = (p, off) => { x.beginPath(); x.moveTo(p[0][0] + off, p[0][1] + off); for (let k = 1; k < p.length; k++) x.lineTo(p[k][0] + off, p[k][1] + off); };
+  x.lineCap = "round"; x.lineJoin = "round";
+  // faint facets: wedges between rays near the impact catch the light differently
+  if (lvl >= 3) order.forEach((i, n) => { const a = rays[i].pts, b = rays[(i + 1) % NR].pts, k = Math.min(lvl + 1, 4);
+    x.beginPath(); x.moveTo(cx, cy); x.lineTo(a[k][0], a[k][1]); x.lineTo(b[k][0], b[k][1]); x.closePath(); x.fillStyle = n % 2 ? "rgba(255,255,255,.045)" : "rgba(0,0,0,.06)"; x.fill(); });
+  // shadow under the fissures
+  x.save(); x.filter = "blur(1.5px)"; x.strokeStyle = "rgba(0,0,0,.38)"; paths.forEach(q => { x.lineWidth = q.w + 1.6; line(q.p, 1.3); x.stroke(); }); x.restore();
+  // glow from inside a Broken card
+  if (hot) { x.save(); x.globalCompositeOperation = "lighter"; x.shadowColor = "rgba(255,140,60,.9)"; x.shadowBlur = 9; x.strokeStyle = "rgba(255,150,80,.38)"; paths.forEach(q => { x.lineWidth = q.w * .8; line(q.p, 0); x.stroke(); }); x.restore(); }
+  // the fissure, thicker near the impact
+  paths.forEach(q => { for (let k = 1; k < q.p.length; k++) { const t = k / q.p.length; x.lineWidth = Math.max(.7, q.w * (1.1 - t * .75)); x.strokeStyle = hot ? "rgba(46,14,6,.9)" : "rgba(14,10,8,.86)"; x.beginPath(); x.moveTo(q.p[k - 1][0], q.p[k - 1][1]); x.lineTo(q.p[k][0], q.p[k][1]); x.stroke(); } });
+  if (hot) { x.save(); x.globalCompositeOperation = "lighter"; x.strokeStyle = "rgba(255,196,130,.55)"; paths.forEach(q => { x.lineWidth = Math.max(.45, q.w * .25); line(q.p, 0); x.stroke(); }); x.restore(); }
+  // bright chipped edge on the lit side
+  x.strokeStyle = "rgba(255,255,255,.5)"; paths.forEach(q => { x.lineWidth = .7; line(q.p, -.9); x.stroke(); });
+  // chips along the cracks and crushed glass at the impact
+  const chips = lvl * 10;
+  for (let n = 0; n < chips; n++) { const q = paths[Math.floor(R() * paths.length)], k = 1 + Math.floor(R() * (q.p.length - 1)), t = R();
+    const px = q.p[k - 1][0] + (q.p[k][0] - q.p[k - 1][0]) * t + (R() - .5) * 6, py = q.p[k - 1][1] + (q.p[k][1] - q.p[k - 1][1]) * t + (R() - .5) * 6, s2 = .8 + R() * 1.6;
+    x.fillStyle = R() < .5 ? "rgba(255,255,255,.55)" : "rgba(0,0,0,.55)"; x.beginPath(); x.moveTo(px, py - s2); x.lineTo(px + s2, py + s2 * .6); x.lineTo(px - s2 * .8, py + s2 * .4); x.closePath(); x.fill(); }
+  if (lvl >= 3) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, 26 + lvl * 4); g.addColorStop(0, hot ? "rgba(255,190,110,.55)" : "rgba(255,255,255,.45)"); g.addColorStop(.35, "rgba(0,0,0,.35)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 26 + lvl * 4, 0, Math.PI * 2); x.fill(); }
+  // keep it as a short blob address so redrawing the table stays cheap
+  let url;
+  try { const d = atob(cv.toDataURL("image/png").split(",")[1]), u8 = new Uint8Array(d.length); for (let k = 0; k < d.length; k++) u8[k] = d.charCodeAt(k); url = URL.createObjectURL(new Blob([u8], {type: "image/png"})); }
+  catch (e) { url = cv.toDataURL("image/png"); }
+  return (CRK[key] = url);
+}
+
+// ---- light: a WebGL light pass over the table. Hits, spells, shields, knock-outs and statuses throw coloured light
+// that falls on nearby cards; it is drawn with a small shader (soft falloff, filmic tone map, grain) and blended with screen ----
+const LIGHT = (() => {
+  const lights = []; let gl = null, cv = null, prog, loc = {}, raf = 0, t0 = performance.now(), sc = .5;
+  function init() {
+    if (gl !== null) return !!gl;
+    try {
+      cv = document.createElement("canvas"); cv.id = "lightfx"; document.body.append(cv);
+      gl = cv.getContext("webgl", {alpha: false, antialias: false, premultipliedAlpha: false}) || false; if (!gl) return false;
+      const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+      const fs = `precision mediump float;uniform vec2 res;uniform float t;uniform int n;uniform vec4 L[16];uniform vec4 C[16];
+        void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);vec3 a=vec3(0.);
+        for(int i=0;i<16;i++){if(i>=n)break;vec2 d=(p-L[i].xy)/L[i].z;float q=dot(d,d);
+          float f=L[i].w*(exp(-q*2.6)+.28/(1.+q*14.));a+=C[i].rgb*f;}
+        a=1.-exp(-a*1.5);float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+t*7.)*43758.5453);a+=(g-.5)*.012*step(.004,a.r+a.g+a.b);
+        gl_FragColor=vec4(a,1.);}`;
+      const mk = (ty, src) => { const sh = gl.createShader(ty); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(sh); return sh; };
+      prog = gl.createProgram(); gl.attachShader(prog, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const pa = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(pa); gl.vertexAttribPointer(pa, 2, gl.FLOAT, false, 0, 0);
+      ["res", "t", "n", "L", "C"].forEach(k => loc[k] = gl.getUniformLocation(prog, k));
+      return true;
+    } catch (e) { gl = false; if (cv) cv.remove(); return false; }
+  }
+  const hex = c => { const m = /^#?([0-9a-f]{3,8})$/i.exec(c || "#fff"); let h = m ? m[1] : "fff"; if (h.length === 3) h = h.split("").map(v => v + v).join(""); return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; };
+  function frame(now) {
+    const W = Math.max(1, Math.round(innerWidth * sc)), H = Math.max(1, Math.round(innerHeight * sc));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
+    const Ls = new Float32Array(64), Cs = new Float32Array(64); let n = 0;
+    for (let i = lights.length - 1; i >= 0; i--) {
+      const l = lights[i], age = now - l.t0; if (age > l.dur) { lights.splice(i, 1); continue; }
+      if (n >= 16) continue;
+      if (l.follow) { const r = l.follow.isConnected && l.follow.getBoundingClientRect(); if (r && r.width) { l.x = r.left + r.width / 2; l.y = r.top + r.height / 2; } }
+      const at = Math.min(1, age / l.atk), env = age < l.atk ? at : Math.pow(1 - (age - l.atk) / (l.dur - l.atk), 1.6);
+      const fl = l.flick ? .75 + .25 * Math.sin(now / 37 + l.seed) * Math.sin(now / 91 + l.seed * 2) : 1;
+      Ls.set([l.x * sc, l.y * sc, l.r * sc, l.i * env * fl], n * 4); Cs.set([...l.c, 1], n * 4); n++;
+    }
+    gl.uniform2f(loc.res, cv.width, cv.height); gl.uniform1f(loc.t, (now - t0) / 1000); gl.uniform1i(loc.n, n);
+    gl.uniform4fv(loc.L, Ls); gl.uniform4fv(loc.C, Cs); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (lights.length) raf = requestAnimationFrame(frame); else { raf = 0; cv.style.display = "none"; }
+  }
+  // cards near a light pick it up: a brief brighter face and a coloured rim
+  function spill(x, y, r, col, i, dur) {
+    document.querySelectorAll("[data-uid], #hand .hc").forEach(el => {
+      const b = el.getBoundingClientRect(); if (!b.width) return;
+      const d = Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y), f = Math.max(0, 1 - d / (r * 1.6)) * i; if (f < .08) return;
+      const card = el.querySelector(".card") || el;
+      card.animate([{filter: "none"}, {filter: `brightness(${1 + .45 * f}) drop-shadow(0 0 ${Math.round(4 + 10 * f)}px ${col})`, offset: .18}, {filter: "none"}], {duration: dur, easing: "ease-out"});
+    });
+  }
+  return {
+    add(x, y, r, col, i, dur, opt) {
+      opt = opt || {}; if (opt.spill !== false) spill(x, y, r, col, Math.min(1.4, i), dur);
+      if (!init()) return;
+      lights.push({x, y, r, c: hex(col), i, dur, atk: opt.atk || 60, t0: performance.now(), follow: opt.follow, flick: opt.flick, seed: Math.random() * 100});
+      cv.style.display = "block"; if (!raf) raf = requestAnimationFrame(frame);
+    },
+    count: () => lights.length, ok: () => init()
+  };
 })();
+function lightAt(r, col, i, dur, opt) { if (r) LIGHT.add(r.x + r.w / 2, r.y + r.h / 2, Math.max(r.w, r.h) * (opt && opt.k || 1.2), col, i, dur, opt); }
+
 function emptySpot(P) { let i = P.active.findIndex(x => !x); if (i >= 0) return ["active", i]; i = P.bench.findIndex(x => !x); return i >= 0 ? ["bench", i] : null; }
 function reviveFrom(P, u) {
   const dead = P.grave.filter(g => g.k === "mon"), spot = emptySpot(P);
@@ -871,6 +1133,39 @@ function reviveFrom(P, u) {
     const nu = mkUnit(g, P === G.you ? "you" : "ai"); nu.hp = Math.max(10, Math.round(nu.max * .3 / 5) * 5); nu.acted = true;
     P[spot[0]][spot[1]] = nu; vfxStatus(nu, "revive");
     say(u.c.name + " rekindles " + nu.c.name + " from the Grave (" + nu.hp + " HP).");
+  });
+}
+const isBeast = u => u.c.moves.some(m => m.kind === "hit");
+// duel wording where the duel rule differs from the card's adventure text (the duel has no SPD, water or Ultimates)
+const SUPTXT = {
+  tikbalang_runner: "Your side ATK +10 this round.",
+  bunyip_s_swamp: "Ice moves +20%, wind moves -20%.",
+  sedna_s_depths: "Ice moves +20%, fire moves -20%.",
+  winds_of_aeolus: "Wind moves +20%.",
+  night_of_the_aswang: "Dark moves +20%, light moves -20%.",
+  sky_of_quetzalcoatl: "Wind and light moves +20%. Your Allies Restore 5 HP each turn.",
+  sack_of_daikoku: "Draw 1 card, or 2 on your first turn.",
+  mana_stone: "Your next 3 moves each cost 1 less energy.",
+  sinbad_s_compass: "Look at your top 3 cards. Take 1; the rest go to the bottom.",
+  eye_of_the_oracle: "Reveal your top card. If it is a support card, take it.",
+  coyote_s_taunt: "Choose an Ally: foes must target it this round.",
+  romulus_and_remus: "Two Allies with a strike move: both ATK +10 this turn.",
+  lamp_of_the_djinn: "Three wishes. At the start of each of your turns one wish Restores 30 HP, Grants +2 energy or draws 1 card.",
+  baobab_of_life: "All monsters Restore 5 HP at the end of each turn.",
+  breath_of_yuki_onna: "Deals light ice damage. Inflicts Slow.",
+  mokele_mbembe: "Deals heavy damage to one foe. Inflicts Soaked.",
+  wave_of_namaka: "Deals heavy damage to all foes. Inflicts Soaked.",
+  flying_carpet: "Your next swap is free.",
+  rapunzel_s_braid: "Your next swap is free.",
+  foxfire_veil: "Your next swap is free; the next attack on the one brought in misses.",
+  rakhsh_steed_of_rostam: "Deals medium damage to one foe. Your next monster costs 1 less energy to place.",
+};
+function reviveCard(P, pct, n, title, bench) {
+  const dead = P.grave.filter(g => g.k === "mon"); if (!dead.length) return say("No monsters in the Grave.");
+  const spots = []; (bench ? [] : P.active.map((x, i) => x ? null : ["active", i])).concat(P.bench.map((x, i) => x ? null : ["bench", i])).forEach(s2 => s2 && spots.push(s2));
+  const k = Math.min(n, dead.length, spots.length); if (!k) return say("No empty slot to revive into.");
+  pickCards(P, dead, k, title, "Choose " + (k === 1 ? "a monster" : k + " monsters") + " to return with " + Math.round(pct * 100) + "% HP.", got => {
+    got.forEach((g, j) => { P.grave.splice(P.grave.indexOf(g), 1); const nu = mkUnit(g, P === G.you ? "you" : "ai"); nu.hp = Math.max(10, Math.round(nu.max * pct / 5) * 5); nu.acted = true; P[spots[j][0]][spots[j][1]] = nu; vfxStatus(nu, "revive"); say(nu.c.name + " returns (" + nu.hp + " HP)."); });
   });
 }
 function vfxShield(u, n, broke) { VFX.push({t: "shield", uid: u.uid, r: boxOf(uidEl(u)), n, broke}); }
@@ -888,6 +1183,7 @@ function fxShield(f) {
       setTimeout(() => p.remove(), 950);
     }
     if (el) el.animate([{filter: "brightness(1.8)"}, {filter: "none"}], {duration: 300});
+    LIGHT.add(cx, cy, r.w * (f.broke ? 1.8 : 1.1), "#9fd3ff", f.broke ? 1.5 : .9, f.broke ? 620 : 380);
     if (f.broke) { const b = fxDiv("fxbreak", {left: cx + "px", top: r.y + r.h * .5 + "px"}); b.textContent = "BREAK!"; setTimeout(() => b.remove(), 1100); }
   }, 380);
 }
@@ -896,6 +1192,7 @@ function fxStatus(f) {
   const el = document.querySelector(`[data-uid="${f.uid}"]`), r = boxOf(el) || f.r; if (!r) return;
   const d = STFX[f.st] || {c: "#fff", g: "✦", rise: 1}, n = f.tick ? 5 : 10, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
   if (el) el.animate([{filter: "none"}, {filter: `drop-shadow(0 0 10px ${d.c}) brightness(1.15)`, offset: .3}, {filter: "none"}], {duration: f.tick ? 500 : 900});
+  LIGHT.add(cx, cy, r.w * (d.pillar ? 1.6 : 1), d.c, f.tick ? .5 : d.pillar ? 1.2 : .8, f.tick ? 500 : 900, {atk: 180, flick: f.st === "burn", spill: !f.tick});
   if (d.ring) { const g = fxDiv("fxring", {left: cx + "px", top: cy + "px", width: r.w * 1.2 + "px", height: r.w * 1.2 + "px", "--c": d.c}); setTimeout(() => g.remove(), 800); }
   if (d.pillar) { const g = fxDiv("fxpillar", {left: cx + "px", top: r.y + "px", width: r.w * .8 + "px", height: r.h + "px"}); setTimeout(() => g.remove(), 1200); }
   if (d.cloud) { const g = fxDiv("fxcloud", {left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px"}); setTimeout(() => g.remove(), 1000); }
@@ -914,6 +1211,7 @@ function fxOrb(from, to, col, back, done) {
   const n = back ? 7 : 1;
   for (let i = 0; i < n; i++) {
     const o = fxDiv(back ? "fxspark" : "fxorb", {left: (back ? tx : sx) + "px", top: (back ? ty : sy) + "px", "--c": col, background: back ? col : ""});
+    if (!i) LIGHT.add(back ? tx : sx, back ? ty : sy, 70, col, .9, (back ? 600 : 300) + 80, {follow: o, atk: 30, spill: false});
     const ex = (back ? sx - tx : tx - sx), ey = (back ? sy - ty : ty - sy), bend = (Math.random() - .5) * 60;
     o.animate([{transform: "translate(-50%,-50%) scale(.6)"}, {transform: `translate(calc(-50% + ${ex * .5 + bend}px),calc(-50% + ${ey * .5}px)) scale(1.1)`}, {transform: `translate(calc(-50% + ${ex}px),calc(-50% + ${ey}px)) scale(.8)`}], {duration: back ? 600 : 300, delay: i * 60, easing: "ease-in", fill: "forwards"});
     setTimeout(() => o.remove(), (back ? 600 : 300) + i * 60);
@@ -942,12 +1240,15 @@ function sweep() {
       if (u && u.hp <= 0) {
         vfxKO(P, u);
         P.active[i] = null; P.grave.push({k: "mon", id: u.id, tr: u.all}); if (u.gear) P.grave.push({k: "sup", id: u.gear.id});
+        const bi = P.traps.indexOf("fury_of_bakunawa");
+        if (bi >= 0 && !G.over) { P.traps.splice(bi, 1); P.grave.push({k: "sup", id: "fury_of_bakunawa"}); say(nm(P) + "'s trap springs: Fury of Bakunawa!"); trapFlip(P, "fury_of_bakunawa"); units(other(P)).forEach(f => hitUnit(P, null, {name: "Fury of Bakunawa", kind: "magic", el: "", cost: 3}, f, {noCrit: 1})); }
         if (has(u, "rally")) { P.rally = (P.rally || 0) + 10; reveal(u, "rally"); say(u.c.name + "'s Rallying Cry: your monsters ATK +10."); }
         const O = other(P); O.ko++; say(u.c.name + " is knocked out! (" + nm(O) + " " + O.ko + "/" + G.rules.ko + ")");
         if (O.ko >= G.rules.ko) finish(O, nm(O) + " knocked out " + O.ko + " monsters.");
       }
     });
   });
+  if (!G.over && [G.you, G.ai].some(Q => Q.active.some(u => u && u.hp <= 0))) sweep();
 }
 
 // traps: called before a foe's monster move lands on P's side
@@ -956,13 +1257,17 @@ function trapFlip(P, id) {
   const w = document.createElement("div"); w.className = "tflip";
   w.innerHTML = `<div class="tfin"><div class="tfb" style="background-image:url(art/back/${P === G.you ? "you" : "foe"}.webp)"></div><div class="tff">${supFace(DATA.support[id])}</div></div>`;
   document.body.append(w); fitCards();
-  setTimeout(() => w.classList.add("go"), 30); setTimeout(() => { w.remove(); vfxToGrave(P, id, true); playVfx(); }, 1700);
+  setTimeout(() => w.classList.add("go"), 30); setTimeout(() => LIGHT.add(innerWidth / 2, innerHeight * .45, Math.min(innerWidth, innerHeight) * .5, "#c9a0ff", 1, 900, {atk: 200}), 500); setTimeout(() => { w.remove(); vfxToGrave(P, id, true); playVfx(); }, 1700);
 }
-function springTraps(P, att, move) {
+function springTraps(P, att, move, tgt) {
   const out = {};
   for (let i = 0; i < P.traps.length; i++) {
     const t = P.traps[i], k = SUP[t].trap;
     if (k === "stop") { out.stop = 1; }
+    else if (k === "tracks") { out.stop = 1; mark(att, "exposed"); }
+    else if (k === "sting") { att.hp -= 10; pop(att, "-10", ""); }
+    else if (k === "slumber") { out.stop = 1; if (!att.ail) { att.ail = "sleep"; att.ailT = 1; pop(att, "Sleep", "ail"); vfxStatus(att, "sleep"); } }
+    else if (k === "rekha" && tgt && units(P).length && tgt === units(P).slice().sort((a, b) => a.hp - b.hp)[0] && move.target !== "all") { out.stop = 1; }
     else if (k === "web" && move.kind !== "status") { out.web = 1; }
     else if (k === "mirror" && move.kind === "magic") { out.mirror = 1; }
     else continue;
@@ -979,7 +1284,7 @@ function useMove(P, u, mi, tgt, over) {
   const mv = u.c.moves[mi], cost = moveCost(u, mv) + (over ? 2 : 0);
   if (u.acted || P.energy < cost) return;
   if (u.skip || SKIP.includes(u.ail)) { u.acted = true; say(u.c.name + " cannot act" + (u.skip ? " (broken)." : " (" + AILNAME[u.ail] + ").")); return render(); }
-  P.energy -= cost; u.acted = true;
+  P.energy -= cost; u.acted = true; if ((P.mana || 0) > 0) P.mana--;
   const O = other(P);
   if (mv.kind === "heal") { units(P).forEach(a => heal(a, 30)); return render(); }
   if (mv.kind === "cleanse") { const t = tgt || u; heal(t, 40); if (t.ail) { t.ail = null; t.ailT = 0; vfxStatus(t, "cleanse"); say(t.c.name + " is cleansed."); } return render(); }
@@ -989,7 +1294,7 @@ function useMove(P, u, mi, tgt, over) {
   if (mv.kind === "buff") { const k = ["atk", "def", "mag", "spd"].includes(mv.el) ? mv.el : "atk"; (tgt || u).buff[k] = ((tgt || u).buff[k] || 0) + 10; vfxStatus(tgt || u, "buff"); say(u.c.name + "'s " + mv.name + " grants " + k.toUpperCase() + " +10 to " + (tgt || u).c.name + "."); return render(); }
   if (mv.kind === "wall" || mv.kind === "reflect") { u.buff.def = (u.buff.def || 0) + 15; vfxStatus(u, "wall"); say(u.c.name + " braces: DEF +15."); return render(); }
   if (u.ail === "blind") { const r = d20(); showRoll(r, "blind 9+"); if (r < 9) { pop(u, "Miss", "miss"); say(u.c.name + " is blinded and misses (rolled " + r + ")."); return render(); } }
-  const tr = springTraps(O, u, mv);
+  const tr = springTraps(O, u, mv, tgt);
   if (tr.stop) { say(u.c.name + " loses its turn."); return render(); }
   const tg = mv.target === "all" ? units(O) : [tgt];
   tg.forEach(t => {
@@ -998,12 +1303,12 @@ function useMove(P, u, mi, tgt, over) {
       const d = hitUnit(P, u, mv, t, {over, web: tr.web, splitAll: mv.target === "all"});
       if (tr.mirror) { pop(u, "-" + Math.round(d / 2), ""); u.hp -= Math.round(d / 2); say("The mirror returns " + Math.round(d / 2) + " to " + u.c.name + "."); }
     }
-    if (t.hp > 0) mv.fx.forEach(e => { if (e.st) { if (has(u, "hex")) reveal(u, "hex"); tryAil(P, t, e.st, ailNeed(P, chToNeed(e.ch), t, u)); } });
+    if (t.hp > 0) mv.fx.forEach(e => { if (e.st) { if (has(u, "hex")) reveal(u, "hex"); tryAil(P, t, e.st, ailNeed(P, chToNeed(e.ch), t, u), u); } });
     if (mv.kind === "steal") { P.energy = Math.min(6, P.energy + 1); say(u.c.name + " steals 1 energy."); }
   });
   sweep(); render();
 }
-function moveCost(u, mv) { return mv.cost + (u.ail === "slow" ? 1 : 0); }
+function moveCost(u, mv) { const P = u.owner === "you" ? G.you : G.ai; return Math.max(0, mv.cost + (u.ail === "slow" ? 1 : 0) - (u.gear && u.gear.cheap && mv.el === u.gear.cheap ? 1 : 0) - ((P.mana || 0) > 0 ? 1 : 0)); }
 function canUse(u, mv) { return !(u.ail === "silence" && mv.cost > 1); }
 
 // play a card from hand
@@ -1014,17 +1319,20 @@ function playCard(P, hi, target) {
   const s = DATA.support[h.id], b = SUP[h.id];
   if (h.k === "mon") {
     const [zone, idx] = target; if (P[zone][idx]) return false;
-    P.energy -= cost; P.hand.splice(hi, 1); const nu = mkUnit(h, P.side); P[zone][idx] = nu;
+    P.energy -= cost; P.hand.splice(hi, 1); const nu = mkUnit(h, P.side); P[zone][idx] = nu; if (P.placeDisc) P.placeDisc = 0;
     if (zone === "active") onPlaced(P, nu);
     if (G.field && SUP[G.field.id].field.soakAll && zone === "active") P[zone][idx].marks.soaked = 1;
     say(nm(P) + (P === G.you ? " place " : " places ") + DATA.monsters[h.id].name + (zone === "bench" ? " on the bench." : "."));
   } else {
     if (b.trap && P.traps.length >= G.rules.traps) return false;
     if (h.id === "sandals_of_hermes" && P.extraUsed) return false;
+    if (b.can && !b.can(P)) return false;
     P.energy -= cost; P.hand.splice(hi, 1);
+    { const O = other(P), si = O.traps.indexOf("seal_of_solomon");
+      if (si >= 0) { O.traps.splice(si, 1); O.grave.push({k: "sup", id: "seal_of_solomon"}); P.grave.push({k: "sup", id: h.id}); say(nm(P) + (P === G.you ? " play " : " plays ") + s.name + ", but " + nm(O) + "'s Seal of Solomon cancels it!"); trapFlip(O, "seal_of_solomon"); sweep(); render(); return true; } }
     say(nm(P) + (b.trap ? (P === G.you ? " set a trap." : " sets a trap.") : (P === G.you ? " play " : " plays ") + s.name + "."));
     if (b.trap) P.traps.push(h.id);
-    else if (b.relic) { if (P.relics.length >= G.rules.relics) P.grave.push({k: "sup", id: P.relics.shift()}); P.relics.push(h.id); }
+    else if (b.relic) { if (P.relics.length >= G.rules.relics) P.grave.push({k: "sup", id: P.relics.shift()}); P.relics.push(h.id); if (h.id === "lamp_of_the_djinn") P.wishes = 3; }
     else if (b.field) { if (G.field) G[G.field.owner].grave.push({k: "sup", id: G.field.id}); G.field = {id: h.id, owner: P.side}; if (b.field.soakAll) [G.you, G.ai].forEach(Q => units(Q).forEach(u => u.marks.soaked = 1)); }
     else if (b.gear) { const u = target; if (u.gear) P.grave.push({k: "sup", id: u.gear.id}); u.gear = Object.assign({id: h.id}, b.gear); say(u.c.name + " equips " + s.name + "."); }
     else { b.go(P, target); P.grave.push({k: "sup", id: h.id}); vfxToGrave(P, h.id); }
@@ -1033,16 +1341,25 @@ function playCard(P, hi, target) {
 }
 function onPlaced(P, u) {
   const O = other(P), foes = units(O);
+  for (let i = 0; i < O.traps.length; i++) {
+    const t = O.traps[i], k = SUP[t].trap;
+    if (!["thorns", "mist", "gleipnir"].includes(k)) continue;
+    O.traps.splice(i, 1); O.grave.push({k: "sup", id: t}); say(nm(O) + "'s trap springs: " + DATA.support[t].name + "!"); trapFlip(O, t);
+    if (k === "thorns") { u.hp -= 15; pop(u, "-15", ""); say(u.c.name + " takes 15 from the thorns."); }
+    else if (!u.ail) { u.ail = k === "mist" ? "blind" : "slow"; u.ailT = k === "mist" ? 1 : 2; pop(u, AILNAME[u.ail], "ail"); vfxStatus(u, u.ail); }
+    break;
+  }
   if (has(u, "rain") && foes.length) { reveal(u, "rain"); mark(foes[rnd(foes.length)], "soaked"); }
   if (has(u, "dread") && foes.length) { reveal(u, "dread"); foes.forEach(f => { if (!f.ail) { f.ail = "slow"; f.ailT = 2; } }); say(u.c.name + "'s Dread Aura slows its foes."); }
 }
 // swapping costs 1 energy; moving a benched monster into an empty active slot is free
-function swapCost(P, ai, bi) { return P.active[ai] && P.bench[bi] ? 1 : 0; }
+function swapCost(P, ai, bi) { return P.active[ai] && P.bench[bi] && !P.freeSwap ? 1 : 0; }
 function swap(P, ai, bi) {
   if (P === G.you) G.moved = true;
   const cost = swapCost(P, ai, bi);
   if (P.energy < cost) return;
   P.energy -= cost; const a = P.active[ai], b = P.bench[bi];
+  if (P.freeSwap && a && b) { P.freeSwap = 0; if (P.veil) { b.dodge = 1; P.veil = 0; } }
   P.active[ai] = b; P.bench[bi] = a;
   if (b) onPlaced(P, b);
   if (b && G.field && SUP[G.field.id].field.soakAll) b.marks.soaked = 1;
@@ -1052,12 +1369,20 @@ function swap(P, ai, bi) {
 
 // turns
 function startTurn(P, first) {
-  units(P).forEach(u => { u.guard = 0; });
+  units(P).forEach(u => { if (u.guardKeep) u.guardKeep = 0; else u.guard = 0; u.firstUsed = 0; if (u.taunt) u.taunt = 0; });
+  P.turns = (P.turns || 0) + 1;
+  if (P.relics.includes("spindle_of_the_norns") && P.turns % 3 === 0) { P.energy = Math.min(6, P.energy + 1); say("Spindle of the Norns: +1 energy."); }
   P.extraUsed = false;
   P.energy = Math.min(6, P.energy + (first ? G.rules.start : G.rules.ept));
   if (!(first && G.firstSkipDraw === P.side)) {
     if (P.hand.length >= HAND_MAX) { if (P === G.you) G.swap = true; else if (!swapTwo(P, aiSwapPick(P))) return; }
     else if (!draw(P, 1)) return;
+  }
+  if (P.relics.includes("lamp_of_the_djinn") && (P.wishes || 0) > 0) {
+    P.wishes--; const hurt = units(P).filter(a => a.hp < a.max * .6).sort((a, b) => a.hp - b.hp)[0];
+    if (hurt) { heal(hurt, 30); say("A wish from the lamp heals " + hurt.c.name + " (" + P.wishes + " left)."); }
+    else if (P.energy < 3) { P.energy = Math.min(6, P.energy + 2); say("A wish from the lamp: +2 energy (" + P.wishes + " left)."); }
+    else { draw(P, 1); say("A wish from the lamp: a card (" + P.wishes + " left)."); }
   }
   units(P).forEach(g => { if (has(g, "glow")) { units(P).forEach(a => { if (a.hp < a.max) a.hp = Math.min(a.max, a.hp + 5); }); reveal(g, "glow"); } });
   units(P).forEach(u => {
@@ -1067,6 +1392,9 @@ function startTurn(P, first) {
   sweep();
 }
 function endTurn(P) {
+  if (G.field) { const f = SUP[G.field.id].field || {};
+    if (f.regenAll) [G.you, G.ai].forEach(Q => units(Q).forEach(u => { if (u.hp < u.max) { u.hp = Math.min(u.max, u.hp + f.regenAll); pop(u, "+" + f.regenAll, "heal"); } }));
+    if (f.regenOwner && G.field.owner === P.side) units(P).forEach(u => { if (u.hp < u.max) { u.hp = Math.min(u.max, u.hp + f.regenOwner); pop(u, "+" + f.regenOwner, "heal"); } }); }
   units(P).forEach(u => {
     if (u.ail) { u.ailT--; if (u.ailT <= 0) u.ail = null; }
     if (u.skip && u.broken) u.skip = 0; else if (u.broken) { u.broken--; if (!u.broken) { u.sh = u.msh; say(u.c.name + "'s shields return."); } }
@@ -1120,16 +1448,20 @@ function aiTurn() {
   const hb = P.hand.findIndex(h => h.k === "mon" && costOf(h) === 0);
   if (benchFree >= 0 && hb >= 0 && P.hand.filter(h => h.k === "mon").length > 1) { playCard(P, hb, ["bench", benchFree]); return setTimeout(aiTurn, 500); }
   // support cards worth playing
-  const mine = units(P), theirs = units(O);
+  const mine = units(P), theirs0 = units(O), theirs = theirs0.some(t => t.taunt) ? theirs0.filter(t => t.taunt) : theirs0;
   for (let hi = 0; hi < P.hand.length; hi++) {
     const h = P.hand[hi]; if (h.k !== "sup") continue;
     const b = SUP[h.id], c = costOf(h); if (c > P.energy || c > P.energy - 1 && mine.some(u => !u.acted)) continue;
+    if (b.can && !b.can(P)) continue;
+    if (b.t && b.ai && !b.ai(P)) continue;
     let tgt = null, ok = false;
     if (b.trap) ok = P.traps.length < G.rules.traps;
     else if (b.relic) ok = !P.relics.length;
     else if (b.field) ok = !G.field || G.field.owner !== "ai";
     else if (b.gear) { tgt = mine.find(u => !u.gear); ok = !!tgt; }
-    else if (b.t === "ally") { tgt = h.id === "kava_bowl" ? mine.find(u => u.ail) : mine.find(u => u.hp < u.max * .55); ok = !!tgt; }
+    else if (b.t === "ally") { tgt = h.id === "kava_bowl" ? mine.find(u => u.ail) : h.id === "coyote_s_taunt" ? mine.slice().sort((a, b2) => b2.hp - a.hp)[0] : h.id === "menehune_s_craft" ? mine.find(u => !u.broken && u.sh < u.msh) : mine.find(u => u.hp < u.max * .55 && !u.guard); ok = !!tgt; }
+    else if (h.id === "moly_herb") { tgt = theirs.find(u => u.gear || Object.keys(u.buff).length); ok = !!tgt || !!(G.field && G.field.owner !== "ai"); tgt = tgt || theirs[0]; }
+    else if (h.id === "achilles_heel") ok = false;
     else if (b.t === "foe") { tgt = theirs.slice().sort((a, b2) => a.hp - b2.hp)[0]; ok = !!tgt; }
     else if (b.t === "acted") { tgt = mine.find(u => u.acted && !u.skip); ok = !!tgt && !P.extraUsed; }
     else ok = b.ai ? b.ai(P) : (P.energy <= 4 && h.id === "soma_draught");
@@ -1183,14 +1515,13 @@ function monFace(m, u, mine) {
   if (u) {
     const pct = Math.max(0, u.hp / u.max * 100), cls = pct < 25 ? "crit" : pct < 55 ? "low" : "";
     const tags = [];
-    if (u.broken) tags.push('<span class="tag br">Broken</span>');
     if (u.guard) tags.push('<span class="tag gd">🛡 Guard</span>');
     if (u.ail) tags.push(`<span class="tag ail">${AILNAME[u.ail]}</span>`);
     Object.keys(u.marks).forEach(k => tags.push(`<span class="tag mk">${k === "soaked" ? "Soaked" : "Exposed"}</span>`));
     if (u.tr.length) tags.push(`<span class="tag tr">✦${mine ? u.tr.length : u.seen.length + "/" + u.tr.length}</span>`);
     if (u.gear) tags.push(`<span class="tag gear">⚔ ${esc(DATA.support[u.gear.id].name)}</span>`);
     const lost = Math.max(0, u.msh - u.sh), crk = u.broken ? 4 : Math.min(3, lost);
-    const crack = crk ? `<div class="ccrack" style="background-image:${CRACKS[crk]}"></div>` : "";
+    const crack = crk ? `<div class="ccrack${u.broken ? " hot" : ""}" style="background-image:url(${crackURL(u.uid, crk, !!u.broken)})"></div>` : "";
     const brk = u.broken ? `<div class="cbroken"><span>BROKEN</span><small>${u.skip ? "skips next turn" : "shields back next turn"}</small></div>` : "";
     live = crack + brk + `<div class="ctags">${tags.join("")}</div><div class="clive"><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.msh - u.sh))}</span></div>`;
   }
@@ -1204,7 +1535,7 @@ function supFace(c) {
   return `<div class="cardbox"><div class="card r-${c.rarity}"><div class="cart" style="background-image:url(art/sup/${c.id}.webp)"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
   <div class="cframe" style="filter:${R.f}"></div><div class="cname">${esc(c.name)}</div><div class="chp ctype">${esc(c.type)}</div>
   <div class="cgem" style="background:${R.g}"><span>${TYPESYM[c.type] || "✦"}</span></div><div class="clv">COST ${c.cost}</div>
-  <div class="ctext">${esc(c.text)}</div><div class="cweak corig">${esc(c.origin)}</div></div></div>`;
+  <div class="ctext">${esc(SUPTXT[c.id] || c.text)}</div><div class="cweak corig">${esc(c.origin)}</div></div></div>`;
 }
 
 // scale every card to its box, and shrink any text line that does not fit its place on the card
@@ -1296,7 +1627,7 @@ function moveLine(u, mv) {
 }
 function traitHTML(list, all, seen, mine) {
   if (!all || !all.length) return '<div class="sub">Traits: none</div>';
-  return '<div class="traits">' + all.map(k => { const T = TRAITS[k], on = list.includes(k), show = mine || seen.includes(k);
+  return '<div class="traits">' + all.map(k => { const T = TRAITS[k], on = list.includes(k), show = seen ? seen.includes(k) : mine;
     return `<div class="trt t${T.t} ${on ? "" : "off"}"><b>${show ? esc(T.n) : "???"}</b> <small>${TIERN[T.t]}${on ? "" : " · not active (max 2)"}</small>${show ? `<br><small>${esc(T.d)}</small>` : ""}</div>`; }).join("") + "</div>";
 }
 function unitSheet(u, mine, zone, idx) {
@@ -1328,7 +1659,7 @@ function unitSheet(u, mine, zone, idx) {
     else if (mv.kind === "rally" || mv.kind === "revive") { closeSheet(); useMove(P, u, mi, null, over); }
     else if (mv.kind === "buff") setMode("Choose an Ally for " + mv.name, (s, z, i) => s === "you" && z === "active" && !!slotUnit(s, z, i), (s, z, i) => useMove(P, u, mi, slotUnit(s, z, i), over));
     else if (mv.kind === "heal" || mv.kind === "wall" || mv.kind === "reflect" || mv.target === "all") { closeSheet(); useMove(P, u, mi, null, over); }
-    else setMode("Choose a foe for " + mv.name, (s, z, i) => s === "ai" && z === "active" && !!slotUnit(s, z, i), (s, z, i) => useMove(P, u, mi, slotUnit(s, z, i), over));
+    else setMode("Choose a foe for " + mv.name, (s, z, i) => { const t = s === "ai" && z === "active" && slotUnit(s, z, i); return !!t && (t.taunt || !units(G.ai).some(x => x.taunt)); }, (s, z, i) => useMove(P, u, mi, slotUnit(s, z, i), over));
   });
 }
 function handSheet(i) {
@@ -1338,9 +1669,9 @@ function handSheet(i) {
   if (h.k === "mon") {
     html = `<div class="bigcard">${monFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">Monster · Tier ${c.tier} · ${esc(c.el)} · deck cost ${points(h)} · placing costs ${cost} ⚡</div>
     <div class="stats"><span>HP <b>${c.hp}</b></span><span>ATK <b>${c.atk}</b></span><span>MAG <b>${c.mag}</b></span><span>DEF <b>${c.def}</b></span><span>Shields <b>${c.sh}</b></span></div>
-    <div class="sub">Weak: ${esc(c.weak.join(", "))}</div>${traitHTML(activeTraits(h.tr), h.tr, [], true)}${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`;
+    <div class="sub">Weak: ${esc(c.weak.join(", "))}</div>${traitHTML(activeTraits(h.tr), h.tr, DATA.monsters[h.id] && DATA.monsters[h.id].seen ? DATA.monsters[h.id].seen : null, true)}${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`;
   } else {
-    html = `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)} · deck cost ${c.cost} · play cost ${cost} ⚡</div><div class="eff">${esc(c.text)}</div>`;
+    html = `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)} · deck cost ${c.cost} · play cost ${cost} ⚡</div><div class="eff">${esc(SUPTXT[c.id] || c.text)}</div>`;
   }
   html += `<div class="acts">${playable ? '<button class="pri" id="playb">Play</button>' : `<span class="sub">${G.cur === "you" ? "Not enough energy" : "Wait for your turn"}</span>`}<button id="closeb">Close</button></div></div>`;
   openSheet(html);
@@ -1365,6 +1696,7 @@ function playPlan(i) {
   if (h.id === "sandals_of_hermes" && P.extraUsed) return {err: "Already used this turn"};
   if (b.t === "ally" || b.t === "allyg") return {text: "Choose an Ally", valid: (s, z, j) => s === "you" && z === "active" && !!slotUnit(s, z, j), go: (s, z, j) => go(slotUnit(s, z, j))};
   if (b.t === "acted") return {text: "Choose an Ally that has acted", valid: (s, z, j) => { const u = s === "you" && z === "active" && slotUnit(s, z, j); return !!u && u.acted; }, go: (s, z, j) => go(slotUnit(s, z, j))};
+  if (b.can && !b.can(P)) return {err: b.need || "Not ready to play"};
   if (b.t === "foe") return {text: "Choose a foe", valid: (s, z, j) => s === "ai" && z === "active" && !!slotUnit(s, z, j), go: (s, z, j) => go(slotUnit(s, z, j))};
   return {go: () => go(null), anywhere: true};
 }
@@ -1387,7 +1719,7 @@ function attackPicker(u, foe) {
 }
 function supSheet(id, extra) {
   const c = DATA.support[id];
-  openSheet(`<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(c.text)}</div>${extra || ""}<div class="acts"><button id="closeb">Close</button></div></div>`);
+  openSheet(`<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(SUPTXT[c.id] || c.text)}</div>${extra || ""}<div class="acts"><button id="closeb">Close</button></div></div>`);
   $("closeb").onclick = closeSheet;
 }
 
@@ -1476,7 +1808,7 @@ const graveSheet = P => {
     const g = list[+el.dataset.gv], c = cardOf(g);
     const body = g.k === "mon"
       ? `<div class="bigcard">${monFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">Monster · Tier ${c.tier} · ${esc(c.el)} · knocked out</div><div class="stats"><span>HP <b>${c.hp}</b></span><span>ATK <b>${c.atk}</b></span><span>MAG <b>${c.mag}</b></span><span>DEF <b>${c.def}</b></span></div>${c.moves.map(mv => `<div class="mv"><span><b>${esc(mv.name)}</b><small>${esc(moveLine(null, mv))}</small></span><span class="cost">${mv.cost} ⚡</span></div>`).join("")}`
-      : `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(c.text)}</div>`;
+      : `<div class="bigcard">${supFace(c)}</div><div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.rarity)} ${esc(c.type)} · ${esc(c.origin)}</div><div class="eff">${esc(SUPTXT[c.id] || c.text)}</div>`;
     openSheet(body + `<div class="acts"><button id="backb">Back to grave</button><button id="closeb">Close</button></div></div>`); fitCards();
     $("backb").onclick = () => graveSheet(P); $("closeb").onclick = closeSheet;
   });

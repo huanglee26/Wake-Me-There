@@ -42,7 +42,7 @@
 - v0.40: refining fix (Hero.gearStat: each level adds 10% of base, at least +2; was 6% and rounded away); Bag card shows refined stats.
 
 ## Next up (agreed with the owner, Dec 2026). Status labels: [DONE], [PARTLY DONE], [NOT STARTED]. Full details in `notes/tcg-design.md`
-1. [NOT STARTED] Hidden passives on every monster (decided; build next):
+1. [PARTLY DONE on branch v0.48-updates: rolling, fights, duels, card popup, reveal, active picks; not yet: Appraisal Scroll, Rune of Change / Mimic drops / merchant, Rune of Destiny, evolution tier-up, choosing in the party menu] Hidden passives on every monster (decided):
    - Rolled when a monster appears; wild foes use theirs; kept by the sealed card for life (RPG fights and TCG).
    - Kinds: self buff, party buff, environment, foe debuff, double-edged. Tiers Basic to Legendary; tier chances by monster tier
      are in the doc (low rates; roamers/bosses 63.5% Rare, 30% Epic, 5% Legendary, 1.5% Basic/Uncommon).
@@ -125,7 +125,7 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
   (../art/hd, ../art/support, ../art/card2, ../art/duel/mat|table), card backs from the hero's design, data from
   `window.parent.DUEL_SETUP`, a leave button (counts as a loss), `parent.duelDone(result)` at the end.
 - `duel.js`: the Cards tab gets a third view, Duel. Deck: your sealed monster cards + owned support cards that have duel
-  rules (`DUEL_SUP_OK`, the 31 cards the prototype implements), 10-20 cards, at least 5 monsters, 40 points (monsters by
+  rules (`DUEL_SUP_OK`, now all 111 support cards), 10-20 cards, at least 5 monsters, 40 points (monsters by
   tier 1/2/3/5/8, support C1 U2 R3 E5 L8), up to 3 copies; saved in localStorage "wmt.duelDeck"; "Build for me".
   `duelMon(id, lv)` turns a game monster into a duel card (the prototype's rescale formula on cardMonster stats; element
   from tcgElem; 2 moves, at least one that deals damage). Duel runs in a full-screen iframe.
@@ -155,7 +155,7 @@ Harness after the merge: s130, s133, s124, s127, s128, s74, s86, s82 clean (s124
 
 ## v0.46 (released 23 Dec 2026, code 52; built on branch `v0.45-classtree`, merged into main)
 v0.45 (code 51, 22 Dec) went out earlier with only the first class tree preview, the new menu and Lumens. Everything below
-shipped in v0.46 (notes/v0.46.md). v0.47 / code 53 released 23 Dec 2026. Next release: 0.48 / code 54. The owner republished
+shipped in v0.46 (notes/v0.46.md). v0.47 / code 53 released 23 Dec 2026. v0.48 / code 54 released 23 Dec 2026 (branch v0.48-updates merged: card duels, duel rules for all 111 support cards, hidden passives, saved decks, tavern lighting, update notifications). Next release: 0.49 / code 55. The owner republished
 `firebase/rules.json` (with the 9 Wave 2 jobs) on 23 Dec 2026.
 
 ### Class system (classtree.js, classtree-data.js, hybrids45.js, hybrids-data.js, CatalogHy.java, CatalogW2.java)
@@ -406,3 +406,23 @@ Contains one D6 model (.blend, .fbx, .obj, .abc) with albedo and normal textures
 use allowed with credit to @JDSherbert, but "do not copy, modify, edit or redistribute without prior consent". So: never
 put its raw files in the public repo (encrypt them like the other restricted packs), do not recolour or edit the files,
 and credit @JDSherbert if it is used. The TCG prototype uses its own CSS-built dice instead (no licence needed).
+
+### Duel rules for all 111 support cards (branch v0.48-updates)
+- The prototype (`tcg/prototype/index.html`, `const SUP`) now has rules for the other 80 cards; `duel/index.html` is regenerated from it with `tools/mkduel.py`, and `DUEL_SUP_OK` in duel.js lists all 111.
+- New engine hooks: gear `mag/def/first/hitier/cheap/burn/brk/exec/keen/splash`; traps `tracks/sting/slumber/rekha` (on attack), `mist/thorns/gleipnir` (on a foe being placed, in `onPlaced`), `mami` (turns an Ailment back, in `tryAil` with a source), `seal` (cancels the next support card, in `playCard`), `bakunawa` (when an Ally falls, in `sweep`); fields `regenAll/regenOwner` (end of turn); relics Pele's Tear (`fire`), Spindle (every 3rd turn), Lamp (3 wishes, one each turn start); player flags `placeDisc`, `freeSwap`, `veil`, `mana`, `yin`; unit flags `guardKeep`, `taunt`, `dodge`; `reviveCard(P, pct, n, title, bench)`; card conditions `can`/`need` (combos, revives, dispels) that the AI respects.
+- Duels have no SPD, water element or Ultimates, so those cards have duel wording: `SUPTXT` in the prototype and `DUEL_TXT` in duel.js (shown on cards in the deck editor and on the table). Water damage is typeless but still Soaks.
+- "Beasts" for Romulus and Remus = Allies with a strike (hit) move.
+- Tests: every card played for both sides (no errors), effect checks (traps, gear, fields, relics, swaps, combos), 16 AI-vs-AI duels with decks of the new cards, t7 regression, harness s136/s137/s138.
+- Deck editor (duel.js `duelEditor`): your deck as a compact list (art, name, points, ×N, ✕) with `+ Add` buttons that open a picker sheet (owned cards not yet in the deck, support type chips). Styles `.ded*` in supcards.css. Owner asked for this so the editor needs less scrolling.
+- Duel visuals (prototype, copied into duel/index.html): cracks are drawn per card on a canvas by `crackURL(uid, level, hot)` (glass fractures from an impact point: shadow, tapered fissure, bright chipped edge, spider-web rings at level 2+, crushed centre at 3+; Broken cards glow orange from inside and pulse), cached as blob URLs. Lighting: `LIGHT.add(x, y, r, colour, intensity, ms, {follow, flick, atk, spill})` draws coloured point lights with a small WebGL shader (soft falloff, tone map, grain, screen blend; no WebGL = only the card spill) and briefly lights nearby cards. Used by hits (element colour, fire flickers, crits flash the room), spell orbs (the light travels with the orb), thunder, shield breaks, knock-outs, statuses and traps. A soft lamp breathes over the table (CSS).
+- Night tavern lighting (duel): two fixed layers over the table, `#tavern` (multiply: a lamp pool fading into shade) and `#tavern2` (soft-light warm glow, flickers like an oil lamp; off with reduced motion), z-index 25 so sheets, pops and dice stay above. Cards cast shadows away from the lamp (row and side dependent drop-shadows on `.card`).
+
+### Hidden passives (branch v0.48-updates)
+- Server `Passives.java`: 17 passives (ids = the duel's TRAITS: thick claws mind sturdy / pack rain shell berserk / wind2 glow hex glass / adapt dread rally / undying guard), tiers Basic..Legendary.
+  `roll(mtier, roamer, up, r)` follows the design odds (checked: tier-1 first slot 85/13/1.8/.2/0, roamers 0.5/1/63.5/30/5, extras 25/30/20/10, five passives ~0.13%). Shiny/elite: 25% one tier up.
+  Every fight's foes roll theirs (`forFoes`, after dynStats); a sealed card keeps them (`onSeal`, `pasShown` from the client reveals the ones seen in that fight). Cards owned before roll once in `state()` (`ensure`, seeded by the card).
+  Card fields: `pas` (all), `pseen` (revealed), `pon` (active in fights, max 3), `pdu` (active in duels, max 2). Actions `pasreveal {reveal: {at: [ids]}}`, `passet {at, rpg, duel}`; the fight `end` call takes `pasReveal` for your monster cards. `pet` takes `at` so the chosen copy is the one that fights (`Passives.front`).
+- Client `monpas.js` (before duel.js): `PAS` texts for fights (d) and duels (dd), `pasRpg/pasDuel/pasSeen`, the same roll in JS (`pasRoll`) for duelists. Fight hooks wrap battleStart/petUnit/nextRound/hurt/onDeath/addSt; battle units keep them in `mpas` (the hero unit already has `pas` for class passives). Revealed with a floating "✦ Name" the first time they act. Holding a foe lists its passives (??? until shown). Card popup: Passives section, copy switcher, Fights/Duels toggles.
+- Duels: your cards bring `pasDuel(c)` with your revealed ones; duelists roll theirs from a seed (opponent id + slot). Your unrevealed passives show "???" in duels too, and reveals in a duel come back via `pasreveal`. Deck points: each active Epic passive +1, Legendary +2. Deck list rows show the duel passives; tapping a monster row opens its card.
+- Hidden until it first acts, or the card reaches Lv 10.
+- Saved decks (duel.js): up to 6 in localStorage `wmt.duelDecks` = {act, list: [{name, mon, sup}]} (the old `wmt.duelDeck` becomes Deck 1). Deck chips in the Duel view switch the active deck; + New deck opens the editor on an empty deck (dropped again if cancelled empty). The editor has a name field, Save deck, Save as new deck, Build for me, Cancel, and Delete deck (asks first) when there is more than one.

@@ -419,6 +419,17 @@ body{flex-direction:row-reverse}
 #top{left:auto;width:calc(56% - 24px);min-width:calc(100% - 444px)}
 #locate{display:none}
 }
+
+/* v0.48: update bar */
+#updpill{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9800;display:flex;align-items:center;gap:10px;padding:10px 12px 12px;border-radius:14px;background:#2f2218f2;color:#fff3dc;box-shadow:0 6px 18px #0007;font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+#updpill[hidden]{display:none}
+#updpill .upt{flex:1;min-width:0;display:flex;flex-direction:column}
+#updpill b{font-size:14px}
+#updpill small{font-size:12px;color:#e8d5b0}
+#updpill button{flex:none;background:#f5d08a;color:#2f2218;border:0;border-radius:10px;padding:8px 14px;font:800 14px Nunito,system-ui,sans-serif}
+#updpill .upx{flex:none;font-style:normal;font-size:20px;line-height:1;color:#e8d5b0;padding:2px 4px;cursor:pointer}
+#updpill .upbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff22}
+#updpill .upbar span{display:block;height:100%;background:#f5d08a;transition:width .4s}
 </style>
 </head>
 <body>
@@ -900,7 +911,28 @@ function render() {
   $("warn").lastChild.textContent = miss.length === 1 ? "Fix 1 setting so the alarm can ring" : "Fix " + miss.length + " settings so the alarm can ring";
 }
 
+// v0.48: a slim bar on every screen while an update downloads or waits, so it never installs out of nowhere
+function updPill() {
+  var u = st.update || {}, g = u.stage || "", p = $("updpill");
+  var inGame = ($("game") && !$("game").hidden) || (window.WD && WD.on) || !!document.querySelector(".m3opts, #battle:not([hidden])"); // the travel screen has its own update card
+  var show = inGame && u.name && /loading|later|asking/.test(g) && !(g === "later" && sessionStorage.getItem("updpillx") === u.name);
+  if (!show) { if (p) p.hidden = true; return; }
+  if (!p) {
+    p = document.createElement("div"); p.id = "updpill";
+    p.innerHTML = '<div class="upt"><b></b><small></small></div><button type="button"></button><i class="upx" role="button" aria-label="Hide">×</i><span class="upbar"><span></span></span>';
+    p.querySelector("button").onclick = function () { if (!/loading|asking/.test((st.update || {}).stage)) Phone.update(); };
+    p.querySelector(".upx").onclick = function () { sessionStorage.setItem("updpillx", (st.update || {}).name || ""); p.hidden = true; };
+    document.body.append(p);
+  }
+  p.hidden = false; p.dataset.stage = g;
+  p.querySelector("b").textContent = g === "loading" ? "Downloading version " + u.name : g === "asking" ? "Installing version " + u.name : "Version " + u.name + " is ready";
+  p.querySelector("small").textContent = g === "loading" ? (u.percent || 0) + "% · you can keep playing" : g === "asking" ? "The app closes for a moment" : st.autoUpdate ? "It installs when you leave the app" : "Tap Install to update";
+  var bt = p.querySelector("button"); bt.textContent = g === "later" ? "Install" : ""; bt.hidden = g !== "later";
+  p.querySelector(".upx").hidden = g !== "later";
+  p.querySelector(".upbar").hidden = g !== "loading"; p.querySelector(".upbar span").style.width = (u.percent || 0) + "%";
+}
 function update() {
+  try { updPill(); } catch (e) {}
   var u = st.update || {}, b = $("up");
   b.hidden = !u.name || u.stage === "current";
   if (b.hidden) return;
@@ -2029,6 +2061,8 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
 <script src="shred45.js"></script>
 <script src="aim45.js"></script>
 <script src="supcards.js"></script>
+<script src="monpas.js"></script>
+<script src="duel.js"></script>
 <script>
 // the adventure button, with how many encounters are waiting
 function gameBadge() {

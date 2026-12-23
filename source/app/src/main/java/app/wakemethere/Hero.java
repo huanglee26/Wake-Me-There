@@ -896,6 +896,7 @@ final class Hero {
             JSONArray stk = new JSONArray(); for (String id : stock(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon"))) stk.put(id);
             return state(c).put("deals", d).put("prices", pr).put("stock", stk);
         } else if (action.startsWith("sup") && action.length() > 3) return SupCards.act(c, h, action, a); // v0.47: support cards
+        else if (action.equals("pasreveal") || action.equals("passet")) return Passives.act(c, h, action, a); // v0.48: hidden passives
         else if (action.equals("encounter")) return encounter(c, h, a);
         else if (action.equals("end")) return end(c, h, a);
         else if (action.equals("spirit")) return spirit(c, a);
@@ -926,6 +927,7 @@ final class Hero {
             save(c, h);
         } else if (action.equals("pet")) { // a sealed monster that fights for you: id:variant:shiny of one of your cards, or empty
             String key = a.optString("key");
+            if (!key.isEmpty()) Passives.front(h, a.optLong("at"), key); // v0.48: the copy you chose (copies differ in their passives)
             if (a.optInt("slot") == 3) { // v0.45: a Beast Pack's third monster
                 if (key.isEmpty()) h.remove("pet3"); else if (cardOf(h, key) != null && tamerPack(h)) h.put("pet3", key); else return err("Only a Tamer's Beast Pack takes a third monster");
                 save(c, h); return state(c);
@@ -1612,6 +1614,7 @@ final class Hero {
              .put("sh", f.getInt("sh") + (alpha ? 2 : 1)).put("elite", alpha ? 2 : 1).put("name", (alpha ? "Alpha " : "Elite ") + f.getString("name"));
         }
         for (int i = 0; i < foes.length(); i++) dynStats(foes.getJSONObject(i), monsAll, r); // v0.45: every foe rolls its own stats
+        Passives.forFoes(foes, monsAll, r); // v0.48: every foe rolls its hidden passives
         for (int i = 0; i < foes.length(); i++) { JSONObject f = foes.getJSONObject(i); f.put("sh", f.getInt("sh") + shieldBonus(f, monsAll.optJSONObject(f.getString("id")))); } // v0.45
         for (int i = 0; i < foes.length(); i++) {
             JSONObject f = foes.getJSONObject(i);
@@ -1807,6 +1810,7 @@ final class Hero {
                 JSONObject f = foes0.getJSONObject(k);
                 JSONObject card = new JSONObject().put("id", f.getString("id")).put("lv", f.getInt("lv")).put("v", f.optInt("v")).put("at", System.currentTimeMillis());
                 if (f.optBoolean("shiny")) card.put("s", true);
+                JSONObject shown = a.optJSONObject("pasShown"); Passives.onSeal(card, f, shown == null ? null : shown.optJSONArray(String.valueOf(k))); // v0.48
                 JSONObject by = a.optJSONObject("sealBy"); String sid = by == null ? "" : by.optString(String.valueOf(k));
                 if (sid.matches("i_seal[234]?")) card.put("sd", sid);
                 String dz = h.optString("design", "classic"); if (!dz.equals("classic")) card.put("dz", dz);
@@ -1814,6 +1818,7 @@ final class Hero {
             }
             h.put("seals", h.optInt("seals") + sealed.length());
         }
+        Passives.reveal(h, a.optJSONObject("pasReveal")); // v0.48: passives your monster cards showed in this fight
         if (a.optBoolean("won") && !fight.optString("sid").isEmpty()) {
             JSONObject b = beaten(c);
             b.put(fight.getString("sid"), System.currentTimeMillis());
@@ -2263,6 +2268,7 @@ final class Hero {
         if (!h.has("job")) return out.put("new", true);
         if (starterPack(h)) save(c, h);
         if (welcomeTrinkets(h)) save(c, h);
+        if (Passives.ensure(h, catalog().getJSONObject("monsters"))) save(c, h); // v0.48: cards owned before hidden passives roll theirs once
         String seasonBefore = h.optJSONObject("season") == null ? "" : h.getJSONObject("season").toString(), titlesBefore = String.valueOf(h.opt("titles")), passBefore = String.valueOf(h.opt("passport"));
         season(h); checkTitles(c, h); milestones(c, h);
         Location loc = TripService.lastKnown(c);

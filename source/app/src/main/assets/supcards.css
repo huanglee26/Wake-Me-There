@@ -50,3 +50,90 @@ html body .dexcard.supsheet .gcard button.plain,html body .dexcard.supsheet .gca
 .suphost .bnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;color:var(--cz-mute,#6a5038);font-size:13px}
 .suphost .bnav button{min-width:44px;padding:6px 10px!important}
 .parpack b{font-size:17px;color:var(--cz-ink,#3b2a1c)}
+/* v0.48: card duel view */
+.duelhost{display:flex;flex-direction:column;gap:8px}
+.duelhead{background:var(--cz-cream,#fbf2dd);border:1.5px solid var(--cz-line,#d8b98a);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 8px}
+.duelhead b{font:800 17px Fraunces,serif;color:var(--cz-ink,#3b2a1c)}
+.duelhead small{color:var(--cz-mute,#6a5038)}
+.duelxp{grid-column:1/-1;height:6px;border-radius:3px;background:#0001;overflow:hidden}
+.duelxp i{display:block;height:100%;background:var(--cz-gold,#d9973a)}
+.dueldeck{background:var(--cz-card,#fffaf0);border:1.5px solid var(--cz-line,#d8b98a);border-radius:12px;padding:10px}
+.duelh{font-weight:800;color:var(--cz-ink,#3b2a1c);margin:6px 0 4px}
+.duelrow{display:flex;gap:4px;overflow-x:auto;padding:2px 0 6px}
+.duelrow .tcgwrap{flex:none;margin:0}
+.duelrow.pick{justify-content:center;gap:10px}
+.duelrow.pick .duelcell{cursor:pointer}
+.duelwarn{color:#9a2a1a;font-weight:700;margin:4px 0}
+.duelacts{display:flex;gap:8px;margin-top:6px}
+.duelacts button{flex:1}
+.duelopp{display:flex;align-items:center;gap:10px;background:var(--cz-card,#fffaf0);border:1.5px solid var(--cz-line,#d8b98a);border-radius:12px;padding:8px 10px}
+.duelopp.locked{opacity:.55}
+.duelface{flex:none;width:54px;height:54px;border-radius:50%;background:#2f2218 center/cover;border:2px solid var(--cz-gold,#d9973a);box-shadow:0 2px 6px #0004}
+.dueltxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.dueltxt b{color:var(--cz-ink,#3b2a1c);font-size:15px}
+.dueltxt small{color:var(--cz-mute,#6a5038)}
+.duellock{font-weight:700}
+.duelopp .gbig{flex:none;width:auto!important;padding:8px 16px}
+.duelsheet .gcard{max-width:460px}
+.duelgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.duelcell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.duelcell.on{border-color:var(--cz-gold,#d9973a);background:#f5d08a44}
+.duelcell.no{opacity:.45;cursor:default}
+.duelcell small{font-size:11px;color:var(--cz-mute,#6a5038)}
+.duelcell .tcgwrap{margin:0}
+.duelov{position:fixed;inset:0;z-index:9900;background:#000}
+.duelov iframe{width:100%;height:100%;border:0;display:block}
+html body .duelhost button,html body .dueledit button,html body .duelres button{font-family:Nunito,system-ui,sans-serif!important;text-shadow:none!important;letter-spacing:0!important}
+html body .duelhost button.plain,html body .dexcard.supsheet .gcard .duelacts button.plain{background:var(--cz-card,#fffaf0)!important;color:var(--cz-ink,#3b2a1c)!important;border:1.5px solid var(--cz-line,#d8b98a)!important;border-radius:10px!important;font-size:14px!important;font-weight:700!important;padding:8px 10px!important;box-shadow:none!important}
+
+/* v0.48: compact deck editor, add cards from a picker */
+.dedstat{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 6px}
+.dedstat span{background:#f3e6cc;border:1px solid #d9b98a;border-radius:999px;padding:3px 10px;font:700 12.5px Nunito,system-ui,sans-serif;color:#4a3420}
+.dedstat span.bad{background:#f7d4c8;border-color:#c0583a;color:#8a2a14}
+.dedhead{display:flex;align-items:center;justify-content:space-between;margin:10px 2px 4px}
+.dedhead .duelh{margin:0}
+html body .dueledit .dedadd{background:#7a5a34!important;color:#fff8ea!important;border:0!important;border-radius:999px!important;padding:6px 14px!important;font-weight:800!important;font-size:13px!important;min-height:0!important}
+.dedlist{display:flex;flex-direction:column;gap:5px}
+.dedrow{display:flex;align-items:center;gap:9px;background:#fbf3e2;border:1px solid #e2cba4;border-radius:10px;padding:3px 6px}
+.dedart{width:36px;height:36px;flex:none;border-radius:7px;background:#e8d6b4 center/cover no-repeat;border:1px solid #c9a978}
+.dedtxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15;text-align:left;align-items:flex-start}
+.dedtxt b{font:700 14px Nunito,system-ui,sans-serif;color:#3a2716;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dedtxt small{font-size:11.5px;color:#7a6048}
+.dedn{font:800 13px Nunito,system-ui,sans-serif;color:#7a5a34;background:#f0dcb6;border-radius:999px;padding:2px 8px}
+html body .dueledit .dedx{flex:none;width:28px;height:28px;min-height:0!important;min-width:0!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;background:transparent!important;border:1px solid #d2b48a!important;color:#8a5a3a!important;font-size:14px!important;line-height:1!important}
+.dedchips{display:flex;gap:5px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+html body .dueledit .dedchip{flex:none;min-height:0!important;padding:5px 11px!important;border-radius:999px!important;background:#f3e6cc!important;border:1px solid #d9b98a!important;color:#4a3420!important;font-size:12.5px!important;font-weight:700!important}
+html body .dueledit .dedchip.on{background:#7a5a34!important;color:#fff8ea!important;border-color:#7a5a34!important}
+.dedtip{margin:0 0 6px;text-align:center}
+.dedfoot{position:sticky;bottom:-1px;background:linear-gradient(transparent,#fffaf0 30%);padding-top:14px;margin-top:8px}
+
+/* v0.48: hidden passives on monster cards */
+html body .dexcard .passec{margin:8px 0 4px;text-align:left}
+html body .dexcard .pashead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+html body .dexcard .pashead h4{margin:4px 0}
+html body .dexcard .pasnav{display:flex;align-items:center;gap:6px}
+html body .dexcard .pasnav small{font-size:12px;opacity:.85}
+html body .dexcard .pasarrow{min-height:0!important;width:28px!important;height:28px!important;padding:0!important;border-radius:50%!important;font-size:16px!important;line-height:1!important}
+html body .dexcard .paslist{display:flex;flex-direction:column;gap:5px}
+html body .dexcard .pasrow{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:9px;background:#0000001a;border:1px solid #ffffff1f}
+html body .paschip{flex:none;font:800 10.5px/1 Nunito,system-ui,sans-serif!important;color:#fff!important;padding:4px 7px;border-radius:999px;text-shadow:0 1px 1px #0006;letter-spacing:.2px}
+html body .dexcard .pastxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;text-align:left!important;align-items:flex-start}
+html body .dexcard .pastxt b,html body .dexcard .pastxt small{text-align:left!important;display:block}
+html body .dexcard .pastxt b{font-size:14px}
+html body .dexcard .pastxt small{font-size:12px;opacity:.85}
+html body .dexcard .pastg{display:flex;flex-direction:column;gap:4px}
+html body .dexcard .pastg button.pastgb{min-height:0!important;min-width:0!important;width:auto!important;padding:4px 9px!important;font:700 11.5px/1.1 Nunito,system-ui,sans-serif!important;border-radius:999px!important;background:transparent!important;color:#7a5f44!important;border:1.5px dashed #b89a74!important;box-shadow:none!important;opacity:1!important;text-shadow:none!important}
+html body .dexcard .pastg button.pastgb.on{background:#e0a020!important;color:#2a1a08!important;border:1.5px solid #b87a08!important}
+html body .dexcard .pasnote{margin:4px 0 0;font-size:11.5px}
+html body .pasfoe{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin:4px 0}
+
+/* v0.48: saved decks */
+.deckchips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+html body .duelhost .deckchip,html body .deckchip{flex:none;min-height:0!important;padding:6px 12px!important;border-radius:999px!important;background:#f3e6cc!important;border:1px solid #d9b98a!important;color:#4a3420!important;font:700 13px/1.1 Nunito,system-ui,sans-serif!important;box-shadow:none!important;text-shadow:none!important}
+html body .duelhost .deckchip.on,html body .deckchip.on{background:#7a5a34!important;color:#fff8ea!important;border-color:#7a5a34!important}
+html body .duelhost .deckchip.add,html body .deckchip.add{background:transparent!important;border-style:dashed!important}
+html body .dueledit .dedname{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:8px 12px;border-radius:10px;border:1.5px solid #d9b98a;background:#fffaf0;color:#3a2716;font:700 16px Nunito,system-ui,sans-serif;text-align:center}
+html body .dueledit .dedfoot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html body .dueledit .dedfoot button{width:100%!important;margin:0!important;min-height:44px}
+html body .dueledit .dedfoot .dedel{grid-column:1/-1}
+html body .dueledit .dedel{color:#9a3a24!important;border-color:#d9a08a!important}

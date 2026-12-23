@@ -1673,12 +1673,15 @@ final class Hero {
     /** This week's boss: the same for everyone, so friends fight it together. */
     static String boss() { return BOSSES[Math.abs(week().hashCode()) % BOSSES.length]; }
 
+    /** v0.45: monsters grow with the class tree's extra power: nothing up to Lv 10, +12% by Lv 30 (HP, ATK, MAG; DEF half that),
+     *  then +0.2% a level as tree points keep coming, up to +30%. */
+    static double monBuff(int lv) { return Math.min(.30, Math.max(0, Math.min(1, (lv - 10) / 20.0)) * .12 + Math.max(0, lv - 30) * .002); }
     private static JSONObject foe(JSONObject mons, String id, int lv, Random r) throws JSONException {
         JSONObject m = mons.getJSONObject(id);
-        double k = 1 + .22 * (lv - 1);
+        double k = 1 + .22 * (lv - 1), mb = 1 + monBuff(lv);
         return new JSONObject().put("id", id).put("name", m.getString("name")).put("e", m.getString("e")).put("lv", lv)
-                .put("hp", (int) (m.getInt("hp") * k)).put("atk", (int) (m.getInt("atk") * (1 + .14 * (lv - 1))))
-                .put("mag", (int) (m.getInt("mag") * (1 + .14 * (lv - 1)))).put("def", (int) (m.getInt("def") * (1 + .1 * (lv - 1))))
+                .put("hp", (int) (m.getInt("hp") * k * mb)).put("atk", (int) (m.getInt("atk") * (1 + .14 * (lv - 1)) * mb))
+                .put("mag", (int) (m.getInt("mag") * (1 + .14 * (lv - 1)) * mb)).put("def", (int) (m.getInt("def") * (1 + .1 * (lv - 1)) * (1 + monBuff(lv) * .5)))
                 .put("spd", m.getInt("spd") + r.nextInt(3)).put("weak", m.getJSONArray("weak")).put("sh", m.getInt("sh"))
                 .put("boss", m.getString("area").equals("boss"));
     }

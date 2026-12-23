@@ -2825,3 +2825,4 @@ html body .dexcard.pack .drew div>span{flex:1;text-align:left!important;margin:0
 .rtshot.orb.foe{background:radial-gradient(circle,#fff,#ff9ad8 45%,#a83ad8aa 70%,transparent);box-shadow:0 0 10px #d080ff}
 html body #rtb .rtatk{opacity:1!important;filter:none!important}
 html body #rtb .rtatk.on{background:radial-gradient(circle at 50% 30%,#fff6d0,#ffc93a)!important;box-shadow:0 0 0 2px #ffd23f,0 0 16px #ffd23fbb!important;transform:translateY(2px)}
+#dgexit{white-space:nowrap;flex:none}#dgtop b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dgtop span{white-space:nowrap;flex:none}

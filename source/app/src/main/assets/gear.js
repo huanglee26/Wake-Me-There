@@ -239,7 +239,7 @@ setInterval(function () {
   var h = G.st && G.st.hero;
   if (!h || !h.packNew || document.querySelector(".dexcard.pack") || (window.B && B && !$("battle").hidden)) return;
   var box = el("div", "dexcard pack"), inner = el("div", "gcard"), g = el("div", "drew");
-  inner.append(el("h3", "", "Starter pack"), el("p", "", "Supplies for the road ahead. Each box holds new gear; the key opens a dungeon anywhere."));
+  inner.append(el("h3", "", "Starter pack"), el("p", "", "Supplies for your journey. Boxes hold new gear; the Dungeon Key opens a dungeon anywhere."));
   [["i_potion", "potion", "10 Potions"], ["i_hipotion", "potion", "3 Hi-Potions"], ["i_ether", "ether", "5 Ethers"], ["i_seal", "seal", "10 Seal Cards"], ["i_seal2", "seal", "3 Great Seal Cards"],
     ["m_ore", "potion", "12 Iron Ore"], ["i_wbox", "sword2", "2 Weapon Boxes"], ["i_abox", "shield", "2 Armor Boxes"], ["i_dkey", "chest", "Dungeon Key"]].concat(h.packCoins ? [["coin", "coin", h.packCoins + " Lumens"]] : []).forEach(function (x) {
     var d = el("div"); d.append(gearIco(x[0], x[1], 32), el("span", "", x[2])); g.append(d);

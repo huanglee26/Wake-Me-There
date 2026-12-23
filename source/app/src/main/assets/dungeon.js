@@ -44,7 +44,7 @@ function dgOpen() {
     dash.addEventListener("pointerdown", function (e) { e.preventDefault(); DG.dash = true; dash.classList.add("on"); });
     ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { dash.addEventListener(ev, function () { DG.dash = false; dash.classList.remove("on"); }); });
     $("dgexit").onclick = function () {
-      if (!this.dataset.sure) { this.dataset.sure = 1; this.textContent = "Tap again: leave (no treasure)"; return; }
+      if (!this.dataset.sure) { this.dataset.sure = 1; this.textContent = "Leave?"; dgMsg("Tap again to leave. Treasure is lost"); var b0 = this; setTimeout(function () { if (b0.dataset.sure) { b0.dataset.sure = ""; b0.textContent = "Leave"; } }, 4000); return; }
       dgLeave();
     };
     var keys = {};
@@ -105,7 +105,7 @@ function dgFloor(n) {
   rooms.forEach(function (q) { for (var x = q.x + 1; x < q.x + q.w - 1; x += 3) if (q.y > 0 && g[q.y - 1][x] === 1) DG.torches.push({x: x + .5, y: q.y - .15, k: rnd() * 6}); });
   var cv = $("dgmap"); cv.width = W * DG_PX; cv.height = H * DG_PX; cv.style.width = W * DG_PX * DG_S + "px"; cv.style.height = H * DG_PX * DG_S + "px";
   whenArt(function () { dgPaint(); dgDraw(); });
-  dgMsg(n === 1 ? DG_NAME[DG.run.theme] + " · floor 1. Find the stairs down" : "Floor 2. The boss waits in the far room");
+  dgMsg(n === 1 ? DG_NAME[DG.run.theme] + " · Floor 1 · Seek the stairs down" : "Floor 2 · The boss awaits in the deepest room");
 }
 function dgPickMon(rnd, boss) {
   var area = {cave: "wild", crypt: "spirit", ruins: "town", sea: "sea"}[DG.run.theme], ms = gcat().monsters;
@@ -190,7 +190,7 @@ function dgDraw() {
   var md = put(me, {me: true}, "dgme");
   dgCam();
   var cu = G.st.cur || {}, s = G.st.stats || {};
-  $("dgtitle").textContent = DG_NAME[DG.run.theme] + " · Lv " + DG.run.lv + " · floor " + DG.floor;
+  $("dgtitle").textContent = DG_NAME[DG.run.theme] + " · Lv " + DG.run.lv + " · Floor " + DG.floor;
   $("dghp").textContent = "HP " + (cu.hp != null ? cu.hp : s.hp) + "/" + s.hp;
 }
 /** v0.52: where a thing stands on screen (entities and you can be between tiles). */
@@ -354,10 +354,10 @@ function dgStep(dx, dy) {
   DG.x = nx; DG.y = ny;
   if (e && e.t === "chest" && !e.open) {
     var r = gcall("dungeon", {op: "chest", i: e.i}); e.open = true;
-    if (!r.error) { G.st = r; var l = r.loot || {}; dgMsg("Chest: " + dgLoot(l)); if (typeof hudDraw === "function") hudDraw(); }
+    if (!r.error) { G.st = r; var l = r.loot || {}; dgMsg("Found " + dgLoot(l) + "!"); if (typeof hudDraw === "function") hudDraw(); }
   } else if (e && e.t === "trap" && !e.seen) {
     e.seen = true; var t = gcall("dungeon", {op: "trap"});
-    if (!t.error) { G.st = t; dgMsg("Spikes! −" + (t.hurt || 0) + " HP"); var dv = $("dungeon"); dv.classList.add("hurt"); setTimeout(function () { dv.classList.remove("hurt"); }, 300); }
+    if (!t.error) { G.st = t; dgMsg("A spike trap! −" + (t.hurt || 0) + " HP"); var dv = $("dungeon"); dv.classList.add("hurt"); setTimeout(function () { dv.classList.remove("hurt"); }, 300); }
   } else if (e && e.t === "stairs") { clearInterval(DG.hold); dgFloor(2); return; }
   else if (e && e.t === "portal") { clearInterval(DG.hold); return dgClear(); }
   dgDraw();
@@ -381,8 +381,8 @@ battleEnd = function (won, ran) {
   var e = DG.fighting; DG.fighting = null;
   if (won) {
     e.gone = true;
-    if (e.t === "boss") { DG.ents.push({t: "portal", x: e.x, y: e.y}); dgMsg("The boss falls! Step into the portal for the treasure"); }
-  } else if (!ran) { setTimeout(function () { toast("You were carried out of the dungeon"); dgLeave(); }, 400); return; }
+    if (e.t === "boss") { DG.ents.push({t: "portal", x: e.x, y: e.y}); dgMsg("The boss is vanquished! Enter the portal to claim the treasure"); }
+  } else if (!ran) { setTimeout(function () { toast("Your party was carried out of the dungeon"); dgLeave(); }, 400); return; }
   else { e.calm = performance.now() + 4500; var dx = e.fx - DG.fx, dy = e.fy - DG.fy, l = Math.hypot(dx, dy) || 1; [1.6, 1.2, .8].some(function (k) { var nx = e.fx + dx / l * k, ny = e.fy + dy / l * k; if (dgFreeR(nx, ny, .3)) { e.fx = nx; e.fy = ny; return true; } }); } // v0.52: fled from: it backs off a little
   setTimeout(dgDraw, 50);
 };

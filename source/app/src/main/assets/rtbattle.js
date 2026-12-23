@@ -47,8 +47,8 @@ function rtStart() {
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) { base.addEventListener(ev, end); });
     $("rtauto").onclick = function () { RT.auto = !RT.auto; this.classList.toggle("on", RT.auto); try { localStorage.setItem("wmt.rtauto", RT.auto ? "1" : ""); } catch (e) {} };
     $("rtflee").onclick = function () {
-      if (RT.boss) return rtBanner("No escape from a boss!", 1200);
-      if (!this.dataset.sure) { this.dataset.sure = 1; this.textContent = "Sure?"; var b = this; setTimeout(function () { b.dataset.sure = ""; b.textContent = "Flee"; }, 2500); return; }
+      if (RT.boss) return rtBanner("Can't escape!", 1200);
+      if (!this.dataset.sure) { this.dataset.sure = 1; this.textContent = "Flee?"; var b = this; setTimeout(function () { b.dataset.sure = ""; b.textContent = "Flee"; }, 2500); return; }
       rtFinish(false, true);
     };
     $("rtfield").addEventListener("pointerdown", function (e) { // tap a monster to focus it
@@ -142,7 +142,7 @@ function rtTick(dt) {
   RT.t += dt;
   if (RT.over) { if (RT.endAt && RT.t > RT.endAt) { RT.endAt = 0; RT.endFn(); } rtDraw(); return; }
   var foes = rtAlive(RT.units.filter(function (m) { return m.side === "foe"; })), team = rtAlive(RT.units.filter(function (m) { return m.side === "hero"; }));
-  if (!team.length) { RT.over = true; rtBanner("Defeat…", 1600); RT.endAt = RT.t + 1.4; RT.endFn = function () { rtFinish(false); }; rtDraw(); return; }
+  if (!team.length) { RT.over = true; rtBanner("Defeated…", 1600); RT.endAt = RT.t + 1.4; RT.endFn = function () { rtFinish(false); }; rtDraw(); return; }
   if (!foes.length && !RT.units.some(function (m) { return m.side === "foe" && m.dying > 0; })) {
     if (RT.wave + 1 >= RT.waves.length) { RT.over = true; rtBanner("Victory!", 1500); RT.endAt = RT.t + 1.3; RT.endFn = function () { rtFinish(true); }; }
     else if (!RT.gap) RT.gap = RT.t + .9;
@@ -265,7 +265,7 @@ function rtUse(m, id, x) {
 function rtSkillHit(m, t, x) {
   if (x.kind === "steal") {
     if (Math.random() < .55 + (B.stealBoost || 0)) { var got = 1 + Math.floor(Math.random() * (2 + (t.u.lv || 1) / 3)); B.stolen = (B.stolen || 0) + got; rtFloat(t, "+" + got + " Lumens", "skill"); }
-    else rtFloat(t, "Nothing", "miss");
+    else rtFloat(t, "Steal failed", "miss");
     return;
   }
   if (x.kind !== "status") for (var h = 0; h < (x.hits || 1); h++) (function (h) { setTimeout(function () { if (RT.on && t.u.hp > 0) rtHit(m, t, x, x.type); }, h * 120); })(h);
@@ -315,7 +315,7 @@ function rtStatus(m, dt) {
     ["poison", "burn"].forEach(function (k) { if (s[k] > RT.t) { var n = Math.max(1, Math.round(m.u.mhp * (k === "burn" ? .05 : .04))); m.u.hp = Math.max(m.side === "hero" ? 1 : 0, m.u.hp - n); rtFloat(m, n, "dot"); if (m.u.hp <= 0) rtKo(m); } });
     if (s.regen > RT.t) { var g = Math.max(1, Math.round(m.u.mhp * .04)); m.u.hp = Math.min(m.u.mhp, m.u.hp + g); rtFloat(m, "+" + g, "heal"); }
   }
-  if (m.brokeUntil && RT.t > m.brokeUntil) { m.brokeUntil = 0; m.u.broken = 0; m.u.sh = m.u.msh; rtFloat(m, "Recovers", "skill"); }
+  if (m.brokeUntil && RT.t > m.brokeUntil) { m.brokeUntil = 0; m.u.broken = 0; m.u.sh = m.u.msh; rtFloat(m, "Shield restored", "skill"); }
 }
 
 // ---------- the monsters ----------
@@ -344,7 +344,7 @@ function rtFoe(m, dt, team) {
       var fx0 = {kind: m.u.mag > m.u.atk * 1.2 ? "magic" : "hit", pow: 1, type: m.u.e};
       if (m.range > 100) rtShot(m, tg, "orb", function () { rtHit(m, tg, fx0); }); // a spell you can see coming
       else if (Math.hypot(tg.x - m.x, tg.y - m.y) < m.range + tg.r + 18) rtHit(m, tg, fx0);
-      else rtFloat(tg, "Dodged", "miss");
+      else rtFloat(tg, "Evaded", "miss");
       m.el.classList.remove("windup");
     }
     return;
@@ -406,7 +406,7 @@ function rtParty() {
     var t = el("span", "rtpt"); t.append(el("b", "", m.u.name.split(" ")[0]), el("div", "rtpb hp", ""), el("div", "rtpb sp", ""));
     t.children[1].append(el("i")); t.children[2].append(el("i"));
     b.append(cv, t); b._m = m;
-    b.onclick = function () { if (!m.steer) return rtFloat(m, "Fights on its own", "skill"); if (m.u.hp <= 0) return; RT.ctl = m; rtParty(); rtSkills(); rtDrawMarks(); };
+    b.onclick = function () { if (!m.steer) return rtFloat(m, "Acts on its own", "skill"); if (m.u.hp <= 0) return; RT.ctl = m; rtParty(); rtSkills(); rtDrawMarks(); };
     p.append(b);
   });
   rtPartyBars(); rtSkills();
@@ -423,14 +423,14 @@ function rtSkills() {
   var ids = (m.u.skills || []).filter(function (id) { return rtSkill(id); }).slice(0, 4);
   if (box._for !== m || box.querySelectorAll(".rtsk").length !== ids.length) {
     box._for = m; box.replaceChildren();
-    var atk = el("button", "rtatk"); atk.append(el("b", "", "Attack"), el("small", "", "Hold to keep striking"));
+    var atk = el("button", "rtatk"); atk.append(el("b", "", "Attack"), el("small", "", "Hold to chain"));
     var on = function (e) { e.preventDefault(); RT.atkHold = true; RT.atkTap = true; atk.classList.add("on"); }, off = function () { RT.atkHold = false; atk.classList.remove("on"); };
     atk.addEventListener("pointerdown", on); ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { atk.addEventListener(ev, off); });
     box.append(atk);
     ids.forEach(function (id) {
       var x = rtSkill(id), b = el("button", "rtsk"); b._id = id;
-      b.append(el("b", "", x.name), el("small", "", (x.sp ? x.sp + " SP" : "Free")), el("i", "rtcd"));
-      b.onclick = function () { if (!rtUse(m, id, x)) rtFloat(m, (m.cds[id] || 0) > RT.t ? "Not ready" : "Not enough SP", "miss"); };
+      b.append(el("b", "", x.name), el("small", "", (x.sp || 0) + " SP"), el("i", "rtcd"));
+      b.onclick = function () { if (!rtUse(m, id, x)) rtFloat(m, (m.cds[id] || 0) > RT.t ? "Recharging" : "Not enough SP", "miss"); };
       box.append(b);
     });
   }

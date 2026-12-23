@@ -55,7 +55,7 @@
      client effects alongside acc2.js trinket fx (same hooks: battle start, nextRound, doAction, hurt).
 2. [PARTLY DONE: card data, card fronts/backs, binder, summon deck and assets exist; no duel screen or rules yet] Trading card game, phase 1 (decided): both modes (Quick 20-card / 6 KOs, Full 40-card / 10 KOs); monster cards plus item
    and gear cards at launch; AI opponents only (town card masters, map duelists, guild challenges). Dice still undecided.
-3. [NOT STARTED; full 100-card list (10 per world region) is in tcg-design.md] Support cards later: battle drops (very low), the Card Parlour shop, rarities Common to Legendary, classes weapon,
+3. [PARTLY DONE in v0.47: 111 cards, drops, support binder, Card Parlour, booster packs, Card Dust; not yet: use in duels or RPG battles] Support cards: battle drops (very low), the Card Parlour shop, rarities Common to Legendary, classes weapon,
    special summon (one round), trap, spell, field, player trinket, combo. Full set: 100 lore cards, 10 per world region.
 4. [NOT STARTED] Music and voicelines from the player's own files (owner's request, Dec 2026; the game has no music now):
    - Music slots per situation: title/menu, overworld day, overworld night, town, dungeon, travel/vehicle, battle, elite/Alpha
@@ -119,9 +119,14 @@ canvas "Class system screens" (https://claude.ai/artifact/H27EQsgUHQqfeZGfCyB5JN
   Crossroads and class arts, trinkets, food, mounts in Catalog7-9 and Hero.java) plus gear effect text and class blurbs.
   Text only; every catalog JSON still parses.
 
+## v0.47 (code 53) [PREPARED on main 23 Dec 2026, NOT RELEASED: waiting for the owner's go]
+Merged: v0.47-supcards (support card drops, support binder, Card Parlour, booster packs, Card Dust), v0.44-cards (111
+support cards, 11 card back sigils, 12 binder covers), v0.44-popin (map pop-in fix). Release notes: notes/v0.47.md.
+Harness after the merge: s130, s133, s124, s127, s128, s74, s86, s82 clean (s124/s128 now open the Cards tab).
+
 ## v0.46 (released 23 Dec 2026, code 52; built on branch `v0.45-classtree`, merged into main)
 v0.45 (code 51, 22 Dec) went out earlier with only the first class tree preview, the new menu and Lumens. Everything below
-shipped in v0.46 (notes/v0.46.md). Next release: 0.47 / code 53. The owner republished
+shipped in v0.46 (notes/v0.46.md). Next release: 0.47 / code 53 (prepared, see above). The owner republished
 `firebase/rules.json` (with the 9 Wave 2 jobs) on 23 Dec 2026.
 
 ### Class system (classtree.js, classtree-data.js, hybrids45.js, hybrids-data.js, CatalogHy.java, CatalogW2.java)
@@ -262,7 +267,7 @@ Planned order: character depth, then world and economy, then action battles (bal
 12. [NOT STARTED] Action battles, full (was "v0.24"): tag team with a party member; monsters that swim or fly with the terrain; bosses with
     attack zones to run out of; a third-person tilted map for exploration.
 
-## Branch v0.44-popin (Dec 2026, by the TCG-planning chat; not merged)
+## Branch v0.44-popin (Dec 2026, by the TCG-planning chat) [MERGED into main for v0.47, 23 Dec 2026]
 Small, separate from the class overhaul (touches only overworld.js, map-sharp.mjs, map-simple.js and the end of game.css):
 - Water monsters: map.waterSrc(lat, lon) reads the loaded vector tiles (querySourceFeatures, point-in-polygon on the
   "water" layer), so a water monster is placed before it scrolls into view. It only answers "water" when sure; otherwise
@@ -273,7 +278,7 @@ Small, separate from the class overhaul (touches only overworld.js, map-sharp.mj
 - Tested in the harness (s74, s86: no page errors); the harness has no real map, so check on a phone.
 - To ship: merge into main after the overhaul, bump the version, release.
 
-## Branch v0.44-cards (Dec 2026, by the TCG-planning chat; not merged)
+## Branch v0.44-cards (Dec 2026, by the TCG-planning chat) [MERGED into main for v0.47, 23 Dec 2026]
 - support-data.js: the 100 support cards (from tcg-design.md) with id, name, origin, region, type, rarity, text, cost.
 - support.js: supportFront / supportCard draw a support card on the same gold template as monster cards (art window =
   the owner's painting, top slot = card type, gem = rarity colour with a type icon, LV tag = deck cost, parchment = effect
@@ -300,7 +305,7 @@ Small, separate from the class overhaul (touches only overworld.js, map-sharp.mj
   - Full-size originals: tcg/art/binders/, tcg/art/cardbacks/, tcg/art/support/<rarity>/.
   - Harness: s124 (covers and sigils), s127 (gallery, 111), s128 (8 new covers, picker; 21 sigils) clean.
 
-## Branch v0.47-supcards (23 Dec 2026, by the TCG chat; not merged, not released)
+## Branch v0.47-supcards (23 Dec 2026, by the TCG chat) [MERGED into main for v0.47, 23 Dec 2026]
 Main + v0.44-cards merged in, plus owned support cards (rates approved by the owner, 23 Dec 2026):
 - Server `SupCards.java` (card table built from support-data.js: rarity and region per id). Owned cards stack in
   `h.sup` {id: copies}; `h.dust` Card Dust; `h.supPity`; `h.supNew` (latest drops, cleared by "supseen"); `h.parlour`.
@@ -353,7 +358,7 @@ Phones warn when installing the APK. To do, in this order:
   crossroads purchases and new status icons.
 - [PARTLY DONE: daily/weekly/monthly quests, roads and road bosses, trip streaks, shrines, titles, achievement recruits, the Legendary trial roll and the god's trial (rankUp) are in; god companion and god form not yet] Real-life gameplay: more walking, place and streak quests; tougher trials for the two Legendary versions per class;
   the hidden god per class (companion and god form), kept hidden in the UI.
-- [FIX READY on branch `v0.44-popin`, not merged or released; merge after the class overhaul] Monster pop-in: water and desert monsters still wait for the map to draw their ground.
+- [DONE in v0.47 (merged), phone check owed] Monster pop-in: water and desert monsters still wait for the map to draw their ground.
 - [DONE: assets kept] Trading card game: assets in `tcg/` (CC0 component pack; fantasy dice pack encrypted with ART_KEY until its licence is checked).
 - [PARTLY DONE: season track and the tower exist (v0.20); seasonal TCG ladder and long-term rewards not yet] Seasons and long-term rewards.
 - [DONE, phone check owed] Round 3 leftovers worth checking on a phone: crafting, monster evolution, element combos, day and night, mounts and terrain

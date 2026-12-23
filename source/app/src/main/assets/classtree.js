@@ -111,7 +111,7 @@ function ctAtGuild() {
     return (map.townsNear ? map.townsNear() || [] : []).some(function (p) { return (p.cls === "city" || p.cls === "town") && metresApart(o, p) < 1500; });
   } catch (e) { return false; }
 }
-function ctBrowse() { CT.browse = {main: ctMain(), sub: null}; CT.open = true; CT.sel = null; ctDraw(); }
+function ctBrowse() { try { ctConvert(); } catch (e) {} CT.browse = {}; CT.open = true; CT.sel = null; ctDraw(); }
 function ctClose() { CT.open = false; CT.browse = null; var o = $("ctree"); if (o) o.remove(); }
 
 function ctDraw() {
@@ -120,8 +120,9 @@ function ctDraw() {
   if (!CT.open) return;
   // a subclass counts only once this class's Spirit Anchor is allocated; otherwise it is none
   var s = ctSave(), main = ctMain(s), sub = s.sub && s.sub !== main && CT_DATA.classes[s.sub] && ctOwned(s, main).indexOf("r3") >= 0 ? s.sub : null;
-  if (CT.browse) { // v0.45: Browse looks at any class's tree and any hybrid line; nothing is allocated here
-    s = {own: {}, main: CT.browse.main}; main = CT.browse.main; sub = CT.browse.sub && CT.browse.sub !== main && CT_DATA.classes[CT.browse.sub] ? CT.browse.sub : null;
+  if (CT.browse) { // v0.45: Browse shows another class's subclass part of your tree: its nodes can be bought (with your Spirit Anchor), its hybrid line only by binding it at a guild
+    if (!CT.browse.k || CT.browse.k === main || !CT_DATA.classes[CT.browse.k]) CT.browse.k = CT_KEYS.filter(function (k) { return k !== main; })[0];
+    sub = CT.browse.k;
   }
   var nodes = ctNodes(main, sub), at = {}; nodes.forEach(function (n) { at[n.id] = n; });
   var owned = ctOwned(s, main), own = function (id) { var n = at[id]; if (!n) return false; if (/:b1$/.test(id)) return owned.indexOf(id.replace(/b1$/, "wb")) >= 0; return ctFree(n) || owned.indexOf(id) >= 0; };
@@ -139,6 +140,8 @@ function ctDraw() {
   var why = function (n) {
     if (own(n.id)) return "";
     if (n.kind === "grey") return "Saved for a 2nd subclass";
+    if (CT.browse && /^h:/.test(n.id)) return "Bind " + CT_DATA.classes[sub].name + " at a guild";
+    if (CT.browse && /^s:/.test(n.id) && !own("r3")) return "Needs the Spirit Anchor";
     if (n.line === "b" && /:b1$/.test(n.id)) return "Opens with Bonded Path";
     if (n.line === "b" && !own(n.id.replace(/b\d+$/, "b1"))) return "Needs Bonded Path";
     if (n.need && lv < n.need) return "Needs Lv " + n.need + (n.need === CT_LEGEND ? " (Legend)" : " (Master)");
@@ -156,8 +159,8 @@ function ctDraw() {
   // header
   var hd = el("div", "cthead"), t1 = el("div", "ctrow");
   var ttl = el("div", ""); var rkN = ["Novice", "Class", "Master", "Legend", "Legend"][Math.min(4, ((G.st || {}).stats || {}).rank || 0)];
-  ttl.append(el("small", "", (CT.browse ? "BROWSE" : ctRules(s) ? rkN.toUpperCase() : "PREVIEW") + " · " + CT_DATA.classes[main].name.toUpperCase()), el("b", "", "Class Tree")); // v0.45: while in use, the header shows your rank
-  var pp = el("div", "ctpts"); if (CT.browse) pp.append(el("b", "", "Browse"), el("small", "", "20 classes")); else pp.append(el("b", "", spent + " / " + pts), el("small", "", "points" + (CT.test ? " (test)" : (G.st || {}).ctMiles ? " · +" + Math.min(100, G.st.ctMiles) + " real life" : "")));
+  ttl.append(el("small", "", (CT.browse ? "BROWSE · " + CT_DATA.classes[main].name.toUpperCase() + " + " + CT_DATA.classes[sub].name.toUpperCase() : (ctRules(s) ? rkN.toUpperCase() : "PREVIEW") + " · " + CT_DATA.classes[main].name.toUpperCase())), el("b", "", CT.browse ? "Browse" : "Class Tree")); // v0.45: while in use, the header shows your rank
+  var pp = el("div", "ctpts"); pp.append(el("b", "", spent + " / " + pts), el("small", "", "points" + (CT.test ? " (test)" : (G.st || {}).ctMiles ? " · +" + Math.min(100, G.st.ctMiles) + " real life" : "")));
   t1.append(ttl, pp); hd.append(t1);
   var t2 = el("div", "ctrow");
   var mainSel = el("select", "ctsel");
@@ -165,20 +168,20 @@ function ctDraw() {
     if (ctRules(s) && !ctJobOf(k)) return; // while the tree is in use, the main class is a job you can play
     var op = el("option", "", "Main: " + CT_DATA.classes[k].name + (ctRules(s) && k !== main && !ctKnown(k) ? " (Scroll)" : "")); op.value = k; if (k === main) op.selected = true; mainSel.append(op);
   });
+  if (CT.browse) { mainSel = el("select", "ctsel"); CT_KEYS.forEach(function (k) { if (k === main) return; var op = el("option", "", "Class: " + CT_DATA.classes[k].name); op.value = k; if (k === sub) op.selected = true; mainSel.append(op); }); }
   mainSel.onchange = function () {
-    if (CT.browse) { CT.browse = {main: mainSel.value, sub: null}; CT.sel = null; ctDraw(); return; }
+    if (CT.browse) { CT.browse.k = mainSel.value; CT.sel = null; ctDraw(); return; }
     if (ctRules(s)) { var k = mainSel.value; mainSel.value = main; ctMainChange(k); return; }
     var n = Object.assign({}, s, {main: mainSel.value}); delete n.sub; CT.sel = null; ctStore(n); // a new main starts with no subclass
   };
   var subSel = el("select", "ctsel"); var o0 = el("option", "", "Subclass: none"); o0.value = ""; subSel.append(o0);
   CT_KEYS.forEach(function (k) { if (k === main) return; var op = el("option", "", "Subclass: " + CT_DATA.classes[k].name + ""); op.value = k; if (k === sub) op.selected = true; subSel.append(op); });
   subSel.onchange = function () {
-    if (CT.browse) { CT.browse.sub = subSel.value || null; CT.sel = null; ctDraw(); return; }
     if (subSel.value && !own("r3")) { toast("Allocate the Spirit Anchor first"); subSel.value = sub || ""; return; }
     if (ctRules(s) && !ctAtGuild()) { toast("Bind a subclass at a guild in a town"); subSel.value = sub || ""; return; } // v0.45
     var n = Object.assign({}, s); if (subSel.value) n.sub = subSel.value; else delete n.sub; CT.sel = null; ctStore(n);
   };
-  t2.append(mainSel, subSel); hd.append(t2);
+  if (CT.browse) t2.append(mainSel); else t2.append(mainSel, subSel); hd.append(t2);
   var t3 = el("div", "ctrow");
   t3.append(btn(CT.guide ? "Close guide" : "Guide", function () { CT.guide = !CT.guide; ctDraw(); }),
     btn("Close", ctClose));
@@ -202,14 +205,19 @@ function ctDraw() {
   // bands
   var bands = [["t", 1, 12], ["y", 1, 22], ["r", 1, 3]];
   if (sub) bands.push(["st", 4, 15, "v"], ["sy", 4, 25, "v"], ["sr", 4, 9, "g"], ["b", 7, 16, "b", "r"]);
+  var dx = CT.browse ? 180 : 0; // v0.45: Browse draws only the subclass part (the hybrid line and the class's own lines)
+  var dr = 0; if (CT.browse) { dr = 99; nodes.forEach(function (n) { if (/^[sh]:/.test(n.id)) dr = Math.min(dr, n.row); }); dr = Math.max(0, dr - 1); } // and starts at its top
+  var drawN = CT.browse ? nodes.filter(function (n) { return /^[sh]:/.test(n.id); }).map(function (n) { return Object.assign({}, n, {x: n.x - dx, row: n.row - dr}); }) : nodes, atD = {};
+  drawN.forEach(function (n) { atD[n.id] = n; });
+  if (CT.browse) bands = bands.filter(function (b) { return /^(st|sy|sr|b)$/.test(b[0]); }).map(function (b) { return [b[0], b[1] - dr, b[2] - dr, b[3], b[4]]; });
   bands.forEach(function (b) {
-    var x = CT_X[b[4] || b[0]], d = el("div", "ctband"); d.style.cssText = "left:" + (x - 19) + "px;top:" + (top + b[1] * rowH - 22) + "px;height:" + ((b[2] - b[1]) * rowH + 44) + "px;background:" + CT_COL[b[3] || b[0]][2];
+    var x = CT_X[b[4] || b[0]] - dx, d = el("div", "ctband"); d.style.cssText = "left:" + (x - 19) + "px;top:" + (top + b[1] * rowH - 22) + "px;height:" + ((b[2] - b[1]) * rowH + 44) + "px;background:" + CT_COL[b[3] || b[0]][2];
     area.append(d);
   });
-  area.style.width = (sub ? 510 : 390) + "px";
+  area.style.width = (CT.browse ? 340 : sub ? 510 : 390) + "px";
   // links
-  nodes.forEach(function (n) { n.links.forEach(function (p) {
-    var A = at[p]; if (!A) return;
+  drawN.forEach(function (n) { n.links.forEach(function (p) {
+    var A = atD[p]; if (!A) return;
     var x1 = A.x, y1 = Y(A), x2 = n.x, y2 = Y(n), len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
     var lit = own(p) && own(n.id), col = CT_COL[n.line === "x" ? A.line : n.line][1];
     var sg = el("div", "ctseg"); sg.style.cssText = "left:" + x1 + "px;top:" + (y1 - 2.5) + "px;width:" + len + "px;transform:rotate(" + ang + "deg);background:" + (lit ? "#fff" : col) + ";box-shadow:" + (lit ? "0 0 0 1.5px " + col : "none") + ";opacity:" + (lit ? 1 : .4);
@@ -219,11 +227,12 @@ function ctDraw() {
   var labs = [["Misc", 62, "#2f8f86"], ["Main", 142, "#8a6414"], ["Subclass", 222, "#c25b4a"]];
   // a subclass's columns: its name above "Misc" / "Skills", so long names never run into each other
   if (sub) { var bn = CT_DATA.classes[sub].name; labs.push([bn + "\nMisc", 302, "#8a5bb0"], [bn + "\nSkills", 382, "#8a5bb0"], ["2nd sub", 462, "#a39a8e"]); }
-  labs.forEach(function (l) { var two = l[0].indexOf("\n") >= 0, s0 = el("span", "ctlab" + (two ? " two" : ""), l[0]); s0.style.cssText = "left:" + l[1] + "px;top:" + (two ? 3 : 6) + "px;color:" + l[2] + ";transform:translateX(-50%)"; area.append(s0); });
-  if (sub) { var sl = el("span", "ctlab", CT_DATA.hybrids[ctPair(main, sub)].name); sl.style.cssText = "left:222px;transform:translateX(-50%);top:" + (top + 16 * rowH + 26) + "px;color:#3f6fb8"; area.append(sl); }
+  if (CT.browse) labs = labs.filter(function (l) { return l[1] > 222; });
+  labs.forEach(function (l) { l = [l[0], l[1] - dx, l[2]]; var two = l[0].indexOf("\n") >= 0, s0 = el("span", "ctlab" + (two ? " two" : ""), l[0]); s0.style.cssText = "left:" + l[1] + "px;top:" + (two ? 3 : 6) + "px;color:" + l[2] + ";transform:translateX(-50%)"; area.append(s0); });
+  if (sub) { var sl = el("span", "ctlab", CT_DATA.hybrids[ctPair(main, sub)].name); sl.style.cssText = "left:" + (222 - dx) + "px;transform:translateX(-50%);top:" + (top + (16 - dr) * rowH + 26) + "px;color:#3f6fb8"; area.append(sl); }
   // nodes
   var dots = {};
-  nodes.forEach(function (n) {
+  drawN.forEach(function (n) {
     var c = CT_COL[n.line], o2 = own(n.id), w = why(n), open = !o2 && !w, b = el("button", "ctnode"), big = /main|sub|hy|anchor/.test(n.kind), way = n.kind === "way";
     var sz = big ? 30 : way ? 18 : 22;
     b.style.cssText = "left:" + (n.x - 18) + "px;top:" + (Y(n) - 18) + "px";
@@ -263,7 +272,7 @@ function ctDraw() {
   scr.append(area); wrap.append(scr, zb); o.append(wrap);
   // the selected node
   var mkCard = function () {
-    var cur = at[CT.sel] || at.r3, card = el("div", "ctcard"), o3 = own(cur.id), w3 = why(cur);
+    var cur = at[CT.sel] || (CT.browse ? at["s:" + sub + ":w"] : null) || at.r3, card = el("div", "ctcard"), o3 = own(cur.id), w3 = why(cur);
     var r1 = el("div", "ctrow"); r1.append(el("b", "", cur.name), el("span", "ctchip " + (o3 ? "own" : w3 ? "lock" : "open"), o3 ? "Allocated" : w3 ? "Locked" : "Open")); card.append(r1);
     card.append(el("small", "", CT_COL[cur.line][0] + (cur.cost ? " · " + cur.cost + (cur.cost > 1 ? " points" : " point") : " · free")), el("p", "", cur.fx));
     // a hybrid passive that needs a part of the game still to come says so
@@ -284,7 +293,7 @@ function ctDraw() {
     });
     rs.className = "ctghost";
     var r2 = el("div", "ctrow"); r2.append(act, rs);
-    if (CT.browse) { r2 = el("p", "ctnote", "Browse only. Allocate in your own Class tree."); } // v0.45
+    if (CT.browse) { r2 = el("div", "ctrow"); r2.append(act); } // v0.45: no reset from Browse
     card.append(r2);
       return card;
   };
@@ -299,7 +308,7 @@ ui2Skills = function (b, st) {
   _ui2SkillsCT.apply(this, arguments);
   if (b.querySelector(".ctentry")) return;
   var bw = el("div", "gcard ctbrowse"); // v0.45: the Browse tab: every class's tree and hybrid line, to plan ahead
-  bw.append(el("h3", "", "Browse classes"), el("p", "ctnote", "Look at any of the 20 class trees and their hybrid lines. Nothing is allocated here."));
+  bw.append(el("h3", "", "Browse classes"), el("p", "ctnote", "Look at another class's part of your tree and buy into it with your Spirit Anchor. Its hybrid line opens when you bind the class at a guild."));
   var bb = btn("Browse the class trees", ctBrowse); bb.className = "gbig"; bw.append(bb); b.append(bw);
   var cd = el("div", "gcard ctentry");
   var live = ctLive();

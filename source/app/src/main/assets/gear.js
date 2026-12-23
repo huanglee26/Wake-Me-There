@@ -193,10 +193,10 @@ dgDraw = function () {
   if (!w) return;
   DG.ents.forEach(function (e) {
     if (e.gone || (e.t !== "secret" && e.t !== "guardian" && e.t !== "godaltar")) return;
-    var d = el("div", "dge " + e.t); d.style.left = e.x * z + "px"; d.style.top = e.y * z + "px"; d.style.width = d.style.height = z + "px";
+    var d = el("div", "dge " + e.t); d._e = e; d.style.width = d.style.height = z + "px"; // v0.52: placed like every dungeon thing (dgPlace)
     if (e.t === "guardian") { var mc = monsterCanvas(e.id, 2); mc.style.cssText = "width:100%;height:100%;image-rendering:pixelated"; d.append(mc); }
     else d.append(dgTileCv(e.t === "secret" ? DG_TILE.wall[DG.run.theme] : DG_TILE.portal, 0)), d.firstChild.style.width = d.firstChild.style.height = "100%";
-    w.append(d);
+    w.append(d); if (typeof dgPlace === "function") dgPlace(d);
   });
 };
 var _dgStepGear = dgStep;

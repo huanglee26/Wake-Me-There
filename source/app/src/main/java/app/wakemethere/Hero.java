@@ -1542,9 +1542,10 @@ final class Hero {
                 JSONObject b = foe(mons, best, dl + 2, r);
                 b.put("hp", b.getInt("hp") * 3).put("atk", (int) (b.getInt("atk") * 1.3)).put("mag", (int) (b.getInt("mag") * 1.3)).put("sh", b.getInt("sh") + 2).put("dboss", true)
                         .put("name", "Elder " + b.getString("name"));
+                if (a.optBoolean("rt")) for (int i = 0; i < 2; i++) foes.put(foe(mons, pick(pool, r), Math.max(1, dl - 1 + r.nextInt(2)), r)); // v0.52: its guards come first (real-time waves)
                 foes.put(b);
             } else {
-                int n = 1 + r.nextInt(3);
+                int n = a.optBoolean("rt") ? 3 + r.nextInt(3) : 1 + r.nextInt(3); // v0.52: real-time battles come in waves of up to three
                 for (int i = 0; i < n; i++) foes.put(variant(foe(mons, pick(pool, r), Math.max(1, dl - 1 + r.nextInt(3)), r), r.nextInt(100) < 4 ? 1 : 0));
             }
             return start(c, h, foes, ar, "dungeon", null, r);

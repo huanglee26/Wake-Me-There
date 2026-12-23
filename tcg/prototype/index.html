@@ -82,7 +82,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes land{0%{transform:scale(1.8)}60%{transform:scale(.9)}100%{transform:scale(1)}}
 @keyframes roll{0%{transform:rotate(0) scale(.7)}100%{transform:rotate(360deg) scale(1)}}
 #ticker{font-size:12px;color:var(--mut);display:flex;align-items:center;overflow:hidden;line-height:1.2;cursor:pointer}
-#hand{display:flex;justify-content:center;align-items:flex-start;padding-top:8px;overflow:hidden;min-height:0;container-type:size}
+#hand{display:flex;justify-content:center;align-items:flex-start;padding-top:10px;overflow:visible;min-height:0;container-type:size;position:relative;z-index:4}
 .hc{flex:none;height:min(84cqh,170px);width:auto;aspect-ratio:11/16;margin:0 -9px;border-radius:7px;border:1.5px solid #c9a24e;background:#1b2836 center/cover;position:relative;transform-origin:50% 120%;transition:transform .15s;cursor:pointer;overflow:hidden}
 .hc .hn{position:absolute;left:0;right:0;bottom:0;background:#0b131be6;font:700 9px/1.1 Cinzel,serif;padding:3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hc .hk{position:absolute;top:3px;left:3px;background:#0b131bd9;border-radius:4px;font-size:10px;font-weight:700;padding:0 4px;color:var(--gold)}
@@ -213,7 +213,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bslot{height:min(92cqh,calc((100cqw - 24px) / 3 * 204 / 298))!important;aspect-ratio:298/204!important}
 .bcard{border:0!important;background:none!important;overflow:visible!important}
 .bslot.target{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
-.hc{background:none!important;border:0!important;overflow:visible!important;aspect-ratio:204/298!important;height:min(92cqh,190px)!important}
+.hc{background:none!important;border:0!important;overflow:visible!important;aspect-ratio:204/298!important;height:min(80cqh,190px)!important;position:relative;z-index:1}
+.hc.sel{z-index:6}
+.card .ctags .tag.gear{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .hc .hk{top:-6px;bottom:auto;left:-4px;transform:none;font-size:12px;padding:1px 6px;border:1px solid #c9a24e;z-index:2}
 .hc .hx{top:-4px;right:-2px;font-size:11px;z-index:2}
 .hc.no .card{filter:grayscale(.6) brightness(.65)}
@@ -780,7 +782,7 @@ function monFace(m, u, mine) {
     if (u.ail) tags.push(`<span class="tag ail">${AILNAME[u.ail]}</span>`);
     Object.keys(u.marks).forEach(k => tags.push(`<span class="tag mk">${k === "soaked" ? "Soaked" : "Exposed"}</span>`));
     if (u.tr.length) tags.push(`<span class="tag tr">✦${mine ? u.tr.length : u.seen.length + "/" + u.tr.length}</span>`);
-    if (u.gear) tags.push(`<span class="tag gear">${esc(DATA.support[u.gear.id].name.split(" ")[0])}</span>`);
+    if (u.gear) tags.push(`<span class="tag gear">⚔ ${esc(DATA.support[u.gear.id].name)}</span>`);
     live = `<div class="ctags">${tags.join("")}</div><div class="clive"><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.msh - u.sh))}</span></div>`;
   }
   return `<div class="cardbox"><div class="card"><div class="cart" style="background-image:url(art/mon/${m.id}.webp)"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>

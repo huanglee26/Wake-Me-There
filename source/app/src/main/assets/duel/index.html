@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Wake Me There card duel test</title>
 <meta name="claude:search" content="A playable test version of the Wake Me There trading card game: a Quick duel against a simple computer opponent with real monster and lore support cards. Place monsters, attack with their moves, break shields, inflict ailments, roll a d20 for crits, and play items, gear, traps, fields and relics. Landscape card table with a fanned hand, in the game's dark gold style.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -219,6 +219,7 @@ body.ingame #leave{display:block}
 .bslot.target{border:2px solid var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 14px #e2b75a88}
 #app.dropany .center{outline:2px dashed var(--gold);outline-offset:-4px;border-radius:12px}
 .hc,.unit.mine,.bslot{touch-action:none}
+html,body,#sheet,#sheet .box{touch-action:pan-x pan-y}
 .tag.tr{background:#5b4a12;color:#ffe08a}
 .traits{display:flex;flex-direction:column;gap:4px;margin:4px 0 6px}
 .trt{border-radius:7px;padding:4px 8px;background:#0f1a24;border-left:3px solid #9a7a3a;font-size:13px}
@@ -748,6 +749,9 @@ function costOf(h) { const PP = G && (G.you.hand.includes(h) ? G.you : G.ai.hand
 function points(h) { return h.k === "mon" ? ({1: 1, 2: 2, 3: 3, 4: 5, 5: 8})[DATA.monsters[h.id].tier] : DATA.support[h.id].cost; }
 function relicFx(P, k) { return P.relics.reduce((s, id) => s + ((SUP[id].relic || {})[k] || 0), 0); }
 
+// no pinch zoom anywhere on the duel screen (sheets like the grave included)
+["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
 const HAND_MAX = 8; window.DUELT = () => ({G, finish, DATA});
 function applyMat(mat, table) {
   const r = document.documentElement.style;

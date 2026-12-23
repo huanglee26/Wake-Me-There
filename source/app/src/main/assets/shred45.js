@@ -24,3 +24,35 @@ function shredPatch(c) {
   var _gcatShred = gcat;
   gcat = function () { var c = _gcatShred.apply(this, arguments); try { shredPatch(c); } catch (e) {} return c; };
 })();
+
+/* Evolving a shredding art (by its Fork node, or by Mastery before the class tree) adds a follow-up: one more strike, free of SP,
+   that shreds another shield (two if it lands on a weakness). Single-target arts strike the same foe again (another foe if it fell);
+   Dissonance strikes every foe again. */
+function shredEvolved(x) {
+  if (!x || !x.shred45) return false;
+  if (x.evo) return true;
+  try { return typeof ctLive === "function" && ctLive() && (((ctSave().sum || {}).evo) || []).indexOf(x.id) >= 0; } catch (e) { return false; }
+}
+function shredFollow(u, x, targets) {
+  var foes = bAlive(B.foes); if (!foes.length) return;
+  var all = x.to === "all", t = all ? foes : (targets || []).filter(function (q) { return q && q.hp > 0 && q.side === "foe"; }).slice(0, 1);
+  if (!t.length) t = [foes[Math.floor(Math.random() * foes.length)]];
+  var magic = x.kind === "magic", ty = String(x.type || "").split(",")[0];
+  floatTxt(u, "Follow-up!", "#ffd23f");
+  runEffect(u, {name: x.name, kind: magic ? "magic" : "hit", type: ty && ty !== "best" ? ty : magic ? "best" : "weapon", pow: all ? .6 : 1, to: all ? "all" : "one", shield: 1}, t);
+  blog(u.name + "'s " + x.name + " strikes again!");
+}
+(function () {
+  var _doActionShred = doAction;
+  doAction = function (u, x, targets, boost) {
+    var r = _doActionShred.apply(this, arguments);
+    try { if (B && !B.over && u && u.side !== "foe" && !u.mon && shredEvolved(x)) shredFollow(u, x, targets); } catch (e) { console.warn("shred", e); }
+    return r;
+  };
+  var _skillLongShred = skillLong;
+  skillLong = function (x) {
+    var d = _skillLongShred.apply(this, arguments);
+    try { if (x && x.shred45 && d && d.lines) d.lines.push(shredEvolved(x) ? "Follow-up: strikes once more, free of SP, and shreds another shield." : "Evolved: strikes once more, free of SP, and shreds another shield."); } catch (e) {}
+    return d;
+  };
+})();

@@ -56,7 +56,9 @@ tcgFront = function (cd) {
 
 // ---------- the new card backs: one painted design for each sigil, with the seal that bound it as a small badge ----------
 Object.assign(DESIGN_INFO, {classic: "Compass Rose", retro: "Storm Compass", forest: "Verdant Leaf", sakura: "Prism Crystal", ocean: "Trident Tide",
-  celestial: "Winged Sun", abyss: "Crescent Moon", dragon: "Frost Crystal", gilded: "Royal Crown", phoenix: "Phoenix"});
+  celestial: "Winged Sun", abyss: "Crescent Moon", dragon: "Frost Crystal", gilded: "Royal Crown", phoenix: "Phoenix",
+  rosegold: "Rose Gold", burgundy: "Royal Burgundy", sonata: "Starlight Sonata",
+  ambersun: "Amber Sun", catstar: "Cat Star", clover: "Emerald Clover", iceballet: "Ice Ballet", mintfeather: "Mint Feather", tarot: "Mystic Tarot", oceanwave: "Ocean Wave", sweetberry: "Sweet Berry"});
 tcgBack = function (sid, design) {
   var d = DESIGN_INFO[design] ? design : "classic", T = (window.SEAL_TIER && SEAL_TIER[sid]) || {name: "Seal"};
   var card = el("div", "tcg back tcg2b d-" + d);

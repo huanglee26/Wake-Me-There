@@ -1,0 +1,52 @@
+/* v0.47: support card binder, Card Parlour and the reveal. Cozy palette (see notes/HANDOVER.md "Look and menus"). */
+.supseg{display:flex;gap:6px;margin:4px 0 10px}
+.supseg button{flex:1;position:relative;padding:8px 6px;border-radius:10px;border:1.5px solid var(--cz-line,#d8b98a);background:var(--cz-card,#fffaf0);color:var(--cz-ink,#3b2a1c);font-weight:700}
+.supseg button.on{background:var(--cz-on,#f5d08a);border-color:var(--cz-gold,#d9973a)}
+.supdot{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#b3261e;color:#fff;font:700 11px/18px system-ui;font-style:normal;text-align:center;padding:0 4px}
+.suphost .bindbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.suphost .bindbar button{width:auto!important;flex:none;margin:0!important}
+.suphost .bindbar .bcount{flex:1 1 100%;font-size:13px;color:var(--cz-mute,#6a5038)}
+.suphost .bindbar .gbig{padding:7px 12px}
+.supfilter{width:100%;margin:2px 0 8px;padding:7px 8px;border-radius:8px;border:1.5px solid var(--cz-line,#d8b98a);background:var(--cz-card,#fffaf0);color:var(--cz-ink,#3b2a1c);font:600 14px Nunito,system-ui}
+.supbook .pocket{cursor:pointer}
+.pocket.supmissing .tcgwrap,.tcgwrap.supmissing{filter:grayscale(1) brightness(.45) contrast(.9);opacity:.75}
+.supnewtag{position:absolute;left:3px;top:3px;z-index:3;background:#b3261e;color:#fff;font:800 10px/1 system-ui;font-style:normal;padding:2px 4px;border-radius:3px;letter-spacing:.5px}
+.supsheet .gcard{max-width:360px;margin:auto;text-align:center}
+.supview .tcgwrap{margin:4px auto 8px}
+.supown{font-weight:700;color:var(--cz-ink,#3b2a1c)}
+.supacts{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.parlour{max-width:420px!important}
+.parpack{display:flex;gap:12px;align-items:center;text-align:left;background:var(--cz-cream,#fbf2dd);border:1.5px solid var(--cz-line,#d8b98a);border-radius:12px;padding:10px;margin:8px 0}
+.parpack .packart{flex:none;width:64px;height:88px;border-radius:7px;background:linear-gradient(135deg,#6b4528,#2f2218);box-shadow:0 3px 8px #0006,inset 0 0 0 3px #d9973a,inset 0 0 0 6px #4e311c;position:relative}
+.parpack .packart::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:#f5d08a;font-size:30px;text-shadow:0 0 10px #d9973a}
+.parpack .gbig{margin-top:6px;width:100%}
+.parhead{font-weight:800;color:var(--cz-ink,#3b2a1c);margin:10px 0 4px;text-align:left}
+.parrow{display:flex;gap:8px;justify-content:center;align-items:flex-start}
+.parcell{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1 1 0;min-width:0;max-width:120px}
+.parcell small{color:var(--cz-mute,#6a5038)}
+.parcell button{width:100%;padding:6px 4px}
+.supdropline{font-weight:800;color:#8a4f1d}
+.suprev{position:fixed;inset:0;z-index:9500;background:radial-gradient(circle at 50% 45%,#3b2a1cee,#0d0805f5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff3dc;text-align:center;padding:16px}
+.suprevtop{font:700 15px Fraunces,serif;letter-spacing:1px;color:#f5d08a;margin:0}
+.suprevstage{perspective:1000px;position:relative;width:236px;height:342px}
+.suprevstage::before{content:"";position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,var(--glow) 0,transparent 65%);opacity:0;transition:opacity .6s .5s}
+.suprevstage.r0{--glow:#ffffff33}.suprevstage.r1{--glow:#cfe0ff55}.suprevstage.r2{--glow:#ffd36a66}.suprevstage.r3{--glow:#c08cffaa}.suprevstage.r4{--glow:#ffe9a8cc}
+.suprevflip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform:rotateY(0) scale(.85)}
+.suprevflip.open{transform:rotateY(180deg) scale(1)}
+.suprevflip.open+*,.suprevstage:has(.open)::before{opacity:1}
+.suprevback,.suprevfront{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.suprevback{background:center/100% 100%;border-radius:12px;box-shadow:0 10px 30px #000c}
+.suprevfront{transform:rotateY(180deg)}
+.suprevstage.r4 .suprevflip.open{animation:suplegend 1.6s ease-in-out .8s infinite}
+@keyframes suplegend{50%{filter:drop-shadow(0 0 18px #ffe9a8)}}
+.suprevname{font:800 20px Fraunces,serif;margin:6px 0 0}
+.suprevsub{margin:0;color:#e8d5b0}
+.suprevtap{margin:4px 0 0;font-size:13px;color:#c9b08a}
+/* keep the cozy fonts: older pixel styles reach these buttons otherwise */
+html body .dexcard.supsheet button,html body .dexcard.supsheet b,html body .dexcard.supsheet h3,html body .suphost button,html body .suphost b,html body .supseg button{font-family:Nunito,system-ui,sans-serif!important;text-shadow:none!important;letter-spacing:0!important}
+html body .dexcard.supsheet h3{font-family:Fraunces,serif!important}
+html body .dexcard.supsheet .gcard button.plain,html body .dexcard.supsheet .gcard div button.plain,html body .suphost .bnav button{background:var(--cz-card,#fffaf0)!important;color:var(--cz-ink,#3b2a1c)!important;border:1.5px solid var(--cz-line,#d8b98a)!important;border-radius:10px!important;font-size:14px!important;font-weight:700!important;padding:8px 10px!important;box-shadow:none!important}
+.supsheet button:disabled{opacity:.5}
+.suphost .bnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;color:var(--cz-mute,#6a5038);font-size:13px}
+.suphost .bnav button{min-width:44px;padding:6px 10px!important}
+.parpack b{font-size:17px;color:var(--cz-ink,#3b2a1c)}

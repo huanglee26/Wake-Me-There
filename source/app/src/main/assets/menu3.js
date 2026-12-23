@@ -166,7 +166,7 @@ function m3Party(b, st) {
   var drop = false;
   [].slice.call(b.children).forEach(function (x) {
     if (x.tagName === "H2") drop = /^(Cards|Pet)$/.test(x.textContent.trim());
-    if (drop || x.matches(".gcard.evo, .designbtn, .binderhost")) x.remove();
+    if ((drop && !x.matches(".gcard.rows")) || x.matches(".gcard.evo, .designbtn, .binderhost")) x.remove(); // v0.45: Battle rows is kept
   });
   m3Views(b, "party", [["Team", /^Team/], ["Recruit", /^Recruit/]], function (x) { return x.matches(".gcard.rows, .teachrow") ? 0 : null; });
 }

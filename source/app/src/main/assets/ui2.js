@@ -118,6 +118,7 @@ function gearRow2(g, unit) {
 function ui2Party(b, st) {
   var rows = b.querySelector(".gcard.rows"), recH = h2By(b, /^Recruit/);
   if (rows && recH) recH.before(rows);
+  else if (rows) { var petH = h2By(b, /^(Cards|Pet)$/); if (petH) petH.before(rows); } // v0.45: with every recruit won there is no Recruit heading; keep the rows card out of the Pet part
   if (recH) {
     var list = [].slice.call(b.querySelectorAll(".grow.recruit"));
     var ready = function (g) { var x = g.querySelector(":scope > button"); return x && !x.disabled && /recruit/i.test(x.textContent); };

@@ -63,7 +63,8 @@ function binderDraw(host) {
       var g = group[k].slice().sort(function (a, b) { return (b.lv || 1) - (a.lv || 1) || (b.evo || 0) - (a.evo || 0); }), best = g[0];
       pocket.append(tcgCard(best, .46));
       if (g.length > 1) pocket.append(el("i", "pcount", "×" + g.length));
-      if (h.pet === k || h.pet2 === k) pocket.append(el("i", "pparty", h.pet2 === k ? "Battle 2" : "Battle"));
+      var pk3 = G.st.tform === "pack" && h.pet3 === k;
+      if (h.pet === k || h.pet2 === k || pk3) pocket.append(el("i", "pparty", pk3 ? "Battle 3" : h.pet2 === k ? "Battle 2" : "Battle"));
     }
     pocket.onclick = function () {
       if (BIND.arrange) return binderTap(host, list, slot);
@@ -117,12 +118,14 @@ function binderOpen(host, group, key) {
   var h = G.st.hero, best = group.slice().sort(function (a, b) { return (b.lv || 1) - (a.lv || 1); })[0];
   cardInfo(best, group.length);
   var inner = document.querySelector(".dexcard:last-of-type .cardinfo"); if (!inner) return;
-  var tamer = h.job === "tamer", inParty = h.pet === key || h.pet2 === key;
+  var tamer = h.job === "tamer", pack = tamer && G.st.tform === "pack", inParty = h.pet === key || h.pet2 === key || (pack && h.pet3 === key);
   var act = btn(inParty ? "Rest in the binder" : "Call to my side", function () {
     var r;
     if (h.pet === key) r = gcall("pet", {key: ""});
     else if (tamer && h.pet2 === key) r = gcall("pet", {key: "", slot: 2});
+    else if (pack && h.pet3 === key) r = gcall("pet", {key: "", slot: 3});
     else if (tamer && h.pet && !h.pet2) r = gcall("pet", {key: key, slot: 2});
+    else if (pack && h.pet && h.pet2 && !h.pet3) r = gcall("pet", {key: key, slot: 3});
     else r = gcall("pet", {key: key});
     if (r && r.error) return toast(r.error);
     inner.parentNode.remove(); gameDraw();

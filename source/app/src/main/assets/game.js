@@ -212,15 +212,27 @@ function partyTab(b, st) {
   var joined = Object.keys(rs).filter(function (k) { return rs[k].joined; }), waiting = Object.keys(rs).filter(function (k) { return !rs[k].joined; });
   var setTeam = function (ids) { var r = gcall("team", {ids: ids}); if (r.error) toast(r.error); gameDraw(); };
   var face = function (k, r) { var ri = window.RECRUIT && RECRUIT[k]; return srwCanvas(ri ? ri.srw : srwOf(r.look, r.job), "down", 40); };
-  b.append(el("h2", "", "Team " + team.length + " of 3"));
-  b.append(el("p", "sub", "Party: you and up to 3 allies, plus a pet and one summoned friend. Reserves sit on the bench and can swap in mid-battle."));
+  var cap = st.teamCap != null ? st.teamCap : 3;
+  b.append(el("h2", "", "Team " + team.length + " of " + cap));
+  b.append(el("p", "sub", st.tform ? (st.tform === "pack" ? "Beast Pack: you and 3 monsters. Recruits rest on the bench." : "Mixed: you, 2 monsters and 1 recruit. Reserves sit on the bench and can swap in mid-battle.")
+    : "Party: you and up to 3 allies, plus a pet and one summoned friend. Reserves sit on the bench and can swap in mid-battle."));
+  if (st.tform) {
+    var tf = el("div", "gcard tform"), tfr = el("div", "tfrow");
+    tf.append(el("b", "", "Formation"), el("small", "", st.tform === "pack" ? "Beast Pack: you and 3 monsters, your recruits rest on the bench. Pack Bond: your monsters' ATK, MAG, DEF, MDEF and HP +15%."
+      : "Mixed: you, 2 monsters and 1 recruit. A Beast Pack trades the recruit for a third monster, and its monsters gain Pack Bond (+15%)."));
+    [["pack", "Beast Pack", "3 monsters"], ["mixed", "Mixed", "2 monsters + 1 recruit"]].forEach(function (o) {
+      var x = btn("", function () { var r = gcall("tform", {f: o[0]}); if (r && r.error) toast(r.error); gameDraw(); });
+      x.append(el("b", "", o[1]), el("small", "", o[2])); x.className = st.tform === o[0] ? "on" : "off"; tfr.append(x);
+    });
+    tf.append(tfr); b.append(tf);
+  }
   if (!joined.length) b.append(el("p", "sub", "No allies yet. Complete a Contract below to recruit one."));
   joined.forEach(function (k) {
     var r = rs[k], on = team.indexOf(k) >= 0, row = el("div", "grow" + (on ? " on" : "")), t = el("span"), bond = Math.min(5, Math.floor(((h.bond || {})[k] || 0) / 10));
     t.append(el("b", "", r.name), el("small", "", gcat().jobs[r.job].name + " · Bond " + bond + " · " + (on ? "In the team" : "On the bench")));
     row.append(face(k, r), t);
     var x = btn(on ? "Bench" : "Add", function () { setTeam(on ? team.filter(function (q) { return q !== k; }) : team.concat([k])); });
-    if (!on && team.length >= 3) { x.disabled = true; x.className = "off"; }
+    if (!on && team.length >= cap) { x.disabled = true; x.className = "off"; }
     row.append(x); b.append(row);
   });
   // the pet: a monster you sealed fights in every battle
@@ -237,11 +249,14 @@ function partyTab(b, st) {
       var tamer = h.job === "tamer", r;
       if (pet === key) r = gcall("pet", {key: ""});
       else if (tamer && h.pet2 === key) r = gcall("pet", {key: "", slot: 2});
+      else if (tamer && h.pet3 === key && st.tform === "pack") r = gcall("pet", {key: "", slot: 3});
       else if (tamer && pet && !h.pet2) r = gcall("pet", {key: key, slot: 2});
+      else if (tamer && pet && h.pet2 && st.tform === "pack" && !h.pet3) r = gcall("pet", {key: key, slot: 3});
       else r = gcall("pet", {key: key});
       if (r.error) toast(r.error); gameDraw();
     };
     if (h.job === "tamer" && h.pet2 === key) { t2.classList.add("pet"); t2.querySelector(".pr").textContent = "Your pet 2"; }
+    if (h.job === "tamer" && st.tform === "pack" && h.pet3 === key) { t2.classList.add("pet"); t2.querySelector(".pr").textContent = "Your pet 3"; }
     cg.append(t2);
   });
   b.append(cg);
@@ -491,6 +506,8 @@ function battleStart(fight) {
   B.bench = (G.st.bench || []).map(allyUnit);
   if (G.st.pet && gcat().monsters[G.st.pet.id]) { var pu = petUnit(G.st.pet); pu.pet = true; B.party.push(pu); B.petIn = true; }
   if (G.st.pet2 && gcat().monsters[G.st.pet2.id]) { var pu2 = petUnit(G.st.pet2); pu2.pet = true; B.party.push(pu2); }
+  if (G.st.pet3 && G.st.tform === "pack" && gcat().monsters[G.st.pet3.id]) { var pu3 = petUnit(G.st.pet3); pu3.pet = true; B.party.push(pu3); } // v0.45: a Beast Pack's third monster
+  if (G.st.tform === "pack") B.party.forEach(function (u) { if (u.pet || u.mon) { ["atk", "mag", "def", "mdef"].forEach(function (k) { u[k] = Math.round(u[k] * 1.15); }); u.mhp = Math.round(u.mhp * 1.15); u.hp = u.mhp; u.packBond = true; } }); // Pack Bond
   $("battle").className = fight.area; $("battle").hidden = false; $("bresult").hidden = true;
   $("foes").replaceChildren(); $("heroes").replaceChildren();
   stage(fight.area);

@@ -339,3 +339,12 @@ html body #ctree .ctsel{flex:1 1 0!important;min-width:0!important;width:0;text-
 .rbline{font-weight:800;text-align:center;font-size:15px;margin:6px 0}
 .rbrow{display:flex;gap:8px;margin-bottom:10px}.rbrow button{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
 .dexcard .gcard p.rbline{text-align:center!important}
+/* v0.45: a Tamer's formation */
+#game .gcard.tform{display:flex;flex-direction:column;gap:6px;padding:12px 14px}#game .gcard.tform > b{font-size:16px}
+#game .gcard.tform > small{color:#6e5640;font-weight:700;line-height:1.35}
+#game .tfrow{display:flex;gap:8px}
+#game .tfrow button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:12px}
+#game .tfrow button b{font-size:15px}#game .tfrow button small{font-size:12px;font-weight:700}
+html body #game.m3.m3 #gbody .gcard.tform .tfrow button.on{background:#d9973a!important;color:#3b2a1c!important;box-shadow:0 3px 0 #a86f22!important;border:0!important}
+html body #game.m3.m3 #gbody .gcard.tform .tfrow button.off{background:#fff8ea!important;color:#6e5640!important;border:2px solid #d8b98a!important;box-shadow:none!important}
+html body #game.m3.m3 #gbody .gcard.tform .tfrow button{min-height:56px;text-transform:none;letter-spacing:0}

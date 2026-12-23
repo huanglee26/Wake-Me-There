@@ -895,11 +895,16 @@ final class Hero {
             if (party == null) h.put("party", party = new JSONArray());
             party.put(id);
             JSONArray tm = team(h);
-            if (tm.length() < TEAM) tm.put(id);
+            if (tm.length() < teamCap(h)) tm.put(id);
             save(c, h);
+        } else if (action.equals("tform")) { // v0.45: a Tamer's formation
+            if (!tamerRules(h)) return err("Only a Tamer chooses a formation");
+            String f2 = a.optString("f").equals("pack") ? "pack" : "mixed";
+            h.put("tform", f2);
+            save(c, h); return state(c);
         } else if (action.equals("team")) { // who fights beside you: up to 3 adventurers you recruited
             JSONArray ids = a.optJSONArray("ids"), party = h.optJSONArray("party"), tm = new JSONArray();
-            if (ids != null) for (int i = 0; i < ids.length() && tm.length() < TEAM; i++) {
+            if (ids != null) for (int i = 0; i < ids.length() && tm.length() < teamCap(h); i++) {
                 String id = ids.optString(i);
                 if (party != null && has(party, id) && !has(tm, id)) tm.put(id);
             }
@@ -907,6 +912,10 @@ final class Hero {
             save(c, h);
         } else if (action.equals("pet")) { // a sealed monster that fights for you: id:variant:shiny of one of your cards, or empty
             String key = a.optString("key");
+            if (a.optInt("slot") == 3) { // v0.45: a Beast Pack's third monster
+                if (key.isEmpty()) h.remove("pet3"); else if (cardOf(h, key) != null && tamerPack(h)) h.put("pet3", key); else return err("Only a Tamer's Beast Pack takes a third monster");
+                save(c, h); return state(c);
+            }
             if (a.optInt("slot") == 2) { // a tamer's second pet
                 if (key.isEmpty()) h.remove("pet2"); else if (cardOf(h, key) != null && h.optString("job").equals("tamer")) h.put("pet2", key); else return err("Only a tamer takes two pets");
                 save(c, h); return state(c);
@@ -1342,6 +1351,15 @@ final class Hero {
     static final int TEAM = 3;
 
     /** The adventurers in your team. Older heroes had one "ally": that one becomes the team. */
+    /** v0.45: a converted Tamer fights with monsters: a Beast Pack (3 monsters, no recruits) or Mixed (2 monsters and 1 recruit). */
+    static boolean tamerRules(JSONObject h) { return h.optString("job").equals("tamer") && ctRules(h); }
+    static boolean tamerPack(JSONObject h) { return tamerRules(h) && h.optString("tform").equals("pack"); }
+    static int teamCap(JSONObject h) { return !tamerRules(h) ? TEAM : tamerPack(h) ? 0 : 1; }
+    /** The recruits who actually fight: the team, cut to what a Tamer's formation allows (the saved team is kept). */
+    static JSONArray teamLive(JSONObject h) throws JSONException {
+        JSONArray tm = team(h); int cap = teamCap(h); if (tm.length() <= cap) return tm;
+        JSONArray o = new JSONArray(); for (int i = 0; i < cap; i++) o.put(tm.get(i)); return o;
+    }
     static JSONArray team(JSONObject h) throws JSONException {
         JSONArray tm = h.optJSONArray("team");
         if (tm == null) {
@@ -1774,7 +1792,7 @@ final class Hero {
                 if (d == null) dex.put(fs.getJSONObject(i).getString("id"), d = new JSONObject());
                 d.put("won", d.optInt("won") + 1);
             }
-            JSONArray tmB = team(h); // fighting side by side deepens the bond, up to level 5
+            JSONArray tmB = teamLive(h); // fighting side by side deepens the bond, up to level 5
             if (tmB.length() > 0) {
                 JSONObject bond = h.optJSONObject("bond");
                 if (bond == null) h.put("bond", bond = new JSONObject());
@@ -1818,8 +1836,8 @@ final class Hero {
             int before = level(h.optInt("xp"));
             { // v0.34: XP is shared: the hero takes 3 parts, every recruit in the team and every card that fought 1 part each
                 int gain = fight.getInt("xp");
-                JSONArray tmX = team(h); java.util.List<JSONObject> cardsX = new java.util.ArrayList<JSONObject>();
-                for (String key : new String[]{h.optString("pet"), h.optString("job").equals("tamer") ? h.optString("pet2") : "", a.optString("called")}) {
+                JSONArray tmX = teamLive(h); java.util.List<JSONObject> cardsX = new java.util.ArrayList<JSONObject>();
+                for (String key : new String[]{h.optString("pet"), h.optString("job").equals("tamer") ? h.optString("pet2") : "", tamerPack(h) ? h.optString("pet3") : "", a.optString("called")}) {
                     if (key.isEmpty()) continue; JSONObject cd = cardOf(h, key); if (cd != null && !cardsX.contains(cd)) cardsX.add(cd);
                 }
                 int parts = 3 + tmX.length() + cardsX.size(), one = gain / parts;
@@ -2226,7 +2244,7 @@ final class Hero {
         out.put("cur", cur(h));
         JSONObject rs = recruitsState(c, h);
         out.put("recruits", rs);
-        JSONArray tmS = team(h), teamOut = new JSONArray(), benchOut = new JSONArray(), partyS = h.optJSONArray("party");
+        JSONArray tmS = teamLive(h), teamOut = new JSONArray(), benchOut = new JSONArray(), partyS = h.optJSONArray("party");
         JSONObject bondS = h.optJSONObject("bond");
         if (partyS != null) for (int i = 0; i < partyS.length(); i++) {
             String id = partyS.getString(i);
@@ -2286,6 +2304,9 @@ final class Hero {
         if (pet != null) out.put("pet", pet);
         JSONObject pet2 = h.optString("job").equals("tamer") && h.has("pet2") ? cardOf(h, h.getString("pet2")) : null;
         if (pet2 != null) out.put("pet2", pet2);
+        JSONObject pet3 = tamerPack(h) && h.has("pet3") ? cardOf(h, h.getString("pet3")) : null;
+        if (pet3 != null) out.put("pet3", pet3);
+        if (tamerRules(h)) out.put("tform", tamerPack(h) ? "pack" : "mixed").put("teamCap", teamCap(h));
         String f = p(c).getString("fight", null);
         if (f != null) out.put("fight", new JSONObject(f)); // a battle left open: carry on
         return out;

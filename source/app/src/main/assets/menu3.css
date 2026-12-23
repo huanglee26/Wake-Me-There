@@ -390,3 +390,18 @@ html body #game.m3.m3 #gbody .gcard.tform .tfrow button{min-height:56px;text-tra
 .ckcard .ckline span{flex:1;min-width:0;font-weight:600}
 .ckbtns button.ckgo{display:flex;align-items:center;justify-content:center;text-align:center}
 .ctclock{--r:0}
+/* v0.45: class icons */
+.ctclock button.ckn{overflow:visible}
+.ctclock button.ckn img.ckicon{width:100%;height:100%;display:block;border-radius:50%;image-rendering:pixelated;pointer-events:none}
+.ctclock button.ckn.real img.ckicon{border-radius:6px}
+.ckhy .ckdot{width:22px;height:22px;overflow:hidden;display:flex}
+.ckhy .ckdot img.ckicon{width:100%;height:100%;image-rendering:pixelated}
+.ckhy .ckdot.real{border-radius:5px}
+.ckhy .cka{width:118px}
+.ckcard .cktop{display:flex;align-items:center;gap:10px;padding:2px 0 6px;border-bottom:1px solid #f0e2c6}
+.ckcard .ckbig{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #5a3a22;overflow:hidden;display:flex}
+.ckcard .ckbig.real{border-radius:10px}
+.ckcard .ckbig img.ckicon{width:100%;height:100%;image-rendering:pixelated}
+.ckcard .cktop b{font-family:Fraunces,Georgia,serif;font-size:19px}
+#ctree .ctdot2.cticon{overflow:hidden;padding:0}
+#ctree .ctdot2.cticon img.ckicon{width:100%;height:100%;display:block;image-rendering:pixelated;pointer-events:none}

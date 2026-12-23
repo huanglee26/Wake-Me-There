@@ -242,6 +242,7 @@ function ctDraw() {
     var sz = big ? 30 : way ? 18 : 22;
     b.style.cssText = "left:" + (n.x - 18) + "px;top:" + (Y(n) - 18) + "px";
     var d = el("span", "ctdot2", n.kind === "main" ? CT_DATA.classes[main].name.slice(0, 2) : n.kind === "sub" ? CT_DATA.classes[sub].name.slice(0, 2) : n.kind === "anchor" ? "S" : n.kind === "leg" ? "★" : "");
+    if ((n.kind === "main" && main) || (n.kind === "sub" && sub)) { d.textContent = ""; d.classList.add("cticon"); d.append(ctIcon(n.kind === "main" ? main : sub)); } // v0.45: class icons
     d.style.cssText = "width:" + sz + "px;height:" + sz + "px;border-radius:" + (way ? "4px" : n.kind === "anchor" ? "8px" : "50%") + ";transform:" + (way ? "rotate(45deg)" : "none") +
       ";border:3px solid " + c[1] + ";background:" + (o2 ? (n.line === "w" ? "#fff" : c[1]) : open ? "#fffdf7" : "#f1e7d4") + ";color:" + (o2 ? (n.line === "w" ? "#3b2a1c" : "#fff") : c[1]) +
       ";opacity:" + (o2 || open ? 1 : .45) + ";box-shadow:" + (CT.sel === n.id ? "0 0 0 4px #f5d08a" : "none");
@@ -525,6 +526,8 @@ var CT_ABOUT = {W: "Swords, axes and spears. Tough", GD: "A true tank: protects 
   GE: "Earth and weather magic; real weather and terrain", CH: "Turn control; real time of day and alarm trips", HE: "Charges while you stay in one place",
   C: "Heals and holy light", PI: "Stronger by returning to places that matter", AP: "Brews potions. Items heal 50% more", TA: "Whips and a monster party",
   BA: "Songs that buff the party and grant extra turns", ME: "Coin attacks, shop discounts, better loot, more coins"};
+/** A class's icon (assets/classicons/KEY.png); the letters show if it fails to load. */
+function ctIcon(k) { var im = el("img", "ckicon"); im.alt = ""; im.src = "classicons/" + k + ".png"; im.onerror = function () { im.replaceWith(document.createTextNode(CT_INI[k] || k)); }; return im; }
 function ctClockCol(i) { return "hsl(" + (i * 18) + ",42%,56%)"; }
 /** o: {sel: key, star: key (your main: marked, not pickable), badge: fn(k) -> short text, onPick: fn(k), kicker: fn(k), desc: fn(k)} */
 function ctClock(o) {
@@ -534,7 +537,8 @@ function ctClock(o) {
   CT_KEYS.forEach(function (k, i) { var p = pos(i, 98), t = el("span", "cktick"); t.style.left = (p[0] - 2) + "px"; t.style.top = (p[1] - 2) + "px"; wrap.append(t); });
   var hp = pos(si, 44), hand = el("span", "ckhand"); hand.style.left = hp[0] + "px"; hand.style.top = (hp[1] - 3) + "px"; hand.style.transform = "rotate(" + (-90 + si * 18) + "deg)"; wrap.append(hand);
   CT_KEYS.forEach(function (k, i) {
-    var on = k === o.sel, star = k === o.star, sz = on ? 38 : 30, p = pos(i, R), b = el("button", "ckn" + (on ? " on" : "") + (CT_REALW[k] ? " real" : "") + (star ? " star" : ""), star ? "★" : CT_INI[k]);
+    var on = k === o.sel, star = k === o.star, sz = on ? 38 : 30, p = pos(i, R), b = el("button", "ckn" + (on ? " on" : "") + (CT_REALW[k] ? " real" : "") + (star ? " star" : ""), star ? "★" : "");
+    if (!star) b.append(ctIcon(k)); // v0.45: class icons
     b.style.left = (p[0] - sz / 2) + "px"; b.style.top = (p[1] - sz / 2) + "px"; b.style.width = b.style.height = sz + "px"; if (!star) b.style.background = ctClockCol(i);
     b.setAttribute("aria-label", CT_DATA.classes[k].name + (star ? ", your main class" : "")); b.setAttribute("aria-pressed", on ? "true" : "false");
     var bd = o.badge && o.badge(k); if (bd && !on) b.append(el("i", "ckbadge", bd));
@@ -551,7 +555,7 @@ function ctClockHybrids(k) {
   var box = el("div", "ckhy");
   CT_KEYS.forEach(function (q, i) {
     if (q === k) return; var hy = CT_DATA.hybrids[ctPair(k, q)] || {}, r = el("div", "ckrow"), dot = el("span", "ckdot" + (CT_REALW[q] ? " real" : ""));
-    dot.style.background = ctClockCol(i);
+    dot.style.background = ctClockCol(i); dot.append(ctIcon(q));
     var a = el("span", "cka"), an = el("span", "ckan"); an.append(el("b", "", CT_DATA.classes[q].name), el("small", "", (CT_SPEC[q] || [""])[0])); a.append(dot, an);
     var bb = el("span", "ckb"); bb.append(el("b", "", hy.name || ""), el("small", "", (hy.role || "") + (hy.sig ? " · " + hy.sig : "")));
     r.append(a, bb); box.append(r);
@@ -607,6 +611,8 @@ var CT_SPEC = {
 /** The selected class, under the clock: specialty, gimmick, weapons, strengths and specials. */
 function ctClassCard(k) {
   var c = CT_DATA.classes[k] || {}, sp = CT_SPEC[k] || ["", "", ""], card = el("div", "ckcard");
+  var top = el("div", "cktop"), ic = el("span", "ckbig" + (CT_REALW[k] ? " real" : "")); ic.style.background = ctClockCol(CT_KEYS.indexOf(k)); ic.append(ctIcon(k));
+  top.append(ic, el("b", "", c.name || "")); card.append(top);
   var row = function (a, b) { var r = el("div", "ckline"); r.append(el("b", "", a), el("span", "", b)); card.append(r); };
   row("Specialty", sp[1]); row("Gimmick", sp[2]); row("Weapons", c.weapons || "");
   row("Strengths", (c.stats || []).join(" · ")); row("Specials", (c.specials || []).map(function (s) { return s[0].replace(/’/g, "'"); }).join(" · "));

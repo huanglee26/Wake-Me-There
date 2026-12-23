@@ -67,6 +67,7 @@ function pasRows(cd, host) {
     }
     host.append(row);
   });
+  pasTools(cd, host);
   host.append(el("p", "sub pasnote", all.length > 2 ? "Up to 3 work in fights and 2 in duels: tap to choose." : "All work in fights and duels."));
 }
 var _cardInfoPas = cardInfo;
@@ -84,6 +85,8 @@ cardInfo = function (cd, count) {
     var pv = btn("‹", function () { idx = (idx + copies.length - 1) % copies.length; show(); }), nx = btn("›", function () { idx = (idx + 1) % copies.length; show(); });
     pv.className = nx.className = "pasarrow"; nav.append(pv, lab, nx); head.append(nav); sec.append(head, rows); show();
   } else { sec.append(head, rows); pasRows(cd, rows); }
+  var rt = rollText(cd), stats = inner.querySelector(".cstats");
+  if (rt && stats) { var rl = el("p", "sub rollline", "Rolled stats: " + rt); stats.after(rl); }
   var anchor = inner.querySelector(".cweak") || inner.querySelector("button.plain");
   inner.insertBefore(sec, anchor);
 };
@@ -101,7 +104,25 @@ function pasShow(u, k) {
 function pasSide(u) { return !B ? [] : u.side === "foe" ? B.foes : B.party; }
 function pasFoes(u) { return !B ? [] : u.side === "foe" ? B.party : B.foes; }
 var _petUnitPas = petUnit;
-petUnit = function (cd) { var u = _petUnitPas.apply(this, arguments); if (u && cd) { u.mpas = pasRpg(cd); u.cardAt = cd.at; } return u; };
+// v0.48: a sealed card keeps the stats its monster rolled (each of HP, ATK, MAG, DEF, SPD up to 20% either way)
+var ROLL_KEYS = [["hp", "HP"], ["atk", "ATK"], ["mag", "MAG"], ["def", "DEF"], ["spd", "SPD"]];
+function rollMul(cd, k) { var r = cd && cd.roll; var v = r && +r[k]; return isFinite(v) && v ? Math.max(.8, Math.min(1.2, 1 + v)) : 1; }
+function rollText(cd) {
+  if (!cd || !cd.roll) return "";
+  return ROLL_KEYS.map(function (p) { var v = Math.round((+cd.roll[p[0]] || 0) * 100); return p[1] + " " + (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v) + "%"; }).join(" · ");
+}
+petUnit = function (cd) {
+  var u = _petUnitPas.apply(this, arguments);
+  if (u && cd) {
+    if (cd.roll) {
+      u.mhp = Math.max(1, Math.round(u.mhp * rollMul(cd, "hp"))); u.hp = u.mhp;
+      ["atk", "mag", "def", "spd"].forEach(function (k) { if (u[k] != null) u[k] = Math.max(1, Math.round(u[k] * rollMul(cd, k))); });
+      if (u.mdef != null) u.mdef = Math.max(1, Math.round(u.mdef * rollMul(cd, "def")));
+    }
+    u.mpas = pasRpg(cd); u.cardAt = cd.at;
+  }
+  return u;
+};
 function pasStatic(u) {
   var mul = function (k, m) { if (u[k] != null) u[k] = Math.max(1, Math.round(u[k] * m)); };
   if (hasPas(u, "claws")) mul("atk", 1.08);
@@ -188,3 +209,30 @@ if (_dqFoeCardPas) dqFoeCard = function (f, i) {
   f.mpas.forEach(function (k) { var s = el("span", "paschip", f.pasShown && f.pasShown[k] ? "✦ " + PAS[k].n : "✦ ???"); s.style.background = PAS_COL[PAS[k].t]; row.append(s); });
   inner.insertBefore(row, inner.querySelector("button.plain"));
 };
+
+// ---------- Appraisal Scroll and Runes, used from the card's view ----------
+var PAS_ITEMS = [["i_appraise", "Appraisal Scroll", "Reveal all"], ["i_rune", "Rune of Change", "Reroll"], ["i_runed", "Rune of Destiny", "Reroll"]];
+function pasTools(cd, host) {
+  var items = (G.st && G.st.hero && G.st.hero.items) || {}, hidden = pasOf(cd).length > pasSeen(cd).length, row = el("div", "pastools");
+  var used = cd.runes || 0;
+  PAS_ITEMS.forEach(function (it) {
+    var n = items[it[0]] || 0; if (!n) return;
+    if (it[0] === "i_appraise" && !hidden) return;
+    var full = it[0] === "i_rune" && used >= 3;
+    var b = btn(it[1] + " ×" + n, function () {
+      if (full) return toast("This card has used all 3 Runes of Change");
+      var q = it[0] === "i_appraise" ? "Use an Appraisal Scroll to reveal every passive on this card?" :
+        it[0] === "i_rune" ? "Use a Rune of Change? This card's passives are rerolled and may come out lower. Runes used: " + used + "/3." :
+        "Use the Rune of Destiny? This card's passives are rerolled with at least 3 passives or a Legendary one.";
+      if (!confirm(q)) return;
+      var r = gcall("pasuse", {at: cd.at, item: it[0]}); if (!r || r.error) return toast((r && r.error) || "Could not use it");
+      var nc = (r.hero.cards || []).filter(function (x) { return x.at === cd.at; })[0];
+      if (nc) Object.keys(nc).forEach(function (k) { cd[k] = nc[k]; }); ["pseen", "pon", "pdu"].forEach(function (k) { if (nc && !(k in nc)) delete cd[k]; });
+      toast(it[0] === "i_appraise" ? "Every passive is revealed." : "New passives: " + pasOf(cd).map(function (k) { return PAS_TIER[PAS[k].t]; }).join(", ") + ".");
+      pasRows(cd, host);
+    });
+    b.className = "pastool" + (full ? " off" : ""); row.append(b);
+  });
+  if (row.children.length) host.append(row);
+  if (pasOf(cd).length) host.append(el("p", "sub pasnote", "Runes used " + used + "/3"));
+}

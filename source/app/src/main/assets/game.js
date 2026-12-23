@@ -412,6 +412,7 @@ function shopTab(b, st) {
     var prs = el("span", "pr"); if (!have && pr !== it.price && it.price > 0) prs.append(el("s", "was", it.price + "")); prs.append(have ? "Owned" : pr + " Lumens");
     t.append(ti, el("b", "", it.name.replace("Tome of ", "")), prs);
     if (count) t.append(el("i", "have", "×" + count));
+    if (id === "i_rune" && dl.runeLeft != null) t.append(el("i", "deal", dl.runeLeft ? dl.runeLeft + " left" : "Sold out")); // v0.48
     t.onclick = function () { shopPop(id); };
     grid.append(t);
   });
@@ -425,7 +426,7 @@ function shopDeals(sh) {
     try { r = JSON.parse(Phone.game("deals", JSON.stringify({shop: {sells: sh.sells, lat: sh.lat, lon: sh.lon}})) || "{}"); } catch (e) {}
     if (r.error || !r.deals) r = {deals: {}, prices: {}}; else G.st = r;
     if (!G.st) G.st = keep;
-    sh.dl = {deals: r.deals || {}, prices: r.prices || {}, stock: r.stock || null}; sh.dlKey = key;
+    sh.dl = {deals: r.deals || {}, prices: r.prices || {}, stock: r.stock || null, runeLeft: r.runeLeft}; sh.dlKey = key;
   }
   return sh.dl;
 }

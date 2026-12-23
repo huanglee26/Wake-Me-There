@@ -137,3 +137,7 @@ html body .dueledit .dedfoot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 html body .dueledit .dedfoot button{width:100%!important;margin:0!important;min-height:44px}
 html body .dueledit .dedfoot .dedel{grid-column:1/-1}
 html body .dueledit .dedel{color:#9a3a24!important;border-color:#d9a08a!important}
+html body .dexcard .rollline{margin:2px 0 6px;font-size:12px;text-align:center}
+html body .dexcard .pastools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px;justify-content:center}
+html body .dexcard .pastools button.pastool{min-height:0!important;padding:7px 12px!important;border-radius:999px!important;background:#5a3e8a!important;color:#fff!important;border:0!important;font:700 12.5px/1.1 Nunito,system-ui,sans-serif!important;box-shadow:none!important}
+html body .dexcard .pastools button.pastool.off{opacity:.5}

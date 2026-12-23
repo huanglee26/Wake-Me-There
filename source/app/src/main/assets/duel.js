@@ -53,8 +53,9 @@ function duelMonPts(c) { // v0.48: each active Epic passive +1, Legendary +2 (de
 }
 
 /** A game monster as a duel card: stats rescaled to the duel's range (the same formula the test decks used). */
-function duelMon(id, lv, key) {
+function duelMon(id, lv, key, roll) {
   var c = cardMonster(id, lv || 1); if (!c) return null;
+  if (roll && window.rollMul) { var rc = {roll: roll}; ["hp", "atk", "mag", "def"].forEach(function (k) { c[k] = Math.round(c[k] * rollMul(rc, k)); }); } // v0.48: rolled stats
   var tier = duelTier(id), st = function (v) { return Math.min(45, Math.round(5 + v / 3.5)); };
   var mv = (c.moves || []).map(duelMove).filter(Boolean), dmg = mv.filter(function (m) { return ["hit", "magic", "drain", "poison", "steal"].indexOf(m.kind) >= 0; });
   var pick = [];
@@ -285,7 +286,7 @@ function duelEditor(host, fresh) {
 function duelStart(o, d) {
   var byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
   var data = {monsters: {}, support: {}, decks: {you: {name: "Your deck", mon: [], sup: d.sup.slice()}, foe: {name: o.name, mon: [], sup: o.sup.slice()}}};
-  d.mon.forEach(function (k, i) { var c = byKey[k]; if (!c) return; var key = "y" + i + "_" + c.id, m = duelMon(c.id, c.lv || 1, key); if (m) { if (window.pasDuel) { m.tr = pasDuel(c); m.seen = pasSeen(c).filter(function (k) { return m.tr.indexOf(k) >= 0; }); m.at = c.at; } data.monsters[key] = m; data.decks.you.mon.push(key); } });
+  d.mon.forEach(function (k, i) { var c = byKey[k]; if (!c) return; var key = "y" + i + "_" + c.id, m = duelMon(c.id, c.lv || 1, key, c.roll); if (m) { if (window.pasDuel) { m.tr = pasDuel(c); m.seen = pasSeen(c).filter(function (k) { return m.tr.indexOf(k) >= 0; }); m.at = c.at; } data.monsters[key] = m; data.decks.you.mon.push(key); } });
   o.mon.forEach(function (id, i) { var key = "f" + i + "_" + id, m = duelMon(id, o.lv, key); if (m) { if (window.pasRoll) { var R = pasRng(o.id + ":" + i + ":" + id); m.tr = pasBest(pasRoll(m.tier, false, false, R), 2); m.seen = []; } data.monsters[key] = m; data.decks.foe.mon.push(key); } });
   d.sup.concat(o.sup).forEach(function (id) { var sc = supById(id); if (sc) data.support[id] = sc; });
   var mat = "guildhall", table = "guild"; try { mat = localStorage.getItem("tcg.mat") || o.mat; table = localStorage.getItem("tcg.table") || "guild"; } catch (e) {}

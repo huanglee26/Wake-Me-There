@@ -42,7 +42,7 @@
 - v0.40: refining fix (Hero.gearStat: each level adds 10% of base, at least +2; was 6% and rounded away); Bag card shows refined stats.
 
 ## Next up (agreed with the owner, Dec 2026). Status labels: [DONE], [PARTLY DONE], [NOT STARTED]. Full details in `notes/tcg-design.md`
-1. [PARTLY DONE on branch v0.48-updates: rolling, fights, duels, card popup, reveal, active picks; not yet: Appraisal Scroll, Rune of Change / Mimic drops / merchant, Rune of Destiny, evolution tier-up, choosing in the party menu] Hidden passives on every monster (decided):
+1. [DONE: core in v0.48; Appraisal Scroll, Runes, Mimic drops, rune merchant, evolution tier-up on branch v0.49-updates. Choosing passives is in the card view, which the Party tab opens with its "i"] Hidden passives on every monster (decided):
    - Rolled when a monster appears; wild foes use theirs; kept by the sealed card for life (RPG fights and TCG).
    - Kinds: self buff, party buff, environment, foe debuff, double-edged. Tiers Basic to Legendary; tier chances by monster tier
      are in the doc (low rates; roamers/bosses 63.5% Rare, 30% Epic, 5% Legendary, 1.5% Basic/Uncommon).
@@ -426,3 +426,12 @@ and credit @JDSherbert if it is used. The TCG prototype uses its own CSS-built d
 - Duels: your cards bring `pasDuel(c)` with your revealed ones; duelists roll theirs from a seed (opponent id + slot). Your unrevealed passives show "???" in duels too, and reveals in a duel come back via `pasreveal`. Deck points: each active Epic passive +1, Legendary +2. Deck list rows show the duel passives; tapping a monster row opens its card.
 - Hidden until it first acts, or the card reaches Lv 10.
 - Saved decks (duel.js): up to 6 in localStorage `wmt.duelDecks` = {act, list: [{name, mon, sup}]} (the old `wmt.duelDeck` becomes Deck 1). Deck chips in the Duel view switch the active deck; + New deck opens the editor on an empty deck (dropped again if cancelled empty). The editor has a name field, Save deck, Save as new deck, Build for me, Cancel, and Delete deck (asks first) when there is more than one.
+
+### v0.49-updates branch: passives phase 2 and rolled stats
+- Items (catalog, all `merchant: true` so they are not battle items or random shop stock): `i_appraise` Appraisal Scroll 1,500 (always at item shops and the Traveling Merchant), `i_rune` Rune of Change 5,000, `i_runed` Rune of Destiny (not sold). Runes have `notrade` and trades refuse them both ways.
+- `pasuse {at, item}` (Passives.use): appraise reveals all; a rune rerolls (`reroll`, same odds; may land lower), clears pseen/pon/pdu, counts `runes` (max 3); Destiny rerolls until 3+ passives or a Legendary and does not count.
+- Mimic drops (`mimicDrop`, added to fight drops at fight start): Gilded Mimic 100%, other Mimics by tier 3/6/12/25/50%; 1 in 1,000 runes is a Rune of Destiny (checked: tier-2 Mimic 6.1%, Destiny ~0.1%).
+- Rune merchant: the daily Traveling Merchant carries `i_rune` one day in 14 (`runeDay`, same for everyone; checked 100 days in 1,400). Stock per player per visit (`runeLeft`: 1 at 70%, 2 at 25%, 3 at 5%), stored in `h.runeShop {w, left}`; the `deals` answer has `runeLeft`, shown on the shop tile as "N left" / "Sold out".
+- Evolution (`evolvecard`): 5% chance one passive rises a tier (`evolveUp`); the answer has `pasUp`.
+- Rolled stats (owner decision 23 Dec): dynStats stores `f.roll` {hp, atk, mag, def, spd} (each within ±0.2); a sealed card keeps it as `roll`. `petUnit` (monpas.js) applies it, so card faces, the card view, fights and duels (duelMon gets `c.roll`) all use it; the card view shows "Rolled stats: HP +11% · ...". Cards sealed before v0.49 have no roll and stay at the average.
+- Harness: Server.java got a test-only `/items?id=&n=` endpoint.

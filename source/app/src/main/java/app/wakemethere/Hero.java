@@ -3671,7 +3671,7 @@ final class Hero {
         if (!h.has("job")) return null;
         JSONObject s = stats(h);
         StringBuilder sk = new StringBuilder();
-        for (int i = 0; i < s.getJSONArray("skills").length(); i++) sk.append(i > 0 ? "," : "").append(s.getJSONArray("skills").getString(i));
+        for (int i = 0; i < s.getJSONArray("skills").length(); i++) { String q = s.getJSONArray("skills").getString(i); if (sk.length() + q.length() + 1 > 800) break; sk.append(sk.length() > 0 ? "," : "").append(q); } // v0.45: fits the friends server's 800-character limit
         JSONObject kills = h.optJSONObject("kills");
         return new JSONObject().put("name", h.optString("name").isEmpty() ? "Hero" : h.optString("name")).put("job", h.getString("job"))
                 .put("look", cardLook(h.getJSONObject("look"))).put("lv", s.getInt("lv")).put("hp", s.getInt("hp")).put("sp", s.getInt("sp"))

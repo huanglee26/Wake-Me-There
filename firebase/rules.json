@@ -180,7 +180,7 @@
           ".validate": "newData.isString() && newData.val().length <= 16"
         },
         "job": {
-          ".validate": "newData.val().matches(/^(warrior|mage|thief|cleric|archer|vampire|tamer|merchant|apothecary|gunner|business|smith)$/)"
+          ".validate": "newData.val().matches(/^(warrior|mage|thief|cleric|archer|vampire|tamer|merchant|apothecary|gunner|business|smith|guardian|cartographer|wayfarer|stargazer|geomancer|chronomancer|hermit|pilgrim|bard)$/)"
         },
         "look": {
           "$k": {

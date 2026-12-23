@@ -539,7 +539,10 @@ function bAlive(list) { return list.filter(function (u) { return u.hp > 0; }); }
 function bStat(u, k) { return u[k] * (u.buff[k] && u.buff[k][1] > 0 ? u.buff[k][0] : 1); }
 function nextRound() {
   if (!B || B.over) return;
+  // v0.45: Break lasts the rest of the round it happened in and the whole next round; shields come back as the round after that begins
+  B.foes.forEach(function (f) { if (f.broken > 0 && f.brokeAt == null) f.brokeAt = B.round || 0; });
   B.round++;
+  B.foes.forEach(function (f) { if (f.broken > 0 && f.hp > 0 && f.brokeAt != null && B.round >= f.brokeAt + 2) { f.broken = 0; f.brokeAt = null; f.sh = f.msh; blog(f.name + " recovers from the break"); } });
   B.queue = bAlive(B.party).concat(bAlive(B.foes)).map(function (u) { return {u: u, s: bStat(u, "spd") * (.85 + Math.random() * .3)}; })
     .sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.u; });
   // a strong boss acts twice when hurt
@@ -558,9 +561,8 @@ function nextTurn() {
   if (u.poison > 0) { var p = Math.max(1, Math.round(u.mhp * .06)); u.hp = Math.max(0, u.hp - p); u.poison--; floatNum(u, p, ""); if (u.hp <= 0) { bdraw(); return setTimeout(nextTurn, 500); } }
   Object.keys(u.buff).forEach(function (k) { u.buff[k][1]--; });
   if (u.side === "foe") {
-    if (u.broken > 0) {
-      u.broken--;
-      if (u.broken === 0) { u.sh = u.msh; blog(u.name + " recovers from the break"); } else blog(u.name + " is broken and cannot move!");
+    if (u.broken > 0) { // v0.45: recovery happens at the start of a round (nextRound), not on its turn
+      blog(u.name + " is broken and cannot move!");
       bdraw(); return setTimeout(nextTurn, 800);
     }
     bdraw(); return setTimeout(function () { foeAct(u); }, 600 * (window.PACE || 1));

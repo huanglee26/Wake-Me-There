@@ -186,7 +186,10 @@ battleStart = function (fight) {
 // ---------- rounds and turns ----------
 nextRound = function () {
   if (!B || B.over) return;
+  // v0.45: Break lasts the rest of the round it happened in and the whole next round; shields come back as the round after that begins
+  B.foes.forEach(function (f) { if (f.broken > 0 && f.brokeAt == null) f.brokeAt = B.round || 0; });
   B.round++;
+  B.foes.forEach(function (f) { if (f.broken > 0 && f.hp > 0 && f.brokeAt != null && B.round >= f.brokeAt + 2) { f.broken = 0; f.brokeAt = null; f.sh = f.msh; blog(f.name + " recovers from the break"); } });
   var alive = bAlive(B.party).concat(bAlive(B.foes));
   B.queue = alive.map(function (u) {
     var s = bStat(u, "spd") * (.85 + Math.random() * .3);
@@ -260,9 +263,8 @@ nextTurn = function () {
     }
   }
   if (u.side === "foe") {
-    if (u.broken > 0) {
-      u.broken--;
-      if (u.broken === 0) { u.sh = u.msh; blog(u.name + " recovers from the break"); } else blog(u.name + " is broken and cannot move!");
+    if (u.broken > 0) { // v0.45: recovery happens at the start of a round (nextRound), not on its turn
+      blog(u.name + " is broken and cannot move!");
       bdraw(); return setTimeout(nextTurn, 800);
     }
     bdraw(); return setTimeout(function () { foeAct(u); }, 600);
@@ -348,13 +350,13 @@ function spawnFoe(f) {
   B.foes.push(f); plan(f);
 }
 function phase2(f) {
-  f.phase2 = true; f.atk = Math.round(f.atk * 1.2); f.mag = Math.round(f.mag * 1.2); f.sh = f.msh; f.broken = 0;
+  f.phase2 = true; f.atk = Math.round(f.atk * 1.2); f.mag = Math.round(f.mag * 1.2); f.sh = f.msh; f.broken = 0; f.brokeAt = null;
   blog((BOSS_PHASE[f.id] || {}).line || f.name + " is enraged!"); shake(); fxOn(f, "charge", {size: 160});
   floatTxt(f, "Phase 2", "#ff5a3a");
 }
 function chimeraHead(f, k, quiet) {
   f.head = k; var h = CHIMERA_HEADS[k];
-  f.weak = h.weak.slice(); f.known = {}; f.sh = f.msh; f.broken = 0; f.charging = null;
+  f.weak = h.weak.slice(); f.known = {}; f.sh = f.msh; f.broken = 0; f.brokeAt = null; f.charging = null;
   if (!quiet) { blog("The Chimera turns its " + h.name.toLowerCase() + " to you: its weak spots change!"); shake(); fxOn(f, "charge", {size: 160}); }
 }
 function chimeraCheck(f) { var k = f.hp < f.mhp / 3 ? 2 : f.hp < f.mhp * 2 / 3 ? 1 : 0; if (k > f.head) chimeraHead(f, k); }

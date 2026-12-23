@@ -30,7 +30,9 @@ function skillsTab(b, st) {
     });
   }
   b.append(ac);
-  // the tree: three paths
+  // the tree: three paths (v0.45: once the class tree rules, the old tree is gone from view; its points stay saved)
+  var ctOn = typeof ctRules === "function" && ctRules(ctSave()), items = h.items || {};
+  if (!ctOn) {
   b.append(el("h2", "", "Skill tree"));
   b.append(el("p", "sub", "Skill points: " + s.points + ". You get one each level. Each path learns from the top down."));
   var grid = el("div", "tree");
@@ -59,11 +61,12 @@ function skillsTab(b, st) {
   });
   b.append(tr);
   if (mine.length || Object.keys(at).length) { var rs = btn("Reset the tree (100 Lumens)", function () { var r = gcall("reset"); if (!r.error) { toast("Skill points returned"); gameDraw(); } }); rs.className = "plain"; b.append(rs); }
+  }
   // spells grow with use (v0.45: with the class tree, Fork nodes evolve skills instead)
-  if (!(typeof ctRules === "function" && ctRules(ctSave()))) {
+  if (!ctOn) {
   b.append(el("h2", "", "Mastery"));
   b.append(el("p", "sub", "Hold a skill to inspect it. Use it 20 times to master it, then evolve it with Arcane Dust and a Mana Crystal (monster drops; sold at churches)."));
-  var ms = h.mastery || {}, ev = h.evolved || [], items = h.items || {};
+  var ms = h.mastery || {}, ev = h.evolved || [];
   s.skills.forEach(function (id) {
     var x = skillOf(id), n = ms[id] || 0, done = ev.indexOf(id) >= 0, ready = !done && n >= 20;
     var row = gearRow(skillIco(x), x.name + (done ? " (evolved)" : ""), done ? "Evolved: greater power and effect" : "Mastery " + Math.min(n, 20) + " / 20" + (ready ? " · ready to evolve into " + (EVO_NAME[id] || x.name + " II") : ""),

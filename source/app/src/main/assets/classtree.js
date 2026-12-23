@@ -324,9 +324,6 @@ var _ui2SkillsCT = ui2Skills;
 ui2Skills = function (b, st) {
   _ui2SkillsCT.apply(this, arguments);
   if (b.querySelector(".ctentry")) return;
-  var bw = el("div", "gcard ctbrowse"); // v0.45: the Browse tab: every class's tree and hybrid line, to plan ahead
-  bw.append(el("h3", "", "Browse classes"), el("p", "ctnote", "Look at another class's part of your tree and buy into it with your Spirit Anchor. Its hybrid line opens when you bind the class at a guild."));
-  var bb = btn("Browse the class trees", ctBrowse); bb.className = "gbig"; bw.append(bb); b.append(bw);
   var cd = el("div", "gcard ctentry");
   var live = ctLive();
   var w2 = CT_W2[((G.st || {}).hero || {}).job];
@@ -349,6 +346,10 @@ ui2Skills = function (b, st) {
     if (oh) { var n = oh.nextElementSibling; oh.classList.add("ctold"); while (n && n.tagName !== "H2") { n.classList.add("ctold"); n = n.nextElementSibling; } } // the old tree, its Crossroads and trained stats
     [].forEach.call(b.querySelectorAll(":scope > .tree"), function (x) { x.classList.add("ctold"); });
   }
+  // v0.45: the Browse tab, added after the old tree is hidden so it is never hidden with it
+  var bw = el("div", "gcard ctbrowse"); // every class's tree and hybrid line, to plan ahead
+  bw.append(el("h3", "", "Browse classes"), el("p", "ctnote", "Look at another class's part of your tree and buy into it with your Spirit Anchor. Its hybrid line opens when you bind the class at a guild."));
+  var bb = btn("Browse the class trees", ctBrowse); bb.className = "gbig"; bw.append(bb); b.append(bw);
 };
 
 (function () {

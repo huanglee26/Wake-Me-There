@@ -60,7 +60,7 @@ function m3() {
   b.prepend(m3Head(st));
   // bottom tabs
   var nav = el("nav"); nav.id = "m3nav"; nav.setAttribute("aria-label", "Adventure menu");
-  var badges = {party: typeof readyRecruits === "function" ? readyRecruits(st) : 0, skills: (st.stats || {}).points || 0};
+  var badges = {party: typeof readyRecruits === "function" ? readyRecruits(st) : 0, skills: typeof ctRules === "function" && ctRules(ctSave()) ? 0 : (st.stats || {}).points || 0}; // v0.45: old skill points no longer count once the class tree rules
   m3Tabs(st).forEach(function (t) {
     var on = G.tab === t[0], ic = el("span", "m3ti"); ic.append(m3svg(t[0], 22));
     var n = badges[t[0]]; if (n) ic.append(el("i", "m3badge", n > 99 ? "99+" : String(n)));

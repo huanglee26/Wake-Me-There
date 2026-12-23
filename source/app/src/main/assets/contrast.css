@@ -1,0 +1,12 @@
+/* v0.52 contrast pass (owner rule: every text must be readable against what is behind it; WCAG AA: 4.5:1, large text 3:1).
+   Checked by the harness contrast audit (contrast.js) before each test build. */
+html body #battle #cmds:empty[data-wait]::after{color:#5a3d24!important;opacity:1!important;font-weight:700!important}
+html body #battle.turbo #cmds:empty[data-wait]::after{color:#8a4b00!important}
+html body #game.m3.m3 .m3seg button:not(.on){color:#4f3d2b!important}
+html body #m3opt .m3otab:not(.on){color:#5e4a35!important}
+html body #m3opt .m3otab:not(.on) span{color:#5e4a35!important}
+html body #m3opt .m3arrow{color:#4f3d2b!important}
+html body #game .stier small{font-size:11px!important;color:#3f2a17!important}
+/* greyed-out commands: readable, just muted (no half-transparent text) */
+html body #battle #cmds#cmds>.b45body>button[disabled],html body #battle #cmds#cmds>.b45body>button.off,
+html body #battle #cmds>button.nosp,html body #battle #cmds>button:disabled{opacity:1!important;filter:saturate(.25)!important;color:#4a4036!important;text-shadow:none!important}

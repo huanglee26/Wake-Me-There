@@ -170,6 +170,12 @@ Phone held upright; opponent at the top, you at the bottom, both sides mirrored.
   Owner's art is in (Dec 23): 11 mats (landscape and portrait) in tcg/art/playmats/, 3 tables in tcg/art/tables/. The web
   prototype uses them: start screen picks mat and table; the mat sits under the board with a gold stitched edge, the
   table fills the screen behind it, empty slots are printed as gold dashed outlines.
+  Guild table (default): leather rim and brass frame drawn with CSS border-image so the corners never stretch; the
+  wood panel fills the middle and the mat lies on it. UI polish taken from a design review: compact cost pip inside the
+  card corner, playable cards lift with a gold glow and unaffordable ones dim, flatter fan at 6+ cards, empty slots as
+  light parchment with gold dashes, light "No field" pill, toast with bronze edge that fades after 3 s, traps and relics
+  as bronze-rimmed chips (relic shows its art), opponent emblem from their lead monster, End turn glows when nothing
+  else can be done.
 - Playmats change the music (owner decided): each region playmat sets the duel track; with the player-music feature,
   the "card duel" slot can be set per playmat, otherwise a default per region.
 - MAIN VIEW: full-screen landscape, first-person feel, no table drawn (owner approved after mockups). Portrait stays as an

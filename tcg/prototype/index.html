@@ -45,6 +45,34 @@ body{background-size:cover;background-position:center;filter:none}
 /* counters: small leather plaques with gold edges */
 .stat{background:linear-gradient(#3a2614e6,#24170ce6);border:1px solid #8a6a3a;border-radius:6px;padding:1px 7px;box-shadow:0 2px 4px #0009,inset 0 1px 0 #ffffff1f;color:#d9c7a6}
 #logbtn.pile{background:linear-gradient(#3a2614,#24170c);border:1px solid #8a6a3a;color:#d9c7a6;box-shadow:0 2px 4px #0009}
+
+/* ---- guild table: leather rim and brass frame around the screen (corners never stretch: border-image) ---- */
+#tframe{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;border-style:solid;border-width:26px;border-image:url(art/table/guild.webp) 200 fill / 26px stretch}
+@media (orientation:portrait){#tframe{border-width:22px;border-image:url(art/table/guild_p.webp) 230 fill / 22px stretch}}
+body.framed #tframe{display:block}
+body.framed{background:#1a0f08}
+body.framed #app{padding:30px 32px}
+@media (orientation:portrait){body.framed #app{padding:26px 24px}}
+/* ---- Gemini notes that apply ---- */
+.unit.empty,.bslot{background:#f4e8c824!important;border:1.5px dashed #e2b75ab3!important}
+.bslot{background:#f4e8c838!important}
+.unit.empty{color:#fff4dc!important}
+#field.none{background:transparent;border:1px solid #e2b75a66;color:#f1e8d299;opacity:.75}
+#ticker{background:#1e130ae6!important;border:1px solid #b8893f;color:#f3e7cc!important;transition:opacity .6s}
+#ticker.old{opacity:.55}
+.slotsm:not(.trap):not(.relic){background:#0e0905a6!important;border:1px dashed #d4af5f8c!important;box-shadow:inset 0 2px 5px #000a;color:#d9c49a!important}
+.slotsm.trap{background:linear-gradient(#3a2614,#24170c)!important;border:1.5px solid #c9933f!important;color:#ffe2a8!important;box-shadow:0 0 6px #c9933f66}
+.slotsm.relic{background-size:cover!important;background-position:center 30%!important;border:1.5px solid #c9933f!important;color:#fff!important;text-shadow:0 1px 2px #000;align-items:flex-end;padding-bottom:2px}
+.who .dot{width:24px;height:24px;background:#3a2614 center 30%/cover no-repeat;border:2px solid #e2b75a;box-shadow:0 0 0 1px #000,0 2px 4px #000a}
+/* hand: compact cost pip inside the corner; playable cards lift and glow, others dim */
+.hc .hk{top:4px!important;left:4px!important;font-size:10px!important;padding:0 4px!important;min-width:15px;text-align:center;border-radius:6px!important;background:#140d07e6!important;border:1px solid #e2b75a!important;line-height:15px}
+.hc:not(.no) .cardbox{box-shadow:0 0 0 1.5px #ffd36acc,0 0 10px #ffd36a80;border-radius:8px}
+.hc:not(.no){translate:0 -4px}
+.hc.no .card{filter:grayscale(.5) brightness(.6)!important}
+.hc[data-n="6"]{margin:0 calc(var(--hh) * 204 / 298 * -.27)}
+.slotsm.trap,.slotsm.relic{white-space:nowrap;text-overflow:ellipsis;font-size:9.5px;padding:0 3px;justify-content:center}
+#endbtn.ready{animation:endglow 1.6s ease-in-out infinite}
+@keyframes endglow{50%{box-shadow:0 0 0 2px #fff3,0 0 18px #ffd36acc;filter:brightness(1.12)}}
 </style>
 </head>
 <body>
@@ -138,6 +166,7 @@ body{background-size:cover;background-position:center;filter:none}
 @keyframes popup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-140%)}}
 .r-Uncommon{border-color:#c9d2db}.r-Rare{border-color:#f0c040}.r-Epic{border-color:#a970f0}.r-Legendary{border-color:#7fffd4}
 </style>
+<div id="tframe" aria-hidden="true"></div>
 <div id="app" aria-label="Card duel table">
   <div class="side">
     <div class="sidebox sb-a">
@@ -249,7 +278,7 @@ body{background-size:cover;background-position:center;filter:none}
 @media (orientation:landscape){#hand{--hh:min(80cqh,190px)}}
 .hc.sel{z-index:6}
 .hc{margin:0 calc(var(--hh) * 204 / 298 * -.22)}
-.hc[data-n="7"],.hc[data-n="8"],.hc[data-n="9"],.hc[data-n="10"]{margin:0 calc(var(--hh) * 204 / 298 * -.38)}
+.hc[data-n="7"],.hc[data-n="8"],.hc[data-n="9"],.hc[data-n="10"]{margin:0 calc(var(--hh) * 204 / 298 * -.32)}
 .card .ctags .tag.gear{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .hc .hk{top:-6px;bottom:auto;left:-4px;transform:none;font-size:12px;padding:1px 6px;border:1px solid #c9a24e;z-index:2}
 .hc .hx{top:-4px;right:-2px;font-size:11px;z-index:2}
@@ -325,7 +354,7 @@ body{background-size:cover;background-position:center;filter:none}
       <label for="r-idle">Auto end turn when idle <select id="r-idle"><option value="15" selected>After 15 s</option><option value="0">Off</option></select></label>
       <label for="r-mat">Playmat <select id="r-mat"><option value="guildhall" data-music="calm, confident tavern strings">Guild Hall</option><option value="westeurope" data-music="Celtic harp and pipes">Western Europe</option><option value="northeurope" data-music="deep drums, choir, cold wind">Northern and Eastern Europe</option><option value="mediterranean" data-music="bright lyre and flute">Mediterranean</option><option value="mideast" data-music="oud and frame drum">Middle East and Central Asia</option><option value="southasia" data-music="sitar and tabla">South Asia</option><option value="eastasia" data-music="koto and shakuhachi">East Asia</option><option value="seasia" data-music="kulintang gongs">Southeast Asia</option><option value="africa" data-music="kora and djembe">Africa</option><option value="americas" data-music="pan flute and hand drums">The Americas</option><option value="oceania" data-music="log drums and slide guitar">Oceania and the Pacific</option></select></label>
       <p class="note" id="matmusic" style="margin:2px 0;font-size:12px;opacity:.8"></p>
-      <label for="r-table">Table <select id="r-table"><option value="oak">Tavern oak</option><option value="walnut">Guild hall walnut</option><option value="camp">Rustic camp table</option></select></label>
+      <label for="r-table">Table <select id="r-table"><option value="guild">Guild table (framed)</option><option value="oak">Tavern oak</option><option value="walnut">Guild hall walnut</option><option value="camp">Rustic camp table</option></select></label>
       <label for="r-first">Who goes first <select id="r-first"><option value="dice" selected>Dice roll</option><option value="you">You</option><option value="ai">Opponent</option></select></label>
     </div>
     <button id="go">Start duel</button>
@@ -456,7 +485,8 @@ function stat(u, k) {
 }
 const nm = P => P === G.you ? "You" : G.foeName;
 const other = P => P === G.you ? G.ai : G.you;
-function say(t) { G.log.push(t); $("ticker").textContent = t; }
+let sayT = 0;
+function say(t) { G.log.push(t); const k = $("ticker"); k.textContent = t; k.classList.remove("old"); clearTimeout(sayT); sayT = setTimeout(() => k.classList.add("old"), 3000); }
 // ---- 3D dice built from plain CSS: a d6 and a d20 that tumble and land on the rolled face ----
 const V3 = {sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
   dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
@@ -553,11 +583,11 @@ function relicFx(P, k) { return P.relics.reduce((s, id) => s + ((SUP[id].relic |
 const HAND_MAX = 8;
 function applyMat(mat, table) {
   const r = document.documentElement.style;
-  r.setProperty("--mat-l", `url(art/mat/${mat}.webp)`); r.setProperty("--mat-p", `url(art/mat/${mat}_p.webp)`); r.setProperty("--table", `url(art/table/${table}.webp)`);
+  r.setProperty("--mat-l", `url(art/mat/${mat}.webp)`); r.setProperty("--mat-p", `url(art/mat/${mat}_p.webp)`); r.setProperty("--table", table === "guild" ? "none" : `url(art/table/${table}.webp)`); document.body.classList.toggle("framed", table === "guild");
   try { localStorage.setItem("tcg.mat", mat); localStorage.setItem("tcg.table", table); } catch (e) {}
 }
 (() => {
-  let m = "guildhall", t = "oak"; try { m = localStorage.getItem("tcg.mat") || m; t = localStorage.getItem("tcg.table") || t; } catch (e) {}
+  let m = "guildhall", t = "guild"; try { m = localStorage.getItem("tcg.mat") || m; t = localStorage.getItem("tcg.table") || t; } catch (e) {}
   const sm = $("r-mat"), st = $("r-table");
   if (sm) { sm.value = m; st.value = t; const mus = () => { $("matmusic").textContent = "Music mood: " + sm.selectedOptions[0].dataset.music + "."; applyMat(sm.value, st.value); }; sm.onchange = st.onchange = mus; mus(); }
 })();
@@ -949,6 +979,7 @@ function benchHTML(u, mine, i) {
 function render() {
   const Y = G.you, A = G.ai;
   $("foename").textContent = G.foeName;
+  { const d = document.querySelector(".who .dot"), lead = (DATA.decks[pick === "A" ? "B" : "A"] || {}).mon; if (d && lead && !d.style.backgroundImage) d.style.backgroundImage = `url(art/mon/${lead[0]}.webp)`; }
   $("factive").innerHTML = A.active.map((u, i) => unitHTML(u, false, i, "active")).join("");
   $("yactive").innerHTML = Y.active.map((u, i) => unitHTML(u, true, i, "active")).join("");
   $("fbench").innerHTML = A.bench.map((u, i) => benchHTML(u, false, i)).join("");
@@ -958,18 +989,19 @@ function render() {
   $("fgrave").textContent = A.grave.length; $("ygrave").textContent = Y.grave.length;
   $("fen").textContent = A.energy; $("yen").textContent = Y.energy; $("fhand").textContent = A.hand.length;
   $("fko").textContent = A.ko + "/" + G.rules.ko; $("yko").textContent = Y.ko + "/" + G.rules.ko;
-  const trapHTML = (P, mine) => Array.from({length: G.rules.traps}, (_, i) => P.traps[i] ? `<div class="slotsm trap" ${mine ? `data-trap="${i}"` : ""}>${mine ? esc(DATA.support[P.traps[i]].name.split(" ")[0]) : "Trap"}</div>` : '<div class="slotsm">trap</div>').join("");
+  const trapHTML = (P, mine) => Array.from({length: G.rules.traps}, (_, i) => P.traps[i] ? `<div class="slotsm trap" ${mine ? `data-trap="${i}"` : ""}>🔒 ${mine ? "Trap" : "Set"}</div>` : '<div class="slotsm">trap</div>').join("");
   $("ftraps").innerHTML = trapHTML(A, false); $("ytraps").innerHTML = trapHTML(Y, true);
-  const relicHTML = P => Array.from({length: G.rules.relics}, (_, i) => P.relics[i] ? `<div class="slotsm relic" data-relic="${P.relics[i]}">${esc(DATA.support[P.relics[i]].name.split(" ")[0])}</div>` : '<div class="slotsm">relic</div>').join("");
+  const relicHTML = P => Array.from({length: G.rules.relics}, (_, i) => P.relics[i] ? `<div class="slotsm relic" data-relic="${P.relics[i]}" style="background-image:linear-gradient(#0000,#000c),url(art/sup/${P.relics[i]}.webp)">${esc(DATA.support[P.relics[i]].name.split(" ")[0])}</div>` : '<div class="slotsm">relic</div>').join("");
   $("frelics").innerHTML = relicHTML(A); $("yrelics").innerHTML = relicHTML(Y);
   const f = $("field"); if (G.field) { f.className = ""; f.textContent = "Field: " + DATA.support[G.field.id].name; } else { f.className = "none"; f.textContent = "No field"; }
   const n = Y.hand.length;
   $("hand").innerHTML = Y.hand.map((h, i) => {
-    const c = cardOf(h), rot = n > 1 ? (i - (n - 1) / 2) * Math.min(9, 40 / n) : 0, dy = Math.abs(i - (n - 1) / 2) * 3.5;
+    const c = cardOf(h), rot = n > 1 ? (i - (n - 1) / 2) * (n >= 6 ? 28 / n : Math.min(9, 40 / n)) : 0, dy = Math.abs(i - (n - 1) / 2) * (n >= 6 ? 2.2 : 3.5);
     const can = G.cur === "you" && costOf(h) <= Y.energy;
     return `<div class="hc ${ui.sel === i ? "sel" : ""} ${can ? "" : "no"}" data-h="${i}" data-kind="${h.k === "mon" ? "T" + c.tier : esc(c.type)}" style="transform:translateY(${dy}px) rotate(${rot}deg)" data-n="${n}">${h.k === "mon" ? monFace(c) : supFace(c)}<span class="hk">${costOf(h)}⚡</span>${h.k === "mon" && h.tr && h.tr.length ? `<span class="hx t${Math.max(...h.tr.map(k => TRAITS[k].t))}">✦${h.tr.length}</span>` : ""}</div>`;
   }).join("");
   $("endbtn").disabled = G.cur !== "you" || G.over;
+  $("endbtn").classList.toggle("ready", G.cur === "you" && !G.over && !Y.hand.some(h => costOf(h) <= Y.energy) && !units(Y).some(u => !u.acted && u.c.moves.some(mv => moveCost(u, mv) <= Y.energy)));
   if (G.cur === "ai") $("ticker").textContent = $("ticker").textContent || G.foeName + " is thinking";
   markTargets();
   fitCards();

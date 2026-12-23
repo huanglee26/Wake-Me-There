@@ -34,7 +34,7 @@ function rtStart() {
   var box = $("rtb");
   if (!box) {
     box = el("div"); box.id = "rtb";
-    box.innerHTML = '<div id="rtfield"><div id="rtfloor"></div><div id="rtunits"></div><div id="rtfx"></div></div>' +
+    box.innerHTML = '<div id="rtfield"><div id="rtworld"><div id="rtfloor"></div><div id="rtunits"></div><div id="rtfx"></div></div><div id="rtedges"></div></div>' +
       '<div id="rttop"><div id="rtwave"></div><div id="rtboss" hidden><b></b><div class="rtbhp"><i></i></div><div class="rtbsh"></div></div><button id="rtauto">Auto</button><button id="rtflee">Flee</button></div>' +
       '<div id="rtbanner"></div>' +
       '<div id="rtbottom"><div id="rtjoy"><div class="jbase"><div class="jknob"></div></div></div><div id="rtskills"></div></div><div id="rtparty"></div>';
@@ -56,7 +56,12 @@ function rtStart() {
       var m = RT.units.filter(function (x) { return x.el === f; })[0]; if (m && m.u.hp > 0) { RT.ctl.focus = m; rtDrawMarks(); }
     });
   }
-  var fld = $("rtfield"), W = fld.clientWidth || innerWidth, H = fld.clientHeight || innerHeight * .62;
+  box.hidden = false; // measure the field first
+  var fld = $("rtfield"), VW = fld.clientWidth || innerWidth, VH = fld.clientHeight || innerHeight * .62;
+  // v0.52: the battlefield is larger than the screen; the camera follows the hero you steer
+  var W = Math.round(VW * 1.7), H = Math.round(VH * 1.45);
+  RT.VW = VW; RT.VH = VH; RT.camX = 0; RT.camY = Math.max(0, (H - VH) / 2);
+  var wd = $("rtworld"); wd.style.width = W + "px"; wd.style.height = H + "px";
   try { RT.auto = localStorage.getItem("wmt.rtauto") === "1"; } catch (e) { RT.auto = false; }
   $("rtauto").classList.toggle("on", RT.auto); $("rtflee").dataset.sure = ""; $("rtflee").textContent = "Flee";
   $("rtunits").replaceChildren(); $("rtfx").replaceChildren(); $("rtbanner").className = "";
@@ -66,7 +71,7 @@ function rtStart() {
   // the party: up to four heroes you can steer, then the monster cards (they fight on their own)
   var heroes = B.party.filter(function (u) { return !u.pet; }).slice(0, 4), helpers = B.party.filter(function (u) { return u.pet; });
   heroes.concat(helpers).forEach(function (u, i) {
-    var m = rtUnit(u, "hero", W * (.16 + (i % 2) * .12), H * (.38 + i * .12));
+    var m = rtUnit(u, "hero", W * (.14 + (i % 2) * .07), H * (.36 + i * .1));
     m.steer = !u.pet; RT.units.push(m);
   });
   RT.ctl = RT.units.filter(function (m) { return m.steer && m.u.hp > 0; })[0] || RT.units[0];
@@ -81,7 +86,7 @@ function rtStart() {
   if (!RT.waves.length) RT.waves.push([]);
   RT.wave = -1;
   rtFloor();
-  rtParty(); rtNextWave();
+  rtParty(); rtNextWave(); rtCam(0);
   rtLoop();
 }
 /** The battle floor: the dungeon's own stones, a wall along the top, torchlight and a dark rim. */
@@ -117,7 +122,7 @@ function rtNextWave() {
   if (RT.wave >= RT.waves.length) return rtFinish(true);
   var list = RT.waves[RT.wave];
   list.forEach(function (f, i) {
-    var m = rtUnit(f, "foe", RT.W * (.8 - (i % 2) * .1), RT.H * (f.boss ? .55 : .4 + i * .17));
+    var m = rtUnit(f, "foe", RT.W * (.5 + (i % 2) * .12 + Math.random() * .08), RT.H * (f.boss ? .55 : .3 + i * .2));
     m.enter = .6; m.x0 = m.x; m.x = RT.W + 80; RT.units.push(m);
     if (f.boss) { RT.boss = m; m.special = 5 + Math.random() * 2; }
   });
@@ -155,6 +160,7 @@ function rtTick(dt) {
     if (m.u.hp <= 0) return;
     if (m.enter > 0) { m.enter -= dt; m.x += (m.x0 - m.x) * Math.min(1, dt * 6); return; }
     rtStatus(m, dt);
+    if (m.dash && RT.t < m.dash.until) { m.x += m.dash.vx * dt; m.y += m.dash.vy * dt; return; } // a dodge in progress
     if (m.stun > RT.t) return;
     if (m.side === "foe") rtFoe(m, dt, team); else rtAlly(m, dt, foes, team);
   });
@@ -164,10 +170,30 @@ function rtTick(dt) {
     var p = live[a], q = live[b], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || .01, min = (p.r + q.r) * .9;
     if (d < min) { var k = (min - d) / 2 / d; p.x -= dx * k; p.y -= dy * k; q.x += dx * k; q.y += dy * k; }
   }
-  var top = RT.H * .17; // below the wall
+  var top = 60; // below the wall
   live.forEach(function (m) { var hx = m.size * .5 + 4; m.x = Math.max(hx, Math.min(RT.W - hx, m.x)); m.y = Math.max(top + m.size * .75, Math.min(RT.H - 14, m.y)); });
+  rtCam(dt);
   if (Math.floor(RT.t * 4) !== RT.hud) { RT.hud = Math.floor(RT.t * 4); rtPartyBars(); rtSkills(); rtBossBar(); }
   rtDraw();
+}
+/** The camera follows the hero you steer (a little ahead toward the foe it fights); arrows at the edge point to foes out of sight. */
+function rtCam(dt) {
+  var m = RT.ctl; if (!m) return;
+  var foes = RT.units.filter(function (o) { return o.side === "foe" && o.u.hp > 0 && !(o.enter > 0); });
+  var tg = m.focus && m.focus.u.hp > 0 ? m.focus : rtNearest(m, foes), fx = m.x, fy = m.y - 30;
+  if (tg && Math.hypot(tg.x - m.x, tg.y - m.y) < Math.max(RT.VW, RT.VH) * 1.1) { fx = m.x + (tg.x - m.x) * .5; fy = m.y - 30 + (tg.y - m.y) * .5; } // keep the fight in view
+  var cx = Math.max(0, Math.min(RT.W - RT.VW, fx - RT.VW / 2)), cy = Math.max(0, Math.min(RT.H - RT.VH, fy - RT.VH / 2));
+  var k = dt ? Math.min(1, dt * 4) : 1; RT.camX += (cx - RT.camX) * k; RT.camY += (cy - RT.camY) * k;
+  $("rtworld").style.transform = "translate(" + Math.round(-RT.camX) + "px," + Math.round(-RT.camY) + "px)";
+  var ed = $("rtedges");
+  while (ed.children.length < foes.length) ed.append(el("i", "rtedge"));
+  [].forEach.call(ed.children, function (a, i) {
+    var f = foes[i]; if (!f) { a.hidden = true; return; }
+    var sx = f.x - RT.camX, sy = f.y - f.size * .5 - RT.camY, inV = sx > 0 && sx < RT.VW && sy > 0 && sy < RT.VH;
+    a.hidden = inV; if (inV) return;
+    var ax = Math.max(16, Math.min(RT.VW - 16, sx)), ay = Math.max(16, Math.min(RT.VH - 16, sy)), ang = Math.atan2(sy - RT.VH / 2, sx - RT.VW / 2) * 180 / Math.PI;
+    a.style.transform = "translate(" + Math.round(ax) + "px," + Math.round(ay) + "px) rotate(" + ang + "deg)"; a.classList.toggle("boss", f === RT.boss);
+  });
 }
 function rtMoveTo(m, x, y, dt, stopAt) {
   var dx = x - m.x, dy = y - m.y, d = Math.hypot(dx, dy); if (d <= (stopAt || 0)) return true;
@@ -183,6 +209,10 @@ function rtNearest(m, list) { var b = null, bd = 1e9; list.forEach(function (o) 
 function rtAlly(m, dt, foes, team) {
   m.moving = false;
   var me = m === RT.ctl && !RT.auto, v = me && RT.stick;
+  if (!me) { // fighting on their own, they step out of a boss's red circle
+    var z = RT.units.filter(function (o) { return o.aoe; }).map(function (o) { return o.aoe; }).filter(function (a) { return Math.hypot(m.x - a.x, m.y - a.y) < a.r + m.r; })[0];
+    if (z) { var dd = Math.hypot(m.x - z.x, m.y - z.y) || 1; rtMoveTo(m, z.x + (m.x - z.x) / dd * (z.r + m.r + 12), z.y + (m.y - z.y) / dd * (z.r + m.r + 12), dt, 2); return rtSp(m, dt); }
+  }
   if (m.focus && m.focus.u.hp <= 0) m.focus = null;
   var tg = m.focus || rtNearest(m, foes);
   if (v && Math.hypot(v.x, v.y) > .2) { // you steer
@@ -195,7 +225,7 @@ function rtAlly(m, dt, foes, team) {
     var d0 = Math.hypot(tg.x - m.x, tg.y - m.y) || 1, ux = (m.x - tg.x) / d0, uy = (m.y - tg.y) / d0;
     if (m.range > 100) { // keep your distance: stand at about four fifths of your reach, step back if a foe comes too close
       var want = m.range * .8, gx = tg.x + ux * want, gy = tg.y + uy * want;
-      if (d0 > m.range + tg.r || d0 < m.range * .35) rtMoveTo(m, gx, gy, dt, 6);
+      if (d0 > m.range + tg.r || d0 < m.range * (me ? .35 : .55)) rtMoveTo(m, gx, gy, dt, 6);
     } else if (d0 > m.range + tg.r) rtMoveTo(m, tg.x + ux * (m.range * .7), tg.y + uy * (m.range * .3), dt, 4);
     if (Math.hypot(tg.x - m.x, tg.y - m.y) < m.range + tg.r + 6) { m.face = tg.x < m.x ? -1 : 1; if (rtBasic(m, tg, dt) && me) RT.atkTap = false; }
   }
@@ -224,6 +254,19 @@ function rtShot(m, tg, kind, land) {
   fx.append(d);
   try { d.animate([{transform: "translate(" + m.x + "px," + y0 + "px) rotate(" + ang + "deg)"}, {transform: "translate(" + tg.x + "px," + y1 + "px) rotate(" + ang + "deg)"}], {duration: ms, easing: "linear", fill: "forwards"}); } catch (e) {}
   setTimeout(function () { d.remove(); if (RT.on && tg.u.hp > 0 && m.u.hp > 0) land(); }, ms);
+}
+/** v0.52: Dodge: a quick dash (where the stick points, else away from the nearest foe); no blow lands for a moment. */
+function rtDodge() {
+  var m = RT.ctl; if (!RT.on || RT.over || !m || m.u.hp <= 0) return;
+  if ((m.dodgeCd || 0) > RT.t) return rtFloat(m, "Recharging", "miss");
+  if (m.stun > RT.t) return rtFloat(m, "Can't move!", "miss");
+  var v = RT.stick && Math.hypot(RT.stick.x, RT.stick.y) > .2 ? RT.stick : null;
+  if (!v) { var f = rtNearest(m, RT.units.filter(function (o) { return o.side === "foe" && o.u.hp > 0; })); v = f ? {x: m.x - f.x, y: m.y - f.y} : {x: -m.face, y: 0}; }
+  var l = Math.hypot(v.x, v.y) || 1, sp = 520;
+  m.dash = {vx: v.x / l * sp, vy: v.y / l * sp, until: RT.t + .22}; m.inv = RT.t + .45; m.dodgeCd = RT.t + 1.6; m.wind = 0;
+  if (Math.abs(v.x) > .1) m.face = v.x < 0 ? -1 : 1;
+  m.el.classList.remove("dodge"); void m.el.offsetWidth; m.el.classList.add("dodge");
+  rtSkills();
 }
 /** A hero or card fighting on its own picks a skill: heal the hurt, raise the fallen, else strike. */
 function rtAiSkill(m, foes, team) {
@@ -274,6 +317,7 @@ function rtSkillHit(m, t, x) {
 
 // ---------- damage, weak spots and the break ----------
 function rtHit(m, t, x, type) {
+  if (t.inv > RT.t) { rtFloat(t, "Evaded", "miss"); return; } // dodging: no blow lands
   if (m.u.rt.st.blind > RT.t && Math.random() < .5) { rtFloat(t, "Miss", "miss"); return; }
   var magic = x.kind === "magic", a = magic ? rtStat(m.u, "mag") * (m.u.job === "mage" ? 1.3 : 1) : rtStat(m.u, "atk");
   var d = a * (x.pow || 1) * 100 / (100 + (magic ? rtStat(t.u, "mdef") : rtStat(t.u, "def")) * 4) * (.9 + Math.random() * .2);
@@ -426,7 +470,9 @@ function rtSkills() {
     var atk = el("button", "rtatk"); atk.append(el("b", "", "Attack"), el("small", "", "Hold to chain"));
     var on = function (e) { e.preventDefault(); RT.atkHold = true; RT.atkTap = true; atk.classList.add("on"); }, off = function () { RT.atkHold = false; atk.classList.remove("on"); };
     atk.addEventListener("pointerdown", on); ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { atk.addEventListener(ev, off); });
-    box.append(atk);
+    var dg = el("button", "rtdodge"); dg.append(el("b", "", "Dodge"), el("small", "", "Evade blows"), el("i", "rtcd"));
+    dg.addEventListener("pointerdown", function (e) { e.preventDefault(); rtDodge(); });
+    box.append(atk, dg);
     ids.forEach(function (id) {
       var x = rtSkill(id), b = el("button", "rtsk"); b._id = id;
       b.append(el("b", "", x.name), el("small", "", (x.sp || 0) + " SP"), el("i", "rtcd"));
@@ -434,6 +480,7 @@ function rtSkills() {
       box.append(b);
     });
   }
+  var dgb = box.querySelector(".rtdodge"); if (dgb) { var dl = Math.max(0, (m.dodgeCd || 0) - RT.t); dgb.querySelector(".rtcd").style.height = (dl / 1.6 * 100) + "%"; dgb.classList.toggle("ready", dl <= 0); }
   [].forEach.call(box.querySelectorAll(".rtsk"), function (b) {
     var x = rtSkill(b._id), left = Math.max(0, (m.cds[b._id] || 0) - RT.t), full = rtCd(x);
     b.querySelector(".rtcd").style.height = (left / full * 100) + "%";

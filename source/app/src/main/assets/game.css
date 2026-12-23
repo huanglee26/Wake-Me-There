@@ -2826,3 +2826,18 @@ html body .dexcard.pack .drew div>span{flex:1;text-align:left!important;margin:0
 html body #rtb .rtatk{opacity:1!important;filter:none!important}
 html body #rtb .rtatk.on{background:radial-gradient(circle at 50% 30%,#fff6d0,#ffc93a)!important;box-shadow:0 0 0 2px #ffd23f,0 0 16px #ffd23fbb!important;transform:translateY(2px)}
 #dgexit{white-space:nowrap;flex:none}#dgtop b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dgtop span{white-space:nowrap;flex:none}
+/* v0.52: a battlefield larger than the screen */
+#rtworld{position:absolute;left:0;top:0;will-change:transform}
+#rtworld #rtfloor{position:absolute;inset:0}
+#rtedges{position:absolute;inset:0;pointer-events:none;z-index:2}
+.rtedge{position:absolute;left:0;top:0;width:0;height:0;margin:-9px 0 0 -7px;border-left:16px solid #ff5a4a;border-top:9px solid transparent;border-bottom:9px solid transparent;filter:drop-shadow(0 0 3px #000);transform-origin:7px 9px}
+.rtedge.boss{border-left-color:#ffd23f}
+.rtedge[hidden]{display:none}
+/* v0.52: Attack and Dodge share a row */
+html body #rtb .rtatk{grid-column:auto!important}
+.rtdodge{position:relative;overflow:hidden;min-height:52px;border-radius:14px;border:2px solid #2a4a6b;background:radial-gradient(circle at 50% 30%,#d8f0ff,#7ab8e8);color:#14304a;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #1d3550;touch-action:none}
+.rtdodge b{font:900 16px/1.1 Nunito,sans-serif;position:relative;z-index:1}.rtdodge small{font:700 11px Nunito,sans-serif;color:#2a4a6b;position:relative;z-index:1}
+.rtdodge .rtcd{position:absolute;left:0;right:0;bottom:0;background:#14304a55}
+.rtdodge:active{transform:translateY(2px);box-shadow:0 1px 0 #1d3550}
+.rtu.dodge .rtspr{animation:rtdodge .45s}
+@keyframes rtdodge{0%{opacity:.45;filter:drop-shadow(-14px 0 0 #8fd0ff88) drop-shadow(-26px 0 0 #8fd0ff44)}100%{opacity:1}}

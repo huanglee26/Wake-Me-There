@@ -66,6 +66,8 @@ function simpleMap(box, start, on, opt) {
     terrainAt: function () { return "open"; },
     nearRail: function () { return false; },
     dryAt: function () { return false; },
+    waterSrc: function () { return ""; },
+    owGround: function () { return false; },
     /** Friends on the map. list: [{uid, html, lat, lon}]. tap(uid) when one is touched. */
     friends: function (list, tap) {
       pals.forEach(function (m) { m.remove(); });

@@ -2673,3 +2673,7 @@ html body #battle #foes .foe .wk > .wkhide{display:none!important}
 .supgalr{width:100%;color:#e8c46a;margin:8px 0 2px;font-weight:700}
 .supbig{position:fixed;inset:0;z-index:9100;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .supbigo{color:#e8dcc0;font-style:italic}
+
+/* v0.44: monsters fade in on the map instead of popping in */
+.thing.mon{animation:owfadein .7s ease-out}
+@keyframes owfadein{from{opacity:0}to{opacity:1}}

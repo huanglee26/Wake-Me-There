@@ -524,6 +524,26 @@ export function sharpMap(box, start, on, opt = {}) {
         return map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]]).some(f => f.sourceLayer === "transportation" && /^(rail|transit)$/.test((f.properties || {}).class || ""));
       } catch (e) { return false; }
     },
+    /** v0.44: water under a point, read from the loaded map data (works a little off screen too, so water monsters can be
+        placed before they scroll into view). Only says "water" when sure; "" means not known (ask zoneAt later). */
+    waterSrc: (lat, lon) => {
+      if (!ready) return "";
+      try {
+        const inRing = (r) => { let inside = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+          const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+          if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside; } return inside; };
+        const inPoly = (rings) => rings.length && inRing(rings[0]) && !rings.slice(1).some(inRing);
+        const fs = map.querySourceFeatures("m", {sourceLayer: "water"});
+        for (const f of fs) {
+          const g = f.geometry; if (!g) continue;
+          if (g.type === "Polygon" && inPoly(g.coordinates)) return "water";
+          if (g.type === "MultiPolygon" && g.coordinates.some(inPoly)) return "water";
+        }
+      } catch (e) {}
+      return "";
+    },
+    /** v0.44: are the adventure ground layers (sand, rock, volcano) on the map yet? */
+    owGround: () => { try { return !!(ready && map.getLayer("ow-sand")); } catch (e) { return false; } },
     /** v0.32: desert or volcano ground here? (sand or bare rock, or inside a volcano's glow) */
     dryAt: (lat, lon) => {
       if (!ready) return false;

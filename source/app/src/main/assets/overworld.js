@@ -4,7 +4,7 @@
 
 var TIER_BAND = [[1, 15], [5, 30], [20, 50], [40, 70], [60, 90]];
 // which kinds of monster each kind of place holds: near towns only minor and common ones, the legends only in the wilds
-var OW_ZONES = {}, OW_WET = {}, OW_DRY = {}; // v0.31: which spawns stand on water; v0.32: on sand, rock or a volcano
+var OW_ZONES = {}, OW_WET = {}, OW_DRY = {}, OW_SRCAT = {}, OW_TRY = {}; // v0.31: which spawns stand on water; v0.32: on sand, rock or a volcano
 var ZONE_MAX_TIER = {rural: 2, open: 3, wild: 5};
 var SPECIAL_IDS = {cait: 1, goldmimic: 1, sagewisp: 1};
 /** Same sums as the server (Hero.zoneLevel), so the level you see is the level you fight. */
@@ -27,8 +27,18 @@ function spawnZone(s) {
   if (s.lured) return s.zone || "open";
   // decided once per monster and kept, so monsters do not pop in and out as the map redraws
   var memo = OW_ZONES[s.sid]; if (memo) return memo;
-  var z = map && map.zoneAt ? map.zoneAt(s.lat0 != null ? s.lat0 : s.lat, s.lon0 != null ? s.lon0 : s.lon) : "open";
-  if (z && s.d && map.dryAt && map.dryAt(s.lat0 != null ? s.lat0 : s.lat, s.lon0 != null ? s.lon0 : s.lon)) OW_DRY[s.sid] = 1;
+  var la = s.lat0 != null ? s.lat0 : s.lat, lo = s.lon0 != null ? s.lon0 : s.lon;
+  // v0.44: water monsters are placed from the map data before they scroll into view, so they no longer pop in at the edge
+  if (s.w && map && map.waterSrc) {
+    var t = Date.now(); if (!(OW_SRCAT[s.sid] > t - 1000)) { OW_SRCAT[s.sid] = t;
+      if (map.waterSrc(la, lo) === "water") { OW_WET[s.sid] = 1; return (OW_ZONES[s.sid] = "wild"); } }
+  }
+  var z = map && map.zoneAt ? map.zoneAt(la, lo) : "open";
+  if (z && s.d && map.dryAt) {
+    if (map.dryAt(la, lo)) OW_DRY[s.sid] = 1;
+    // v0.44: the sand and rock layers may not be drawn yet: ask again a few times instead of deciding "not desert" for good
+    else if (map.owGround && !map.owGround() && (OW_TRY[s.sid] = (OW_TRY[s.sid] || 0) + 1) < 12) return "";
+  }
   if (z) { if (z === "water") { OW_WET[s.sid] = 1; z = s.w ? "wild" : "open"; } else if (s.w) z = "open"; OW_ZONES[s.sid] = z; }
   return z || "";
 }

@@ -661,6 +661,13 @@ final class Hero {
                 }
                 c.getJSONObject("shop").put("i_mscroll", new JSONObject().put("kind", "item").put("name", "Main Class Change Scroll").put("price", 10000).put("rar", 3).put("merchant", true)
                         .put("d", "Changes your main class. Your level stays; the new class starts at Novice. Classes you have held before need no scroll.")); // v0.45
+                { JSONObject sh = c.getJSONObject("shop"); // v0.48: for monster passives (used from a card's view)
+                    sh.put("i_appraise", new JSONObject().put("kind", "item").put("name", "Appraisal Scroll").put("price", 1500).put("rar", 2).put("merchant", true)
+                            .put("d", "Reveals all hidden Traits on one monster card."));
+                    sh.put("i_rune", new JSONObject().put("kind", "item").put("name", "Rune of Change").put("price", 5000).put("rar", 3).put("merchant", true).put("notrade", true)
+                            .put("d", "Rerolls all Traits on one monster card; they may come out weaker. 3 per card. Dropped by Mimics. Cannot be traded."));
+                    sh.put("i_runed", new JSONObject().put("kind", "item").put("name", "Rune of Destiny").put("price", 0).put("rar", 4).put("merchant", true).put("notrade", true)
+                            .put("d", "Rerolls all Traits on one monster card: 3 or more, or 1 Legendary. Ignores the rune limit. Cannot be traded.")); }
                 { // v0.45: the 570 hybrid skills (CatalogHy)
                     JSONObject add = new JSONObject(CatalogHy.json()).getJSONObject("skills"), skTo = c.getJSONObject("skills");
                     for (Iterator<String> i = add.keys(); i.hasNext(); ) { String k = i.next(); skTo.put(k, add.get(k)); }
@@ -844,7 +851,9 @@ final class Hero {
             if (!kind.equals("item") && !kind.equals("mat") && has(h.getJSONArray("owned"), id)) return err("You have it already");
             if (kind.equals("tome") && has(h.getJSONArray("spells"), it.getString("spell"))) return err("You know that spell");
             int deal = church ? 0 : deals(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon")).optInt(id);
+            if (id.equals("i_rune") && Passives.runeLeft(h) <= 0) return err("Sold out");
             if (!Wallet.spend(c, church ? churchPrice(id) : price(h, it, deal), it.getString("name"))) return err("Not enough Lumens");
+            if (id.equals("i_rune")) Passives.runeBought(h);
             if (kind.equals("item") || kind.equals("mat")) h.getJSONObject("items").put(id, h.getJSONObject("items").optInt(id) + 1);
             else if (kind.equals("tome")) h.getJSONArray("spells").put(it.getString("spell"));
             else h.getJSONArray("owned").put(id);
@@ -894,9 +903,11 @@ final class Hero {
             for (Iterator<String> it = shop.keys(); it.hasNext(); ) { String id = it.next(); JSONObject x = shop.getJSONObject(id); if (x.getInt("price") > 0 && sells(sells, x.getString("kind"))) pr.put(id, price(h, x, d.optInt(id))); }
             if (sells.equals("church")) { d = new JSONObject(); pr = new JSONObject(); for (String[] r : CHURCH) pr.put(r[0], Integer.parseInt(r[1])); }
             JSONArray stk = new JSONArray(); for (String id : stock(sells, shopAt.optDouble("lat"), shopAt.optDouble("lon"))) stk.put(id);
-            return state(c).put("deals", d).put("prices", pr).put("stock", stk);
+            JSONObject dout = state(c).put("deals", d).put("prices", pr).put("stock", stk);
+            if (sells.equals("all") && Passives.runeDay()) dout.put("runeLeft", Passives.runeLeft(h));
+            return dout;
         } else if (action.startsWith("sup") && action.length() > 3) return SupCards.act(c, h, action, a); // v0.47: support cards
-        else if (action.equals("pasreveal") || action.equals("passet")) return Passives.act(c, h, action, a); // v0.48: hidden passives
+        else if (action.equals("pasreveal") || action.equals("passet") || action.equals("pasuse")) return Passives.act(c, h, action, a); // v0.48: hidden passives
         else if (action.equals("encounter")) return encounter(c, h, a);
         else if (action.equals("end")) return end(c, h, a);
         else if (action.equals("spirit")) return spirit(c, a);
@@ -1216,7 +1227,7 @@ final class Hero {
         // first check that everything given is really here
         JSONObject gi = give.optJSONObject("items"), gc = give.optJSONObject("cards");
         JSONArray gg = give.optJSONArray("gear");
-        if (gi != null) for (Iterator<String> i = gi.keys(); i.hasNext(); ) { String id = i.next(); if (gi.optInt(id) < 0 || items.optInt(id) < gi.optInt(id)) return err("You no longer have that"); }
+        if (gi != null) for (Iterator<String> i = gi.keys(); i.hasNext(); ) { String id = i.next(); if (gi.optInt(id) < 0 || items.optInt(id) < gi.optInt(id)) return err("You no longer have that"); if (gi.optInt(id) > 0 && Passives.noTrade(id)) return err("Runes cannot be traded"); }
         if (gg != null) for (int i = 0; i < gg.length(); i++) { String id = gg.optString(i); if (!has(owned, id) || id.equals(h.optString("weapon")) || id.equals(h.optString("armor"))) return err("Unequip it before trading it"); }
         if (gg != null) for (int i = 0; i < gg.length(); i++) { JSONObject gw0 = catalog().getJSONObject("shop").optJSONObject(gg.optString(i)); if (gw0 != null && gw0.optInt("rar") >= 6) return err("A god weapon chose you. It cannot be traded"); }
         if (gc != null) for (Iterator<String> i = gc.keys(); i.hasNext(); ) { String k = i.next(); if (countCards(cards, k) < gc.optInt(k)) return err("You no longer have that card"); }
@@ -1233,7 +1244,7 @@ final class Hero {
         // get
         JSONObject ri = get.optJSONObject("items"), rc = get.optJSONObject("cards");
         JSONArray rg = get.optJSONArray("gear");
-        if (ri != null) for (Iterator<String> i = ri.keys(); i.hasNext(); ) { String id = i.next(); JSONObject it = shop.optJSONObject(id); if (it != null && !it.getString("kind").matches("weapon|armor|tome")) items.put(id, items.optInt(id) + Math.max(0, Math.min(99, ri.optInt(id)))); }
+        if (ri != null) for (Iterator<String> i = ri.keys(); i.hasNext(); ) { String id = i.next(); JSONObject it = shop.optJSONObject(id); if (it != null && !Passives.noTrade(id) && !it.getString("kind").matches("weapon|armor|tome")) items.put(id, items.optInt(id) + Math.max(0, Math.min(99, ri.optInt(id)))); }
         if (rg != null) for (int i = 0; i < rg.length(); i++) { String id = rg.optString(i); JSONObject it = shop.optJSONObject(id); if (it != null && it.getString("kind").matches("weapon|armor") && !has(owned, id)) owned.put(id); }
         if (rc != null) for (Iterator<String> i = rc.keys(); i.hasNext(); ) {
             String k = i.next(); String[] p = k.split(":");
@@ -1347,6 +1358,8 @@ final class Hero {
             for (int i = 0; i < n && !ids.isEmpty(); i++) out.add(ids.remove(r.nextInt(ids.size())));
         }
         if (sells.equals("all")) out.add("i_mscroll"); // v0.45: only Traveling Merchants carry the Main Class Change Scroll
+        if (sells.equals("all") && Passives.runeDay()) out.add("i_rune"); // v0.48: one day in 14 the merchant carries Runes of Change
+        if (sells.equals("items") || sells.equals("all")) out.add("i_appraise"); // v0.48
         return out;
     }
 
@@ -1354,7 +1367,7 @@ final class Hero {
     static JSONObject deals(String sells, double lat, double lon) throws JSONException {
         JSONObject out = new JSONObject();
         java.util.List<String> ids = new java.util.ArrayList<String>(stock(sells, lat, lon));
-        ids.remove("i_mscroll"); // never on sale
+        ids.remove("i_mscroll"); ids.remove("i_rune"); // never on sale
         java.util.Collections.sort(ids);
         if (ids.isEmpty()) return out;
         Random r = new Random((week() + ":" + sells + ":" + Math.round(lat * 2000) + ":" + Math.round(lon * 2000)).hashCode());
@@ -1647,6 +1660,7 @@ final class Hero {
         for (int i = 0; i < foes.length(); i++) {
             JSONObject f = foes.getJSONObject(i);
             roll(h, f, area, r, drops);
+            { String rn = Passives.mimicDrop(f, monsAll, r); if (rn != null) drops.put(rn, drops.optInt(rn) + 1); } // v0.48: Runes from Mimics
             String spc = f.optString("special");
             if (spc.isEmpty()) continue;
             int n = spc.equals("loot") ? 3 : 1; // a special always drops treasure; the Gilded Mimic drops a pile
@@ -1697,11 +1711,14 @@ final class Hero {
      *  shiny, special, boss, high tower floors) roll a rise more often: 50% for a common foe, up to 85%. */
     static void dynStats(JSONObject f, JSONObject mons, Random r) throws JSONException {
         double up = upChance(f, mons);
+        JSONObject roll = new JSONObject();
         for (String st : new String[]{"hp", "atk", "mag", "def", "spd"}) {
             int v = f.optInt(st); if (v <= 0) continue;
             double d = DYN * r.nextDouble() * (r.nextDouble() < up ? 1 : -1);
             f.put(st, Math.max(1, (int) Math.round(v * (1 + d))));
+            roll.put(st, Math.round(d * 1000) / 1000.0);
         }
+        f.put("roll", roll); // v0.48: a sealed card keeps what its monster rolled (owner, 23 Dec 2026)
     }
     static final double DYN = .20;
     /** v0.45: the monsters that may act twice a round also carry more shields: bosses +2, legends of the land +1 (+2 at tier 4 and up),
@@ -1810,6 +1827,7 @@ final class Hero {
                 JSONObject f = foes0.getJSONObject(k);
                 JSONObject card = new JSONObject().put("id", f.getString("id")).put("lv", f.getInt("lv")).put("v", f.optInt("v")).put("at", System.currentTimeMillis());
                 if (f.optBoolean("shiny")) card.put("s", true);
+                if (f.has("roll")) card.put("roll", f.getJSONObject("roll")); // v0.48: rolled stats stay with the card
                 JSONObject shown = a.optJSONObject("pasShown"); Passives.onSeal(card, f, shown == null ? null : shown.optJSONArray(String.valueOf(k))); // v0.48
                 JSONObject by = a.optJSONObject("sealBy"); String sid = by == null ? "" : by.optString(String.valueOf(k));
                 if (sid.matches("i_seal[234]?")) card.put("sd", sid);
@@ -2179,7 +2197,9 @@ final class Hero {
             s.edit().putString("lair", lair.toString()).putString("merchant", merchant.toString()).commit();
         }
         lair.put("boss", boss()).put("e", catalog().getJSONObject("monsters").getJSONObject(boss()).getString("e"));
-        return state(c).put("world", new JSONObject().put("spawns", spawns).put("lair", lair).put("merchant", merchant).put("slot", slot));
+        String md0 = String.valueOf(h.opt("mapDuel")); JSONArray duelists = SupCards.mapDuelists(h, la, lo); // v0.49: wandering duelists
+        if (!md0.equals(String.valueOf(h.opt("mapDuel")))) save(c, h);
+        return state(c).put("world", new JSONObject().put("spawns", spawns).put("lair", lair).put("merchant", merchant).put("slot", slot).put("duelists", duelists));
     }
 
     // ---------- spirit journey: hunt in other parts of the world ----------
@@ -2977,8 +2997,11 @@ final class Hero {
         if (!Wallet.spend(c, coins, "Monster evolution")) return err("You need " + coins + " Lumens");
         for (String[] n : need) items.put(n[0], items.optInt(n[0]) - Integer.parseInt(n[1]));
         cd.put("evo", evo + 1);
+        String pasUp = Passives.evolveUp(cd, new SecureRandom()); // v0.48: 5% chance a passive rises a tier
         save(c, h);
-        return state(c).put("evolved", evo + 1);
+        JSONObject evOut = state(c).put("evolved", evo + 1);
+        if (pasUp != null) evOut.put("pasUp", pasUp);
+        return evOut;
     }
 
     // ---------- v0.19: real life gameplay and long-term goals ----------

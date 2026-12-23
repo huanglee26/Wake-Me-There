@@ -335,6 +335,14 @@ html,body,#sheet,#sheet .box{touch-action:pan-x pan-y}
 .card .clv{left:10.2%;top:16.04%;padding:1cqh 2.3cqh 1cqh 1.7cqh;background:#1d2636;color:#f0e6c8;font:700 2.8cqh/1 Rajdhani;clip-path:polygon(0 0,100% 0,82% 100%,0 100%)}
 .card .cmv{left:13%;width:74%;height:7.6%;display:flex;align-items:center;gap:1.3cqh}
 .card .cmv.m0{top:68.4%}.card .cmv.m1{top:76.6%}
+/* v0.49: card versions in duels: Ultra cards carry a third move; Rare and Ultra frames shine; shiny cards are foil */
+.card.m3 .cmv{height:5.4%}.card.m3 .cmv.m0{top:66.8%}.card.m3 .cmv.m1{top:72.6%}.card.m3 .cmv.m2{top:78.4%}
+.card.m3 .cmv b,.card.m3 .cmv span{font-size:2.8cqh}
+.card.var1{box-shadow:0 0 0 .5cqh #d8e4f0,0 0 2cqh #c8d8ff99}
+.card.var2{box-shadow:0 0 0 .6cqh #ffd36a,0 0 3cqh #ffb83c}
+.card .cfoil{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;mix-blend-mode:color-dodge;opacity:.26;
+  background:linear-gradient(115deg,#0000 30%,#ff6ad5 40%,#6ae0ff 46%,#fff36a 52%,#7dff8a 58%,#0000 68%);background-size:300% 300%;animation:foil 4s linear infinite}
+@keyframes foil{to{background-position:-250% 0}}
 .card .cmv i{width:2.6cqh;height:2.6cqh;border-radius:50%;flex:none;box-shadow:0 0 0 .3cqh #3a2410}
 .card .cmv b{flex:1;font:700 3.2cqh/1 Rajdhani;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .card .cmv span{font:700 3.3cqh/1 Rajdhani}
@@ -756,6 +764,7 @@ function mkUnit(h, owner) {
   const id = h.id, c = DATA.monsters[id], tr = activeTraits(h.tr);
   const u = {uid: Math.random().toString(36).slice(2), id, c, owner, hp: c.hp, max: c.hp, sh: c.sh, broken: 0, ail: null, ailT: 0, marks: {}, buff: {}, gear: null, acted: false, skip: 0, weak: c.weak.slice(), tr, all: h.tr || [], seen: c.seen ? c.seen.slice() : owner === "you" ? (h.tr || []).slice() : [], used: {}};
   if (has(u, "sturdy")) { u.max += 10; u.hp += 10; }
+  if (owner === "you" && G && G.perks && G.perks.hp) { u.max += 5 * G.perks.hp; u.hp += 5 * G.perks.hp; }
   if (has(u, "shell")) u.sh += 1;
   u.msh = u.sh;
   return u;
@@ -771,7 +780,7 @@ function mkPlayer(deckKey, side) {
 }
 function units(P) { return P.active.filter(Boolean); }
 function cardOf(h) { return h.k === "mon" ? DATA.monsters[h.id] : DATA.support[h.id]; }
-function costOf(h) { const PP = G && (G.you.hand.includes(h) ? G.you : G.ai.hand.includes(h) ? G.ai : null); return h.k === "mon" ? Math.max(0, (PLACE[DATA.monsters[h.id].tier] || 0) - (PP && PP.placeDisc ? 1 : 0)) : (G.rules.sup ? SUPE[DATA.support[h.id].rarity] : 0) + (h.id === "sandals_of_hermes" ? 1 : 0); }
+function costOf(h) { const PP = G && (G.you.hand.includes(h) ? G.you : G.ai.hand.includes(h) ? G.ai : null); return h.k === "mon" ? Math.max(0, (DATA.monsters[h.id].legend ? 4 : PLACE[DATA.monsters[h.id].tier] || 0) - (PP && PP.placeDisc ? 1 : 0)) : (G.rules.sup ? SUPE[DATA.support[h.id].rarity] : 0) + (h.id === "sandals_of_hermes" ? 1 : 0); }
 function points(h) { return h.k === "mon" ? ({1: 1, 2: 2, 3: 3, 4: 5, 5: 8})[DATA.monsters[h.id].tier] : DATA.support[h.id].cost; }
 function relicFx(P, k) { return P.relics.reduce((s, id) => s + ((SUP[id].relic || {})[k] || 0), 0); }
 
@@ -819,7 +828,7 @@ function swapSheet() {
 }
 function heal(u, n) { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); if (u.hp > b) { pop(u, "+" + (u.hp - b), "heal"); vfxStatus(u, "heal"); } say(u.c.name + " restores " + (u.hp - b) + " HP."); }
 function mark(u, m) { u.marks[m] = 1; vfxStatus(u, m); say(u.c.name + " is " + (m === "soaked" ? "Soaked" : "Exposed") + "."); }
-function ailNeed(P, base, target, att) { return Math.max(2, base - relicFx(P, "ail") - (has(att, "hex") ? 2 : 0)); }
+function ailNeed(P, base, target, att) { return Math.max(2, base - relicFx(P, "ail") - (has(att, "hex") ? 2 : 0) - (P === G.you ? (G.perks || {}).hex || 0 : 0)); }
 function tryAil(P, u, st, need, src) {
   if (src && !MARKS.includes(st)) { const Q = u.owner === "you" ? G.you : G.ai, i = Q.traps.indexOf("mirror_of_mami_wata");
     if (i >= 0) { Q.traps.splice(i, 1); Q.grave.push({k: "sup", id: "mirror_of_mami_wata"}); say(nm(Q) + "'s trap springs: Mirror of Mami Wata!"); trapFlip(Q, "mirror_of_mami_wata"); if (!src.ail) { src.ail = st; src.ailT = 2; pop(src, AILNAME[st], "ail"); vfxStatus(src, st); say(AILNAME[st] + " is turned back on " + src.c.name + "."); } return; } }
@@ -1535,9 +1544,10 @@ function monFace(m, u, mine) {
     const brk = u.broken ? `<div class="cbroken"><span>BROKEN</span><small>${u.skip ? "skips next turn" : "shields back next turn"}</small></div>` : "";
     live = crack + brk + `<div class="ctags">${tags.join("")}</div><div class="clive"><div class="hpbar"><i class="${cls}" style="width:${pct}%"></i></div><span class="pips">${"◆".repeat(u.sh)}${"◇".repeat(Math.max(0, u.msh - u.sh))}</span></div>`;
   }
-  return `<div class="cardbox"><div class="card"><div class="cart" style="background-image:url(${monArt(m.id)})"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
+  const vcls = (m.moves.length > 2 ? " m3" : "") + (m.v === 2 ? " var2" : m.v === 1 ? " var1" : "") + (m.shiny ? " foil" : "");
+  return `<div class="cardbox"><div class="card${vcls}"><div class="cart" style="background-image:url(${monArt(m.id)})"></div><div class="cparch"></div><div class="cnamebg"></div><div class="chpbg"></div>
   <div class="cframe" style="filter:${E.f}"></div><div class="cname">${esc(m.name)}</div><div class="chp"><small>HP</small>${hp}</div>
-  <div class="cgem" style="background:${E.g}"></div><div class="clv">T${m.tier}</div>${mv}
+  <div class="cgem" style="background:${E.g}"></div><div class="clv">${m.legend ? "Legend" : "T" + m.tier}${m.v === 2 ? " · Ultra" : m.v === 1 ? " · Rare" : ""}</div>${m.shiny ? '<div class="cfoil"></div>' : ""}${mv}
   <div class="cstats">ATK ${atk} · MAG ${mag} · DEF ${def}</div><div class="cweak">Weak: ${esc(m.weak.slice(0, 3).join(", "))}</div>${live}</div></div>`;
 }
 function supFace(c) {
@@ -1856,7 +1866,7 @@ function newGame() {
   const r = {ept: +$("r-ept").value, start: +$("r-start").value, hand: +$("r-hand").value, ko: +$("r-ko").value, sup: $("r-sup").value === "1", traps: 2, relics: 1, idle: +$("r-idle").value, odds: $("r-odds").value};
   const foeKey = SETUP ? "foe" : pick === "A" ? "B" : "A"; FOEKEY = foeKey;
   if (SETUP) { pick = "you"; Object.assign(r, SETUP.rules || {}); }
-  G = {rules: r, turn: 1, log: [], field: null, over: false, foeName: SETUP ? SETUP.foeName : foeKey === "B" ? "Kael the Ember" : "Marisol of the Tide"};
+  G = {rules: r, turn: 1, log: [], field: null, over: false, perks: (SETUP && SETUP.perks) || {}, foeName: SETUP ? SETUP.foeName : foeKey === "B" ? "Kael the Ember" : "Marisol of the Tide"};
   G.you = mkPlayer(pick, "you"); G.ai = mkPlayer(foeKey, "ai");
   let first = $("r-first").value;
   $("start").style.display = "none"; $("over").style.display = "none";
@@ -1867,6 +1877,8 @@ function begin(first) {
   const r = G.rules;
   G.cur = first; G.firstSkipDraw = first;
   draw(G.you, r.hand); draw(G.ai, r.hand);
+  // duel skills (the game's duel skill tree): an extra opening card, and the first monster placed costs 1 less
+  const PK = G.perks || {}; if (PK.hand) draw(G.you, PK.hand); if (PK.place) G.you.placeDisc = 1;
   // make sure each opening hand has a monster
   [G.you, G.ai].forEach(P => { if (!P.hand.some(h => h.k === "mon")) { const j = P.deck.findIndex(h => h.k === "mon"); if (j >= 0) { P.deck.push(P.hand.shift()); P.hand.push(P.deck.splice(j, 1)[0]); shuffle(P.deck); } } });
   say((first === "you" ? "You go" : G.foeName + " goes") + " first.");
@@ -1906,14 +1918,133 @@ if (SETUP) {
   applyMat(SETUP.mat || "guildhall", SETUP.table || "guild");
   $("start").style.display = "none"; document.body.classList.add("ingame");
   const lv = document.createElement("button"); lv.id = "leave"; lv.textContent = "✕"; lv.title = "Leave the duel";
-  lv.onclick = () => { if (G && !G.over && confirm("Leave the duel? It counts as a loss.")) finish(G.ai, "You left the duel."); };
+  lv.onclick = () => { if (G && !G.over && confirm("Leave the duel? It counts as a loss.")) { if (window.pvpGuestLeave) pvpGuestLeave(); finish(G.ai, "You left the duel."); } };
   document.body.append(lv);
-  setTimeout(newGame, 50);
+  setTimeout(() => (SETUP.pvp && SETUP.pvp.role === "guest" && window.pvpGuestStart) ? pvpGuestStart() : newGame(), 50);
 } else fetch("data.json").then(r => r.json()).then(d => {
   DATA = d; drawStart();
   const boot = data => { if (data && data.G && !data.G.over) { G = data.G; pick = data.pick || "A"; $("start").style.display = "none"; render(); if (G.cur === "ai") setTimeout(aiTurn, 800); } };
   try { window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data); } catch (e) {}
 }).catch(() => { $("start").querySelector("p").textContent = "Could not load the card data."; });
+// ---- friend duels ----
+
+/* v0.49: card duels between two players. The challenger's phone (host) runs the duel; the friend's phone (guest) shows it
+   and sends its moves. They meet in rooms/<rid> on the friend server (the parent game's lvNet):
+   rooms/<rid>/state = {v, g (the duel, from the host's side), pops, log}; rooms/<rid>/acts/<seq> = a guest move.
+   On the guest the duel is shown flipped (the guest is "you"), so the same screen and controls work. */
+const PVP = (() => {
+  const S = (typeof SETUP !== "undefined" && SETUP && SETUP.pvp) || null;
+  if (!S) return null;
+  const P = {role: S.role, rid: S.rid, v: 0, seen: 0, lastSeq: 0, seq: 0, pops: [], timer: 0, pushT: 0, idle: 0, idleAt: 0, gone: false};
+  const net = (op, path, data, cb) => { try { window.parent.pvpNet(op, "rooms/" + P.rid + (path ? "/" + path : ""), data, cb || (() => {})); } catch (e) {} };
+  P.net = net;
+  return P;
+})();
+
+if (PVP) {
+  // ---------- both phones: a duel as plain data and back ----------
+  const flipSide = s => s === "you" ? "ai" : s === "ai" ? "you" : s;
+  const packUnit = u => u ? Object.assign({}, u, {c: undefined, cid: u.c && u.c.id}) : null;
+  const unpackUnit = (u, flip) => { if (!u) return null; const x = Object.assign({}, u); x.c = DATA.monsters[u.cid] || DATA.monsters[u.id]; delete x.cid; if (flip) x.owner = flipSide(x.owner); return x; };
+  const packPlayer = Q => Object.assign({}, Q, {active: Q.active.map(packUnit), bench: Q.bench.map(packUnit)});
+  const unpackPlayer = (Q, flip) => { const x = Object.assign({}, Q, {active: Q.active.map(u => unpackUnit(u, flip)), bench: Q.bench.map(u => unpackUnit(u, flip))}); if (flip) x.side = flipSide(x.side); return x; };
+  window.pvpPack = () => {
+    const g = Object.assign({}, G, {you: packPlayer(G.you), ai: packPlayer(G.ai)});
+    return JSON.parse(JSON.stringify(g));
+  };
+  // ---------- the host: runs the duel; the friend plays the "ai" side ----------
+  if (PVP.role === "host") {
+    const _pop = pop;
+    pop = function (u, text, cls) { if (u) PVP.pops.push({uid: u.uid, text, cls: cls || ""}); return _pop.apply(this, arguments); };
+    const push = () => {
+      if (PVP.pushT) return;
+      PVP.pushT = setTimeout(() => { PVP.pushT = 0;
+        if (!G) return;
+        PVP.v++;
+        const st = {v: PVP.v, at: Date.now(), g: window.pvpPack(), pops: PVP.pops.splice(0), log: ($("ticker") || {}).textContent || ""};
+        PVP.net("put", "state", st);
+      }, 200);
+    };
+    const _render = render;
+    render = function () { const r = _render.apply(this, arguments); push(); return r; };
+    // the friend's turn: no AI; their moves come from the room
+    aiTurn = function () { PVP.idleAt = Date.now(); push(); };
+    const unitBy = uid => [...G.you.active, ...G.you.bench, ...G.ai.active, ...G.ai.bench].find(u => u && u.uid === uid) || null;
+    const target = t => t == null ? null : Array.isArray(t) ? t : t.uid ? unitBy(t.uid) : null;
+    const apply = a => {
+      if (!G || G.over) return;
+      const Q = G.ai;
+      if (a.t === "leave") return finish(G.you, G.foeName + " left the duel.");
+      if (G.cur !== "ai") return;
+      PVP.idleAt = Date.now(); PVP.idle = 0;
+      if (a.t === "play") playCard(Q, a.hi, target(a.target));
+      else if (a.t === "move") { const u = unitBy(a.uid); if (u && Q.active.includes(u)) useMove(Q, u, a.mi, target(a.tgt), !!a.over); }
+      else if (a.t === "swap") swap(Q, a.ai, a.bi);
+      else if (a.t === "end") nextTurn();
+      render();
+    };
+    const poll = () => {
+      if (!G || PVP.gone) return;
+      PVP.net("get", "acts", null, d => {
+        if (d) Object.keys(d).map(Number).filter(k => k > PVP.lastSeq).sort((a, b) => a - b).forEach(k => { PVP.lastSeq = k; try { apply(d[k]); } catch (e) { console.error(e); } });
+        // a friend who stays silent for 2 minutes on their turn loses it; three in a row forfeits
+        if (G && !G.over && G.cur === "ai" && PVP.idleAt && Date.now() - PVP.idleAt > 120000) {
+          PVP.idleAt = Date.now(); PVP.idle++;
+          if (PVP.idle >= 3) finish(G.you, G.foeName + " stopped playing.");
+          else { say(G.foeName + " ran out of time."); nextTurn(); render(); }
+        }
+        if (G && G.over) push();
+        PVP.timer = setTimeout(poll, 900);
+      });
+    };
+    setTimeout(poll, 1500);
+  }
+  // ---------- the guest: shows the host's duel flipped, and sends its moves ----------
+  if (PVP.role === "guest") {
+    const send = a => { PVP.seq++; PVP.net("put", "acts/" + PVP.seq, Object.assign({at: Date.now()}, a)); toastWait(); };
+    const toastWait = () => { const t = $("ticker"); if (t) t.classList.add("pvpwait"); };
+    const enc = t => t == null ? null : Array.isArray(t) ? t : t.uid ? {uid: t.uid} : null;
+    playCard = function (Q, hi, tgt) { if (Q !== G.you || G.cur !== "you") return false; send({t: "play", hi, target: enc(tgt)}); return true; };
+    useMove = function (Q, u, mi, tgt, over) { if (Q !== G.you || G.cur !== "you") return; send({t: "move", uid: u.uid, mi, tgt: enc(tgt), over: !!over}); };
+    swap = function (Q, ai, bi) { if (Q !== G.you || G.cur !== "you") return; send({t: "swap", ai, bi}); };
+    nextTurn = function () { if (G && G.cur === "you" && !G.over) send({t: "end"}); };
+    aiTurn = function () {};
+    const show = st => {
+      const g = st.g, over = g.over;
+      G = Object.assign({}, g, {you: unpackPlayer(g.ai, true), ai: unpackPlayer(g.you, true), cur: flipSide(g.cur), swap: false, picking: false, over: false, rules: Object.assign({}, g.rules, {idle: 0}),
+        foeName: (SETUP.pvp && SETUP.pvp.foeName) || "Your friend"});
+      if (G.field) G.field = Object.assign({}, G.field, {owner: flipSide(G.field.owner)});
+      $("rollov").style.display = "none";
+      const t = $("ticker"); if (t) t.classList.remove("pvpwait");
+      render();
+      if (t && st.log) t.textContent = st.log.replace(/\bYour /g, G.foeName + "'s ").replace(/\bYou\b/g, G.foeName).replace(new RegExp("\\b" + (SETUP.pvp.selfName || "\u0000") + "\\b", "g"), "You");
+      (st.pops || []).forEach(p => FX.push(p)); showPops();
+      if (over) {
+        const youWon = g.result ? !g.result.won : G.you.ko >= G.rules.ko;
+        G.result = {won: youWon, kos: G.you.ko, foeKos: G.ai.ko, turns: G.turn, why: (g.result && g.result.why) || "", rev: {}};
+        finish(youWon ? G.you : G.ai, youWon ? "You won the duel!" : G.foeName + " won the duel.");
+        G.result.won = youWon;
+      }
+    };
+    const poll = () => {
+      PVP.net("get", "state", null, st => {
+        if (st && st.v && st.v !== PVP.seen) { PVP.seen = st.v; try { show(st); } catch (e) { console.error(e); } }
+        if (st && !(G && G.over) && Date.now() - (st.at || 0) > 150000) { G = G || {}; if (!G.over) { say("The host left the duel."); } }
+        if (!(G && G.over)) PVP.timer = setTimeout(poll, 900);
+      });
+    };
+    window.pvpGuestStart = () => {
+      try { FOEKEY = "you"; } catch (e) {} // the host's deck is the foe's
+      $("rollov").style.display = "none";
+      const t = $("ticker"); if (t) t.textContent = "Awaiting the duel...";
+      poll();
+    };
+    window.pvpGuestLeave = () => send({t: "leave"});
+  }
+}
+// test hook: the duel's own functions, as the duel itself sees them (after the friend-duel changes)
+if (PVP) window.PVPT = () => ({playCard, useMove, swap, nextTurn, render, G});
+
 }
 </script>
 <style>

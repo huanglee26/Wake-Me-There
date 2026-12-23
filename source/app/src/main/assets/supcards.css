@@ -137,3 +137,26 @@ html body .dueledit .dedfoot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 html body .dueledit .dedfoot button{width:100%!important;margin:0!important;min-height:44px}
 html body .dueledit .dedfoot .dedel{grid-column:1/-1}
 html body .dueledit .dedel{color:#9a3a24!important;border-color:#d9a08a!important}
+html body .dexcard .rollline{margin:2px 0 6px;font-size:12px;text-align:center}
+html body .dexcard .pastools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px;justify-content:center}
+html body .dexcard .pastools button.pastool{min-height:0!important;padding:7px 12px!important;border-radius:999px!important;background:#5a3e8a!important;color:#fff!important;border:0!important;font:700 12.5px/1.1 Nunito,system-ui,sans-serif!important;box-shadow:none!important}
+html body .dexcard .pastools button.pastool.off{opacity:.5}
+html body .dueledit .dedmode{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 8px}
+
+/* v0.49: boss duelist sprites glow in their colour; the duelist list shows them walking */
+canvas.npcboss{filter:drop-shadow(0 0 1.5px var(--aura)) drop-shadow(0 0 4px var(--aura))}
+.duelface.spr{display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 60%,#fff6e0,#e8d4ac)}
+.duelface.spr canvas{margin-bottom:2px}
+
+/* v0.49: duel skills */
+.duelskills{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:#fffaf0;border:1px solid #e2cba4}
+.dskhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.dskhead .duelh{margin:0}
+.dskhead small{font-size:12px;color:#7a6048}
+.dskrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #f0e2c8}
+.dsktxt{flex:1;display:flex;flex-direction:column;line-height:1.25;text-align:left}
+.dsktxt b{font:700 14px Nunito,system-ui,sans-serif;color:#3a2716}
+.dsktxt small{font-size:12px;color:#7a6048}
+html body .duelhost .duelskills button.dskplus{flex:none;width:34px;height:34px;min-height:0!important;padding:0!important;border-radius:50%!important;background:#7a5a34!important;color:#fff8ea!important;border:0!important;font:800 18px/1 Nunito,system-ui,sans-serif!important;display:inline-flex!important;align-items:center;justify-content:center}
+html body .duelhost .duelskills button.dskplus:disabled{opacity:.3!important;filter:grayscale(1)}
+html body .duelhost .dskreset{margin-top:6px;width:100%}

@@ -143,7 +143,7 @@ final class Passives {
         }
         if (action.equals("passet")) {
             JSONObject cd = cardAt(h, a.optLong("at")); if (cd == null) return new JSONObject().put("error", "No such card");
-            JSONArray pas = cd.optJSONArray("pas"); if (pas == null) return new JSONObject().put("error", "This card has no passives");
+            JSONArray pas = cd.optJSONArray("pas"); if (pas == null) return new JSONObject().put("error", "This card has no Traits");
             for (String[] w : new String[][]{{"rpg", "pon", String.valueOf(MAX_RPG)}, {"duel", "pdu", String.valueOf(MAX_DUEL)}}) {
                 JSONArray in = a.optJSONArray(w[0]); if (in == null) continue;
                 JSONArray out = new JSONArray();
@@ -153,6 +153,84 @@ final class Passives {
             Hero.saveHero(c, h);
             return Hero.state(c);
         }
+        if (action.equals("pasuse")) return use(c, h, a);
         return new JSONObject().put("error", "Unknown action");
+    }
+
+    // ---------- v0.48: Appraisal Scroll, Rune of Change, Rune of Destiny, evolution, Mimic drops, the rune merchant ----------
+    static final int RUNE_USES = 3;
+    /** Reroll a card's passives. Destiny: at least 3 passives, or at least one Legendary (whichever the dice give first). */
+    static JSONArray reroll(JSONObject cd, JSONObject mons, boolean destiny, Random r) throws JSONException {
+        JSONObject m = mons.optJSONObject(cd.optString("id"));
+        int mt = m == null ? 1 : m.optInt("tier", 1);
+        boolean roam = m != null && !m.optString("region").isEmpty() && mt >= 4, up = cd.optBoolean("s") || cd.optInt("v") > 0;
+        for (int tries = 0; tries < 100000; tries++) {
+            JSONArray p = roll(mt, roam, up, r);
+            if (!destiny) return p;
+            boolean leg = false; for (int i = 0; i < p.length(); i++) if (tierOf(p.optString(i)) == 4) leg = true;
+            if (p.length() >= 3 || leg) return p;
+        }
+        JSONArray p = roll(mt, roam, up, r); p.put("undying"); return p;
+    }
+    /** Evolving: 5% chance that one passive rises a tier. Returns the new passive's id, or null. */
+    static String evolveUp(JSONObject cd, Random r) throws JSONException {
+        JSONArray pas = cd.optJSONArray("pas"); if (pas == null || pas.length() == 0 || r.nextInt(100) >= 5) return null;
+        List<Integer> can = new ArrayList<>(); for (int i = 0; i < pas.length(); i++) if (tierOf(pas.optString(i)) < 4) can.add(i);
+        if (can.isEmpty()) return null;
+        int i = can.get(r.nextInt(can.size())); String old = pas.optString(i);
+        List<String> have = new ArrayList<>(); for (int k = 0; k < pas.length(); k++) have.add(pas.optString(k));
+        int t = tierOf(old) + 1; List<String> pool = new ArrayList<>();
+        for (String[] q : P) if (Integer.parseInt(q[1]) == t && !have.contains(q[0])) pool.add(q[0]);
+        if (pool.isEmpty()) return null;
+        String nu = pool.get(r.nextInt(pool.size())); pas.put(i, nu);
+        for (String f : new String[]{"pon", "pdu"}) { JSONArray a = cd.optJSONArray(f); if (a != null) for (int k = 0; k < a.length(); k++) if (old.equals(a.optString(k))) a.put(k, nu); }
+        JSONArray seen = cd.optJSONArray("pseen"); if (seen != null) for (int k = 0; k < seen.length(); k++) if (old.equals(seen.optString(k))) seen.put(k, nu);
+        return nu;
+    }
+    /** Mimics drop Runes of Change: Gilded Mimic always, other Mimics by tier (5: 50%, 4: 25%, 3: 12%, 2: 6%, 1: 3%).
+     *  One rune in a thousand is a Rune of Destiny. */
+    static String mimicDrop(JSONObject f, JSONObject mons, Random r) {
+        String id = f.optString("id"); if (!id.contains("mimic")) return null;
+        JSONObject m = mons.optJSONObject(id);
+        int tier = m == null ? 1 : m.optInt("tier", 1);
+        double ch = id.equals("goldmimic") || "loot".equals(f.optString("special")) ? 1 : new double[]{0, .03, .06, .12, .25, .5}[Math.max(1, Math.min(5, tier))];
+        if (r.nextDouble() >= ch) return null;
+        return r.nextInt(1000) == 0 ? "i_runed" : "i_rune";
+    }
+    /** The rune merchant: the Traveling Merchant carries Runes of Change one day in every 14 (the same day for everyone). */
+    static long epochDay() { long now = System.currentTimeMillis(); return (now + java.util.TimeZone.getDefault().getOffset(now)) / 86_400_000L; }
+    static boolean runeDay() { long d = epochDay(), w = d / 14; return d % 14 == Math.floorMod(("runes" + w).hashCode(), 14); }
+    /** Stock is per player: usually 1, sometimes 2, rarely 3; once sold out, gone until the next visit. */
+    static int runeLeft(JSONObject h) throws JSONException {
+        long w = epochDay() / 14; JSONObject rs = h.optJSONObject("runeShop");
+        if (rs != null && rs.optLong("w", -1) == w) return rs.optInt("left");
+        int x = Math.floorMod(("stock" + w + h.optString("name") + h.optLong("born")).hashCode(), 100);
+        return x < 70 ? 1 : x < 95 ? 2 : 3;
+    }
+    static void runeBought(JSONObject h) throws JSONException { int left = runeLeft(h); h.put("runeShop", new JSONObject().put("w", epochDay() / 14).put("left", Math.max(0, left - 1))); }
+    static boolean noTrade(String id) { return id.equals("i_rune") || id.equals("i_runed"); }
+    /** pasuse {at, item}: an Appraisal Scroll reveals all of a card's passives; a Rune rerolls them. */
+    static JSONObject use(Context c, JSONObject h, JSONObject a) throws JSONException {
+        JSONObject cd = cardAt(h, a.optLong("at")); if (cd == null) return new JSONObject().put("error", "No such card");
+        String item = a.optString("item"); JSONObject items = h.getJSONObject("items");
+        if (!item.matches("i_appraise|i_rune|i_runed")) return new JSONObject().put("error", "That cannot be used on a card");
+        if (items.optInt(item) <= 0) return new JSONObject().put("error", "None left");
+        JSONArray pas = cd.optJSONArray("pas"); if (pas == null) return new JSONObject().put("error", "This card has no Traits");
+        JSONObject out = new JSONObject();
+        if (item.equals("i_appraise")) {
+            JSONArray seen = cd.optJSONArray("pseen"); if (seen == null) cd.put("pseen", seen = new JSONArray());
+            int n = 0; for (int i = 0; i < pas.length(); i++) if (!has(seen, pas.optString(i))) { seen.put(pas.optString(i)); n++; }
+            if (n == 0) return new JSONObject().put("error", "All Traits are already revealed");
+        } else {
+            boolean destiny = item.equals("i_runed");
+            if (!destiny && cd.optInt("runes") >= RUNE_USES) return new JSONObject().put("error", "All " + RUNE_USES + " Runes of Change used");
+            JSONArray nu = reroll(cd, Hero.catalog().getJSONObject("monsters"), destiny, new java.security.SecureRandom());
+            cd.put("pas", nu); cd.remove("pseen"); cd.remove("pon"); cd.remove("pdu");
+            if (!destiny) cd.put("runes", cd.optInt("runes") + 1);
+            out.put("old", pas);
+        }
+        items.put(item, items.optInt(item) - 1);
+        Hero.saveHero(c, h);
+        return Hero.state(c).put("pasUsed", out.put("item", item).put("at", cd.optLong("at")));
     }
 }

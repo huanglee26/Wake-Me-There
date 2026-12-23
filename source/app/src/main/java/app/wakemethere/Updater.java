@@ -1,5 +1,8 @@
 package app.wakemethere;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.job.JobInfo;
 import android.app.job.JobParameters;
@@ -49,6 +52,33 @@ public class Updater extends BroadcastReceiver {
     }
 
     static boolean auto(Context c) { return Store.on(c, "autoUpdate"); }
+
+    // v0.48: tell the person what the updater is doing, in the notification shade (it used to install without a word)
+    private static final int NOTE = 31;
+    private static int lastPct = -1;
+    static void note(Context c, String kind) {
+        try {
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            if (nm == null) return;
+            nm.createNotificationChannel(new NotificationChannel("updates", "App updates", 2 /* low importance: no sound */));
+            JSONObject n = next; String v = n == null ? MainActivity.VERSION : n.optString("version", "");
+            Intent open = new Intent(c, MainActivity.class).setAction("update").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            PendingIntent tap = PendingIntent.getActivity(c, 12, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            Notification.Builder b = new Notification.Builder(c, "updates").setSmallIcon(R.drawable.ic_note).setContentIntent(tap).setOnlyAlertOnce(true);
+            switch (kind) {
+                case "loading": b.setContentTitle("Downloading Wake Me There " + v).setContentText(percent + "%").setProgress(100, percent, percent <= 0).setOngoing(true); break;
+                case "later": b.setContentTitle("Wake Me There " + v + " is ready").setContentText("It installs when you close the app. Tap to install now.").setAutoCancel(true); break;
+                case "found": b.setContentTitle("Wake Me There " + v + " is available").setContentText("Tap to download and install it.").setAutoCancel(true); break;
+                case "asking": b.setContentTitle("Installing Wake Me There " + v).setContentText("The app closes for a moment.").setProgress(0, 0, true).setOngoing(true); break;
+                case "done": b.setContentTitle("Updated to Wake Me There " + MainActivity.VERSION).setContentText("Tap to see what's new.").setAutoCancel(true); break;
+                case "failed": b.setContentTitle("The update did not finish").setContentText("Tap to try again.").setAutoCancel(true); break;
+                default: nm.cancel(NOTE); return;
+            }
+            nm.notify(NOTE, b.build());
+        } catch (RuntimeException ignored) {
+        }
+    }
+    private static void progress(Context c) { if (percent / 5 != lastPct / 5) { lastPct = percent; note(c, "loading"); } }
 
     private static int installed(Context c) {
         try {
@@ -130,6 +160,10 @@ public class Updater extends BroadcastReceiver {
                 } catch (Exception e) {
                     stage = before.equals("ready") || before.equals("later") ? before : "offline";
                 }
+                if (stage.equals("ready") && !auto(c) && next != null && !next.optString("version").equals(Store.prefs(c).getString("updToldV", ""))) {
+                    Store.prefs(c).edit().putString("updToldV", next.optString("version")).apply();
+                    note(c, "found");
+                }
                 if (stage.equals("ready") && auto(c)) fetchThenInstall(c, done);
                 else if (stage.equals("later")) {
                     later(c);
@@ -151,11 +185,14 @@ public class Updater extends BroadcastReceiver {
         new Thread() {
             @Override public void run() {
                 try {
-                    apk = download(n);
+                    lastPct = -1; note(c, "loading");
+                    apk = download(c, n);
                     stage = "later";
+                    note(c, "later");
                     later(c);
                 } catch (Exception e) {
                     stage = "failed";
+                    note(c, "failed");
                 }
                 if (done != null) done.run();
             }
@@ -183,10 +220,12 @@ public class Updater extends BroadcastReceiver {
         new Thread() {
             @Override public void run() {
                 try {
-                    apk = download(n);
+                    lastPct = -1; note(c, "loading");
+                    apk = download(c, n);
                     commit(c, false);
                 } catch (Exception e) {
                     stage = "failed";
+                    note(c, "failed");
                 }
             }
         }.start();
@@ -197,6 +236,7 @@ public class Updater extends BroadcastReceiver {
         if (b == null) return;
         stage = "asking";
         quiet = silent;
+        note(c, "asking");
         new Thread() {
             @Override public void run() {
                 PackageInstaller pi = c.getPackageManager().getPackageInstaller();
@@ -247,7 +287,7 @@ public class Updater extends BroadcastReceiver {
         return h;
     }
 
-    private static byte[] download(JSONObject n) throws Exception {
+    private static byte[] download(Context c, JSONObject n) throws Exception {
         HttpURLConnection h = open(n.getString("apk"));
         try {
             int size = h.getContentLength();
@@ -257,7 +297,7 @@ public class Updater extends BroadcastReceiver {
             for (int r; (r = in.read(b)) > 0; ) {
                 o.write(b, 0, r);
                 if (o.size() > MAX_BYTES) throw new IOException("too big");
-                if (size > 0) percent = (int) Math.min(100, o.size() * 100L / size);
+                if (size > 0) { percent = (int) Math.min(100, o.size() * 100L / size); progress(c); }
             }
             byte[] all = o.toByteArray();
             if (!hex(MessageDigest.getInstance("SHA-256").digest(all)).equals(n.getString("sha256"))) {
@@ -282,6 +322,7 @@ public class Updater extends BroadcastReceiver {
         if (s == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             if (quiet && !MainActivity.visible) { // Android wants a yes, and nobody is looking: wait for the app to open
                 stage = "ready";
+                note(c, "later");
                 return;
             }
             Intent ask = i.getParcelableExtra(Intent.EXTRA_INTENT);
@@ -290,12 +331,17 @@ public class Updater extends BroadcastReceiver {
             } catch (RuntimeException e) {
                 stage = "ready";
             }
+        } else if (s == PackageInstaller.STATUS_SUCCESS) {
+            note(c, "done");
         } else if (s == PackageInstaller.STATUS_FAILURE_ABORTED) {
             stage = "ready"; // the person said no, the button stays
+            note(c, "later");
         } else if (s == PackageInstaller.STATUS_FAILURE_BLOCKED) {
             stage = "blocked";
-        } else if (s != PackageInstaller.STATUS_SUCCESS) {
+            note(c, "failed");
+        } else {
             stage = "failed";
+            note(c, "failed");
         }
     }
 }

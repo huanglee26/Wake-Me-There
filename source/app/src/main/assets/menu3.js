@@ -264,6 +264,15 @@ function m3Sheet() {
 
 // ---------- Options: the RPG settings window ----------
 var M3O = {tab: "adventure", sel: null};
+// v0.48: the Updates row says what the updater is doing
+function m3UpdVal() {
+  var a = m3App(), u = a.update || {}, g = u.stage || "";
+  if (u.name && g === "loading") return "Downloading " + (u.percent || 0) + "%";
+  if (u.name && g === "asking") return "Installing…";
+  if (u.name && g === "later") return "v" + u.name + " ready";
+  if (u.name && g !== "current") return "v" + u.name + " new";
+  return "v" + (a.version || "");
+}
 function m3App() { try { return st || {}; } catch (e) { return {}; } }
 function m3Click(id) { var x = $(id); if (x) x.click(); }
 function m3Turn(key) { var x = document.querySelector('#set [data-turn="' + key + '"]'); if (x) x.click(); }
@@ -309,7 +318,7 @@ function m3Groups() {
       {id: "test", label: "Test the alarm", help: "Rings the alarm in 10 seconds, just as on a trip.", kind: "go", el: "test", val: "In 10 s"}
     ]},
     system: {label: "System", rows: [
-      {id: "upd", label: "Updates", help: "Checks for a new version.", kind: "go", el: "check", val: "v" + (m3App().version || "")},
+      {id: "upd", label: "Updates", help: "Checks for a new version.", kind: "go", el: "check", val: m3UpdVal()},
       Object.assign({id: "auto", label: "Install updates by itself", help: "Installs new versions while you are not using the app. Never during a trip."}, onOff("autoUpdate")),
       Object.assign({id: "simple", label: "Simple mode", help: "Just the travel alarm: no adventure, monsters or battles. Your hero waits until you turn this off."}, onOff("simple")),
       {id: "credits", label: "Art credits", help: "The artists whose work fills the world.", kind: "go", el: "credits"}

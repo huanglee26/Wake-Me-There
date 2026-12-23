@@ -136,6 +136,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (i == null) return null;
         if ("friends".equals(i.getAction())) return "friends";
         if ("quests".equals(i.getAction())) return "daily";
+        if ("update".equals(i.getAction())) return "update";
         return null;
     }
 
@@ -145,10 +146,19 @@ public class MainActivity extends Activity implements LocationListener {
         String sc = sceneFor(i);
         if (sc != null) { if (ready) js("window.shotScene&&shotScene('" + sc + "')"); else wantScene = sc; }
         String tab = tabFor(i);
+        if ("update".equals(tab)) { updateTap(); return; }
         if (tab != null) {
             if (ready) js("App.openFriends&&App.openFriends('" + tab + "')");
             else wantTab = tab;
         }
+    }
+
+    /** v0.48: a tap on an update notification: install a downloaded update now, or show the Updates settings. */
+    private void updateTap() {
+        try { getSystemService(android.app.NotificationManager.class).cancel(31); } catch (RuntimeException ignored) {}
+        if ("later".equals(Updater.stage) && getPackageManager().canRequestPackageInstalls()) { Updater.install(this); return; }
+        if (ready) js("window.m3Options&&m3Options('system')");
+        else wantTab = "update";
     }
 
     /** Shows what went wrong last time, with a way to send it. */
@@ -228,7 +238,8 @@ public class MainActivity extends Activity implements LocationListener {
                 ready = true;
                 main.removeCallbacks(push);
                 push.run();
-                if (wantTab != null) js("App.openFriends&&App.openFriends('" + wantTab + "')");
+                if ("update".equals(wantTab)) { wantTab = null; updateTap(); }
+                else if (wantTab != null) js("App.openFriends&&App.openFriends('" + wantTab + "')");
                 wantTab = null;
                 if (wantScene != null) js("window.shotScene&&shotScene('" + wantScene + "')");
                 wantScene = null;

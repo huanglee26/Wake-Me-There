@@ -84,6 +84,18 @@ body.framed #app{padding:31px 36px}
 .tflip .tff{transform:rotateY(180deg)}
 .tflip .tff .cardbox{width:100%;height:100%}
 .tflip.out{opacity:0;transform:translateY(-20px)}
+
+/* battle effects */
+.fxburst{position:fixed;transform:translate(-50%,-50%) scale(.2);border-radius:50%;pointer-events:none;z-index:44;background:radial-gradient(circle,#fff 0,var(--c) 22%,color-mix(in srgb,var(--c) 45%,transparent) 45%,transparent 68%);filter:drop-shadow(0 0 6px var(--c));animation:fxburst .55s ease-out forwards}
+@keyframes fxburst{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}60%{opacity:.9}100%{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+.fxslash{position:fixed;height:5px;border-radius:5px;pointer-events:none;z-index:45;background:linear-gradient(90deg,transparent,#fff 35%,var(--c) 60%,transparent);box-shadow:0 0 10px var(--c);transform:translate(-50%,-50%) rotate(-35deg) scaleX(0);animation:fxslash .4s ease-out forwards}
+@keyframes fxslash{0%{transform:translate(-50%,-50%) rotate(-35deg) scaleX(0);opacity:1}45%{transform:translate(-50%,-50%) rotate(-35deg) scaleX(1);opacity:1}100%{transform:translate(-50%,-50%) rotate(-35deg) scaleX(1.1);opacity:0}}
+.fxspark{position:fixed;width:6px;height:6px;border-radius:2px;pointer-events:none;z-index:45;box-shadow:0 0 6px currentColor;transform:translate(-50%,-50%)}
+.fxflash{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:43;animation:fxflash .3s ease-out forwards}
+@keyframes fxflash{from{opacity:.35}to{opacity:0}}
+.fxko{position:fixed;border-radius:9px;pointer-events:none;z-index:43;background:radial-gradient(circle,#fff8 0,#ffd36a55 40%,transparent 70%);animation:fxflash .5s ease-out forwards}
+.fxpiece{position:fixed;pointer-events:none;z-index:44;background-repeat:no-repeat;box-shadow:0 0 2px #0008}
+.fxcard{position:fixed;pointer-events:none;z-index:44;border-radius:5px;border:2px solid #c9933f;background:#1a0f08 center/cover;box-shadow:0 6px 14px #000a}
 </style>
 </head>
 <body>
@@ -398,7 +410,7 @@ let DATA = null, G = null, pick = "A", busy = false, ui = {sel: null, mode: null
 // ---- support card behaviour, by card id (only the cards in the two test decks) ----
 const SUP = {
   albularyo_s_salve: {t: "ally", go: (P, u) => heal(u, 30)},
-  soma_draught: {go: P => { P.energy = Math.min(6, P.energy + 2); say(nm(P) + " gains 2 energy."); }},
+  soma_draught: {go: P => { P.energy = Math.min(6, P.energy + 2); say(nm(P) + (P === G.you ? " gain" : " gains") + " 2 energy."); }},
   rain_of_tlaloc: {t: "foe", go: (P, u) => { mark(u, "soaked"); }},
   spark_of_perun: {t: "foe", go: (P, u) => spell(P, u, 30, "thunder", {st: "stun", n: 14})},
   agni_s_ember: {t: "foe", go: (P, u) => spell(P, u, 30, "fire", {st: "burn", n: 14})},
@@ -679,6 +691,7 @@ function hitUnit(P, att, move, tgt, opt) {
   if (opt.splitAll) dmg = Math.max(10, Math.round(dmg * .7 / 5) * 5);
   tgt.hp -= dmg;
   pop(tgt, "-" + dmg, notes.some(x => x.startsWith("critical")) ? "crit" : notes.includes("weakness") ? "weak" : "");
+  vfxHit(att, tgt, move, notes.some(x => x.startsWith("critical")), notes.includes("weakness"));
   if (att) att.tr.forEach(k => ["claws", "mind", "berserk", "pack"].includes(k) && reveal(att, k));
   tgt.tr.forEach(k => ["thick", "sturdy", "shell"].includes(k) && reveal(tgt, k));
   if (has(tgt, "wind2") && !tgt.used.wind2 && tgt.hp > 0 && tgt.hp < tgt.max * .25) { tgt.used.wind2 = 1; reveal(tgt, "wind2"); heal(tgt, Math.round(tgt.max * .25)); }
@@ -699,6 +712,68 @@ function spell(P, u, power, el, ail) {
   sweep();
 }
 function flash(u) { u._hit = 1; }
+// ---- battle effects: attacker lunges, element burst and sparks on the target, crits shake the table;
+// knocked-out monsters break into pieces of their art that fly to the grave; used cards fly to the grave ----
+const VFX = [], ELC = {fire: "#ff7a2a", ice: "#9fe8ff", thunder: "#ffe14a", water: "#4aa8ff", wind: "#9effc8", earth: "#d0a060", light: "#fff3b0", dark: "#b07bff", poison: "#a8ff5a"};
+const uidEl = u => u && document.querySelector(`[data-uid="${u.uid}"]`);
+const boxOf = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? {x: r.left, y: r.top, w: r.width, h: r.height} : null; };
+function vfxHit(att, tgt, mv, crit, weak) { const tr = boxOf(uidEl(tgt)); if (tr) VFX.push({t: "hit", au: att && att.uid, ar: boxOf(uidEl(att)), tr, tu: tgt.uid, el: mv.el, kind: mv.kind, crit, weak}); }
+function vfxKO(P, u) { const r = boxOf(uidEl(u)); if (r) VFX.push({t: "ko", r, id: u.id, side: P === G.you ? "y" : "f"}); }
+function vfxToGrave(P, id, fromMid) { VFX.push({t: "grave", id, side: P === G.you ? "y" : "f", mid: 1}); }
+function fxDiv(cls, css) { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, css || {}); document.body.append(d); return d; }
+function graveBox(side) { return boxOf($(side === "y" ? "ygravebtn" : "fgravebtn")); }
+function playVfx() {
+  const list = VFX.splice(0); let t0 = 0;
+  list.forEach(f => {
+    if (f.t === "hit") { setTimeout(() => fxHit(f), t0); t0 += 260; }
+    else if (f.t === "ko") { setTimeout(() => fxKO(f), t0 + 380); t0 += 200; }
+    else if (f.t === "grave") { setTimeout(() => fxCardToGrave(f), t0 + 150); }
+  });
+}
+function fxHit(f) {
+  const cx = f.tr.x + f.tr.w / 2, cy = f.tr.y + f.tr.h / 2, col = ELC[f.el] || (f.kind === "drain" ? "#ff5a7a" : "#ffffff");
+  const a = f.au && document.querySelector(`[data-uid="${f.au}"]`);
+  let delay = 0;
+  if (a && f.ar) {
+    const dx = (cx - (f.ar.x + f.ar.w / 2)) * .32, dy = (cy - (f.ar.y + f.ar.h / 2)) * .32;
+    a.animate([{transform: "none"}, {transform: `translate(${-dx * .15}px,${-dy * .15}px) scale(.97)`, offset: .3}, {transform: `translate(${dx}px,${dy}px) scale(1.06)`, offset: .62}, {transform: "none"}], {duration: 420, easing: "ease-in-out"});
+    delay = 250;
+  }
+  setTimeout(() => {
+    const big = f.crit ? 1.7 : f.weak ? 1.3 : 1, sz = Math.max(f.tr.w, f.tr.h) * 1.3 * big;
+    const b = fxDiv("fxburst", {left: cx + "px", top: cy + "px", width: sz + "px", height: sz + "px", "--c": col}); setTimeout(() => b.remove(), 600);
+    if (f.kind === "hit" || f.kind === "steal" || !f.el) { const sl = fxDiv("fxslash", {left: cx + "px", top: cy + "px", width: sz * 1.1 + "px", "--c": col}); setTimeout(() => sl.remove(), 450); }
+    for (let i = 0; i < (f.crit ? 16 : 9); i++) {
+      const an = Math.random() * Math.PI * 2, dist = sz * (.45 + Math.random() * .5);
+      const p = fxDiv("fxspark", {left: cx + "px", top: cy + "px", background: col});
+      p.animate([{transform: "translate(-50%,-50%) scale(1)", opacity: 1}, {transform: `translate(calc(-50% + ${Math.cos(an) * dist}px),calc(-50% + ${Math.sin(an) * dist}px)) scale(.2)`, opacity: 0}], {duration: 520 + Math.random() * 200, easing: "cubic-bezier(.2,.7,.3,1)"});
+      setTimeout(() => p.remove(), 760);
+    }
+    const t = document.querySelector(`[data-uid="${f.tu}"]`);
+    if (t) t.animate([{transform: "none", filter: "brightness(2.2)"}, {transform: "translateX(-5px) rotate(-1.5deg)", offset: .2}, {transform: "translateX(5px) rotate(1.5deg)", offset: .45}, {transform: "translateX(-3px)", offset: .7}, {transform: "none", filter: "none"}], {duration: 380});
+    if (f.crit) { $("app").animate([{transform: "none"}, {transform: "translate(4px,-3px)"}, {transform: "translate(-4px,3px)"}, {transform: "translate(2px,1px)"}, {transform: "none"}], {duration: 320}); const fl = fxDiv("fxflash"); setTimeout(() => fl.remove(), 300); }
+  }, delay);
+}
+function fxKO(f) {
+  const r = f.r, cols = 6, rows = 8, pw = r.w / cols, ph = r.h / rows, g = graveBox(f.side);
+  const glow = fxDiv("fxko", {left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px"}); setTimeout(() => glow.remove(), 500);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const p = fxDiv("fxpiece", {left: r.x + x * pw + "px", top: r.y + y * ph + "px", width: pw + 1 + "px", height: ph + 1 + "px", backgroundImage: `url(art/mon/${f.id}.webp)`, backgroundSize: r.w + "px " + r.h + "px", backgroundPosition: `${-x * pw}px ${-y * ph}px`});
+    const sx = (Math.random() - .5) * 60, sy = -20 - Math.random() * 40;
+    const tx = g ? g.x + g.w / 2 - (r.x + x * pw + pw / 2) : sx * 3, ty = g ? g.y + g.h / 2 - (r.y + y * ph + ph / 2) : 200;
+    p.animate([{transform: "none", opacity: 1}, {transform: `translate(${sx}px,${sy}px) rotate(${(Math.random() - .5) * 90}deg)`, opacity: 1, offset: .35}, {transform: `translate(${tx}px,${ty}px) rotate(${(Math.random() - .5) * 360}deg) scale(.25)`, opacity: .2}], {duration: 900 + Math.random() * 350, delay: (x + y) * 18, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards"});
+    setTimeout(() => p.remove(), 1500);
+  }
+  if (g) setTimeout(() => graveBump(f.side), 1100);
+}
+function fxCardToGrave(f) {
+  const g = graveBox(f.side); if (!g) return;
+  const w = 56, h = 82, sx = innerWidth / 2 - w / 2, sy = innerHeight * .45 - h / 2;
+  const c = fxDiv("fxcard", {left: sx + "px", top: sy + "px", width: w + "px", height: h + "px", backgroundImage: `url(art/sup/${f.id}.webp)`});
+  c.animate([{transform: "scale(1.25)", opacity: 0}, {transform: "scale(1.2)", opacity: 1, offset: .2}, {transform: `translate(${g.x + g.w / 2 - sx - w / 2}px,${g.y + g.h / 2 - sy - h / 2}px) rotate(-200deg) scale(.35)`, opacity: .6}], {duration: 820, easing: "cubic-bezier(.5,0,.6,1)", fill: "forwards"});
+  setTimeout(() => { c.remove(); graveBump(f.side); }, 820);
+}
+function graveBump(side) { const el = $(side === "y" ? "ygravebtn" : "fgravebtn"); if (el) el.animate([{transform: "none", boxShadow: "0 0 0 #0000"}, {transform: "scale(1.12)", boxShadow: "0 0 14px #c9933f"}, {transform: "none", boxShadow: "0 0 0 #0000"}], {duration: 420}); }
 // floating numbers over a monster: damage, heals, misses, BREAK
 const FX = [];
 function pop(u, text, cls) { if (u) FX.push({uid: u.uid, text, cls: cls || ""}); }
@@ -718,6 +793,7 @@ function sweep() {
   [G.you, G.ai].forEach(P => {
     P.active.forEach((u, i) => {
       if (u && u.hp <= 0) {
+        vfxKO(P, u);
         P.active[i] = null; P.grave.push({k: "mon", id: u.id, tr: u.all}); if (u.gear) P.grave.push({k: "sup", id: u.gear.id});
         if (has(u, "rally")) { P.rally = (P.rally || 0) + 10; reveal(u, "rally"); say(u.c.name + "'s Rallying Cry: your monsters ATK +10."); }
         const O = other(P); O.ko++; say(u.c.name + " is knocked out! (" + nm(O) + " " + O.ko + "/" + G.rules.ko + ")");
@@ -733,7 +809,7 @@ function trapFlip(P, id) {
   const w = document.createElement("div"); w.className = "tflip";
   w.innerHTML = `<div class="tfin"><div class="tfb" style="background-image:url(art/back/${P === G.you ? "you" : "foe"}.webp)"></div><div class="tff">${supFace(DATA.support[id])}</div></div>`;
   document.body.append(w); fitCards();
-  setTimeout(() => w.classList.add("go"), 30); setTimeout(() => w.classList.add("out"), 1700); setTimeout(() => w.remove(), 2200);
+  setTimeout(() => w.classList.add("go"), 30); setTimeout(() => { w.remove(); vfxToGrave(P, id, true); playVfx(); }, 1700);
 }
 function springTraps(P, att, move) {
   const out = {};
@@ -798,7 +874,7 @@ function playCard(P, hi, target) {
     else if (b.relic) { if (P.relics.length >= G.rules.relics) P.grave.push({k: "sup", id: P.relics.shift()}); P.relics.push(h.id); }
     else if (b.field) { if (G.field) G[G.field.owner].grave.push({k: "sup", id: G.field.id}); G.field = {id: h.id, owner: P.side}; if (b.field.soakAll) [G.you, G.ai].forEach(Q => units(Q).forEach(u => u.marks.soaked = 1)); }
     else if (b.gear) { const u = target; if (u.gear) P.grave.push({k: "sup", id: u.gear.id}); u.gear = Object.assign({id: h.id}, b.gear); say(u.c.name + " equips " + s.name + "."); }
-    else { b.go(P, target); P.grave.push({k: "sup", id: h.id}); }
+    else { b.go(P, target); P.grave.push({k: "sup", id: h.id}); vfxToGrave(P, h.id); }
   }
   sweep(); render(); return true;
 }
@@ -1023,7 +1099,7 @@ function render() {
   if (G.cur === "ai") $("ticker").textContent = $("ticker").textContent || G.foeName + " is thinking";
   markTargets();
   fitCards();
-  showPops();
+  showPops(); playVfx();
   if (G.swap && !G.over && $("sheet").style.display !== "flex") swapSheet();
   try { window.claude?.hot?.snapshot(() => ({G, pick})); } catch (e) {}
 }

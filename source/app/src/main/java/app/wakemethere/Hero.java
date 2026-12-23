@@ -983,6 +983,13 @@ final class Hero {
             if (items.optInt("m_dust") < 1 || items.optInt("m_crystal") < 1) return err("You need Arcane Dust and a Mana Crystal. Monsters drop them, and churches sell them");
             take(h, "m_dust", 1); take(h, "m_crystal", 1);
             ev.put(id); save(c, h);
+        } else if (action.equals("rbranch")) { // v0.45: place a recruit's branch points yourself (at a guild); the first time is free, then 200 Lumens
+            String id = a.optString("id"); JSONArray party = h.optJSONArray("party");
+            if (!ctLive(h) || recruitHy(id) == null || party == null || !has(party, id)) return err("?");
+            JSONObject set = h.optJSONObject("rbr"); if (set == null) h.put("rbr", set = new JSONObject());
+            if (set.has(id) && !Wallet.spend(c, 200, "Recruit training")) return err("Changing it costs 200 Lumens");
+            if (a.optBoolean("auto")) set.remove(id); else set.put(id, Math.max(0, Math.min(20, a.optInt("a"))));
+            save(c, h);
         } else if (action.equals("allyAscend")) { // an adventurer evolves
             String id = a.optString("id");
             JSONArray party = h.optJSONArray("party"), asc = h.optJSONArray("allyAsc");
@@ -2230,6 +2237,7 @@ final class Hero {
                 { // v0.35: an ascended adventurer takes a class: its bonus, its skill, its art and its kit by level
                   JSONArray cs = catalog().getJSONObject("classes").optJSONArray(rs.getJSONObject(id).optString("job")); JSONObject acl = h.optJSONObject("allyCls");
                   String cid = acl != null && acl.has(id) ? acl.getString(id) : cs != null && cs.length() > 0 ? cs.getJSONObject(0).getString("id") : "";
+                  if (ctLive(h) && recruitHy(id) != null) cid = pairOf(PURE_CLS, rs.getJSONObject(id).optString("job"), cid); // v0.45: the pure path; a leading branch turns it into a hybrid below
                   JSONObject cl = null; if (cs != null) for (int q = 0; q < cs.length(); q++) if (cs.getJSONObject(q).getString("id").equals(cid)) cl = cs.getJSONObject(q);
                   if (cl != null) {
                     JSONObject bo = cl.getJSONObject("bonus"); for (Iterator<String> it = bo.keys(); it.hasNext(); ) { String q = it.next(); if (al.has(q)) al.put(q, (int) Math.round(al.getInt(q) * (1 + bo.getDouble(q)))); }
@@ -2238,6 +2246,27 @@ final class Hero {
                     if (kit != null) { sbk.append(",").append(kit.getString("art")); JSONArray ks = kit.getJSONArray("skills"); for (int q = 0; q < ks.length(); q++) if (al.optInt("lv", lv) >= ks.getJSONArray(q).getInt(0)) sbk.append(",").append(ks.getJSONArray(q).getString(1)); }
                     al.put("skills", sbk.toString()).put("cls", cid).put("clsName", cl.getString("name"));
                   }
+                }
+            }
+            String[] rh = ctLive(h) ? recruitHy(id) : null;
+            if (rh != null) { // v0.45: two short branch lines toward the recruit's hybrids; at Master rank (ascension) the leading one decides the hybrid
+                int[] br = recruitBranch(h, id, rlv);
+                double up = Math.min(.2, (br[0] + br[1]) * .01);
+                for (String k : new String[]{"atk", "mag", "def", "mdef"}) if (al.has(k)) al.put(k, (int) Math.round(al.getInt(k) * (1 + up)));
+                String lead = br[0] > br[1] ? "a" : br[1] > br[0] ? "b" : "";
+                al.put("branch", new JSONObject().put("a", br[0]).put("b", br[1]).put("pts", br[2]).put("set", br[3] == 1).put("A", rh[2]).put("B", rh[4]).put("lead", lead));
+                if (al.optBoolean("asc") && !lead.isEmpty()) {
+                    String pair = lead.equals("a") ? rh[1] : rh[3], nm = lead.equals("a") ? rh[2] : rh[4], hk = "hy_" + pair.replace("|", "_").toLowerCase();
+                    String sk0 = al.optString("skills"), old = al.optString("cls");
+                    JSONObject kit = old.isEmpty() || catalog().optJSONObject("kits") == null ? null : catalog().getJSONObject("kits").optJSONObject(old); // the hybrid replaces the old class's kit
+                    StringBuilder nb = new StringBuilder();
+                    for (String q : sk0.split(",")) { if (q.isEmpty()) continue; boolean kitSk = false;
+                        if (kit != null) { if (q.equals(kit.optString("art"))) kitSk = true; JSONArray ks = kit.optJSONArray("skills"); if (ks != null) for (int z = 0; z < ks.length(); z++) if (q.equals(ks.getJSONArray(z).optString(1))) kitSk = true; }
+                        JSONArray csO = catalog().getJSONObject("classes").optJSONArray(rs.getJSONObject(id).optString("job"));
+                        if (csO != null) for (int z = 0; z < csO.length(); z++) if (csO.getJSONObject(z).getString("id").equals(old) && q.equals(csO.getJSONObject(z).optString("skill"))) kitSk = true;
+                        if (!kitSk) { if (nb.length() > 0) nb.append(","); nb.append(q); } }
+                    nb.append(nb.length() > 0 ? "," : "").append(hk).append("_1,").append(hk).append("_2");
+                    al.put("skills", nb.toString()).put("hy", pair).put("clsName", nm);
                 }
             }
             { JSONObject tg = h.optJSONObject("taught"); JSONArray tl = tg == null ? null : tg.optJSONArray(id); // v0.33: skills taught from your books
@@ -3138,6 +3167,41 @@ final class Hero {
         String t = v.equals("hybrid") ? "Win " + need + " battles using " + h.getJSONObject("cs2").getJSONObject("sum").optString("title") + " skills" : "Win " + need + " battles as a pure " + job;
         steps.put(new JSONObject().put("t", t).put("n", Math.max(0, Math.min(need, n))).put("need", need));
         return n >= need;
+    }
+    /** v0.45: each recruit's two hybrids (plan, Recruits): id, hybrid A pair and name, hybrid B pair and name. */
+    static final String[][] RECRUIT_HY = {
+            {"brom", "W|C", "Paladin", "W|ME", "Guild Master"},
+            {"kaya", "W|AR", "Warden", "W|TA", "Beastrider"},
+            {"garran", "W|GD", "Vanguard", "W|AP", "Battle Medic"},
+            {"hob", "W|BS", "Forge Knight", "W|GU", "Gunblade"},
+            {"dayang", "W|M", "Spellblade", "W|T", "Swashbuckler"},
+            {"sela", "M|C", "Sage", "AR|M", "Windwalker"},
+            {"oswin", "BS|M", "Runesmith", "M|ME", "Enchanter"},
+            {"morwen", "VA|M", "Warlock", "SG|M", "Astromancer"},
+            {"tala", "AR|M", "Windwalker", "T|M", "Illusionist"},
+            {"lira", "AR|T", "Sniper", "T|TA", "Trapper"},
+            {"mira", "T|AP", "Assassin", "T|VA", "Nightlord"},
+            {"pip", "T|ME", "Smuggler", "W|T", "Swashbuckler"},
+            {"cedric", "T|BA", "Con Artist", "T|C", "Inquisitor"},
+            {"tomas", "C|PI", "Monk", "C|AP", "Hospitaller"},
+            {"ilse", "C|TA", "Druid", "C|ME", "Patron"},
+            {"aveline", "W|C", "Paladin", "AR|C", "Lightbringer"},
+            {"lumi", "AR|C", "Lightbringer", "GU|C", "Exorcist"},
+            {"rosalind", "M|C", "Sage", "C|ME", "Patron"},
+            {"hana", "AR|TA", "Falconer", "W|AR", "Warden"},
+            {"vlad", "VA|BA", "Aristocrat", "VA|M", "Warlock"},
+            {"ruka", "AP|TA", "Shaman", "AR|TA", "Falconer"},
+            {"goldie", "TA|ME", "Caravaneer", "AP|ME", "Elixir Merchant"},
+            {"fenna", "C|AP", "Hospitaller", "M|AP", "Hexer"},
+            {"jax", "GU|AR", "Marksman", "GU|CA", "Bounty Hunter"}};
+    static String[] recruitHy(String id) { for (String[] r : RECRUIT_HY) if (r[0].equals(id)) return r; return null; }
+    /** v0.45: a recruit's branch points (toward its two hybrids): from Lv 12, one every 2 levels, up to 20. Auto follows the recruit's leaning. */
+    static int[] recruitBranch(JSONObject h, String id, int rlv) {
+        int pts = Math.max(0, Math.min(20, (rlv - 10) / 2)), a;
+        JSONObject set = h.optJSONObject("rbr");
+        if (set != null && set.has(id)) a = Math.max(0, Math.min(pts, set.optInt(id)));
+        else { boolean leanA = Math.abs(id.hashCode()) % 3 != 0; a = leanA ? (pts * 3 + 4) / 5 : pts * 2 / 5; }
+        return new int[]{a, pts - a, pts, set != null && set.has(id) ? 1 : 0};
     }
     /** v0.45: each job's pure Master class (its pure path in the class tree). */
     static final String[][] PURE_CLS = {{"warrior", "dragoon"}, {"mage", "archmage"}, {"thief", "ninja"}, {"cleric", "saint"}, {"archer", "rangerlord"}, {"vampire", "nosferatu"},

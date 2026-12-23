@@ -79,10 +79,18 @@ function skillsTab(b, st) {
     b.append(el("p", "sub", "Ally Ascension: win 30 battles together and offer a Monster Heart. Grants a new title and a stronger ultimate."));
     party.forEach(function (k) {
       var r = (st.recruits || {})[k], wins = (h.bond || {})[k] || 0, done = (h.allyAsc || []).indexOf(k) >= 0; if (!r) return;
-      var row = gearRow(srwCanvas(RECRUIT[k] ? RECRUIT[k].srw : 1, "down", 32), done ? ASC_TITLE[k] || r.name : r.name, done ? "Ascended" : "Battles together " + Math.min(wins, 30) + " / 30",
-        done ? "" : "Ascend", function () { if (window.allyAscPick) return allyAscPick(k, r); var x = gcall("allyAscend", {id: k}); if (!x.error) { toast(r.name + " is now " + (ASC_TITLE[k] || r.name) + "!"); gameDraw(); } },
+      var alT = (st.team || []).concat(st.bench || []).filter(function (q) { return q.id === k; })[0], liveT = done && alT && alT.branch && alT.clsName ? r.name.split(" the ")[0] + " the " + alT.clsName : null; // v0.45
+      var row = gearRow(srwCanvas(RECRUIT[k] ? RECRUIT[k].srw : 1, "down", 32), done ? liveT || ASC_TITLE[k] || r.name : r.name, done ? "Ascended" : "Battles together " + Math.min(wins, 30) + " / 30",
+        done ? "" : "Ascend", function () { if (window.allyAscPick && !(typeof ctLive === "function" && ctLive())) return allyAscPick(k, r); var x = gcall("allyAscend", {id: k}); if (!x.error) { toast(r.name + " is now " + (ASC_TITLE[k] || r.name) + "!"); gameDraw(); } },
         wins < 30 || !items.m_heart);
       b.append(row);
+      var al = (st.team || []).concat(st.bench || []).filter(function (q) { return q.id === k; })[0], br = al && al.branch; // v0.45: the two paths toward the recruit's hybrids
+      if (br) {
+        var pr = el("div", "rbranch"), lead = br.lead === "a" ? br.A : br.lead === "b" ? br.B : "";
+        pr.append(el("span", "", br.A + " " + br.a + " · " + br.B + " " + br.b + (br.set ? "" : " · Auto") + (done ? (lead ? " · Now: " + lead : " · Pure path") : lead ? " · Leads: " + lead : "")));
+        var tb = btn("Train", function () { rbranchSheet(k, r, br); }); tb.className = "plain"; pr.append(tb);
+        b.append(pr);
+      }
     });
   }
 }
@@ -153,4 +161,25 @@ function dailyCheck() {
   var ok = btn("Thanks!", function () { box.remove(); }); ok.className = "gbig"; inner.append(ok);
   box.append(inner); document.body.append(box);
   if (typeof hudDraw === "function") hudDraw();
+}
+
+/** v0.45: place a recruit's branch points toward its two hybrids (at a guild; the first time is free, then 200 Lumens). */
+function rbranchSheet(k, r, br) {
+  var a = br.a, box = el("div", "dexcard"), inner = el("div", "gcard");
+  var line = el("p", "rbline"), draw = function () { line.textContent = br.A + " " + a + "  ·  " + br.B + " " + (br.pts - a); };
+  inner.append(el("h3", "", (r && r.name || "Adventurer") + " · Paths"), el("p", "sub", "At the Master rank the path with more points decides the hybrid. A tie keeps the pure path."));
+  draw(); inner.append(line);
+  var row = el("div", "rbrow");
+  var mA = btn("+ " + br.A, function () { if (a < br.pts) { a++; draw(); } }), mB = btn("+ " + br.B, function () { if (a > 0) { a--; draw(); } });
+  row.append(mA, mB); inner.append(row);
+  var save = function (auto) {
+    if (typeof ctAtGuild === "function" && !ctAtGuild()) { toast("Train adventurers at a guild in a town"); return; }
+    var go = function () { var x = gcall("rbranch", auto ? {id: k, auto: true} : {id: k, a: a}); box.remove(); if (!x.error) { toast("Paths set"); gameDraw(); } };
+    if (br.set) m3Ask("Train again", "Change " + (r && r.name || "their") + " paths for 200 Lumens?", "Train · 200", go); else go();
+  };
+  var ok = btn("Save", function () { save(false); }); ok.className = "gbig"; inner.append(ok);
+  var au = btn("Auto (their own way)", function () { save(true); }); au.className = "plain"; inner.append(au);
+  var c = btn("Close", function () { box.remove(); }); c.className = "plain"; inner.append(c);
+  box.append(inner); box.onclick = function (e) { if (e.target === box) box.remove(); };
+  document.body.append(box); if (typeof m3Sheet === "function") m3Sheet();
 }

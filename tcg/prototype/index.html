@@ -225,6 +225,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hc.no .card{filter:grayscale(.6) brightness(.65)}
 .ghost{width:var(--gw,110px)!important;height:var(--gh,160px)!important;background:none!important;border:0!important;box-shadow:none!important}
 .ghost .cardbox{width:100%;height:100%}
+.swapgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.sw{width:74px;height:108px;border-radius:7px;cursor:pointer;transition:transform .12s;outline:2px solid transparent;outline-offset:2px}
+.sw .cardbox{width:100%;height:100%}
+.sw.on{transform:translateY(-6px);outline-color:var(--gold)}
 </style>
 <div id="banner" role="status" aria-live="polite"><span id="bantext"></span><button id="bancancel">Cancel</button></div>
 <div id="sheet"><div class="box" id="sheetbox"></div></div>
@@ -283,7 +287,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <label for="r-ept">Energy gained each turn <select id="r-ept"><option>1</option><option selected>2</option><option>3</option></select></label>
       <label for="r-start">Starting energy <select id="r-start"><option>1</option><option selected>2</option><option>3</option></select></label>
       <label for="r-hand">Starting hand <select id="r-hand"><option>4</option><option selected>5</option><option>6</option></select></label>
-      <p class="note" style="margin:2px 0;font-size:12px;opacity:.8">Max hand: 8 cards. A card drawn with a full hand goes to the grave.</p>
+      <p class="note" style="margin:2px 0;font-size:12px;opacity:.8">Max hand: 8 cards. With a full hand, your turn draw becomes: put 2 cards on the bottom of your deck, then draw 2.</p>
       <label for="r-ko">Knockouts to win <select id="r-ko"><option>4</option><option>5</option><option selected>6</option></select></label>
       <label for="r-sup">Support cards cost energy <select id="r-sup"><option value="1" selected>Yes (by rarity)</option><option value="0">No</option></select></label>
       <label for="r-odds">Trait odds <select id="r-odds"><option value="test" selected>Boosted (for testing)</option><option value="game">Game rates</option></select></label>
@@ -472,11 +476,30 @@ const HAND_MAX = 8;
 function draw(P, n) {
   for (let i = 0; i < n; i++) {
     if (!P.deck.length) { finish(other(P), nm(P) + " cannot draw: the deck is empty."); return false; }
-    const c = P.deck.pop();
-    if (P.hand.length >= HAND_MAX) { P.grave.push(c); say(nm(P) + " " + (P === G.you ? "have" : "has") + " a full hand, so " + (c.k === "mon" ? DATA.monsters[c.id].name : DATA.support[c.id].name) + " goes to the grave."); }
-    else P.hand.push(c);
+    if (P.hand.length >= HAND_MAX) { say(nm(P) + " " + (P === G.you ? "have" : "has") + " a full hand: no card drawn."); return true; }
+    P.hand.push(P.deck.pop());
   }
   return true;
+}
+function swapTwo(P, idx) {
+  const out = idx.slice().sort((a, b) => b - a).map(i => P.hand.splice(i, 1)[0]);
+  out.forEach(c => P.deck.unshift(c));
+  say(nm(P) + (P === G.you ? " put " : " puts ") + "2 cards on the bottom of the deck and draw" + (P === G.you ? "" : "s") + " 2.");
+  return draw(P, 2);
+}
+function aiSwapPick(P) { return P.hand.map((h, i) => [costOf(h) + Math.random() * .5, i]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => x[1]); }
+function swapSheet() {
+  const P = G.you, picked = new Set();
+  let html = `<div style="grid-column:1/-1"><h2>Hand is full</h2><div class="sub">Pick 2 cards to put on the bottom of your deck. Then you draw 2.</div><div class="swapgrid">`;
+  P.hand.forEach((h, i) => { const c = cardOf(h); html += `<div class="sw" data-sw="${i}">${h.k === "mon" ? monFace(c) : supFace(c)}</div>`; });
+  html += `</div><div class="acts"><button id="swapok" disabled>Put 2 back, draw 2</button></div></div>`;
+  openSheet(html);
+  document.querySelectorAll("[data-sw]").forEach(el => el.onclick = () => {
+    const i = +el.dataset.sw;
+    if (picked.has(i)) picked.delete(i); else if (picked.size < 2) picked.add(i);
+    el.classList.toggle("on", picked.has(i)); $("swapok").disabled = picked.size !== 2;
+  });
+  $("swapok").onclick = () => { G.swap = false; closeSheet(); if (swapTwo(P, [...picked])) render(); };
 }
 function heal(u, n) { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); if (u.hp > b) pop(u, "+" + (u.hp - b), "heal"); say(u.c.name + " restores " + (u.hp - b) + " HP."); }
 function mark(u, m) { u.marks[m] = 1; say(u.c.name + " is " + (m === "soaked" ? "Soaked" : "Exposed") + "."); }
@@ -665,7 +688,10 @@ function swap(P, ai, bi) {
 function startTurn(P, first) {
   P.extraUsed = false;
   P.energy = Math.min(6, P.energy + (first ? G.rules.start : G.rules.ept));
-  if (!(first && G.firstSkipDraw === P.side)) if (!draw(P, 1)) return;
+  if (!(first && G.firstSkipDraw === P.side)) {
+    if (P.hand.length >= HAND_MAX) { if (P === G.you) G.swap = true; else if (!swapTwo(P, aiSwapPick(P))) return; }
+    else if (!draw(P, 1)) return;
+  }
   units(P).forEach(g => { if (has(g, "glow")) { units(P).forEach(a => { if (a.hp < a.max) a.hp = Math.min(a.max, a.hp + 5); }); reveal(g, "glow"); } });
   units(P).forEach(u => {
     u.acted = false;
@@ -860,6 +886,7 @@ function render() {
   markTargets();
   fitCards();
   showPops();
+  if (G.swap && !G.over && $("sheet").style.display !== "flex") swapSheet();
   try { window.claude?.hot?.snapshot(() => ({G, pick})); } catch (e) {}
 }
 
@@ -1068,6 +1095,7 @@ setInterval(() => {
   if (idleTurn !== G.turn) { idleTurn = G.turn; idleAt = Date.now(); }
   const left = Math.ceil((G.rules.idle * 1000 - (Date.now() - idleAt)) / 1000);
   btn.textContent = left <= 5 && left > 0 ? "End turn (" + left + ")" : "End turn";
+  if (left <= 0 && G.swap) { G.swap = false; closeSheet(); swapTwo(G.you, aiSwapPick(G.you)); }
   if (left <= 0) { say("No action for " + G.rules.idle + " seconds: turn ended."); clearMode(); closeSheet(); nextTurn(); }
 }, 250);
 

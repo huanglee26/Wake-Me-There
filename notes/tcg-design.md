@@ -27,7 +27,7 @@ Card art: the gold-template front (`card2.js`, `art/card2/`) and ten painted bac
 - Board: 3 active slots each side, plus a bench.
 - Energy: +1 a turn, up to 6. Move costs 1 to 4 (already in the card data).
 - Turn: draw; place monsters or swap one from the bench; attach gear or play items; one move per active monster.
-- Hand limit: 8 cards (owner, Dec 2026). A card drawn with a full hand goes straight to the grave.
+- Hand limit: 8 cards (owner, Dec 2026). With a full hand, the turn draw becomes: pick 2 cards, put them on the bottom of the deck (not the grave), then draw 2. A card effect that draws with a full hand draws nothing.
 - Damage: move power against the target's DEF, same rules as the RPG battles.
 - Weak spots and shields: hitting a weakness breaks a shield point; a broken monster takes double damage for a turn.
 - From the RPG: element reactions (Conduct, Flash Freeze, Melt, Wildfire, Toxic Blast...), roles as passives

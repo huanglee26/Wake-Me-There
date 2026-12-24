@@ -98,3 +98,6 @@ Made 24 Dec 2026 from the game itself: every shop item, material, weapon and arm
 | `g_thunderbird` | Thunderbird Bow | weapon · bow | God | w_moonbow | a bow shaped like spread thunderbird wings, sparks on the string |
 | `g_trident` | Tide Trident | weapon · spear | God | w_gungnir | a deep-sea trident glowing ocean blue |
 | `g_tumi` | Sun Tumi | weapon · dagger | God | w_kunai | a golden ceremonial knife with a fan-shaped blade (Andean tumi) |
+
+## Done (24 Dec)
+All 63 icons above arrived from Gemini (64x64) and are in items2/ and ITEM2 in art.js. Their old tinted stand-ins were removed from ITEM2_TINT and RAVEN_ALIAS.

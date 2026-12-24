@@ -44,6 +44,10 @@ public class MainActivity extends Activity implements LocationListener {
     private android.webkit.PermissionRequest camAsk;
     private android.webkit.ValueCallback<Uri[]> pick;
     private static final int PICK_IMAGE = 4;
+    // v0.57 (Chat B): the Voice Studio: the microphone (asked only when the player records), and voice packs in and out
+    private static final int ASK_MIC = 5, VOICE_EXPORT = 6, VOICE_IMPORT = 7;
+    private android.webkit.PermissionRequest micAsk;
+    private String voiceManifest;
     /** While the map screen is open, the floating minimap hides. */
     static boolean visible;
     private static int gone;
@@ -110,6 +114,14 @@ public class MainActivity extends Activity implements LocationListener {
                 ui(new Runnable() { @Override public void run() {
                     boolean ours = r.getOrigin() != null && (r.getOrigin().toString() + "/").startsWith(Web.HOME);
                     boolean video = java.util.Arrays.asList(r.getResources()).contains(android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+                    boolean audio = java.util.Arrays.asList(r.getResources()).contains(android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+                    if (ours && audio && !video) { // the Voice Studio records a line
+                        if (has(Manifest.permission.RECORD_AUDIO)) { r.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE}); return; }
+                        if (micAsk != null) micAsk.deny();
+                        micAsk = r;
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, ASK_MIC);
+                        return;
+                    }
                     if (!ours || !video) { r.deny(); return; }
                     if (has(Manifest.permission.CAMERA)) {
                         r.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE});
@@ -459,6 +471,28 @@ public class MainActivity extends Activity implements LocationListener {
             ui(new Runnable() { @Override public void run() { closeVoice(); } });
         }
 
+        // ---------- v0.57 (Chat B): Voice Studio ----------
+        @JavascriptInterface public String voiceSave(String name, String b64) { return Voices.save(MainActivity.this, name, b64); }
+        @JavascriptInterface public boolean voiceDelete(String name) { return Voices.delete(MainActivity.this, name); }
+        @JavascriptInterface public String voiceList() { return Voices.list(MainActivity.this); }
+        /** Asks where to save a voice pack (a zip), then writes it; the page hears voiceDone('export', n). */
+        @JavascriptInterface public void voiceExport(final String manifest, final String fileName) {
+            ui(new Runnable() { @Override public void run() {
+                voiceManifest = manifest;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
+                        .putExtra(Intent.EXTRA_TITLE, fileName == null || fileName.isEmpty() ? "Wake Me There voices.zip" : fileName);
+                try { startActivityForResult(i, VOICE_EXPORT); } catch (RuntimeException e) { js("voiceDone('export',-1)"); }
+            } });
+        }
+        /** Asks for a voice pack to add; the page hears voiceDone('import', {n, manifest}). */
+        @JavascriptInterface public void voiceImport() {
+            ui(new Runnable() { @Override public void run() {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
+                try { startActivityForResult(i, VOICE_IMPORT); } catch (RuntimeException e) { js("voiceDone('import',null)"); }
+            } });
+        }
+
         @JavascriptInterface public void pickSound() {
             ui(new Runnable() { @Override public void run() {
                 Intent i = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
@@ -542,6 +576,11 @@ public class MainActivity extends Activity implements LocationListener {
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         if (code == ASK_ALL) asked();
         if (code == 77 && Steps.allowed(this)) { Steps.sample(this); if (ready) { js("App.questsNow&&App.questsNow()"); js("try{gstate();if(!$('game').hidden)gameDraw()}catch(e){}"); } }
+        if (code == ASK_MIC && micAsk != null) {
+            if (has(Manifest.permission.RECORD_AUDIO)) micAsk.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else micAsk.deny();
+            micAsk = null;
+        }
         if (code == ASK_CAMERA && camAsk != null) {
             if (has(Manifest.permission.CAMERA)) camAsk.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE});
             else camAsk.deny();
@@ -660,10 +699,28 @@ public class MainActivity extends Activity implements LocationListener {
             pick = null;
             return;
         }
+        if (req == VOICE_EXPORT || req == VOICE_IMPORT) { voicePack(req, res == RESULT_OK && d != null ? d.getData() : null); return; }
         if (req != PICK_SOUND || res != RESULT_OK || d == null) return;
         Uri u = d.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
         if (u != null) Store.prefs(this).edit().putString("sound", u.toString()).apply();
         soundName = null;
+    }
+
+    /** Writes or reads a voice pack off the main thread, then tells the page. */
+    private void voicePack(final int req, final Uri u) {
+        final String manifest = voiceManifest; voiceManifest = null;
+        if (u == null) { js(req == VOICE_EXPORT ? "voiceDone('export',0)" : "voiceDone('import',null)"); return; }
+        background.execute(new Runnable() { @Override public void run() {
+            String code;
+            try {
+                code = req == VOICE_EXPORT ? "voiceDone('export'," + Voices.export(MainActivity.this, u, manifest == null ? "{}" : manifest) + ")"
+                        : "voiceDone('import'," + JSONObject.quote(Voices.add(MainActivity.this, u)) + ")";
+            } catch (IOException | JSONException | RuntimeException e) {
+                code = req == VOICE_EXPORT ? "voiceDone('export',-1)" : "voiceDone('import',null)";
+            }
+            final String c = code;
+            ui(new Runnable() { @Override public void run() { if (ready) js(c); } });
+        } });
     }
 
     // ---------- live position while the screen is open ----------

@@ -24,6 +24,10 @@ final class Web {
                 return Tiles.none(404);
             }
         }
+        if (u.startsWith(HOME + "my/voice/")) { // v0.57: a Voice Studio clip
+            WebResourceResponse v = Voices.serve(c, r.getUrl().getPath());
+            return v != null ? v : Tiles.none(404);
+        }
         if (u.startsWith(HOME)) {
             String path = r.getUrl().getPath().substring(1);
             if (path.contains("..")) return Tiles.none(404);

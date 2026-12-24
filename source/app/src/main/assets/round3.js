@@ -86,16 +86,27 @@ hurt = function (src, t, d, o) {
 };
 
 // ---------- day and night: the map darkens after sunset, when night creatures come out ----------
-// v0.51: the night filter: every colour keeps its hue, only darker and a little moonlit-blue (reds stay warm, greens stay green)
+// v0.52: the overworld follows the real hour: dawn (5-7), morning (7-11), afternoon (11-15), late afternoon (15-19), night (19-5).
+// Each hour has its own colour filter (colours keep their hue; only light and warmth change) and a soft sky glow (game.css).
 (function () {
   if (document.getElementById("wmtnightsvg")) return;
+  var M = {
+    wmtnight: "0.44 0.04 0.02 0 0.01  0.03 0.46 0.04 0 0.02  0.04 0.07 0.60 0 0.05  0 0 0 1 0",
+    wmtdawn: "0.98 0.03 0.02 0 0.04  0.01 0.90 0.03 0 0.01  0.03 0.03 0.98 0 0.05  0 0 0 1 0",
+    wmtmorning: "1.02 0 0 0 0.01  0 1.04 0 0 0.015  0 0.02 1.05 0 0.02  0 0 0 1 0",
+    wmtgolden: "1.05 0.04 0 0 0.03  0.01 0.98 0 0 0.01  0 0.02 0.9 0 0  0 0 0 1 0"
+  };
   var d = document.createElement("div"); d.id = "wmtnightsvg"; d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
-  d.innerHTML = '<svg width="0" height="0" aria-hidden="true"><filter id="wmtnight" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' +
-    '0.44 0.04 0.02 0 0.01  0.03 0.46 0.04 0 0.02  0.04 0.07 0.60 0 0.05  0 0 0 1 0"/></filter></svg>';
+  d.innerHTML = '<svg width="0" height="0" aria-hidden="true">' + Object.keys(M).map(function (k) { return '<filter id="' + k + '" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' + M[k] + '"/></filter>'; }).join("") + '</svg>';
   (document.body || document.documentElement).append(d);
 })();
-setInterval(function () { document.body.classList.toggle("night", typeof isNight === "function" && isNight()); }, 60000);
-setTimeout(function () { document.body.classList.toggle("night", typeof isNight === "function" && isNight()); }, 1000);
+function todApply() {
+  var p = typeof todPeriod === "function" ? todPeriod() : (typeof isNight === "function" && isNight() ? "night" : "noon"), b = document.body;
+  ["dawn", "morning", "noon", "golden", "night"].forEach(function (k) { b.classList.toggle("tod-" + k, k === p); });
+  b.classList.toggle("night", p === "night");
+}
+setInterval(todApply, 60000);
+setTimeout(todApply, 300);
 
 // ---------- mounts: faster on the ground they suit, and farther from home ----------
 var MOUNT_BASE = {roam: 25, spirit: 60, range: 10000, foot: {road: 1.1, open: 1, forest: .8, water: .35}};

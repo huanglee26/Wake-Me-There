@@ -2853,3 +2853,13 @@ html body .dexcard.musown .muspick,html body .dexcard.musown .musreset{backgroun
 html body .dexcard.musown .musreset{background:#f0dcc0!important;color:#7a3a1d!important}
 html body .dexcard.musown .muslab,html body .dexcard.musown .muslab b,html body .dexcard.musown .muslab small{text-align:left!important;align-items:flex-start;margin:0!important;padding:0!important}
 html body .dexcard.musown .muslab small{display:block;max-width:100%;box-sizing:border-box}html body .dexcard.musown .muslab b{max-width:100%}
+/* v0.52: the overworld by the hour: a colour filter and a sky glow over the map (on top of the usual vignette) */
+body.adventure.tod-dawn #map{filter:url(#wmtdawn)}
+body.adventure.tod-morning #map{filter:url(#wmtmorning)}
+body.adventure.tod-noon #map{filter:saturate(1.06) contrast(1.02)}
+body.adventure.tod-golden #map{filter:url(#wmtgolden)}
+body.adventure.tod-dawn #map::after{background:linear-gradient(180deg,rgba(255,160,200,.26),rgba(200,175,255,.1) 45%,transparent 72%),radial-gradient(ellipse at 50% 52%,transparent 56%,rgba(60,30,70,.3) 100%)}
+body.adventure.tod-morning #map::after{background:linear-gradient(180deg,rgba(255,250,215,.16),transparent 50%),radial-gradient(ellipse at 50% 52%,transparent 58%,rgba(6,10,18,.3) 100%)}
+body.adventure.tod-noon #map::after{background:linear-gradient(180deg,rgba(255,244,205,.08),transparent 40%),radial-gradient(ellipse at 50% 52%,transparent 58%,rgba(6,10,18,.32) 100%)}
+body.adventure.tod-golden #map::after{background:radial-gradient(ellipse at 12% -5%,rgba(255,170,80,.3),transparent 60%),linear-gradient(0deg,rgba(255,130,70,.1),transparent 40%),radial-gradient(ellipse at 50% 52%,transparent 54%,rgba(50,22,8,.36) 100%)}
+body.adventure.tod-night #map::after{background:linear-gradient(180deg,rgba(40,60,150,.2),transparent 55%),radial-gradient(ellipse at 50% 52%,transparent 50%,rgba(6,10,18,.5) 100%)}

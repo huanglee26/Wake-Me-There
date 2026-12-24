@@ -3,10 +3,17 @@
    Each place has its own piece: the adventure map, battles, bosses, dungeons, card duels, and a victory fanfare.
    Players can set their own track for any of them (a file from the phone, kept on the phone). Music plays only in the
    adventure (never on the plain travel-alarm screens), pauses when the app is hidden, and can be turned off in Options > Sound. */
-var MUS = {on: true, vol: 1, cur: null, own: {}, ownUrl: {}, style: "lofi"};
-try { var _ms = JSON.parse(localStorage.getItem("wmt.music") || "{}"); if (_ms.on === false) MUS.on = false; if (_ms.vol != null) MUS.vol = _ms.vol; MUS.own = _ms.own || {}; if (_ms.style) MUS.style = _ms.style; } catch (e) {}
-function musSave() { try { localStorage.setItem("wmt.music", JSON.stringify({on: MUS.on, vol: MUS.vol, own: MUS.own, style: MUS.style})); } catch (e) {} }
-var MUS_VOLS = [.18, .32, .5]; // quiet, medium, loud
+var MUS = {on: true, vol: 1, cur: null, own: {}, ownUrl: {}, style: "tod"};
+try { var _ms = JSON.parse(localStorage.getItem("wmt.music") || "{}"); if (_ms.on === false) MUS.on = false; if (_ms.vol != null) MUS.vol = _ms.vol; MUS.own = _ms.own || {}; if (_ms.style) MUS.style = _ms.style; if (_ms.v !== 2 && MUS.style === "lofi") MUS.style = "tod"; } catch (e) {}
+function musSave() { try { localStorage.setItem("wmt.music", JSON.stringify({on: MUS.on, vol: MUS.vol, own: MUS.own, style: MUS.style, v: 2})); } catch (e) {} }
+var MUS_VOLS = [.12, .24, .36]; // v0.52: background ambience (about -39, -33 and -30 dBFS on average): quiet, medium (default), a little more
+/** The time of day, from the phone's clock (the same night as the game: 7 pm to 5 am). */
+function todPeriod() {
+  if (window.TOD_FORCE) return TOD_FORCE;
+  var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+  return h >= 5 && h < 7 ? "dawn" : h >= 7 && h < 11 ? "morning" : h >= 11 && h < 15 ? "noon" : h >= 15 && h < 19 ? "golden" : "night";
+}
+var TOD_NAMES = {dawn: "Early morning", morning: "Morning", noon: "Afternoon", golden: "Late afternoon", night: "Night"};
 
 // ---------- the pieces ----------
 // Eight steps to a bar (eighth notes). Lead and harmony: notes like "E5", "." rest, "-" hold. Chords drive bass and arpeggio.
@@ -42,7 +49,7 @@ var MUS_SONGS = {
     bass: "R . R . 5 . R .", arp: "R 3 5 O 5 3 R .", drums: "k . s . k . s . | k . s s k . . ."}
 };
 /* v0.52: the lofi set (the default style): slow, swung, seventh chords on a soft electric piano, warm bass, gentle drums,
-   a warm filter with a little tape wobble and vinyl crackle. Pads: "X" strikes the bar's chord, "-" holds it. */
+   a warm filter and a little tape wobble (no crackle or hiss). Pads: "X" strikes the bar's chord, "-" holds it. */
 var MUS_LOFI = {
   map: {name: "Rainy Window Walk", bpm: 82, swing: .22, chords: "Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Em7 Dm7 G7",
     melody: [". . A5 - G5 - E5 -", "D5 - - - . . . .", ". . F5 - E5 - C5 -", "B4 - - - G4 - . .",
@@ -68,8 +75,43 @@ var MUS_LOFI = {
     melody: ["E5 - G5 - B5 - - .", "C6 - - - A5 - . .", ". . F5 - A5 - C6 -", "E6 - - - - - - -"],
     pad: "X - - - - - - -", bass: "R - - - 5 - - -", drums: "k . h . s . h . | k . . . . . . ."}
 };
+/* v0.52: the adventure map by daylight (night keeps "Rainy Window Walk"). Battles, dungeons and duels keep their tunes
+   and take the hour's instruments (see MUS_PAL). */
+var MUS_DAYMAP = {
+  dawn: {name: "First Light", bpm: 72, swing: 0, chords: "Dmaj7 Bm7 Gmaj7 A7 Dmaj7 F#m7 Gmaj7 A7",
+    melody: ["F#5 - A5 - D6 - - .", ". . C#6 - B5 - F#5 -", "G5 - - - B5 - D6 -", "C#6 - - - A5 - - .",
+             "F#5 - A5 - D6 - E6 -", "C#6 - - - A5 - F#5 -", "G5 - B5 - D6 - C#6 B5", "A5 - - - - - . ."],
+    pad: "X - - - - - - -", bass: "R - - - - - - -", drums: ". . . . . . . ."},
+  morning: {name: "Dew on the Trail", bpm: 96, swing: 0, chords: "G D Em C G D C D",
+    melody: ["B5 - G5 - D6 - B5 -", "A5 - F#5 - D5 - . .", "E5 - G5 - B5 - D6 -", "C6 - B5 - A5 - G5 -",
+             "B5 - D6 - G6 - F#6 E6", "D6 - - - A5 - . .", "E6 - D6 - C6 - B5 A5", "G5 - - - - - . ."],
+    pad: "X - - - X - - -", bass: "R - - - 5 - - -", drums: "k . . . r . . . | k . . k r . . ."},
+  noon: {name: "Market Square Sun", bpm: 104, swing: .08, chords: "C Am F G C Em F G",
+    melody: ["E5 G5 C6 - G5 - E5 -", "A5 - C6 - E6 - C6 -", "F5 A5 C6 - A5 - F5 -", "G5 - B5 - D6 - B5 -",
+             "C6 - E6 - G6 - E6 C6", "B5 - G5 - E5 - G5 -", "A5 - F5 - C6 - A5 F5", "G5 - - - D5 - G5 -"],
+    pad: ". . X - . . X -", bass: "R . 5 . R . 5 .", drums: "k . h . r . h . | k . h k r . h ."},
+  golden: {name: "Golden Hour Road", bpm: 84, swing: .15, chords: "Bbmaj7 Gm7 Ebmaj7 F7 Bbmaj7 Dm7 Ebmaj7 F7",
+    melody: ["D5 - F5 - A5 - - .", "G5 - - - F5 - D5 -", "Eb5 - G5 - Bb5 - D6 -", "C6 - - - A5 - . .",
+             "F5 - Bb5 - D6 - F6 -", "E6 - D6 - A5 - F5 -", "G5 - Bb5 - Eb6 - D6 C6", "Bb5 - - - - - . ."],
+    pad: "X - - - - - X -", bass: "R - - . 5 - - .", drums: "k . . . r . . . | k . . . r . r ."}
+};
 Object.keys(MUS_LOFI).forEach(function (k) { MUS_LOFI[k].lofi = true; });
-function musSongs() { return MUS.style === "chip" ? MUS_SONGS : MUS_LOFI; }
+Object.keys(MUS_DAYMAP).forEach(function (k) { MUS_DAYMAP[k].lofi = true; });
+/** How each hour sounds: the lead, the chords, the drums and how much room (reverb). Night is the lofi sound. */
+var MUS_PAL = {
+  dawn: {lead: "box", pad: "strings", kit: "soft", rev: .42, lv: .10, pv: .018},
+  morning: {lead: "flute", pad: "pluck", kit: "light", rev: .3, lv: .085, pv: .05},
+  noon: {lead: "marimba", pad: "keys", kit: "light", rev: .2, lv: .15, pv: .034},
+  golden: {lead: "keys", pad: "strings", kit: "brush", rev: .34, lv: .1, pv: .02},
+  night: {lofi: true, rev: 0}
+};
+function musPal() { return MUS.style === "lofi" ? "night" : todPeriod(); }
+var MUS_SETS = {};
+function musSongs() {
+  if (MUS.style === "chip") return MUS_SONGS;
+  var p = musPal(); if (p === "night") return MUS_LOFI;
+  return MUS_SETS[p] || (MUS_SETS[p] = Object.assign({}, MUS_LOFI, {map: MUS_DAYMAP[p]}));
+}
 var MUS_PLACES = [["map", "Adventure map"], ["battle", "Battles"], ["boss", "Boss battles"], ["dungeon", "Dungeons"], ["duel", "Card duels"], ["victory", "Victory"]];
 
 // ---------- the synthesizer ----------
@@ -93,13 +135,14 @@ function musCtx() {
   var pulse = function (d) { var n = 32, re = new Float32Array(n), im = new Float32Array(n); for (var k = 1; k < n; k++) { re[k] = 2 / (k * Math.PI) * Math.sin(2 * Math.PI * k * d); im[k] = 2 / (k * Math.PI) * (1 - Math.cos(2 * Math.PI * k * d)); } return c.createPeriodicWave(re, im); };
   MUS.waves = {pulse25: pulse(.25), pulse50: pulse(.5), pulse12: pulse(.125)};
   var len = c.sampleRate * .5, nb = c.createBuffer(1, len, c.sampleRate), d0 = nb.getChannelData(0); for (var i = 0; i < len; i++) d0[i] = Math.random() * 2 - 1; MUS.noise = nb;
-  // lofi: a warm filter, a slow tape wobble on the keys, and vinyl crackle
+  // lofi: a warm filter and a slow tape wobble on the keys
   MUS.warm = c.createBiquadFilter(); MUS.warm.type = "lowpass"; MUS.warm.frequency.value = 2300; MUS.warm.Q.value = .6; MUS.warm.connect(MUS.out);
   MUS.lfo = c.createOscillator(); MUS.lfo.frequency.value = .33; MUS.lfoAmt = c.createGain(); MUS.lfoAmt.gain.value = 9; MUS.lfo.connect(MUS.lfoAmt); MUS.lfo.start();
-  var vl = c.sampleRate * 4, vb = c.createBuffer(1, vl, c.sampleRate), vd = vb.getChannelData(0);
-  for (var j = 0; j < vl; j++) { vd[j] = (Math.random() * 2 - 1) * .012; if (Math.random() < .00035) vd[j] += (Math.random() < .5 ? -1 : 1) * (.25 + Math.random() * .5); }
-  MUS.vinylBuf = vb; MUS.vinylGain = c.createGain(); MUS.vinylGain.gain.value = 0; var hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900;
-  MUS.vinylGain.connect(hp); hp.connect(MUS.out);
+  // daylight: a soft top cut and a little room (a gentle reverb); no crackle or hiss anywhere
+  MUS.day = c.createBiquadFilter(); MUS.day.type = "lowpass"; MUS.day.frequency.value = 5200; MUS.day.Q.value = .5; MUS.day.connect(MUS.out);
+  MUS.rev = c.createConvolver(); var rl = Math.floor(c.sampleRate * 2.4), ir = c.createBuffer(2, rl, c.sampleRate);
+  for (var ch = 0; ch < 2; ch++) { var irD = ir.getChannelData(ch); for (var q = 0; q < rl; q++) irD[q] = (Math.random() * 2 - 1) * Math.pow(1 - q / rl, 3.2) * .5; }
+  MUS.rev.buffer = ir; MUS.revWet = c.createGain(); MUS.revWet.gain.value = .3; MUS.day.connect(MUS.rev); MUS.rev.connect(MUS.revWet); MUS.revWet.connect(MUS.out);
   return c;
 }
 function musTone(wave, hz, t, dur, vol, echo) {
@@ -112,7 +155,7 @@ function musTone(wave, hz, t, dur, vol, echo) {
   o.start(t); o.stop(t + dur + .02);
 }
 /** Lofi electric piano: a sine and a soft triangle an octave apart, gentle attack, a long fade; it wobbles with the tape. */
-function musKeys(hz, t, dur, vol, echo) {
+function musKeys(hz, t, dur, vol, echo, dest) {
   var c = MUS.ctx, g = c.createGain();
   [[hz, "sine", 1], [hz * 2, "triangle", .18]].forEach(function (v) {
     var o = c.createOscillator(), og = c.createGain(); o.type = v[1]; o.frequency.value = v[0]; og.gain.value = v[2];
@@ -121,12 +164,57 @@ function musKeys(hz, t, dur, vol, echo) {
   });
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .018); g.gain.exponentialRampToValueAtTime(vol * .45, t + Math.min(.5, dur));
   g.gain.setValueAtTime(vol * .45, t + Math.max(.02, dur - .02)); g.gain.exponentialRampToValueAtTime(.0005, t + dur + .45);
-  g.connect(MUS.warm); if (echo) g.connect(MUS.dly);
+  g.connect(dest || MUS.warm); if (echo) g.connect(MUS.dly);
 }
-function musSoftBass(hz, t, dur, vol) {
-  var c = MUS.ctx, o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = hz;
+/** Music box: a bell-like sine with faint high partials, a quick touch and a long ring. */
+function musBox(hz, t, vol) {
+  var c = MUS.ctx, g = c.createGain();
+  [[hz, 1], [hz * 3.01, .12], [hz * 4.2, .05]].forEach(function (v, i) { var o = c.createOscillator(), og = c.createGain(); o.type = "sine"; o.frequency.value = v[0]; og.gain.value = v[1]; o.connect(og); og.connect(g); o.start(t); o.stop(t + (i ? .6 : 1.9)); });
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + 1.8);
+  g.connect(MUS.day);
+}
+/** A plucked string: bright at first, mellowing fast. */
+function musPluck(hz, t, vol) {
+  var c = MUS.ctx, o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), g2 = c.createGain();
+  o.type = "triangle"; o2.type = "sawtooth"; o.frequency.value = hz; o2.frequency.value = hz; g2.gain.value = .25;
+  f.type = "lowpass"; f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(500, t + .35); f.Q.value = .4;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0004, t + 1.1);
+  o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(MUS.day); o.start(t); o2.start(t); o.stop(t + 1.15); o2.stop(t + 1.15);
+}
+/** A soft flute: breathy start, a gentle vibrato that blooms on long notes. */
+function musFlute(hz, t, dur, vol) {
+  var c = MUS.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), g2 = c.createGain(), vib = c.createOscillator(), vg = c.createGain();
+  o.type = "sine"; o2.type = "triangle"; o.frequency.value = hz; o2.frequency.value = hz * 2; g2.gain.value = .07;
+  vib.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(0, t + .18); vg.gain.linearRampToValueAtTime(hz * .0045, t + .45);
+  vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .07); g.gain.setValueAtTime(vol, t + Math.max(.08, dur - .1)); g.gain.linearRampToValueAtTime(0, t + dur + .12);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(MUS.day); [o, o2, vib].forEach(function (x) { x.start(t); x.stop(t + dur + .15); });
+}
+/** Marimba: a warm wooden tone with a short bright knock. */
+function musMarimba(hz, t, vol) {
+  var c = MUS.ctx, g = c.createGain();
+  [[hz, 1, .7], [hz * 4, .18, .08]].forEach(function (v) { var o = c.createOscillator(), og = c.createGain(); o.type = "sine"; o.frequency.value = v[0]; og.gain.setValueAtTime(v[1], t); og.gain.exponentialRampToValueAtTime(.001, t + v[2]); o.connect(og); og.connect(g); o.start(t); o.stop(t + v[2] + .05); });
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(vol * .3, t + .25); g.gain.exponentialRampToValueAtTime(.0004, t + .75);
+  g.connect(MUS.day);
+}
+/** Warm strings: two gently detuned voices, slow to swell and slow to fade. */
+function musStrings(hz, t, dur, vol) {
+  var c = MUS.ctx, f = c.createBiquadFilter(), g = c.createGain(); f.type = "lowpass"; f.frequency.value = 1300; f.Q.value = .3;
+  [-6, 6].forEach(function (cents) { var o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz; o.detune.value = cents; o.connect(f); o.start(t); o.stop(t + dur + .9); });
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .4); g.gain.setValueAtTime(vol, t + Math.max(.41, dur - .05)); g.gain.linearRampToValueAtTime(0, t + dur + .8);
+  f.connect(g); g.connect(MUS.day);
+}
+/** Day drums: a soft kick, a wooden rim click, a whisper of a hat. */
+function musDayDrum(k, t, kit) {
+  var c = MUS.ctx, v = kit === "light" ? 1 : .75;
+  if (k === "k") { var o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(42, t + .16); g.gain.setValueAtTime(.32 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .24); o.connect(g); g.connect(MUS.day); o.start(t); o.stop(t + .26); return; }
+  if (k === "r" || k === "s") { var r = c.createOscillator(), rg = c.createGain(); r.type = "triangle"; r.frequency.setValueAtTime(k === "s" ? 900 : 1400, t); r.frequency.exponentialRampToValueAtTime(500, t + .03); rg.gain.setValueAtTime(.06 * v, t); rg.gain.exponentialRampToValueAtTime(.0005, t + .06); r.connect(rg); rg.connect(MUS.day); r.start(t); r.stop(t + .07); return; }
+  if (k === "h" && kit === "light") { var s2 = c.createBufferSource(), f2 = c.createBiquadFilter(), g3 = c.createGain(); s2.buffer = MUS.noise; f2.type = "bandpass"; f2.frequency.value = 6500; f2.Q.value = 1.2; g3.gain.setValueAtTime(.012, t); g3.gain.exponentialRampToValueAtTime(.0003, t + .03); s2.connect(f2); f2.connect(g3); g3.connect(MUS.day); s2.start(t); s2.stop(t + .04); }
+}
+function musSoftBass(hz, t, dur, vol, dest) {
+  var c = MUS.ctx, o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = hz; dest = dest || MUS.warm;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(vol * .6, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur + .05);
-  o.connect(g); g.connect(MUS.warm); o.start(t); o.stop(t + dur + .08);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .08);
 }
 function musSoftDrum(k, t, vol) {
   var c = MUS.ctx;
@@ -170,11 +258,26 @@ function musBuild(id) {
 }
 /** One step of a piece at time t (shared by the player and the preview renderer). */
 function musStep(S, st, t, spb) {
+  var P = S.lofi && MUS.style !== "chip" ? MUS_PAL[musPal()] : null;
+  if (P && !P.lofi) { // daylight
+    if (st.pad) st.pad[0].forEach(function (n, k) {
+      if (P.pad === "pluck") musPluck(musHz(n), t + k * .018, P.pv); // a gentle strum
+      else if (P.pad === "strings") musStrings(musHz(n), t, st.pad[1] * spb, P.pv);
+      else musKeys(musHz(n), t, st.pad[1] * spb * .98, P.pv, false, MUS.day);
+    });
+    if (st.lead) {
+      var hz = musHz(st.lead[0]), dur = st.lead[1] * spb * .95;
+      if (P.lead === "box") musBox(hz, t, P.lv); else if (P.lead === "flute") musFlute(hz, t, dur, P.lv); else if (P.lead === "marimba") musMarimba(hz, t, P.lv); else musKeys(hz, t, dur, P.lv, false, MUS.day);
+    }
+    if (st.bass) musSoftBass(musHz(st.bass[0]), t, st.bass[1] * spb * .9, .16, MUS.day);
+    if (st.drum) musDayDrum(st.drum, t, P.kit);
+    return;
+  }
   if (S.lofi) {
-    if (st.pad) st.pad[0].forEach(function (n) { musKeys(musHz(n), t, st.pad[1] * spb * .98, .045, S.echo); });
-    if (st.lead) musKeys(musHz(st.lead[0]), t, st.lead[1] * spb * .95, .13, S.echo);
-    if (st.bass) musSoftBass(musHz(st.bass[0]), t, st.bass[1] * spb * .9, .22);
-    if (st.drum) musSoftDrum(st.drum, t, .55);
+    if (st.pad) st.pad[0].forEach(function (n) { musKeys(musHz(n), t, st.pad[1] * spb * .98, .038, S.echo); });
+    if (st.lead) musKeys(musHz(st.lead[0]), t, st.lead[1] * spb * .95, .11, S.echo);
+    if (st.bass) musSoftBass(musHz(st.bass[0]), t, st.bass[1] * spb * .9, .19);
+    if (st.drum) musSoftDrum(st.drum, t, .42);
     return;
   }
   if (st.lead) musTone(S.lead, musHz(st.lead[0]), t, st.lead[1] * spb * .95, .11 * (S.leadVol || .5) * 2, S.echo);
@@ -182,14 +285,9 @@ function musStep(S, st, t, spb) {
   if (st.arp != null) musTone("pulse12", musHz(st.arp), t, spb * .5, .035, S.echo);
   if (st.drum) musDrum(st.drum, t, .5);
 }
-function musVinyl(on) {
-  var c = MUS.ctx; if (!c) return;
-  if (on && !MUS.vinyl) { var v = c.createBufferSource(); v.buffer = MUS.vinylBuf; v.loop = true; v.connect(MUS.vinylGain); v.start(); MUS.vinyl = v; }
-  MUS.vinylGain.gain.setTargetAtTime(on ? .55 : 0, c.currentTime, .3);
-}
 function musTick() {
   var c = MUS.ctx, p = MUS.play; if (!c || !p) return;
-  var S = musSongs()[p.id], spb = 60 / S.bpm / 2; // seconds per eighth
+  var S = p.S, spb = 60 / S.bpm / 2; // seconds per eighth (the piece it started with, even if the hour turns)
   while (p.next < c.currentTime + .25) {
     var st = S._steps[p.i], t = p.next + (S.swing && p.i % 2 ? spb * S.swing : 0);
     musStep(S, st, t, spb);
@@ -203,7 +301,6 @@ function musTick() {
 // ---------- playing a place ----------
 function musStop() {
   if (MUS.play) MUS.play = null;
-  musVinyl(false);
   if (MUS.el) { try { MUS.el.pause(); } catch (e) {} }
 }
 function musPlay(id) {
@@ -213,8 +310,9 @@ function musPlay(id) {
   if (MUS.own[id]) return musOwnPlay(id);
   var c = musCtx(); if (!c) return;
   var S = musBuild(id); S.id = id;
-  MUS.wet.gain.setTargetAtTime(S.echo ? .35 : 0, c.currentTime, .2); musVinyl(!!S.lofi);
-  MUS.play = {id: id, i: 0, next: c.currentTime + .08};
+  MUS.wet.gain.setTargetAtTime(S.echo ? .35 : 0, c.currentTime, .2);
+  var P = MUS_PAL[musPal()]; MUS.revWet.gain.setTargetAtTime(P && !P.lofi && MUS.style !== "chip" ? P.rev : 0, c.currentTime, .3);
+  MUS.play = {id: id, S: S, i: 0, next: c.currentTime + .08};
   if (!MUS.timer) MUS.timer = setInterval(musTick, 40);
 }
 /** Your own track for a place: an audio file you chose, kept on the phone (IndexedDB). */
@@ -259,7 +357,10 @@ function musWhere() {
   if (document.body.classList.contains("adventure") || vis("game")) return "map";
   return null; // the travel alarm screens stay quiet
 }
-function musUpdate() { musPlay(MUS.on ? musWhere() : null); }
+function musUpdate() {
+  var key = MUS.style + ":" + musPal(); if (MUS.key && MUS.key !== key) MUS.cur = null; MUS.key = key; // a new hour of the day: its own sound
+  musPlay(MUS.on ? musWhere() : null);
+}
 // the browser lets sound start only after a tap
 ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { var c = MUS.on && musCtx(); if (c && c.state === "suspended") c.resume(); }, {passive: true}); });
 document.addEventListener("visibilitychange", function () {
@@ -303,8 +404,8 @@ function musOwnSheet() {
     if (g.sound) g.sound.rows.unshift(
       {id: "music", label: "Music", help: "Music for the adventure: the map, battles, dungeons and card duels. Never on the travel alarm screens.", kind: "pick", vals: ["Off", "On"],
         get: function () { return MUS.on ? 1 : 0; }, set: function (v) { musSetOn(v); }},
-      {id: "musstyle", label: "Music style", help: "Lofi: slow, warm and mellow. Chiptune: bright 8-bit tunes.", kind: "pick", vals: ["Lofi", "Chiptune"],
-        get: function () { return MUS.style === "chip" ? 1 : 0; }, set: function (v) { MUS.style = v ? "chip" : "lofi"; musSave(); MUS.cur = null; musStop(); }},
+      {id: "musstyle", label: "Music style", help: "Time of day: the music follows your clock, from a dawn music box to night lofi. Lofi: the night sound all day. Chiptune: bright 8-bit tunes.", kind: "pick", vals: ["Time of day", "Lofi", "Chiptune"],
+        get: function () { return MUS.style === "chip" ? 2 : MUS.style === "lofi" ? 1 : 0; }, set: function (v) { MUS.style = ["tod", "lofi", "chip"][v]; musSave(); MUS.cur = null; musStop(); }},
       {id: "musvol", label: "Music volume", help: "How loud the music plays. The alarm keeps its own loudness.", kind: "pick", vals: ["Quiet", "Medium", "Loud"],
         get: function () { return MUS.vol; }, set: function (v) { musSetVol(v); }},
       {id: "musown", label: "Your own tracks", help: "Choose songs from your phone for any place.", kind: "go", el: "musownbtn", val: Object.keys(MUS.own).length ? Object.keys(MUS.own).length + " set" : "Game music"}

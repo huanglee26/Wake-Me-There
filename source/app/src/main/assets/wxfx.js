@@ -18,6 +18,15 @@ var WX_SEV = {
   heat: {name: "Heat Wave", txt: "fire +25%, ice −15%", el: {fire: 1.25, ice: .85}, warn: "Heat wave. Drink water and rest in the shade."},
   freeze: {name: "Deep Freeze", txt: "ice +25%, fire −15%", el: {ice: 1.25, fire: .85}, warn: "Deep freeze. Dress warmly."}
 };
+/** The weather's element effects with severe weather merged in, each element once: "thunder +40%, wind +56%, water +20%". */
+function wxEffectsText(max) {
+  var f = WX_FX[WX.kind] || {el: {}}, s = WX.sev && WX_SEV[WX.sev], all = Object.assign({}, f.el || {});
+  if (s) Object.keys(s.el).forEach(function (t) { all[t] = (all[t] || 1) * s.el[t]; });
+  var out = Object.keys(all).map(function (t) { var k = all[t]; return t + (k >= 1 ? " +" : " −") + Math.round(Math.abs(k - 1) * 100) + "%"; });
+  if (f.dodge) out.push("dodge +" + Math.round(f.dodge * 100) + "%");
+  if (max && out.length > max) { var mag = function (x) { return +(x.match(/(\d+)%/) || [0, 0])[1]; }; out = out.slice().sort(function (a, b) { return mag(b) - mag(a); }).slice(0, max); } // the strongest effects only
+  return out.join(", ");
+}
 function wxSevName() { var s = WX.sev && WX_SEV[WX.sev]; return !s ? "" : WX.sev === "cyclone" ? (WX.cyclone || "Cyclone") : s.name; }
 // severe weather adds its own element effects on top of the base weather
 (function () {
@@ -198,7 +207,7 @@ addEventListener("resize", function () { if (WXFX.cv) wxfxSize(); });
   wxDraw = function () {
     _draw.apply(this, arguments);
     var tag = $("wxtag"), s = WX.sev && WX_SEV[WX.sev];
-    if (tag && s) { tag.textContent = wxSevName() + (WX.temp != null ? " " + Math.round(WX.temp) + "°" : "") + " · " + s.txt; tag.classList.add("severe"); }
+    if (tag && s) { tag.textContent = wxSevName() + (WX.temp != null ? " " + Math.round(WX.temp) + "°" : "") + " · " + wxEffectsText(); tag.classList.add("severe"); }
     else if (tag) tag.classList.remove("severe");
     if (s) { var day = new Date().toDateString(), seen = ""; try { seen = localStorage.getItem("wmt.sevseen") || ""; } catch (e) {}
       if (seen !== day + WX.sev) { try { localStorage.setItem("wmt.sevseen", day + WX.sev); } catch (e) {} if (typeof toast === "function") toast((WX.sev === "cyclone" ? wxSevName() : "") + s.warn); } }

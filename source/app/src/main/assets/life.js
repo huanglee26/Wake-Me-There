@@ -176,7 +176,8 @@ battleStart = function (fight) {
   // battle rows: heroes in the back take less from blows, and hit softer unless they shoot or cast
   var rows = read("rows", {});
   B.party.forEach(function (u, i) { u.row = rows[u.rid || (i === 0 ? "hero" : u.name)] || (i === 0 ? "front" : "front"); });
-  if (WX.kind && WX_FX[WX.kind]) setTimeout(function () { blog("Weather: " + WX_FX[WX.kind].name + " · " + (WX.kind === "clear" ? (WX.day ? "light +15%" : "dark +15%") : WX_FX[WX.kind].txt)); }, 1400);
+  if (WX.kind && WX_FX[WX.kind]) setTimeout(function () { var sv = window.WX_SEV && WX.sev && WX_SEV[WX.sev]; // v0.53: severe weather names itself
+    blog(sv ? wxSevName() + ": " + wxEffectsText(2) : "Weather: " + (WX_FX[WX.kind].name + " · " + (WX.kind === "clear" ? (WX.day ? "light +15%" : "dark +15%") : WX_FX[WX.kind].txt))); }, 1400);
 };
 var _hurtLife = hurt;
 hurt = function (src, t, d, o) {

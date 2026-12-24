@@ -15,3 +15,6 @@ html body #rtb .rtsk{opacity:1!important}
 html body #rtb .rtsk:not(.ready){background:#e9dfcc!important}
 html body #rtb .rtsk.nosp small{color:#8e1b10!important}
 html body #rtb .rtsk small{color:#4f3d2b!important}
+
+/* v0.53: battle weather chips get a dark backing so they stay readable over bright backdrops (landscape had 4.0:1) */
+body.dqb #battle #dqenv b,body.dqb #battle #dqenv span{background:rgba(22,14,6,.8);padding:1px 6px;border-radius:8px}

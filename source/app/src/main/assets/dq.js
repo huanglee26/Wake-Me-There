@@ -291,9 +291,11 @@ dqTopline = function () {
   var f = window.WX && window.WX_FX && WX_FX[WX.kind]; if (!f) return;
   box.append(el("b", "", f.name.toUpperCase() + (WX.temp != null ? " " + Math.round(WX.temp) + "°" : "")));
   var pc = function (k) { return Math.round(Math.abs(k - 1) * 100) + "%"; }, cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
-  Object.keys(f.el || {}).forEach(function (t) { var k = f.el[t]; box.append(el("span", k >= 1 ? "up" : "down", cap(t) + (k >= 1 ? " +" : " −") + pc(k))); });
+  var sv0 = window.WX_SEV && WX.sev && WX_SEV[WX.sev], all = Object.assign({}, f.el || {}); // v0.53: base and severe weather merged, one chip per element
+  if (sv0) Object.keys(sv0.el).forEach(function (t) { all[t] = (all[t] || 1) * sv0.el[t]; });
+  Object.keys(all).forEach(function (t) { var k = all[t]; box.append(el("span", k >= 1 ? "up" : "down", cap(t) + (k >= 1 ? " +" : " −") + pc(k))); });
   if (f.dodge) box.append(el("span", "up", "Dodge +" + Math.round(f.dodge * 100) + "%"));
   if (WX.kind === "clear") box.append(el("span", "up", (WX.day ? "Light" : "Dark") + " +15%"));
   var sv = window.WX_SEV && WX.sev && WX_SEV[WX.sev]; // v0.53: severe weather adds its own effects
-  if (sv) { box.firstChild.textContent = wxSevName().toUpperCase() + (WX.temp != null ? " " + Math.round(WX.temp) + "°" : ""); Object.keys(sv.el).forEach(function (t) { var k = sv.el[t]; box.append(el("span", k >= 1 ? "up" : "down", cap(t) + (k >= 1 ? " +" : " −") + pc(k))); }); }
+  if (sv) box.firstChild.textContent = wxSevName().toUpperCase() + (WX.temp != null ? " " + Math.round(WX.temp) + "°" : "");
 };

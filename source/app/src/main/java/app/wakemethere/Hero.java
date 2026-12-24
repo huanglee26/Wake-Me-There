@@ -2109,6 +2109,7 @@ final class Hero {
         if (m.has("only") && !inWin(m.optJSONArray("only"), t)) return false;
         if (m.optBoolean("winter")) {
             Calendar k = Calendar.getInstance(); k.setTimeInMillis(t); int mo = k.get(Calendar.MONTH) + 1;
+            if (Math.abs(lat) < 23.5) return false; // the tropics have no winter for him to bring
             boolean north = lat >= 0;
             if (north ? !(mo >= 11 || mo <= 2) : !(mo >= 5 && mo <= 8)) return false;
         }
@@ -2296,12 +2297,14 @@ final class Hero {
         String rg = region((cy + .5) * CELL, (cx + .5) * CELL);
         java.util.List<String> legs = fam == FAM_DAY ? cozyLocal(rg, fam, t0, lat0) : legends(rg);
         if (fam == FAM_ALL) legs.addAll(cozyLocal(rg, FAM_ALL, t0, lat0));
+        // by day a land's own creatures come often, but one lone local creature should not fill the map: 12% for each kind, up to 35%
+        int legPct = fam == FAM_DAY ? Math.min(35, 12 * new java.util.HashSet<String>(legs).size()) : 30;
         int n = 2 + r.nextInt(3);
         for (int i = 0; i < n; i++) {
             int roll = r.nextInt(100);
             String area = roll < (night ? 35 : 10) ? "spirit" : roll < 55 ? "wild" : roll < 93 ? "town" : "sea";
             java.util.List<String> pool = poolFam(area, rg, fam, t0, lat0);
-            String id = !legs.isEmpty() && r.nextInt(100) < (fam == FAM_DAY ? 35 : 30) ? legs.get(r.nextInt(legs.size())) : pick(pool, r);
+            String id = !legs.isEmpty() && r.nextInt(100) < legPct ? legs.get(r.nextInt(legs.size())) : pick(pool, r);
             if (fam == FAM_NIGHT) for (int t = 0; t < 6 && !timeFits(mons, id, night); t++) id = pick(pool, r); // night monsters at night, day ones by day
             int spr = r.nextInt(10000);
             if (spr < SPECIAL) id = spr < SPECIAL / 2 ? "cait" : spr < SPECIAL * 3 / 4 ? "goldmimic" : "sagewisp"; // special: rare, and worth far more

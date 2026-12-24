@@ -2213,7 +2213,7 @@ final class Hero {
         String md0 = String.valueOf(h.opt("mapDuel")); JSONArray duelists = SupCards.mapDuelists(h, la, lo); // v0.51: wandering duelists on the world grid
         if (!md0.equals(String.valueOf(h.opt("mapDuel")))) save(c, h);
         return state(c).put("world", new JSONObject().put("spawns", spawns).put("lair", lair).put("merchant", merchant).put("slot", slot).put("duelists", duelists)
-            .put("bosses", SupCards.mapBosses(la, lo)).put("lairs", lairs).put("merchants", merchants));
+            .put("bosses", SupCards.mapBosses(la, lo)).put("lairs", lairs).put("merchants", merchants).put("folk", folk(c, h, la, lo)));
     }
 
     // ---------- spirit journey: hunt in other parts of the world ----------
@@ -3650,6 +3650,29 @@ final class Hero {
     }
 
     // ---------- adventurers who join you after a real-life mission ----------
+    /** v0.53: recruitable adventurers roam the world for anyone to talk to. They stand on the world grid (Scatter, 1.6 km cells,
+     *  45% of cells), the same for every player, and move to new spots every 4 hours. Your active team travels with you, so
+     *  they are left out; each adventurer shows once (the nearest of their spots). */
+    static JSONArray folk(Context c, JSONObject h, double la, double lo) throws JSONException {
+        String period = String.valueOf(System.currentTimeMillis() / (4 * 3600000L));
+        JSONArray team = h.optJSONArray("team"); java.util.Set<String> skip = new java.util.HashSet<String>();
+        if (team != null) for (int i = 0; i < team.length(); i++) skip.add(team.optString(i));
+        JSONObject party = new JSONObject(); JSONArray pa = h.optJSONArray("party"); if (pa != null) for (int i = 0; i < pa.length(); i++) party.put(pa.optString(i), true);
+        java.util.Map<String, JSONObject> best = new java.util.HashMap<String, JSONObject>();
+        for (Scatter.Spot p : Scatter.near("folk", period, la, lo, 1600, 0.45, 2500)) {
+            String[] r = RECRUITS[(int) Math.floor(p.rnd(3) * RECRUITS.length)];
+            if (skip.contains(r[0])) continue;
+            double d = Scatter.metres(la, lo, p.lat, p.lon);
+            JSONObject old = best.get(r[0]);
+            if (old != null && old.optDouble("d") <= d) continue;
+            String[] lk = r[4].split(",");
+            best.put(r[0], new JSONObject().put("key", r[0] + ":" + p.cx + ":" + p.cy).put("id", r[0]).put("name", r[1]).put("job", r[2])
+                    .put("look", new JSONObject().put("skin", Integer.parseInt(lk[0])).put("hair", Integer.parseInt(lk[1])).put("hc", Integer.parseInt(lk[2])).put("oc", Integer.parseInt(lk[3])))
+                    .put("lat", p.lat).put("lon", p.lon).put("d", d).put("joined", party.has(r[0])));
+        }
+        JSONArray out = new JSONArray(); for (JSONObject o : best.values()) out.put(o);
+        return out;
+    }
     static final String[][] RECRUITS = {
             // id, name, job, weapon, look (skin, hair, hair colour, outfit), mission, kind, need
             {"brom", "Brom the Knight", "warrior", "sword", "1,0,1,0", "Walk 15,000 steps", "steps", "15000"},

@@ -149,13 +149,22 @@ function worldTick2() {
   // v0.51: every lair and merchant in sight, each fixed on the world grid (marker ids lair:<lat,lon> and merchant:<lat,lon>)
   (w.lairs || (w.lair && w.lair.lat ? [w.lair] : [])).forEach(function (q) {
     list.push({id: "lair:" + q.lat.toFixed(6) + "," + q.lon.toFixed(6), lat: q.lat, lon: q.lon, make: function () { return thingEl("lair", (window.mapSprite || monsterCanvas)(q.boss), "Boss lair"); }}); });
+  // v0.53: people stroll around their spot like monsters do (the spot itself stays fixed on the world grid)
+  var stroll = function (key, q) { return wander({sid: key, lat: q.lat, lon: q.lon}, t); };
   (w.merchants || (w.merchant && w.merchant.lat ? [w.merchant] : [])).forEach(function (q) {
-    list.push({id: "merchant:" + q.lat.toFixed(6) + "," + q.lon.toFixed(6), lat: q.lat, lon: q.lon, make: function () {
+    var id = "merchant:" + q.lat.toFixed(6) + "," + q.lon.toFixed(6), p = stroll(id, q);
+    list.push({id: id, lat: p.lat, lon: p.lon, flip: p.flip, make: function () {
       return thingEl("merchant", srwCanvas(28, "down", 40, false), "Merchant"); }}); });
   bossSpots().forEach(function (q) { // v0.51: every boss duelist home in sight, fixed on the world grid
-    list.push({id: "bd:" + q.key, lat: q.lat, lon: q.lon, make: function () { return thingEl("duelistm boss", npcCanvas("boss_" + q.id, "down", 46, true), q.name); }}); });
+    var p = stroll("bd:" + q.key, q);
+    list.push({id: "bd:" + q.key, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("duelistm boss", npcCanvas("boss_" + q.id, "down", 46, true), q.name); }}); });
   (w.duelists || []).forEach(function (q) { if (q.done || !q.lat) return; // v0.49: wandering duelists
-    list.push({id: "dl:" + q.id, lat: q.lat, lon: q.lon, make: function () { return thingEl("duelistm", duelistSprite(q, 40), q.name.split(" ")[0] + " · Lv " + q.lv); }}); });
+    var p = stroll("dl:" + q.id, q);
+    list.push({id: "dl:" + q.id, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("duelistm", duelistSprite(q, 40), q.name.split(" ")[0] + " · Lv " + q.lv); }}); });
+  (w.folk || []).forEach(function (q) { // v0.53: recruitable adventurers roaming the world (personality.js)
+    var p = stroll("folk:" + q.key, q), ri = window.RECRUIT && RECRUIT[q.id];
+    list.push({id: "folk:" + q.key, lat: p.lat, lon: p.lon, flip: p.flip, make: function () {
+      return thingEl("folkm", srwCanvas(ri ? ri.srw : srwOf(q.look, q.job), "down", 42, true), q.name.split(" ")[0]); }}); });
   WD.shops.forEach(function (s) { list.push({id: s.id, lat: s.lat, lon: s.lon, make: function () { return thingEl("shopm " + s.sells, shopCanvas(s.sells), s.title); }}); });
   (WD.duns || []).forEach(function (g) { list.push({id: g.id, lat: g.lat, lon: g.lon, make: function () { return thingEl("dunm " + g.theme, dungeonIcon(g.theme), DG_NAME[g.theme]); }}); });
   map.things(list, worldTap);

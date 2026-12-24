@@ -324,6 +324,7 @@ function rtHit(m, t, x, type) {
   var types = m.side === "foe" ? [] : (typeof hitTypes === "function" ? hitTypes(m.u, x.kind === "magic" ? x : {kind: x.kind, type: type || x.type}) : []);
   var weak = t.u.weak && types.some(function (ty) { return t.u.weak.indexOf(ty) >= 0; });
   if (weak) { d *= 1.5; types.forEach(function (ty) { if (t.u.weak.indexOf(ty) >= 0) t.u.known[ty] = true; }); }
+  if (typeof persHit === "function" && (m.u.rid || t.u.rid)) { var pk = persHit(m.u, t.u, {magic: magic, phys: !magic, types: types}); if (pk === 0) { rtFloat(t, "Evaded", "miss"); return; } d *= pk; } // v0.53: personality Traits
   if (t.u.broken > 0) d *= 2;
   if (t.guard > RT.t) d *= .5;
   d = Math.max(1, Math.round(d));

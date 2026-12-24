@@ -2867,3 +2867,17 @@ body.adventure.tod-night #map::after{background:linear-gradient(180deg,rgba(40,6
 /* v0.53: clouds, weather and seasons over the adventure map (wxfx.js) */
 #wxcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;display:block}
 body:not(.adventure) #wxcv{display:none!important}
+
+/* v0.53: personalities: battle speech bubbles, roaming recruits and their chat card */
+.pbubble{position:fixed;z-index:3000;max-width:200px;padding:6px 10px;border-radius:12px;background:#fff8e8;color:#2b1d0e;border:2px solid #6b4a2b;font:700 12.5px/1.3 system-ui,sans-serif;box-shadow:0 3px 10px #0005;pointer-events:none;animation:pbin .18s ease-out}
+.pbubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:#6b4a2b}
+.pbubble.out{opacity:0;transition:opacity .4s}
+@keyframes pbin{from{transform:translateY(6px) scale(.9);opacity:0}}
+.thing.folkm .body::after{content:"…";position:absolute;right:-6px;top:-4px;background:#fff8e8;color:#2b1d0e;border:2px solid #6b4a2b;border-radius:10px;font:800 11px/1 system-ui,sans-serif;padding:2px 4px}
+.thing.folkm .body{position:relative}
+.folksay{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:#fff8e8;color:#2b1d0e;font-size:15px;line-height:1.4;font-style:italic}
+.folksay.far{opacity:.95}
+.folktrait{display:block;margin:2px 2px 8px;color:inherit;opacity:.9;font-size:12.5px}
+.folkbtns{display:flex;gap:8px}
+.folkbtns button{flex:1;min-height:44px}
+.ptag{display:block;font-size:12px;opacity:.95}

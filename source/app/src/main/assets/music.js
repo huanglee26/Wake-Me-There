@@ -55,10 +55,10 @@ var MUS_LOFI = {
     melody: [". . A5 - G5 - E5 -", "D5 - - - . . . .", ". . F5 - E5 - C5 -", "B4 - - - G4 - . .",
              ". . A5 - C6 - B5 A5", "G5 - - - E5 - . .", "F5 - E5 - D5 - C5 -", "D5 - - - - - . ."],
     pad: "X - - - - - X -", bass: "R - - . 5 - R .", drums: "k . h . s . h k | . k h . s . h ."},
-  battle: {name: "Steady Focus", bpm: 108, swing: .12, fight: true, chords: "Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7b5 E7 Am7",
-    melody: [". E5 A5 - C6 - B5 A5", "F5 - - - A5 - G5 F5", "D5 - G5 - B5 - A5 G5", "E5 - - - . . . .",
-             ". A5 C6 - E6 - D6 C6", "B5 - - - D6 - C6 B5", "G#5 - B5 - D6 - B5 G#5", "A5 - - - - - . ."],
-    pad: ". X . X . X . X", bass: "R . 5 R . 5 O .", drums: "k . h k s . h . | k k h . s . h k"},
+  battle: {name: "Brave Little Steps", bpm: 138, swing: 0, fight: true, chords: "Dmaj7 A7 Bm7 Gmaj7 Em7 A7 Dmaj7 A7", // v0.57: bright and bouncy
+    melody: ["F#5 A5 D6 - A5 - F#5 A5", "E6 - C#6 - A5 - E5 -", "D6 F#6 D6 - B5 - D6 F#6", "E6 - D6 - B5 - G5 -",
+             "G5 B5 E6 - D6 - B5 G5", "A5 C#6 E6 - G6 - E6 C#6", "F#6 - E6 - D6 - A5 F#5", "E5 - G5 - A5 - C#6 -"],
+    pad: ". X . X . X . X", bass: "R . R 5 R . 5 O", drums: "k h s h k k s h | k h s h k h s s"},
   boss: {name: "Heavy Clouds", bpm: 100, swing: .08, fight: true, chords: "Dm7 Bbmaj7 Gm7 A7 Dm7 Bbmaj7 Gm7 A7",
     melody: ["D5 - F5 - A5 - - .", ". . D6 - C6 - Bb5 -", "G5 - - - Bb5 - A5 G5", "C#5 - E5 - G5 - - .",
              "F5 - A5 - D6 - - .", ". . F6 - E6 - D6 -", "Bb5 - A5 - G5 - F5 -", "E5 - - - C#5 - - ."],
@@ -125,7 +125,7 @@ function musArrange(id, S, p) {
   if (S.fight) { // battles stay upbeat at every hour: never slower, a bouncing bass, chord stabs, a lively light kit
     o.bpm = Math.round(S.bpm * Math.max(1, A.tempo));
     o.pad = MUS_PAL[p].pad === "strings" ? "X - - X - - X -" : ". X . X . X . X";
-    o.bass = "R . 5 R . 5 O ."; o.drums = id === "boss" ? "k . h k r . h . | k k h . r k h ." : "k . h k r . h . | k k h . r . h k";
+    o.bass = id === "boss" ? "R . 5 R . 5 O ." : "R . R 5 R . 5 O"; o.drums = id === "boss" ? "k . h k r . h . | k k h . r k h ." : "k h r h k k r h | k h r h k h r r"; // battles: a driving beat
   } else if (id !== "victory") { o.pad = A.pad; o.bass = A.bass; o.drums = id === "dungeon" ? A.deep : id === "duel" ? A.duel : A.drums; }
   return o;
 }

@@ -1,0 +1,64 @@
+/* v0.64: the Journal and friendship (journal.js), in the RPG look: blue windows in gold frames, crimson plaques */
+.jrnl{position:fixed;inset:0;z-index:9000;background:#05080fcc;display:flex;align-items:center;justify-content:center;padding:14px}
+.jrcard,.jrscard{background:linear-gradient(180deg,#1f3768,#142650);color:#fff3dc;border-radius:10px;
+  box-shadow:inset 0 0 0 1px #e8e0c8,inset 0 0 0 2px #0a1430,0 0 0 3px #c9a45a,0 0 0 5px #2a1a0e,0 14px 40px #000c}
+.jrcard{width:min(440px,100%);max-height:calc(100dvh - 32px);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.jrhead{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+html body .jrhead h3{flex:1;margin:0;font:800 20px/1.2 Fraunces,"Cinzel",Georgia,serif;color:#ffd76a;text-shadow:0 1px 0 #000}
+html body .jrnl button.jrclose,html body .jrstory button.jrclose,html body .pkbtns .pkmore,html body .boxfx .bxbtns .bxok{position:relative;border:2px solid #e8c060!important;border-radius:10px;
+  background:linear-gradient(180deg,#a83a26,#7a2014 55%,#561208)!important;color:#fff3dc!important;
+  box-shadow:0 0 0 2px #2a0e06,inset 0 0 0 1px #ffd9a0aa,inset 0 2px 0 #ff9a7a66,0 4px 0 #000b!important;
+  font:800 15px/1.15 Fraunces,"Cinzel",Georgia,serif!important;letter-spacing:.03em;text-shadow:0 1px 0 #000;display:flex;align-items:center;justify-content:center;text-align:center}
+html body .jrnl button.jrclose,html body .jrstory button.jrclose{min-height:40px;padding:0 18px}
+.jrseg{display:flex;gap:7px;padding:6px 14px 12px}
+html body .jrseg button{flex:1;min-height:40px;border:0;border-radius:6px;background:linear-gradient(180deg,#24407a,#142650);color:#d6e2f5;
+  box-shadow:inset 0 0 0 1px #8aa0c8,0 0 0 1px #0a1430;font:800 13px var(--crisp-ui,system-ui);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px;text-shadow:0 1px 0 #000}
+html body .jrseg button[aria-pressed=true]{color:#fff;box-shadow:inset 0 0 0 1px #e8e0c8,inset 0 0 0 2px #0a1430,0 0 0 2px #c9a45a}
+html body .jrseg button[aria-pressed=true]::before{content:"▶";color:#ffd76a;font-size:10px;margin-right:4px}
+.jrbody{overflow-y:auto;padding:0 14px 16px;-webkit-overflow-scrolling:touch}
+html body .jrsub{margin:2px 0 10px;font:600 13px/1.4 var(--crisp-ui,system-ui);color:#d6e2f5}
+html body .jrhead2{margin:12px 0 4px;font:800 13px var(--crisp-ui,system-ui);color:#ffd76a;text-transform:uppercase;letter-spacing:.6px}
+.jrgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jrrec,.jrtal,.jrfr{background:#0e1a36;border-radius:6px;box-shadow:inset 0 0 0 1px #3c5384}
+.jrrec{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+html body .jrrec small{font:700 12px var(--crisp-ui,system-ui);color:#aebfde}
+html body .jrrec b{font:800 18px var(--crisp-ui,system-ui);color:#fff}
+.jrms{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px solid #2c4170}
+.jrms .jrdot{width:8px;height:8px;flex:none;transform:rotate(45deg);background:linear-gradient(135deg,#fff0a8,#e8b04a);box-shadow:0 0 5px #ffd23f88}
+html body .jrms b{flex:1;font:700 14px var(--crisp-ui,system-ui);color:#fff}
+html body .jrms small{font:700 12px var(--crisp-ui,system-ui);color:#aebfde}
+.jrms.left .jrdot{background:#2c4170;box-shadow:inset 0 0 0 1px #8aa0c8}
+html body .jrms.left b{color:#aebfde}
+.jrtal,.jrfr{padding:10px 12px;margin-bottom:8px}
+.jrtal.zero{background:#0b142a}
+.jrtaltop{display:flex;align-items:center;gap:8px}
+html body .jrtaltop b{flex:1;font:800 16px var(--crisp-ui,system-ui);color:#fff}
+html body .jrtaltop .jrlv{font:800 12px var(--crisp-ui,system-ui);color:#2a1a0e;background:linear-gradient(135deg,#fff0a8,#e8b04a);border-radius:6px;padding:2px 8px}
+html body .jrtal small{display:block;font:600 13px var(--crisp-ui,system-ui);color:#d6e2f5;margin-top:3px}
+html body .jrtal small.jrnext{color:#aebfde;font-size:12px}
+.jrbar{height:8px;border-radius:2px;background:#0a1430;box-shadow:inset 0 0 0 1px #3c5384;overflow:hidden;margin:6px 0 2px}
+.jrbar i{display:block;height:100%;background:linear-gradient(90deg,#e8b04a,#fff0a8)}
+.jrbar.fr i{background:linear-gradient(90deg,#d9577a,#ff9ab6)}
+.jrfrtop{display:flex;align-items:center;gap:10px}
+.jrfrtop canvas{flex:none}
+.jrfrtop span{display:flex;flex-direction:column}
+html body .jrfrtop b{font:800 15px var(--crisp-ui,system-ui);color:#fff}
+html body .jrfrtop small{font:700 12px var(--crisp-ui,system-ui);color:#ffb3c8}
+.jrstories{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+html body .jrstories button.jrch{flex:1 1 30%;min-height:38px;border-radius:8px;border:1.5px solid #e8c060;background:linear-gradient(180deg,#a83a26,#7a2014 55%,#561208);color:#fff3dc;
+  box-shadow:0 0 0 1px #2a0e06,inset 0 0 0 1px #ffd9a088;font:700 12px/1.2 Fraunces,Georgia,serif;padding:4px 6px;display:flex;align-items:center;justify-content:center;text-align:center;text-shadow:0 1px 0 #000}
+html body .jrstories button.jrch.locked{background:#3a4660;border-color:#6d7b99;color:#dde4f2;box-shadow:none;font-family:var(--crisp-ui,system-ui)}
+.jrstory{position:fixed;inset:0;z-index:9700;background:#05080fd9;display:flex;align-items:center;justify-content:center;padding:18px}
+.jrscard{width:min(380px,100%);padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+html body .jrscard small{font:700 12px var(--crisp-ui,system-ui);color:#aebfde}
+html body .jrscard h3{margin:0;font:800 20px Fraunces,"Cinzel",Georgia,serif;color:#ffd76a;text-shadow:0 1px 0 #000}
+html body .jrscard p{margin:4px 0 10px;font:600 15px/1.5 var(--crisp-ui,system-ui);color:#fff3dc}
+/* friendship on the map card (the card itself keeps its own look) */
+.folkfr{margin:2px 0 8px}
+html body #gpop #gpopin .folkfr small{font:700 13px var(--crisp-ui,system-ui);color:#9c2f52}
+html body #gpop #gpopin .folkfr .jrbar{background:#ead7b0;box-shadow:none}
+html body #gpop #gpopin .jrstories{margin-top:8px}
+/* pack and chest buttons: the second button is a blue window */
+html body .pkbtns .pkdone,html body .boxfx .bxbtns .bxsee{border:0!important;border-radius:8px;background:linear-gradient(180deg,#24407a,#142650)!important;color:#fff!important;
+  box-shadow:inset 0 0 0 1px #e8e0c8,inset 0 0 0 2px #0a1430,0 0 0 2px #c9a45a,0 3px 0 #000b!important;text-shadow:0 1px 0 #000}
+html body .pkbtns .pkmore small,html body .boxfx .bxbtns .bxmore small{font:700 12px var(--crisp-ui,system-ui)!important;color:#ffe2b8!important}

@@ -851,3 +851,8 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 ## Chat B · notes fix before v0.64 (25 Dec)
 - notes/v0.63.md is back to what shipped as v0.63 (readable card text, published 24 Dec, code 69). The pack and chest shows and the team toggle, drafted there by Chat A, were not in v0.63; they are in notes/v0.64.md with Chat B's work since.
 - v0.64 (code 70) is published on the user's "Push the build". Next release is v0.65, code 71.
+## v0.65: character depth (Chat A, 25 Dec; owner: "Proceed with character depth")
+- Hero.java: TALENTS/TAL_AT (stamina steps, wander km, punctual trips, night `h.nightWins`, diligent quests), `h.tal` levels via `talentsUpdate` in state(); effects in `talentStats` (end of stats), roll() luck (wander), fight XP (punctual). Friendship: `friendPts = bond*2 + h.fpts`, FR_AT levels 1-10; +1 per 2,000 steps for team members (`h.fstep`), +3 per dungeon clear, +3 daily chat (`friendtalk`, `h.ftalk`); recruit stat bonus uses max(bond, friendLv*5). Journal: `journalCheck` milestones in `h.jrnl`, titles dated in `h.titleAt`, `journal` action returns state + `journal`. State carries `fship` and `talents`.
+- journal.js + journal.css + friendstory.js (FR_STORY: 3 chapters per adventurer, opened at Lv 3/6/9). Journal button beside Class tree; folkCard shows friendship, the daily chat on Talk, and story chapters. Bonded duo techs (both Lv 10): rtxUnleash and useDuo +25% pow.
+- Styled in the RPG look from 415f58a (blue windows with gold frames, crimson plaques); pack/chest buttons too.
+- Note: gcall() stores every answer as G.st, so any new action must return state(c) with its data attached.

@@ -1127,6 +1127,8 @@ final class Hero {
             if (s2.has("v2")) s2.put("live", true); // v0.45: once converted, the class tree is always used in battle
             h.put("cs2", s2); save(c, h);
         } else if (action.equals("live")) return live(c, h, a);
+        else if (action.equals("journal")) { JSONObject jo = journalOut(c, h); return state(c).put("journal", jo); } // v0.63: gcall keeps the answer as the game state, so it comes with the state
+        else if (action.equals("friendtalk")) return friendTalk(c, h, a.optString("id")); // v0.63
         else if (action.equals("dungeon")) return dungeon(c, h, a);
         else if (action.equals("trade")) return trade(c, h, a);
         else if (action.equals("daily")) return daily(c, h);
@@ -1353,6 +1355,7 @@ final class Hero {
                 if (it.getString("kind").matches("weapon|armor")) { if (!has(h.getJSONArray("owned"), id)) h.getJSONArray("owned").put(id); } else items.put(id, items.optInt(id) + drops.getInt(id));
             }
             h.put("dungeons", h.optInt("dungeons") + 1);
+            { JSONArray tmD = teamLive(h); for (int i = 0; i < tmD.length(); i++) friendAdd(h, tmD.getString(i), 3); } // v0.63: a dungeon cleared together
             save(c, h);
             int coins = (int) Math.round((60 + run.getInt("lv") * 6) * run.optDouble("mult", 1));
             Wallet.add(c, coins, "Dungeon cleared");
@@ -1974,7 +1977,7 @@ final class Hero {
         JSONObject cat = catalog(), shop = cat.getJSONObject("shop");
         JSONArray mats = cat.getJSONObject("drops").optJSONArray(f.optBoolean("boss") ? "boss" : area);
         if (mats != null && r.nextDouble() < .70) add(drops, mats.getString(r.nextInt(mats.length())), 1); // v0.57: drops more often (was 45%)
-        double luck = 1.6 * (1 + 1.5 * f.optInt("v")) * (f.optBoolean("boss") ? 4 : 1) * (f.optBoolean("shiny") ? 2 : 1) * (h.optString("job").equals("merchant") ? 1.3 : 1);
+        double luck = 1.6 * (1 + 1.5 * f.optInt("v")) * (f.optBoolean("boss") ? 4 : 1) * (f.optBoolean("shiny") ? 2 : 1) * (h.optString("job").equals("merchant") ? 1.3 : 1) * (1 + .04 * talent(h, "wander")); // v0.63: Wanderlust
         int rar = 0;
         double x = r.nextDouble();
         for (int k = RARE_CHANCE.length - 1; k >= 0; k--) if (x < RARE_CHANCE[k] * luck * (OW ? OW_CUT[k] : 1)) { rar = k + 1; break; }
@@ -2103,6 +2106,7 @@ final class Hero {
                 if (!mats.isEmpty()) { String g = mats.get(new Random().nextInt(mats.size())); JSONObject dr = fight.optJSONObject("drops"); if (dr == null) fight.put("drops", dr = new JSONObject()); dr.put(g, dr.optInt(g) + 1); }
             }
             if (px > 0) fight.put("xp", (int) Math.round(fight.getInt("xp") * (1 + px)));
+            if (talent(h, "punctual") > 0) fight.put("xp", (int) Math.round(fight.getInt("xp") * (1 + .02 * talent(h, "punctual")))); // v0.63: Punctual
             if (ctLive(h)) { String tv = trialVer(h); if ("hybrid".equals(tv) && a.optBoolean("hyUsed")) h.put("trialHy", h.optInt("trialHy") + 1); else if ("pure".equals(tv)) h.put("trialPure", h.optInt("trialPure") + 1); } // v0.45: trial battles
             if (ctLive(h)) { // v0.45: the hybrid's real-life passives after a won battle
                 JSONObject dr = fight.optJSONObject("drops"); if (dr == null) fight.put("drops", dr = new JSONObject());
@@ -2174,6 +2178,7 @@ final class Hero {
                 kills.put("all", kills.optInt("all") + 1);
             }
             h.put("wins", h.optInt("wins") + 1);
+            if (nightAt(System.currentTimeMillis())) h.put("nightWins", h.optInt("nightWins") + 1); // v0.63: the Night Owl talent
             seasonXp(h, fight.optString("how").matches("boss|road") ? 60 : fight.optString("how").equals("dungeon") ? 15 : 10);
             JSONArray fw = fight.getJSONArray("foes");
             for (int i = 0; i < fw.length(); i++) {
@@ -2685,6 +2690,10 @@ final class Hero {
         if (Passives.ensure(h, catalog().getJSONObject("monsters"))) save(c, h); // v0.48: cards owned before hidden passives roll theirs once
         String seasonBefore = h.optJSONObject("season") == null ? "" : h.getJSONObject("season").toString(), titlesBefore = String.valueOf(h.opt("titles")), passBefore = String.valueOf(h.opt("passport"));
         season(h); checkTitles(c, h); milestones(c, h);
+        if (!h.has("born")) h.put("born", System.currentTimeMillis());
+        if (talentsUpdate(c, h)) save(c, h);
+        journalCheck(c, h);
+        out.put("fship", friendsOut(h)).put("talents", talentsOut(c, h));
         Location loc = TripService.lastKnown(c);
         if (loc != null) { // the passport: a stamp for every land you are in, in person
             String rg = region(loc.getLatitude(), loc.getLongitude()), land = rg.isEmpty() ? continent(loc.getLatitude(), loc.getLongitude()) : rg;
@@ -2731,7 +2740,7 @@ final class Hero {
             String id = partyS.getString(i);
             if (!rs.has(id)) continue;
             JSONObject rxS = h.optJSONObject("rxp"); int rlv = rxS != null && rxS.has(id) ? Math.min(lv, level(rxS.getInt(id))) : lv;
-            JSONObject al = recruitStats(rs.getJSONObject(id), rlv, bondS == null ? 0 : bondS.optInt(id)); al.put("lv", rlv);
+            JSONObject al = recruitStats(rs.getJSONObject(id), rlv, Math.max(bondS == null ? 0 : bondS.optInt(id), friendLv(h, id) * 5)); // v0.63: friendship Lv 10 = the old bond level 5 al.put("lv", rlv);
             if (rs.getJSONObject(id).has("soul")) { // a soul champion: the power of its weapon
                 for (String k : new String[]{"hp", "sp", "atk", "mag", "def", "mdef"}) al.put(k, (int) Math.round(al.getInt(k) * 1.25));
                 al.put("soul", true).put("welem", rs.getJSONObject(id).optString("welem"));
@@ -2867,7 +2876,98 @@ final class Hero {
         }
         { boolean lens = h.optJSONArray("owned") != null && has(h.getJSONArray("owned"), "x_lens"); s.put("lens", lens); }
         s.put("points", Math.max(0, lv - 1 + (cl != null ? 3 : 0) - (tree == null ? 0 : tree.length()) - attrSpent));
+        talentStats(h, s); // v0.63: habit talents from real life
         return s.put("skills", skills).put("passives", passives);
+    }
+
+    // ---------- v0.63: character depth: habit talents, friendship, the journal ----------
+    /** Habit talents grow from real life: id, name, what counts, and the effect per level (5 levels). */
+    static final String[][] TALENTS = {
+            {"stamina", "Stamina", "steps", "Max HP +2% per level", "steps walked"},
+            {"wander", "Wanderlust", "km", "Item finds +4% per level", "km travelled"},
+            {"punctual", "Punctual", "trips", "Battle XP +2% per level", "stops reached with the alarm"},
+            {"night", "Night Owl", "nights", "At night, ATK and MAG +3% per level", "battles won at night"},
+            {"diligent", "Diligence", "quests", "Max SP +3% per level", "quests finished"}};
+    static final long[][] TAL_AT = {{10000, 50000, 150000, 400000, 1000000}, {10, 50, 200, 500, 1500}, {3, 10, 30, 80, 200}, {10, 40, 120, 300, 700}, {5, 20, 60, 150, 400}};
+    static int talent(JSONObject h, String id) { JSONObject t = h.optJSONObject("tal"); return t == null ? 0 : t.optInt(id); }
+    static void talentStats(JSONObject h, JSONObject s) throws JSONException {
+        int st = talent(h, "stamina"), di = talent(h, "diligent"), ni = talent(h, "night");
+        if (st > 0) s.put("hp", (int) Math.round(s.getInt("hp") * (1 + .02 * st)));
+        if (di > 0) s.put("sp", (int) Math.round(s.getInt("sp") * (1 + .03 * di)));
+        if (ni > 0 && nightAt(System.currentTimeMillis())) { s.put("atk", (int) Math.round(s.getInt("atk") * (1 + .03 * ni))); s.put("mag", (int) Math.round(s.getInt("mag") * (1 + .03 * ni))); }
+    }
+    /** Recounts the talents (and steps walked with the team, for friendship). True when something changed. */
+    static boolean talentsUpdate(Context c, JSONObject h) throws JSONException {
+        JSONObject t = h.optJSONObject("tal"); if (t == null) h.put("tal", t = new JSONObject());
+        boolean ch = false;
+        for (int i = 0; i < TALENTS.length; i++) {
+            long v = TALENTS[i][2].equals("nights") ? h.optInt("nightWins") : measure(c, h, TALENTS[i][2]);
+            int lv = 0; while (lv < 5 && v >= TAL_AT[i][lv]) lv++;
+            if (lv > t.optInt(TALENTS[i][0])) { t.put(TALENTS[i][0], lv); h.put("newTalent", TALENTS[i][1] + " " + lv); ch = true; }
+        }
+        // friendship: every 2,000 steps you walk with your team brings you closer
+        long steps = Steps.total(c);
+        if (!h.has("fstep")) { h.put("fstep", steps); ch = true; }
+        long gain = (steps - h.optLong("fstep")) / 2000;
+        if (gain > 0) { h.put("fstep", h.optLong("fstep") + gain * 2000); JSONArray tm = teamLive(h); for (int i = 0; i < tm.length(); i++) friendAdd(h, tm.getString(i), (int) Math.min(gain, 20)); ch = true; }
+        return ch;
+    }
+    static JSONArray talentsOut(Context c, JSONObject h) throws JSONException {
+        JSONArray out = new JSONArray();
+        for (int i = 0; i < TALENTS.length; i++) {
+            long v = TALENTS[i][2].equals("nights") ? h.optInt("nightWins") : measure(c, h, TALENTS[i][2]); int lv = talent(h, TALENTS[i][0]);
+            out.put(new JSONObject().put("id", TALENTS[i][0]).put("name", TALENTS[i][1]).put("fx", TALENTS[i][3]).put("of", TALENTS[i][4]).put("lv", lv).put("v", v).put("next", lv < 5 ? TAL_AT[i][lv] : 0).put("prev", lv > 0 ? TAL_AT[i][lv - 1] : 0));
+        }
+        return out;
+    }
+    /** Friendship with each adventurer: battles won together count double, plus talks, walks and dungeons together. */
+    static final int[] FR_AT = {0, 6, 15, 28, 45, 65, 90, 120, 160, 200};
+    static void friendAdd(JSONObject h, String id, int n) throws JSONException { JSONObject f = h.optJSONObject("fpts"); if (f == null) h.put("fpts", f = new JSONObject()); f.put(id, f.optInt(id) + n); }
+    static int friendPts(JSONObject h, String id) { JSONObject b = h.optJSONObject("bond"), f = h.optJSONObject("fpts"); return (b == null ? 0 : b.optInt(id)) * 2 + (f == null ? 0 : f.optInt(id)); }
+    static int friendLv(JSONObject h, String id) { int p = friendPts(h, id), lv = 1; while (lv < FR_AT.length && p >= FR_AT[lv]) lv++; return lv; }
+    static JSONObject friendsOut(JSONObject h) throws JSONException {
+        JSONObject out = new JSONObject(), rs = h.optJSONObject("recruits"), tk = h.optJSONObject("ftalk");
+        String today = String.valueOf(day());
+        for (String[] r : RECRUITS) {
+            int p = friendPts(h, r[0]), lv = friendLv(h, r[0]);
+            out.put(r[0], new JSONObject().put("pts", p).put("lv", lv).put("next", lv < FR_AT.length ? FR_AT[lv] : 0).put("prev", FR_AT[lv - 1]).put("talked", tk != null && today.equals(tk.optString(r[0]))));
+        }
+        return out;
+    }
+    /** Milestones, with the day each was reached. */
+    static void journalCheck(Context c, JSONObject h) throws JSONException {
+        JSONObject j = h.optJSONObject("jrnl"); if (j == null) h.put("jrnl", j = new JSONObject());
+        long now = System.currentTimeMillis();
+        int lv = level(h.optInt("xp")), wins = h.optInt("wins"), dun = h.optInt("dungeons"), boss = h.optInt("bossWins"), seals = h.optInt("seals");
+        JSONArray cards = h.optJSONArray("cards"); int nc = cards == null ? 0 : cards.length();
+        long km = Wallet.kmTotal(c), steps = Steps.total(c), trips = Wallet.trips(c);
+        Object[][] m = {{"win1", wins >= 1}, {"win100", wins >= 100}, {"win1000", wins >= 1000}, {"boss1", boss >= 1}, {"boss25", boss >= 25},
+                {"dun1", dun >= 1}, {"dun10", dun >= 10}, {"dun50", dun >= 50}, {"seal1", seals >= 1}, {"card50", nc >= 50}, {"card150", nc >= 150},
+                {"lv10", lv >= 10}, {"lv25", lv >= 25}, {"lv50", lv >= 50}, {"lv75", lv >= 75}, {"lv100", lv >= 100},
+                {"km100", km >= 100}, {"km1000", km >= 1000}, {"st100k", steps >= 100000}, {"st1m", steps >= 1000000}, {"trip10", trips >= 10}, {"trip100", trips >= 100}};
+        for (Object[] x : m) if ((Boolean) x[1] && !j.has((String) x[0])) j.put((String) x[0], now);
+        JSONArray pj = h.optJSONArray("party");
+        if (pj != null && pj.length() > 0 && !j.has("rec1")) j.put("rec1", now);
+        for (String[] r : RECRUITS) if (friendLv(h, r[0]) >= 10 && !j.has("bff:" + r[0])) j.put("bff:" + r[0], now);
+    }
+    /** A chat with an adventurer you know: once a day each, +3 friendship. */
+    static JSONObject friendTalk(Context c, JSONObject h, String id) throws JSONException {
+        JSONArray pt = h.optJSONArray("party"); // adventurers who joined you
+        if (pt == null || !has(pt, id)) return err("Recruit them first");
+        JSONObject tk = h.optJSONObject("ftalk"); if (tk == null) h.put("ftalk", tk = new JSONObject());
+        if (day().equals(tk.optString(id))) return state(c).put("talked", false);
+        int before = friendLv(h, id); tk.put(id, day()); friendAdd(h, id, 3); save(c, h);
+        int after = friendLv(h, id);
+        return state(c).put("talked", true).put("lvUp", after > before ? after : 0);
+    }
+    static JSONObject journalOut(Context c, JSONObject h) throws JSONException {
+        JSONArray cards = h.optJSONArray("cards"), rs = h.optJSONArray("party"); JSONObject pp = h.optJSONObject("passport"), sh = h.optJSONObject("shrines");
+        JSONObject rec = new JSONObject().put("level", level(h.optInt("xp"))).put("wins", h.optInt("wins")).put("bosses", h.optInt("bossWins")).put("dungeons", h.optInt("dungeons"))
+                .put("seals", h.optInt("seals")).put("cards", cards == null ? 0 : cards.length()).put("recruits", rs == null ? 0 : rs.length()).put("km", Wallet.kmTotal(c)).put("steps", Steps.total(c))
+                .put("trips", Wallet.trips(c)).put("quests", Quests.finished(c)).put("lands", pp == null ? 0 : pp.length()).put("shrines", sh == null ? 0 : sh.length()).put("nights", h.optInt("nightWins"))
+                .put("towerBest", h.optJSONObject("tower") == null ? 0 : h.getJSONObject("tower").optInt("allBest")).put("since", h.optLong("born", 0));
+        return new JSONObject().put("records", rec).put("milestones", h.optJSONObject("jrnl") == null ? new JSONObject() : h.getJSONObject("jrnl")).put("talents", talentsOut(c, h)).put("friends", friendsOut(h))
+                .put("titleAt", h.optJSONObject("titleAt") == null ? new JSONObject() : h.getJSONObject("titleAt"));
     }
 
     // ---------- v0.17: weapon potential, refining, the Blacksmith and the seven god weapons ----------
@@ -3513,7 +3613,7 @@ final class Hero {
     static void addTitle(JSONObject h, String t) throws JSONException {
         JSONArray ts = h.optJSONArray("titles");
         if (ts == null) h.put("titles", ts = new JSONArray());
-        if (!has(ts, t)) { ts.put(t); h.put("newTitle", t); }
+        if (!has(ts, t)) { ts.put(t); h.put("newTitle", t); JSONObject ta = h.optJSONObject("titleAt"); if (ta == null) h.put("titleAt", ta = new JSONObject()); ta.put(t, System.currentTimeMillis()); }
     }
     /** Titles from what you have done: distance walked and travelled, shrines, lands, roads and the tower. */
     static void checkTitles(Context c, JSONObject h) throws JSONException {

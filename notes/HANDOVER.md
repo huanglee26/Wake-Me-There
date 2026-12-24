@@ -720,3 +720,6 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - Hooks map.things like life.js/overworld.js do, copying their flags (`_life`, `_ow`) onto the new function so they do not wrap again.
 - People off the water: merchant:, bd:, dl:, folk:, lair: things on water (map.terrainAt) move to the nearest land within 100 m (inside the 110-150 m the server and cards allow), or are left out if no land is that close. Checked about once a second each. Monsters, chests (Chat A), shops, dungeons and shrines are unchanged.
 - Bosses (owner: "bosses should be in a fixed position, a specific longitude and latitude, which renews every week"): Hero.world lairs now use Scatter period `week()` (was the day) and `lairBoss` hashes the week, so a lair keeps its spot and its cozy boss all week (night still brings the week's dark boss). Boss duelists no longer stroll (world.js bossSpots loop): they stand on their weekly spot. Merchants still move daily.
+
+## v0.59 (code 65) — Chat B, owner said "Release it"
+- Ships the Voice Studio (recording, voice changer, voice packs, lines with blanks), map talk, the team following you on foot, people off the water and weekly boss spots. Notes: notes/v0.59.md. Next release: 0.60, code 66.

@@ -1,0 +1,23 @@
+# One-time setup: makes a key pair so new private art can be added without anyone handling ART_KEY.
+# The public half (source/tools/art-rsa.pub) seals new art packs; the private half is stored only encrypted with ART_KEY.
+name: Art key pair
+on: workflow_dispatch
+permissions: { contents: write }
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: source } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the key pair
+        env: { ART_KEY: "${{ secrets.ART_KEY }}" }
+        run: |
+          [ -n "$ART_KEY" ] || { echo "::error::No ART_KEY secret"; exit 1; }
+          if [ -f tools/art-rsa.pub ]; then echo "Already made"; exit 0; fi
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out /tmp/k.pem
+          openssl pkey -in /tmp/k.pem -pubout -out tools/art-rsa.pub
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ART_KEY -in /tmp/k.pem -out tools/art-rsa.key.enc
+          shred -u /tmp/k.pem
+          git config user.name huanglee26; git config user.email huanglee26@users.noreply.github.com
+          git add tools/art-rsa.pub tools/art-rsa.key.enc && git commit -m "Art key pair (private half encrypted with ART_KEY)" && git push

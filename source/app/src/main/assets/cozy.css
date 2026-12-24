@@ -282,3 +282,14 @@ body.m3calm .thing.hop .body{animation:none}
 /* v0.60: a knocked-out character lies down in dungeon battles (poses.js) */
 .rtu .rtspr.poseko{rotate:90deg;translate:0 28%;transition:rotate .25s ease-in,translate .25s ease-in}
 .rtu .rtspr.poseko.left{rotate:-90deg}
+/* v0.62 text pass: no label under 10.5px, skill-tree notes at full contrast */
+html body #game .node.cross small.req{font-size:10.5px;line-height:1.25;opacity:1}
+html body #game .branch .bname.u2bh{font-size:10.5px!important;letter-spacing:0!important;line-height:1.15;white-space:nowrap;gap:3px;padding:5px 3px;min-height:28px;box-sizing:border-box}
+html body #game .ladder .ranks i{font-size:11px}
+html body #game.m3.m3 .m3badge{font-size:10.5px;line-height:16px;height:16px;min-width:16px}
+html body #game.m3.m3 .m3n,html body #game.m3.m3 .m3up{font-size:11px}
+html body #game.m3.m3 .m3eq{font-size:10.5px;padding:1px 3px}
+html body #ghud#ghud>button>i.n{font-size:11px!important}
+html body #joy#joy>button.jwarp,html body #dashbtn#dashbtn{font-size:11px!important}
+html body #battle #torder .tpct{height:15px!important}
+html body #battle #torder .tpct span{font-size:10.5px!important;font-weight:700!important;letter-spacing:-.03em!important}

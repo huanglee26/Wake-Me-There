@@ -63,13 +63,15 @@ final class Passives {
         }
         return new JSONArray(have);
     }
-    static boolean roamer(JSONObject f, JSONObject mon) { return f.optBoolean("boss") || f.optBoolean("roam") || (mon != null && !mon.optString("region").isEmpty() && mon.optInt("tier") >= 4); }
+    static boolean roamer(JSONObject f, JSONObject mon) { return f.optBoolean("boss") || f.optBoolean("roam") || (mon != null && !mon.optString("region").isEmpty() && mt(mon, f.optString("id")) >= 4); }
+    /** v0.53 fix: a monster's real tier. Older monsters keep theirs in Hero.TIER_LIST, not in a "tier" field (that read as tier 1). */
+    static int mt(JSONObject m, String id) { return m == null ? 1 : Math.max(1, Math.min(5, Hero.tierOf(id))); }
     /** Every foe of a new fight rolls its passives. */
     static void forFoes(JSONArray foes, JSONObject mons, Random r) throws JSONException {
         for (int i = 0; i < foes.length(); i++) {
             JSONObject f = foes.getJSONObject(i), m = mons.optJSONObject(f.getString("id"));
             if (f.has("pas")) continue;
-            f.put("pas", roll(m == null ? 1 : m.optInt("tier", 1), roamer(f, m), f.optBoolean("shiny") || f.optInt("elite") > 0, r));
+            f.put("pas", roll(mt(m, f.getString("id")), roamer(f, m), f.optBoolean("shiny") || f.optInt("elite") > 0, r));
         }
     }
     /** The best n passives by tier: the default active set. */
@@ -88,7 +90,7 @@ final class Passives {
             if (cd.has("pas")) continue;
             JSONObject m = mons.optJSONObject(cd.optString("id"));
             Random r = new Random(cd.optLong("at") * 31 + cd.optString("id").hashCode() + i);
-            cd.put("pas", roll(m == null ? 1 : m.optInt("tier", 1), m != null && !m.optString("region").isEmpty() && m.optInt("tier") >= 4, cd.optBoolean("s") || cd.optInt("v") > 0, r));
+            cd.put("pas", roll(mt(m, cd.optString("id")), m != null && !m.optString("region").isEmpty() && mt(m, cd.optString("id")) >= 4, cd.optBoolean("s") || cd.optInt("v") > 0, r));
             ch = true;
         }
         return ch;
@@ -162,7 +164,7 @@ final class Passives {
     /** Reroll a card's passives. Destiny: at least 3 passives, or at least one Legendary (whichever the dice give first). */
     static JSONArray reroll(JSONObject cd, JSONObject mons, boolean destiny, Random r) throws JSONException {
         JSONObject m = mons.optJSONObject(cd.optString("id"));
-        int mt = m == null ? 1 : m.optInt("tier", 1);
+        int mt = mt(m, cd.optString("id"));
         boolean roam = m != null && !m.optString("region").isEmpty() && mt >= 4, up = cd.optBoolean("s") || cd.optInt("v") > 0;
         for (int tries = 0; tries < 100000; tries++) {
             JSONArray p = roll(mt, roam, up, r);
@@ -192,7 +194,7 @@ final class Passives {
     static String mimicDrop(JSONObject f, JSONObject mons, Random r) {
         String id = f.optString("id"); if (!id.contains("mimic")) return null;
         JSONObject m = mons.optJSONObject(id);
-        int tier = m == null ? 1 : m.optInt("tier", 1);
+        int tier = mt(m, id);
         double ch = id.equals("goldmimic") || "loot".equals(f.optString("special")) ? 1 : new double[]{0, .03, .06, .12, .25, .5}[Math.max(1, Math.min(5, tier))];
         if (r.nextDouble() >= ch) return null;
         return r.nextInt(1000) == 0 ? "i_runed" : "i_rune";

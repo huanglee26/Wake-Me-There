@@ -767,3 +767,7 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - Transport: `Phone.liveWatch(path)` (MainActivity -> Social.watch -> Friends.watch -> Fire.stream: Firebase REST server-sent events) -> `App.liveEvent({ev, d:{path,data}})`; without it (or `window.CD_POLL`) a 200 ms poll. Firebase rules unchanged (members can read/write the room).
 - Entry: lvFriendCard gets "Explore a dungeon together"; lvAsk shows the dungeon invite. Harness: s218 (two pages, kv store, CD_POLL).
 - Not tested on two real phones yet.
+
+## v0.63 (Chat A, 25 Dec): pack and chest shows, team toggle
+- packfx.js + packfx.css (loaded last): gcall wrapper notes `suppack` results; supReveal wrapper sends those ids to `packShow` (tear, deal, flips, tease for Rare+, flash for Epic+, `pkZoom`, "Open 1 more" from supinfo free/coins). `boxShow` redefined: pixel-art chests from `chestArt(kind, "body"|"lid")` (weapon/armor/trinket), drop, rattle, leak, lid burst, beam, item rise; "Open 1 more" when `G.st.hero.items[boxId]` > 0 (gstate after opening).
+- personality.js folkCard: team button toggles Join/Leave; a full team shows a pick of who steps out (`.folkswap`).

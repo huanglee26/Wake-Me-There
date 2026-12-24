@@ -1,0 +1,97 @@
+/* v0.63: pack and chest openings (packfx.js) */
+.pkfx{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px 14px;
+  background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--best) 22%,#3b2a1c) 0,#1a110a 55%,#080503 100%);overflow:hidden}
+.pkfx.flash::after,.boxfx.flash::after{content:"";position:fixed;inset:0;background:#fff;pointer-events:none;animation:pkflash .5s ease-out forwards}
+@keyframes pkflash{from{opacity:.85}to{opacity:0}}
+.pkstage{position:relative;min-height:330px;width:100%;display:flex;align-items:center;justify-content:center}
+.pkpack{position:relative;width:170px;height:250px;border-radius:10px;cursor:pointer;
+  background:linear-gradient(160deg,#5a1622,#8e2233 35%,#c8a04a 50%,#8e2233 65%,#3e0f18);box-shadow:0 18px 40px #000c,inset 0 0 0 3px #e9c46a,inset 0 0 0 6px #5a1622;
+  animation:pkbob 2.2s ease-in-out infinite}
+@keyframes pkbob{50%{transform:translateY(-8px) rotate(-1deg)}}
+.pkpack .pkfoil{position:absolute;inset:0;border-radius:10px;background:linear-gradient(115deg,transparent 30%,#ffffff66 45%,transparent 60%);background-size:250% 100%;animation:pkfoil 2.6s linear infinite}
+@keyframes pkfoil{from{background-position:120% 0}to{background-position:-120% 0}}
+.pkpack .pktop{position:absolute;left:0;right:0;top:0;height:34px;border-radius:10px 10px 0 0;background:repeating-linear-gradient(90deg,#e9c46a 0 6px,#b8862a 6px 12px);box-shadow:0 2px 0 #3e0f18}
+.pkpack .pkseal{position:absolute;left:50%;top:92px;width:64px;height:64px;margin-left:-32px;border-radius:50%;background:radial-gradient(circle,#fff3c4,#e9c46a 45%,#8a5a1a);box-shadow:0 0 22px var(--best)}
+.pkpack .pkseal::after{content:"";position:absolute;inset:16px;background:#7a1622;clip-path:polygon(50% 0,61% 38%,100% 38%,68% 60%,80% 100%,50% 76%,20% 100%,32% 60%,0 38%,39% 38%)}
+html body .pkpack .pklabel{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:800 19px/1 Fraunces,serif;color:#fff3d6;text-shadow:0 2px 0 #3e0f18}
+html body .pkpack .pkcount{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:700 13px var(--crisp-ui,system-ui);color:#f5dfae}
+.pkpack.shake{animation:pkshake .12s linear infinite;filter:drop-shadow(0 0 16px var(--best))}
+@keyframes pkshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) translateX(-3px)}75%{transform:rotate(4deg) translateX(3px)}}
+.pkpack.tear{animation:none}
+.pkpack.tear .pktop{animation:pktear .5s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes pktear{to{transform:translate(90px,-140px) rotate(35deg);opacity:0}}
+.pkpack.gone{animation:pkgone .35s ease-in forwards}
+@keyframes pkgone{to{transform:translateY(60px) scale(.8);opacity:0}}
+.pkburst{pointer-events:none;position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;background:var(--best);box-shadow:0 0 60px 30px var(--best);animation:pkburst .6s ease-out forwards}
+@keyframes pkburst{from{transform:scale(.2);opacity:1}to{transform:scale(9);opacity:0}}
+.pkspark{pointer-events:none;position:absolute;left:50%;top:40%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff3c4;box-shadow:0 0 8px var(--best);animation:bxspark .75s ease-out forwards}
+.pkrow{display:flex;gap:10px;align-items:flex-start;justify-content:center;flex-wrap:nowrap}
+.pkcell{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;animation:pkdeal .5s cubic-bezier(.2,1.2,.4,1) forwards;animation-delay:calc(var(--i) * 110ms)}
+@keyframes pkdeal{from{opacity:0;transform:translateY(120px) scale(.5) rotate(calc((var(--i) - 1) * 12deg))}to{opacity:1;transform:none}}
+.pkcard{position:relative;perspective:900px;width:120px;height:170px}
+.pkin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.pkback,.pkfront{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.pkback{background:center/100% 100%;border-radius:8px;box-shadow:0 8px 20px #000b}
+.pkfront{transform:rotateY(180deg)}
+.pkcell.open .pkin{transform:rotateY(180deg)}
+.pkcell.tease .pkcard{animation:pktease .14s linear infinite;filter:drop-shadow(0 0 14px var(--g)) drop-shadow(0 0 4px var(--g))}
+@keyframes pktease{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg) translateY(-3px)}}
+.pkcell.open.r2 .pkcard,.pkcell.open.r3 .pkcard,.pkcell.open.r4 .pkcard{filter:drop-shadow(0 0 12px var(--g))}
+.pkcell.open.r4 .pkcard{animation:pklegend 1.6s ease-in-out infinite}
+@keyframes pklegend{50%{filter:drop-shadow(0 0 22px var(--g)) drop-shadow(0 0 6px #fff)}}
+html body .pktag{margin:0;display:flex;gap:5px;align-items:center;opacity:0;transition:opacity .3s .4s}
+.pkcell.open .pktag{opacity:1}
+html body .pktag b{font:800 12px var(--crisp-ui,system-ui);color:var(--g)}
+html body .pktag .pknew{font:800 10px var(--crisp-ui,system-ui);font-style:normal;color:#2f2218;background:#ffd36a;border-radius:6px;padding:1px 5px}
+html body .pkcap{margin:0;min-height:20px;text-align:center;color:#f2dcae;font:700 14px var(--crisp-ui,system-ui)}
+.pkbtns{display:flex;gap:10px;width:min(340px,100%)}
+html body .pkbtns button{flex:1;min-height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px 12px;font:800 16px var(--crisp-ui,system-ui)}
+html body .pkbtns .pkmore{background:#2e8a3e;color:#fff;border:2px solid #b8f0b0}
+html body .pkbtns .pkmore small{font:700 12px var(--crisp-ui,system-ui);color:#e6ffe0}
+html body .pkbtns .pkdone{background:#fff8ea;color:#2f2218;border:2px solid #c9a03a}
+.pkzoom{position:fixed;inset:0;z-index:9600;background:#080503ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px}
+html body .pkzoom .pkzname{margin:8px 0 0;font:800 20px Fraunces,serif;color:#fff}
+html body .pkzoom .pkzsub{margin:0;color:#e8d5b0;font:700 14px var(--crisp-ui,system-ui)}
+html body .pkzoom .pkztap{margin:0;color:#c9b08a;font:600 13px var(--crisp-ui,system-ui)}
+/* chests */
+.boxfx.bx2 .bxstage{width:240px;height:240px}
+.bx2crate{position:relative;width:192px;height:208px;margin-top:40px;animation:bx2drop .55s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes bx2drop{from{transform:translateY(-260px)}to{transform:none}}
+.bx2crate canvas{position:absolute;left:0;width:192px;image-rendering:pixelated;display:block}
+.bx2crate .bx2body{bottom:0;height:128px}
+.bx2crate .bx2lid{bottom:120px;height:80px;transform-origin:50% 100%;z-index:2}
+.bx2crate .bxleak{position:absolute;left:12px;right:12px;bottom:118px;height:6px;border-radius:3px;background:var(--glow);box-shadow:0 0 18px 6px var(--glow);opacity:0;z-index:1}
+.bx2crate.rattle{animation:bx2rattle .16s linear infinite}
+.bx2crate.hard{animation-duration:.09s}
+@keyframes bx2rattle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) translateY(-3px)}75%{transform:rotate(3deg) translateY(-3px)}}
+.bx2crate.leak .bxleak{opacity:1;animation:bx2leak .35s ease-in-out infinite alternate}
+@keyframes bx2leak{to{box-shadow:0 0 30px 12px var(--glow)}}
+.bx2crate.leak .bx2body{filter:drop-shadow(0 0 10px var(--glow))}
+.bx2crate.open .bx2lid{animation:bx2lid .6s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes bx2lid{40%{transform:translateY(-70px) rotate(-12deg)}to{transform:translate(-30px,-40px) rotate(-38deg) scaleY(.7);opacity:.9}}
+.bx2crate.open .bxleak{animation:none;opacity:1;height:14px;box-shadow:0 0 40px 18px var(--glow)}
+.boxfx .bxbeam{position:absolute;left:50%;bottom:110px;width:110px;margin-left:-55px;height:300px;transform-origin:50% 100%;transform:scaleY(0);
+  background:linear-gradient(to top,var(--glow),transparent);opacity:.75;filter:blur(2px);border-radius:50% 50% 0 0}
+.boxfx .bxbeam.on{animation:bx2beam .7s ease-out forwards}
+@keyframes bx2beam{to{transform:scaleY(1)}}
+.bx2item{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-90px 0 0 -48px;border-radius:20px;background:#fff8ea;box-shadow:0 0 0 3px var(--glow),0 0 30px var(--glow);display:flex;align-items:center;justify-content:center;z-index:3;
+  animation:bx2rise .9s cubic-bezier(.2,1.3,.4,1) both,bx2float 2.4s ease-in-out .9s infinite}
+@keyframes bx2rise{from{transform:translateY(90px) scale(.2) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes bx2float{50%{transform:translateY(-8px)}}
+html body .boxfx .bxbtns .bxmore{flex-direction:column}
+html body .boxfx .bxbtns .bxmore small{font:700 12px var(--crisp-ui,system-ui);opacity:.9}
+@media (max-height:540px){
+  .pkfx{gap:8px;padding:10px 14px}
+  .pkstage{min-height:0}
+  .pkpack{width:124px;height:182px}
+  .pkpack .pkseal{top:62px;width:48px;height:48px;margin-left:-24px}
+  html body .pkpack .pklabel{bottom:34px;font-size:15px}
+  html body .pkpack .pkcount{bottom:16px}
+  .pkbtns button{min-height:46px}
+  .boxfx.bx2 .bxstage{width:200px;height:200px}
+  .bx2crate{transform:scale(.82);margin-top:30px}
+}
+/* v0.63: choosing who leaves a full team (personality.js folkCard) */
+.folkswap{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+html body #gpop #gpopin .folkswap .folkswaphead{flex:1 1 100%;margin:0;text-align:center;font:700 14px var(--crisp-ui,system-ui);color:#4a3624}
+html body #gpop #gpopin .folkswap button{flex:1 1 30%;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8px}

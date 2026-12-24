@@ -428,10 +428,19 @@ function folkCard(q) {
       toast(q.name + " joins you!"); say.textContent = "“" + personaFill(personaPick(L.win), q.id) + "”"; rb.disabled = true; rb.className = "off";
     });
     row.append(rb);
-  } else if (team.indexOf(q.id) < 0) {
-    var cap = G.st.teamCap != null ? G.st.teamCap : 3;
-    var jb = btn("Join the team", function () { var g = gcall("team", {ids: team.concat([q.id])}); if (g && g.error) return toast(g.error); toast(q.name + " joins the team"); card.hidden = true; worldLoad(true); });
-    if (team.length >= cap) { jb.disabled = true; jb.className = "off"; }
+  } else { // v0.63: a toggle: join the team, leave it, or (team full) take someone's place
+    var cap = G.st.teamCap != null ? G.st.teamCap : 3, inTeam = team.indexOf(q.id) >= 0;
+    var setTeam = function (ids, msg) { var g = gcall("team", {ids: ids}); if (g && g.error) return toast(g.error); gstate(); toast(msg); card.hidden = true; worldLoad(true); };
+    var jb = btn(inTeam ? "Leave the team" : "Join the team", function () {
+      if (inTeam) return setTeam(team.filter(function (x) { return x !== q.id; }), q.name + " leaves the team");
+      if (team.length < cap) return setTeam(team.concat([q.id]), q.name + " joins the team");
+      var pick = el("div", "folkswap"); pick.append(el("p", "folkswaphead", "The team is full (" + team.length + "/" + cap + "). Who steps out?"));
+      (G.st.team || []).forEach(function (a) {
+        var sb = btn(a.name || a.id, function () { setTeam(team.map(function (x) { return x === a.id ? q.id : x; }), q.name + " takes " + (a.name || "their") + "'s place"); });
+        pick.append(sb);
+      });
+      var old = box.querySelector(".folkswap"); if (old) old.remove(); box.append(pick);
+    });
     row.append(jb);
   }
   box.append(row);

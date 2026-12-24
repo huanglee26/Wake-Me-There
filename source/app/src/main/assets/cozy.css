@@ -167,3 +167,11 @@ html body #gpop #gpopin#gpopin .lurerow .lurebtn{min-height:40px!important;paddi
 html body #belltag{position:fixed;z-index:30;padding:5px 12px;border-radius:99px;background:#4a2e17;color:#fff3d6;border:2px solid #d9a441;font:800 12.5px/1.2 var(--cz-ui);pointer-events:none;box-shadow:0 2px 0 #0003}
 html body #belltag[hidden]{display:none}
 html body #gpop #gpopin#gpopin .gbig + small.lurenote{margin-top:12px!important}
+/* v0.53: lures and bell in landscape: one row of six per lure, smaller buttons, so the card fits a short screen */
+@media (orientation:landscape) and (max-height:520px){
+  html body #gpop #gpopin#gpopin .lurerow{grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:2px}
+  html body #gpop #gpopin#gpopin .lurerow .lurebtn{min-height:34px!important;padding:4px 3px!important;font-size:12px!important}
+  html body #gpop #gpopin#gpopin .lurehead{margin:6px 0 0!important;font-size:14px!important}
+  html body #gpop #gpopin#gpopin small.lurenote{margin:0 0 4px!important;font-size:12px!important}
+  html body #gpop #gpopin#gpopin .gbig + small.lurenote{margin-top:6px!important}
+}

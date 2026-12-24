@@ -1,4 +1,4 @@
-# The cozy family (v0.54): 80 friendly creatures from folklore, holidays and rumours around the world.
+# The cozy family (v0.53): 80 friendly creatures from folklore, holidays and rumours around the world.
 # One-of-a-kind beings are bosses. Each row:
 #   id, name, origin (land code or "" for everywhere), area, tier, style (p physical / m magic), weak, shape, colours (A, B, E, W),
 #   moves (2, or 3 for bosses), extras, lore, art

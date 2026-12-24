@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v0.54: builds the cozy family into the game from cozy_data.py.
+"""v0.53: builds the cozy family into the game from cozy_data.py.
 Writes source/app/src/main/java/app/wakemethere/CatalogCozy.java (monsters, items) and source/app/src/main/assets/cozy-data.js
 (looks, moves, lore, seasons). Run from anywhere: python3 notes/stage4/cozygen.py"""
 import json, os, sys, zlib

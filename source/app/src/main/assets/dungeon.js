@@ -2,7 +2,7 @@
 /* Dungeons you walk through: rooms of monsters, chests and traps over two floors, and a boss at the end.
    Found at real places on the adventure map (caves at parks, crypts at churches and cemeteries, ruins at old sites, grottos by the sea),
    or opened anywhere with a Dungeon Key. The phone (Hero.java "dungeon") keeps the run, pays chests and the treasure room. */
-var DG = {on: false, run: null, grid: null, W: 44, H: 32, x: 0, y: 0, floor: 1, ents: [], fighting: null, hold: 0, busy: false, seenTrap: {}};
+var DG = {on: false, run: null, grid: null, W: 38, H: 28, x: 0, y: 0, floor: 1, ents: [], fighting: null, hold: 0, busy: false, seenTrap: {}};
 var DG_TILE = {
   floor: {cave: 0, crypt: 24, ruins: 48, sea: 49}, wall: {cave: 40, crypt: 14, ruins: 57, sea: 58},
   stairs: 18, chest: 89, open: 91, spikes: 41, portal: 32, torch: 29, door: 45};
@@ -66,46 +66,94 @@ function dgLeave() {
 }
 
 // ---------- a floor: rooms joined by corridors ----------
+// v0.54: short runs: three floors of up to 8 rooms. Rooms have a purpose: a fight, a pack, a puzzle, a spring, a shrine,
+// a merchant, a trap hall or a treasure room; side rooms hide a vault (behind a locked door) or a secret (behind a cracked wall).
+var DG_FLOORS = 3;
 function dgFloor(n) {
   DG.floor = n;
   var rnd = dgRand(DG.run.seed + n * 7919), W = DG.W, H = DG.H, g = [], rooms = [];
   for (var y = 0; y < H; y++) { g.push([]); for (var x = 0; x < W; x++) g[y].push(1); } // 1 wall, 0 floor
-  for (var t = 0; t < 160 && rooms.length < 11; t++) { // v0.52: larger floors: up to 11 rooms (was 7), roomier rooms
-    var w = 5 + Math.floor(rnd() * 5), h = 4 + Math.floor(rnd() * 4), rx = 1 + Math.floor(rnd() * (W - w - 2)), ry = 2 + Math.floor(rnd() * (H - h - 3));
-    if (rooms.some(function (q) { return rx < q.x + q.w + 1 && rx + w + 1 > q.x && ry < q.y + q.h + 1 && ry + h + 1 > q.y; })) continue;
+  for (var t = 0; t < 200 && rooms.length < 8; t++) {
+    var w = 5 + Math.floor(rnd() * 5), h = 4 + Math.floor(rnd() * 3), rx = 2 + Math.floor(rnd() * (W - w - 4)), ry = 2 + Math.floor(rnd() * (H - h - 4));
+    if (rooms.some(function (q) { return rx < q.x + q.w + 2 && rx + w + 2 > q.x && ry < q.y + q.h + 2 && ry + h + 2 > q.y; })) continue;
     rooms.push({x: rx, y: ry, w: w, h: h, cx: rx + (w >> 1), cy: ry + (h >> 1)});
   }
   rooms.sort(function (a, b) { return a.cx - b.cx; }); // left to right, so the last room is far from the first
   rooms.forEach(function (q) { for (var y = q.y; y < q.y + q.h; y++) for (var x = q.x; x < q.x + q.w; x++) g[y][x] = 0; });
-  for (var i = 1; i < rooms.length + Math.floor(rooms.length / 3); i++) { // an L-shaped corridor to the room before (and a few loops on bigger floors)
+  for (var i = 1; i < rooms.length + Math.floor(rooms.length / 4); i++) { // an L-shaped corridor to the room before, and a loop or two
     var a = i < rooms.length ? rooms[i - 1] : rooms[Math.floor(rnd() * (rooms.length - 2))], b = i < rooms.length ? rooms[i] : rooms[Math.min(rooms.length - 1, rooms.indexOf(a) + 2)], x0 = a.cx, y0 = a.cy;
     while (x0 !== b.cx) { g[y0][x0] = 0; x0 += b.cx > x0 ? 1 : -1; }
     while (y0 !== b.cy) { g[y0][x0] = 0; y0 += b.cy > y0 ? 1 : -1; }
   }
-  DG.grid = g; DG.rooms = rooms; DG.ents = [];
+  DG.grid = g; DG.rooms = rooms; DG.ents = []; DG.block = {}; DG.keysHeld = 0; // keys open doors on their own floor only
   var first = rooms[0], last = rooms[rooms.length - 1];
   DG.x = first.cx; DG.y = first.cy;
-  var free = function (q) { for (var k = 0; k < 20; k++) { var x = q.x + Math.floor(rnd() * q.w), y = q.y + Math.floor(rnd() * q.h); if (!(x === DG.x && y === DG.y) && !dgEnt(x, y)) return [x, y]; } return null; };
-  rooms.slice(1).forEach(function (q, k) {
-    var isLast = q === last;
-    if (!isLast || n === 1) { var m = free(q); if (m) DG.ents.push({t: "mon", x: m[0], y: m[1], id: dgPickMon(rnd)}); }
-    if (!isLast && rnd() < .5) { var c = free(q); if (c) DG.ents.push({t: "chest", x: c[0], y: c[1], i: n * 20 + k}); }
-    if (rnd() < .6) { var s = free(q); if (s) DG.ents.push({t: "trap", x: s[0], y: s[1]}); }
+  var free = function (q, edge) { for (var k = 0; k < 30; k++) { var x = q.x + 1 + Math.floor(rnd() * Math.max(1, q.w - 2)), y = q.y + 1 + Math.floor(rnd() * Math.max(1, q.h - 2)); if (!(x === DG.x && y === DG.y) && !dgEnt(x, y)) return [x, y]; } return null; };
+  var put = function (e) { DG.ents.push(e); return e; };
+  var cid = n * 25; // chest ids: unique per floor (the phone opens each once)
+  // the rooms between the first and the last get a purpose
+  var mid = rooms.slice(1, -1), kinds = ["fight", "fight"];
+  if (n >= 2) kinds.push("pack");
+  if (rnd() < .6) kinds.push("spring");
+  if (rnd() < .5) kinds.push("puzzle");
+  if (rnd() < .45) kinds.push("shrine");
+  if (n === 2 || (n === 1 && rnd() < .3)) kinds.push("merchant");
+  while (kinds.length < mid.length) kinds.push(["fight", "treasure", "traps"][Math.floor(rnd() * 3)]);
+  for (var s1 = kinds.length - 1; s1 > 0; s1--) { var j = Math.floor(rnd() * (s1 + 1)), tmp = kinds[s1]; kinds[s1] = kinds[j]; kinds[j] = tmp; }
+  var TRAP = {cave: ["spike", "gas"], crypt: ["spike", "dart"], ruins: ["dart", "spike"], sea: ["gas", "spike"]}[DG.run.theme] || ["spike"];
+  var trap = function (x, y) { return put({t: "trap", x: x, y: y, kind: TRAP[Math.floor(rnd() * TRAP.length)], per: 2.2 + rnd() * 1.2, ph: rnd() * 3}); };
+  mid.forEach(function (q, k) {
+    var kind = kinds[k] || "fight"; q.kind = kind; var c = [q.cx, q.cy], p;
+    if (kind === "fight") { p = free(q); if (p) put({t: "mon", x: p[0], y: p[1], id: dgPickMon(rnd)}); if (rnd() < .4) { p = free(q); if (p) put({t: "chest", x: p[0], y: p[1], i: cid++}); } }
+    else if (kind === "pack") { var gid = "p" + n + k; for (var m = 0; m < 3; m++) { p = free(q); if (p) put({t: "mon", x: p[0], y: p[1], id: dgPickMon(rnd), pack: gid}); } p = free(q); if (p) put({t: "chest", x: p[0], y: p[1], i: cid++, rich: true}); }
+    else if (kind === "spring") put({t: "spring", x: c[0], y: c[1]});
+    else if (kind === "shrine") put({t: "shrine", x: c[0], y: c[1]});
+    else if (kind === "merchant") put({t: "merchant", x: c[0], y: c[1]});
+    else if (kind === "puzzle") { // step on every plate to open the chest
+      var pid = "z" + n + k; put({t: "chest", x: c[0], y: c[1], i: cid++, rich: true, locked: pid});
+      [[q.x + 1, q.y + 1], [q.x + q.w - 2, q.y + 1], [q.x + (q.w >> 1), q.y + q.h - 2]].forEach(function (pp) { if (!dgEnt(pp[0], pp[1])) put({t: "plate", x: pp[0], y: pp[1], grp: pid}); });
+    }
+    else if (kind === "treasure") { put({t: "chest", x: c[0], y: c[1], i: cid++}); for (var tt = 0; tt < 2; tt++) { p = free(q); if (p) trap(p[0], p[1]); } }
+    else if (kind === "traps") { for (var t2 = 0; t2 < 4; t2++) { p = free(q); if (p) trap(p[0], p[1]); } p = free(q); if (p) put({t: "chest", x: p[0], y: p[1], i: cid++}); }
   });
-  if (n === 1) DG.ents.push({t: "stairs", x: last.cx, y: last.cy});
-  else DG.ents.push({t: "boss", x: last.cx, y: last.cy, id: dgPickMon(rnd, true)});
-  // v0.52: you and the monsters stand anywhere (tile + fraction); monsters roam their room and give chase when they see you
+  // side rooms off the main path: a vault behind a locked door (its key lies on this floor) and sometimes a secret room
+  var side = function (kind) {
+    for (var tr = 0; tr < 80; tr++) {
+      var q = rooms[1 + Math.floor(rnd() * Math.max(1, rooms.length - 2))], sw = 4, sh2 = 3, dir = Math.floor(rnd() * 4), gap = 2;
+      var x1, y1, dx, dy, doorX, doorY;
+      if (dir === 0) { x1 = q.x + Math.floor(rnd() * Math.max(1, q.w - sw)); y1 = q.y - gap - sh2; doorX = x1 + 1 + Math.floor(rnd() * 2); doorY = q.y - 1; dx = 0; dy = -1; }
+      else if (dir === 1) { x1 = q.x + Math.floor(rnd() * Math.max(1, q.w - sw)); y1 = q.y + q.h + gap; doorX = x1 + 1 + Math.floor(rnd() * 2); doorY = q.y + q.h; dx = 0; dy = 1; }
+      else if (dir === 2) { x1 = q.x - gap - sw; y1 = q.y + Math.floor(rnd() * Math.max(1, q.h - sh2)); doorX = q.x - 1; doorY = y1 + 1; dx = -1; dy = 0; }
+      else { x1 = q.x + q.w + gap; y1 = q.y + Math.floor(rnd() * Math.max(1, q.h - sh2)); doorX = q.x + q.w; doorY = y1 + 1; dx = 1; dy = 0; }
+      if (x1 < 1 || y1 < 1 || x1 + sw >= W - 1 || y1 + sh2 >= H - 1) continue;
+      var clear = true; for (var yy = y1 - 1; yy <= y1 + sh2 && clear; yy++) for (var xx = x1 - 1; xx <= x1 + sw && clear; xx++) if (g[yy][xx] === 0) clear = false;
+      var cx2 = doorX, cy2 = doorY; for (var st = 0; st < gap && clear; st++) { if (g[cy2][cx2] === 0) clear = false; cx2 += dx; cy2 += dy; }
+      if (!clear) continue;
+      for (var yy2 = y1; yy2 < y1 + sh2; yy2++) for (var xx2 = x1; xx2 < x1 + sw; xx2++) g[yy2][xx2] = 0;
+      cx2 = doorX; cy2 = doorY; for (var st2 = 0; st2 < gap; st2++) { g[cy2][cx2] = 0; cx2 += dx; cy2 += dy; }
+      var sr = {x: x1, y: y1, w: sw, h: sh2, cx: x1 + 2, cy: y1 + 1, kind: kind, side: true}; rooms.push(sr);
+      put({t: kind === "vault" ? "door" : "crack", x: doorX, y: doorY}); DG.block[doorX + "," + doorY] = 1;
+      put({t: "chest", x: sr.cx, y: sr.cy, i: cid++, rich: true});
+      if (kind === "vault") { put({t: "chest", x: sr.cx - 1, y: sr.cy, i: cid++, rich: true}); }
+      return true;
+    }
+    return false;
+  };
+  if (rnd() < .65 && side("vault")) { var kr = mid.filter(function (q) { return q.kind === "fight" || q.kind === "traps" || q.kind === "pack"; }); var kq = kr.length ? kr[Math.floor(rnd() * kr.length)] : mid[0]; var kp = kq && free(kq); if (kp) put({t: "key", x: kp[0], y: kp[1]}); }
+  if (rnd() < .45) side("secret");
+  if (n < DG_FLOORS) put({t: "stairs", x: last.cx, y: last.cy});
+  else { put({t: "boss", x: last.cx, y: last.cy, id: dgPickMon(rnd, true)}); last.kind = "boss"; }
+  // you and the monsters stand anywhere (tile + fraction); monsters roam their room and give chase when they see you
   DG.fx = DG.x + .5; DG.fy = DG.y + .5; DG.seen = {}; DG.seenT = {}; DG.lastTile = DG.x + "," + DG.y;
   DG.ents.forEach(function (e) {
     e.fx = e.x + .5; e.fy = e.y + .5;
     if (e.t === "mon" || e.t === "boss") { var q = rooms.filter(function (r) { return e.x >= r.x && e.x < r.x + r.w && e.y >= r.y && e.y < r.y + r.h; })[0]; e.room = q; e.wx = e.fx; e.wy = e.fy; e.calm = 0; }
   });
-  // torches on the wall faces of each room
   DG.torches = [];
   rooms.forEach(function (q) { for (var x = q.x + 1; x < q.x + q.w - 1; x += 3) if (q.y > 0 && g[q.y - 1][x] === 1) DG.torches.push({x: x + .5, y: q.y - .15, k: rnd() * 6}); });
   var cv = $("dgmap"); cv.width = W * DG_PX; cv.height = H * DG_PX; cv.style.width = W * DG_PX * DG_S + "px"; cv.style.height = H * DG_PX * DG_S + "px";
   whenArt(function () { dgPaint(); dgDraw(); });
-  dgMsg(n === 1 ? DG_NAME[DG.run.theme] + " · Floor 1 · Seek the stairs down" : "Floor 2 · The boss awaits in the deepest room");
+  dgMsg(n === 1 ? DG_NAME[DG.run.theme] + " · Floor 1 of " + DG_FLOORS + " · Seek the stairs down" : n < DG_FLOORS ? "Floor " + n + " of " + DG_FLOORS + " · Seek the stairs down" : "Floor " + n + " · The boss awaits in the deepest room");
 }
 function dgPickMon(rnd, boss) {
   var area = {cave: "wild", crypt: "spirit", ruins: "town", sea: "sea"}[DG.run.theme], ms = gcat().monsters;
@@ -219,7 +267,7 @@ function dgLoop() {
   };
   requestAnimationFrame(tick);
 }
-function dgFree(x, y) { var tx = Math.floor(x), ty = Math.floor(y); return tx >= 0 && ty >= 0 && tx < DG.W && ty < DG.H && DG.grid[ty][tx] === 0; }
+function dgFree(x, y) { var tx = Math.floor(x), ty = Math.floor(y); return tx >= 0 && ty >= 0 && tx < DG.W && ty < DG.H && DG.grid[ty][tx] === 0 && !(DG.block && DG.block[tx + "," + ty]); } // v0.54: tall props and closed doors block
 function dgFreeR(x, y, r) { return dgFree(x - r, y - r) && dgFree(x + r, y - r) && dgFree(x - r, y + r) && dgFree(x + r, y + r); }
 function dgPaused() { return !!(DG.busy || DG.fighting || (window.B && $("battle") && !$("battle").hidden) || ($("rtb") && !$("rtb").hidden) || document.querySelector(".dexcard")); }
 function dgSight(e) { var n = Math.ceil(Math.hypot(DG.fx - e.fx, DG.fy - e.fy) / .3); for (var k = 1; k < n; k++) if (!dgFree(e.fx + (DG.fx - e.fx) * k / n, e.fy + (DG.fy - e.fy) * k / n)) return false; return true; }
@@ -424,7 +472,7 @@ function dungeonCard(dg) {
   var o = worldOrigin(), card = $("gpop"), box = $("gpopin"), d = o ? Math.round(metresApart(o, dg)) : 9999;
   box.replaceChildren();
   var row = el("div", "gprow"), t = el("span"), cv = dgTileCv(DG_TILE.door, 48);
-  t.append(el("b", "", DG_NAME[dg.theme] + (dg.name ? " · " + dg.name : "")), el("small", "", d + " m away · two floors, chests, traps and a boss · changes each week"));
+  t.append(el("b", "", DG_NAME[dg.theme] + (dg.name ? " · " + dg.name : "")), el("small", "", d + " m away · three floors, a boss and hidden vaults · changes each week"));
   row.append(cv, t); box.append(row);
   var go = btn(d <= 150 ? "Enter" : "Walk to the entrance (" + d + " m)", function () {
     if (d > 150) return toast("Walk within about 150 m");

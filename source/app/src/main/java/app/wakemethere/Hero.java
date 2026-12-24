@@ -1121,6 +1121,17 @@ final class Hero {
     }
 
     // ---------- dungeons: a run through rooms of monsters, chests and traps, with a boss at the end ----------
+    /** v0.54: dungeon bosses by theme (rotating weekly) and their titles. */
+    static final java.util.Map<String, String[]> DUN_BOSSES = new java.util.HashMap<String, String[]>() {{
+        put("cave", new String[]{"cragtroll", "crystalgolem", "minotaur", "basilisk"}); put("crypt", new String[]{"lich", "wraithlord", "gashadokuro", "draugr"});
+        put("ruins", new String[]{"ironsentinel", "golemprague", "sphinx", "manticore"}); put("sea", new String[]{"tidewyrm", "coralwyrm", "sirenqueen", "hydra"}); }};
+    static final java.util.Map<String, String> DUN_TITLE = new java.util.HashMap<String, String>() {{ put("cave", "Deep Tyrant"); put("crypt", "Barrow Lord"); put("ruins", "Ruin Warden"); put("sea", "Tide Terror"); }};
+    static String dunBoss(String theme, JSONObject mons) {
+        String[] l = DUN_BOSSES.get(theme); if (l == null) return null;
+        java.util.List<String> ok = new java.util.ArrayList<String>(); for (String id : l) if (mons.has(id)) ok.add(id);
+        if (ok.isEmpty()) return null;
+        return ok.get(Math.abs(week().hashCode()) % ok.size());
+    }
     static JSONObject dungeonRun(Context c) {
         try { String d = p(c).getString("dun", null); return d == null ? null : new JSONObject(d); } catch (JSONException e) { return null; }
     }
@@ -1143,8 +1154,10 @@ final class Hero {
                 if (done.contains(week() + ":" + a.optString("place") + ";")) return err("You cleared this dungeon this week. It changes on Monday");
             }
             String area = theme.equals("cave") ? "wild" : theme.equals("crypt") ? "spirit" : theme.equals("sea") ? "sea" : "town";
-            int lv = level(h.optInt("xp")) + (key ? 1 : 0);
-            run = new JSONObject().put("id", Long.toHexString(new SecureRandom().nextLong())).put("theme", theme).put("area", area).put("lv", lv)
+            String diff = a.optString("diff", "normal"); if (!diff.matches("normal|hard|nightmare")) diff = "normal"; // v0.54: the difficulty you choose at the entrance
+            int lv = level(h.optInt("xp")) + (key ? 1 : 0) + (diff.equals("hard") ? 5 : diff.equals("nightmare") ? 12 : 0);
+            double mult = diff.equals("hard") ? 1.6 : diff.equals("nightmare") ? 2.5 : 1;
+            run = new JSONObject().put("id", Long.toHexString(new SecureRandom().nextLong())).put("theme", theme).put("area", area).put("lv", lv).put("diff", diff).put("mult", mult).put("boons", new JSONArray()).put("fount", new JSONArray())
                     .put("seed", new SecureRandom().nextInt(1 << 30)).put("place", a.optString("place")).put("key", key).put("chests", new JSONArray())
                     .put("region", region(a.optDouble("lat", 0), a.optDouble("lon", 0))).put("at", System.currentTimeMillis());
             String god = godFor(c, h, theme, a.optDouble("lat", 0), a.optDouble("lon", 0), spiritNow(c) != null);
@@ -1156,13 +1169,17 @@ final class Hero {
         if (op.equals("chest")) { // each chest opens once per run
             int i = a.optInt("i", -1);
             JSONArray opened = run.getJSONArray("chests");
-            if (i < 0 || i > 80 || has(opened, String.valueOf(i))) return err("Empty"); // v0.52: bigger floors, more chests
+            if (i < 0 || i > 99 || has(opened, String.valueOf(i))) return err("Empty"); // v0.54: three floors, vaults and secret rooms
             opened.put(String.valueOf(i));
             Random r = new SecureRandom();
-            JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", 1).put("boss", false);
+            boolean rich = a.optBoolean("rich"); // vaults, secret rooms and solved puzzles hold better treasure
+            double mult = run.optDouble("mult", 1) * (has(run.optJSONArray("boons") == null ? new JSONArray() : run.getJSONArray("boons"), "plunder") ? 1.5 : 1);
+            JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", rich ? 2 : 1).put("boss", false);
             roll(h, fake, run.getString("area"), r, drops);
+            if (rich || has(run.optJSONArray("boons") == null ? new JSONArray() : run.getJSONArray("boons"), "lucky")) roll(h, fake, run.getString("area"), r, drops);
+            if (rich && r.nextInt(100) < 35) { String g = loot(h, r, false); if (g != null) drops.put(g, drops.optInt(g) + 1); }
             if (drops.length() == 0) drops.put(r.nextInt(3) == 0 ? "i_hipotion" : "i_potion", 1);
-            int coins = 5 + r.nextInt(10 + run.getInt("lv"));
+            int coins = (int) Math.round((5 + r.nextInt(10 + run.getInt("lv"))) * (rich ? 3 : 1) * mult);
             JSONObject items = h.getJSONObject("items");
             for (Iterator<String> k = drops.keys(); k.hasNext(); ) {
                 String id = k.next(); JSONObject it = catalog().getJSONObject("shop").getJSONObject(id);
@@ -1181,9 +1198,41 @@ final class Hero {
             save(c, h);
             return state(c).put("god", god);
         }
-        if (op.equals("trap")) { // spikes: lose a tenth of your HP, never the last point
+        if (op.equals("fountain")) { // v0.54: a healing spring, once per floor
+            String k = String.valueOf(a.optInt("floor")); JSONArray used = run.optJSONArray("fount"); if (used == null) run.put("fount", used = new JSONArray());
+            if (has(used, k)) return err("The spring has run dry");
+            used.put(k); s.edit().putString("dun", run.toString()).commit();
             JSONObject cur = cur(h), stt = stats(h);
-            int lose = Math.max(1, stt.getInt("hp") / 10);
+            int hp = Math.min(stt.getInt("hp"), cur.getInt("hp") + (int) Math.round(stt.getInt("hp") * .45)), sp = Math.min(stt.optInt("sp"), cur.optInt("sp") + (int) Math.round(stt.optInt("sp") * .45));
+            h.put("cur", cur.put("hp", hp).put("sp", sp).put("at", System.currentTimeMillis())); save(c, h);
+            return state(c).put("healed", true);
+        }
+        if (op.equals("mend")) { // v0.54: the Mend power-up: a little health back after each won battle
+            if (!has(run.optJSONArray("boons") == null ? new JSONArray() : run.getJSONArray("boons"), "mend")) return err("?");
+            JSONObject cur = cur(h), stt = stats(h);
+            h.put("cur", cur.put("hp", Math.min(stt.getInt("hp"), cur.getInt("hp") + (int) Math.round(stt.getInt("hp") * .08))).put("at", System.currentTimeMillis())); save(c, h);
+            return state(c);
+        }
+        if (op.equals("buy")) { // v0.54: the wandering merchant deep in the dungeon
+            String id = a.optString("id"); if (!java.util.Arrays.asList("i_potion", "i_hipotion", "i_ether", "i_remedy", "i_phoenix").contains(id)) return err("Not for sale");
+            JSONObject it = catalog().getJSONObject("shop").optJSONObject(id); if (it == null) return err("Not for sale");
+            int price = (int) Math.round(it.optInt("price", 20) * 1.3);
+            if (!Wallet.spend(c, price, "Dungeon merchant")) return err("You need " + price + " Lumens");
+            JSONObject items = h.getJSONObject("items"); items.put(id, items.optInt(id) + 1); save(c, h);
+            return state(c).put("bought", id).put("price", price);
+        }
+        if (op.equals("boon")) { // v0.54: a power-up for this run (picked at the stairs, or a shrine's blessing)
+            String id = a.optString("id"); if (!id.matches("vigor|fury|swift|mend|plunder|lucky|iron|focus|ward")) return err("?");
+            JSONArray b = run.optJSONArray("boons"); if (b == null) run.put("boons", b = new JSONArray());
+            if (b.length() >= 5 || has(b, id)) return err("?");
+            b.put(id); s.edit().putString("dun", run.toString()).commit();
+            return state(c).put("dungeon", run);
+        }
+        if (op.equals("trap")) { // spikes, darts or gas: lose part of your HP, never the last point (Ward halves it)
+            JSONObject cur = cur(h), stt = stats(h);
+            String kind = a.optString("kind", "spike"); double part = kind.equals("gas") ? .06 : kind.equals("dart") ? .07 : .1;
+            if (has(run.optJSONArray("boons") == null ? new JSONArray() : run.getJSONArray("boons"), "ward")) part /= 2;
+            int lose = Math.max(1, (int) Math.round(stt.getInt("hp") * part));
             h.put("cur", cur.put("hp", Math.max(1, cur.getInt("hp") - lose)).put("at", System.currentTimeMillis()));
             save(c, h);
             return state(c).put("hurt", lose);
@@ -1196,6 +1245,9 @@ final class Hero {
             Random r = new SecureRandom();
             JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", 2).put("boss", true);
             roll(h, fake, "boss", r, drops); roll(h, fake, run.getString("area"), r, drops);
+            String df = run.optString("diff", "normal"); // v0.54: harder runs pay more
+            if (!df.equals("normal")) { roll(h, fake, "boss", r, drops); String g = loot(h, r, true); if (g != null) drops.put(g, drops.optInt(g) + 1); }
+            if (df.equals("nightmare")) { roll(h, fake, "boss", r, drops); drops.put("i_dkey", drops.optInt("i_dkey") + 1); }
             JSONObject items = h.getJSONObject("items");
             for (Iterator<String> k = drops.keys(); k.hasNext(); ) {
                 String id = k.next(); JSONObject it = catalog().getJSONObject("shop").getJSONObject(id);
@@ -1203,7 +1255,7 @@ final class Hero {
             }
             h.put("dungeons", h.optInt("dungeons") + 1);
             save(c, h);
-            int coins = 40 + run.getInt("lv") * 5;
+            int coins = (int) Math.round((60 + run.getInt("lv") * 6) * run.optDouble("mult", 1));
             Wallet.add(c, coins, "Dungeon cleared");
             return state(c).put("loot", new JSONObject().put("drops", drops).put("coins", coins));
         }
@@ -1573,14 +1625,15 @@ final class Hero {
             }
             if (a.optBoolean("boss")) {
                 if (run.optBoolean("boss")) return err("The boss is already beaten");
-                String best = pool.get(0); for (String id : pool) if (mons.getJSONObject(id).getInt("hp") > mons.getJSONObject(best).getInt("hp")) best = id;
+                String th = run.optString("theme", "cave"), best = dunBoss(th, mons); // v0.54: each theme has its own bosses, a new one each week
+                if (best == null) { best = pool.get(0); for (String id : pool) if (mons.getJSONObject(id).getInt("hp") > mons.getJSONObject(best).getInt("hp")) best = id; }
                 JSONObject b = foe(mons, best, dl + 2, r);
                 b.put("hp", b.getInt("hp") * 3).put("atk", (int) (b.getInt("atk") * 1.3)).put("mag", (int) (b.getInt("mag") * 1.3)).put("sh", b.getInt("sh") + 2).put("dboss", true)
-                        .put("name", "Elder " + b.getString("name"));
+                        .put("name", b.getString("name") + ", " + DUN_TITLE.getOrDefault(th, "Elder")).put("mech", th);
                 if (a.optBoolean("rt")) for (int i = 0; i < 2; i++) foes.put(foe(mons, pick(pool, r), Math.max(1, dl - 1 + r.nextInt(2)), r)); // v0.52: its guards come first (real-time waves)
                 foes.put(b);
             } else {
-                int n = a.optBoolean("rt") ? 3 + r.nextInt(3) : 1 + r.nextInt(3); // v0.52: real-time battles come in waves of up to three
+                int n = a.optBoolean("pack") ? 5 + r.nextInt(2) : a.optBoolean("rt") ? 3 + r.nextInt(3) : 1 + r.nextInt(3); // v0.52: waves of up to three; v0.54: a pack brings more
                 for (int i = 0; i < n; i++) foes.put(variant(foe(mons, pick(pool, r), Math.max(1, dl - 1 + r.nextInt(3)), r), r.nextInt(100) < 4 ? 1 : 0));
             }
             return start(c, h, foes, ar, "dungeon", null, r);

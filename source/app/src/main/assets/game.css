@@ -2903,3 +2903,35 @@ body:not(.adventure) #wxcv{display:none!important}
 @media (max-height:520px){.rwbox{max-width:720px;padding:12px 16px 12px}.rwbox h2{font-size:20px}.rwlore{font-size:13px;line-height:1.35;margin:4px 0}.rwwarn{font-size:13px;margin:6px 0 8px;padding:6px 8px}.rwsub{margin-bottom:4px}.rwbtns{padding:8px 16px 12px;margin:0 -16px -12px;bottom:-12px}.rwbtns button{min-height:42px}}
 .realmwarn .rwbtns button{height:48px;min-height:48px;max-height:48px;box-sizing:border-box;margin:0;line-height:1}
 @media (max-height:520px){.realmwarn .rwbtns button{height:42px;min-height:42px;max-height:42px}}
+
+/* v0.54: dungeon rooms, traps, sheets and boss tricks (dgplus.js) */
+.dgsheet{position:fixed;inset:0;z-index:5000;background:rgba(10,6,4,.7);display:flex;align-items:center;justify-content:center;padding:18px}
+.dgsbox{width:100%;max-width:420px;max-height:92vh;overflow:auto;background:#fff8e8;color:#2b1d0e;border:3px solid #6b4a2b;border-radius:16px;padding:16px;box-shadow:0 10px 30px #0008;display:flex;flex-direction:column;gap:10px}
+.dgsbox h2{margin:0;font-size:22px;color:#2b1d0e}
+.dgsub{margin:0;color:#5a3b1c;font-size:14px}
+.dgsbox button{min-height:48px;border-radius:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.dgsbox button small{font-weight:600;font-size:13px}
+.dgdiff,.dgboon{background:#efe0c6;color:#2b1d0e;border:2px solid #6b4a2b}
+.dgdiff.hard{background:#f3d2a8;border-color:#8a4a1a}
+.dgdiff.nightmare{background:#4a1a22;color:#fff3e8;border-color:#2a0a10}
+.dgdiff.nightmare small{color:#ffd9c9}
+.dgboon{min-height:58px!important}
+.dgsbox .plain{background:transparent;color:#5a3b1c;border:2px solid #b9a888}
+.dgsbox .gbig,.dgsbox .dgclose{background:#2b1d0e;color:#fff8e8;border:0;font-size:16px}
+.dgshop{display:flex;flex-direction:column;gap:6px}
+.dgshoprow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#f6ead4}
+.dgshoprow span{flex:1;display:flex;flex-direction:column}
+.dgshoprow small{color:#5a3b1c}
+.dgshoprow button{min-height:40px!important;padding:0 16px;background:#2b1d0e;color:#fff8e8;border:0;flex:none}
+.dge.glint{animation:dgglow 1.2s ease-in-out infinite;filter:drop-shadow(0 0 6px #ffd23f)}
+.dge.sealed{filter:grayscale(.6) brightness(.8)}
+.dge.rich{filter:drop-shadow(0 0 6px #ffd76a)}
+.dge.dgp.spring:not(.used),.dge.dgp.shrine:not(.used){filter:drop-shadow(0 0 7px #8ec8ff)}
+.dge.dgp.shrine:not(.used){filter:drop-shadow(0 0 7px #c9b8ff)}
+.dge.trap{transition:opacity .15s}
+.dge.trap:not(.up){opacity:.45}
+.dge.trap.gas.up::after{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(140,220,90,.6),rgba(140,220,90,0) 70%);animation:dgglow .8s ease-in-out infinite}
+.dge.trap.dart.up::after{content:"";position:absolute;left:-30%;right:-30%;top:46%;height:3px;background:linear-gradient(90deg,transparent,#e6dfd0 40%,#e6dfd0 60%,transparent)}
+.dge.trap.spike.up{filter:drop-shadow(0 0 4px #ff5a3a)}
+.rtaoe.rock{border-color:#c98a3a!important;background:radial-gradient(circle,rgba(201,138,58,.35),rgba(201,138,58,.1))!important}
+.rtaoe.tide{border-radius:12px!important;border:3px dashed #4aa8ff!important;background:linear-gradient(90deg,rgba(74,168,255,.12),rgba(74,168,255,.32),rgba(74,168,255,.12))!important}

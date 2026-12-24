@@ -264,7 +264,10 @@ public class MainActivity extends Activity implements LocationListener {
 
         /** Friends, sharing and quests. The answer comes back to App.friendsDone(id, answer). */
         @JavascriptInterface public void friends(final int id, final String action, final String args) {
-            if (!action.matches("[a-z]{3,12}")) return;
+            if (!action.matches("[a-zA-Z]{2,16}")) { // v0.66: answer a refused action, so the page is not left waiting
+                ui(new Runnable() { @Override public void run() { if (ready) js("App.friendsDone(" + id + ",{\"error\":\"Something went wrong\"})"); } });
+                return;
+            }
             Social.get(MainActivity.this).act(action, args, new Social.Done() {
                 @Override public void done(final String json) {
                     ui(new Runnable() { @Override public void run() { if (ready) js("App.friendsDone(" + id + "," + json + ")"); } });

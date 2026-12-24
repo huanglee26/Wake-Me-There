@@ -279,3 +279,6 @@ html body #game.m3.m3 .m3up{color:#24622a!important}
 @keyframes folhop{0%{transform:translateY(0)}12%{transform:translateY(2px) scaleY(.9)}38%{transform:translateY(-18px)}62%{transform:translateY(0) scaleY(.92)}78%{transform:translateY(-5px)}100%{transform:translateY(0)}}
 body.m3calm .thing.hop .body{animation:none}
 @media (prefers-reduced-motion:reduce){.thing.hop .body{animation:none}}
+/* v0.60: a knocked-out character lies down in dungeon battles (poses.js) */
+.rtu .rtspr.poseko{rotate:90deg;translate:0 28%;transition:rotate .25s ease-in,translate .25s ease-in}
+.rtu .rtspr.poseko.left{rotate:-90deg}

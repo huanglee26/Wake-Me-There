@@ -742,13 +742,20 @@ final class Hero {
                             {"r_inspire", "Inspire", "buff", "ally", 10, "{\"rally\":true,\"bp\":2}", "bard,cleric,merchant,business,pilgrim", "scroll", 650, 1, "Grants 2 BP to one ally"},
                             {"r_chorus", "Kindred Chorus", "buff", "party", 18, "{\"rally\":true,\"bp\":1,\"spPct\":0.1}", "bard,cleric,pilgrim", "scroll", 1100, 2, "Grants 1 BP and Restores 10% SP to the party"},
                             {"r_spiritlink", "Spirit Link", "buff", "ally", 0, "{\"rally\":true,\"spGive\":0.3}", "mage,cleric,apothecary,stargazer,geomancer,chronomancer,hermit", "tome", 550, 1, "Shares 30% of max SP with one ally"},
-                            {"r_manatide", "Mana Tide", "buff", "party", 0, "{\"rally\":true,\"spGive\":0.45}", "mage,cleric,geomancer,stargazer,chronomancer", "tome", 1000, 2, "Shares 45% of max SP among the party"}};
+                            {"r_manatide", "Mana Tide", "buff", "party", 0, "{\"rally\":true,\"spGive\":0.45}", "mage,cleric,geomancer,stargazer,chronomancer", "tome", 1000, 2, "Shares 45% of max SP among the party"},
+                            // v0.66b: more support (owner: "Add more support skills. Shield giver etc")
+                            {"s_aegis", "Aegis", "buff", "ally", 12, "{\"sup\":\"aegis\"}", "cleric,guardian,mage,pilgrim,hermit", "tome", 700, 1, "Grants one ally a shield of MAG x1.6 + 12% of their max HP for 3 rounds"},
+                            {"s_bulwark", "Bulwark", "buff", "party", 20, "{\"sup\":\"bulwark\"}", "guardian,warrior,smith", "manual", 1000, 2, "Grants the party a shield of DEF x1.2 + 8% of max HP for 3 rounds"},
+                            {"s_protect", "Protect", "buff", "ally", 8, "{\"sup\":\"protect\"}", "guardian,warrior,smith,tamer", "manual", 550, 1, "Takes the blows aimed at one ally for 3 rounds, at 70% damage"},
+                            {"s_sanctuary", "Sanctuary", "buff", "party", 24, "{\"sup\":\"sanct\"}", "cleric,pilgrim,bard,geomancer", "scroll", 1200, 2, "The party takes 20% less damage for 3 rounds"},
+                            {"s_phoenix", "Phoenix Blessing", "buff", "ally", 30, "{\"sup\":\"phoenix\"}", "cleric,apothecary,pilgrim", "scroll", 1500, 3, "If one ally falls within 5 rounds, they rise with 30% HP (once)"},
+                            {"s_mirror", "Spell Mirror", "buff", "ally", 16, "{\"sup\":\"mirror\"}", "mage,chronomancer,stargazer,hermit", "tome", 900, 2, "Reflects spells aimed at one ally for 2 rounds"}};
                     for (Object[] r : R) {
                         JSONObject x = new JSONObject((String) r[5]).put("name", r[1]).put("kind", r[2]).put("to", r[3]).put("sp", r[4]).put("d", r[10]).put("cls", new JSONArray(java.util.Arrays.asList(((String) r[6]).split(","))));
                         if (!x.has("pow")) x.put("pow", 1);
                         sk.put((String) r[0], x);
                         String bk = (String) r[7], pre = bk.equals("manual") ? "Manual" : bk.equals("scroll") ? "Scroll" : "Tome";
-                        shopR.put("bk_" + ((String) r[0]).substring(2), new JSONObject().put("kind", "tome").put("book", bk).put("spell", r[0]).put("name", pre + " of " + r[1]).put("price", r[8]).put("rar", r[9]).put("cat", "gear").put("d", r[10]));
+                        shopR.put("bk_" + ((String) r[0]).substring(2) + (((String) r[0]).startsWith("s_") ? "s" : ""), new JSONObject().put("kind", "tome").put("book", bk).put("spell", r[0]).put("name", pre + " of " + r[1]).put("price", r[8]).put("rar", r[9]).put("cat", "gear").put("d", r[10]));
                     }
                 }
                 cat = c;

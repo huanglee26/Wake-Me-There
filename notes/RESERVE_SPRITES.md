@@ -4,6 +4,8 @@ Wake Me There, 24 Dec 2026. 20 spare characters (numbers 45 to 64), drawn now in
 
 They only need the walking sheet for now. Action frames are made later, when a character is given one.
 
+Draw these after the new recruits' style master (see `New recruit sprites`, step 1): attach `style_master.png` as image 1 and the template as image 2, then paste the prompt below with the line from the table.
+
 ## The 20
 
 | No. | Type | Look |
@@ -29,21 +31,21 @@ They only need the walking sheet for now. Action frames are made later, when a c
 | 63 | Island healer | deep brown skin, long black hair, a woven patterned shawl, a pouch of herbs and shells |
 | 64 | Guard captain | light tan skin, a short dark beard, a red guard uniform with gold buttons and a peaked helmet |
 
-## Prompt to paste into Gemini
 
-Attach `style_refs/char_NN_type_style.png` (image 1) and `templates/char_NN_type_template.png` (image 2), then paste this with the line from the table:
+## Prompt
 
 ```
-You are a pixel artist making a new character for a tiny top-down RPG.
-Image 1 shows two townsfolk from my own game, enlarged 8x. Copy their art style exactly: the pixel size (one pixel = one 8x8 square), the chibi proportions (big head, small body, about 18-20 pixels tall), the dark 1-pixel outline, the simple shading and the limited colours. Do not copy their faces or clothes.
+You are a pixel artist adding a new character to a tiny top-down RPG.
+Image 1 is a character sheet from my own game, enlarged 8x. It sets the house style: copy it exactly: the pixel size (one pixel = one 8x8 square), the chibi proportions (a big head, a small body, 18-20 pixels tall), the dark coloured 1-pixel outline, the 3-tone shading lit from the top left, the bright eye highlights and the walk cycle. Do not copy that character's face, hair or clothes.
 Image 2 is an empty sprite sheet to fill, enlarged 8x: 3 columns x 4 rows of 16x20 pixel frames.
 Rows from the top: facing down (toward the viewer), facing left, facing right, facing up (back view).
 Columns: a walk cycle: left foot forward, standing, right foot forward.
 
 Draw this new character in all 12 frames, the same character in every frame:
-CHARACTER: (paste the type and look here)
+CHARACTER: (paste the line from the table here)
 
-Keep: feet on the blue line; the black grid lines where they are; a plain white background; no weapon in the hands (worn items such as a quiver, lute or pouch are fine); no text, shadows or effects; no blur or anti-aliasing.
+Give them a distinctive silhouette and make their signature item (the first thing in their look) clearly visible even at 16x20 pixels.
+Keep: feet on the blue line; the black grid lines where they are; a plain white background; no weapon in the hands (worn items such as a quiver, lantern, pack or holster are fine); 12 to 16 colours; no text, shadows or effects; no blur or anti-aliasing.
 Output one PNG the same size as image 2.
 ```
 

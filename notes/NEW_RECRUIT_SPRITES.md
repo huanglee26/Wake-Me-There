@@ -15,6 +15,35 @@ Wake Me There, 24 Dec 2026. 12 companions have no sprite of their own yet: in du
 - Feet on the blue line. The head is big, the body small (chibi), the same height as the references (about 18–20 pixels).
 - Same rules as before: pixel art only, a dark 1-pixel outline, the references' shading style, no blur or anti-aliasing, white background, no text; keep the grid lines.
 
+## Step 1: the style master (do this first, once)
+
+Make one character from words alone, in a richer style than the townsfolk, and keep it as the look for all the new characters. Use **Dayang (42)**. Attach only `templates/char_42_dayang_template.png` and paste:
+
+```
+You are a pixel artist creating the house style for a cozy fantasy RPG with tiny top-down characters.
+The attached image is an empty sprite sheet, enlarged 8x: 3 columns x 4 rows of 16x20 pixel frames (one pixel = one 8x8 square).
+Rows from the top: facing down (toward the viewer), facing left, facing right, facing up (back view).
+Columns: a walk cycle: left foot forward, standing, right foot forward.
+
+Draw this character in all 12 frames, the same character in every frame:
+Dayang the Moonblade, a brave warrior of the islands. Brown skin, long black hair, magenta clothes: light armour with a crescent-moon emblem on the chest, a sash at the waist, a determined look. (Dayang means noble lady.)
+
+Style:
+- chibi proportions: a big head (about half the height), a small body, 18-20 pixels tall, feet on the blue line;
+- a dark coloured 1-pixel outline (darker shades of each part, not pure black inside the figure);
+- 3-tone shading on every part (light from the top left: highlight, base, shadow), small bright eye highlights;
+- 12 to 16 colours in all; clear, readable at the real size of 16x20 pixels;
+- a distinctive silhouette: the hair shape and the armour must read even as a shadow;
+- no weapon in the hands; no blur or anti-aliasing; a plain white background; the black grid lines where they are; no text or effects.
+Output one PNG the same size as the image.
+```
+
+Send it to me first. When we both like it, save it as `style_master.png`: it becomes image 1 for every other character below, instead of the townsfolk references.
+
+## Step 2: every other character
+
+Attach `style_master.png` (image 1) and the character's template (image 2), and paste the prompt below with their line from the table. (If you have no style master yet, the `style_refs` files with the game's townsfolk work too, but the result is simpler.)
+
 ## The 12 companions
 
 | No. | Who | Class · weapon | Personality | Colours (from the game) | Look |
@@ -32,23 +61,23 @@ Wake Me There, 24 Dec 2026. 12 companions have no sprite of their own yet: in du
 | 43 | Lumi the Lantern-bearer | Cleric · staff | shy | very fair skin, purple hair worn long, cream clothes | a timid young cleric: a soft hooded robe, a small glowing lantern at the belt |
 | 44 | Kit the Sky Pirate | Gunner · gun | hothead | light tan skin, golden blond hair worn in a bun, teal clothes | a fiery sky pirate: a short pirate coat, aviator goggles on the head, a bandana, a big grin |
 
+## Prompt for step 2
+
 Weapons are not drawn on the sprite (they come from the weapon sheets), but a quiver, lantern, pack or holster worn on the body is fine.
 
-## Prompt to paste into Gemini
-
-Attach `style_refs/char_NN_id_style.png` (image 1) and `templates/char_NN_id_template.png` (image 2), then paste this with the line for that companion from the table:
 
 ```
-You are a pixel artist making a new character for a tiny top-down RPG.
-Image 1 shows two townsfolk from my own game, enlarged 8x. Copy their art style exactly: the pixel size (one pixel = one 8x8 square), the chibi proportions (big head, small body, about 18-20 pixels tall), the dark 1-pixel outline, the simple shading and the limited colours. Do not copy their faces or clothes.
+You are a pixel artist adding a new character to a tiny top-down RPG.
+Image 1 is a character sheet from my own game, enlarged 8x. It sets the house style: copy it exactly: the pixel size (one pixel = one 8x8 square), the chibi proportions (a big head, a small body, 18-20 pixels tall), the dark coloured 1-pixel outline, the 3-tone shading lit from the top left, the bright eye highlights and the walk cycle. Do not copy that character's face, hair or clothes.
 Image 2 is an empty sprite sheet to fill, enlarged 8x: 3 columns x 4 rows of 16x20 pixel frames.
 Rows from the top: facing down (toward the viewer), facing left, facing right, facing up (back view).
 Columns: a walk cycle: left foot forward, standing, right foot forward.
 
 Draw this new character in all 12 frames, the same character in every frame:
-CHARACTER: (paste the name, class, personality, colours and look here)
+CHARACTER: (paste the line from the table here)
 
-Keep: feet on the blue line; the black grid lines where they are; a plain white background; no weapon in the hands (a worn quiver, lantern, pack or holster is fine); no text, shadows or effects; no blur or anti-aliasing.
+Give them a distinctive silhouette and make their signature item (the first thing in their look) clearly visible even at 16x20 pixels.
+Keep: feet on the blue line; the black grid lines where they are; a plain white background; no weapon in the hands (worn items such as a quiver, lantern, pack or holster are fine); 12 to 16 colours; no text, shadows or effects; no blur or anti-aliasing.
 Output one PNG the same size as image 2.
 ```
 

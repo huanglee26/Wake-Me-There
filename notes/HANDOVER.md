@@ -565,3 +565,9 @@ Owner asks (24 Dec): the monsters were all creatures of the dark; add a cozy fam
 - Version 0.54, code 60. Build run 51525767319 (commit c6984f3: the cozy family and landscape fixes), published by run 51527383911 with notes/v0.54.md.
 - The dungeon overhaul (4e541a1, 607e8b4) reached main after that build, so it is not in the v0.54 APK even though the v0.54 tag points at a later commit. It ships in the next release, 0.55, code 61: start notes/v0.55.md for it.
 - Fix (24 Dec, Chat B, owner video): the epic sealing scene (rune circle, light pillars, the sealed card, "ULTRA SEALED!") stopped after the card flew: sealfx.js had a helper `function sfx(L, cls, x, y)`, and sfx.js (sound effects, loaded later) declares `function sfx(name, delay)`, which replaced it, so every seal threw at its first ring. Renamed the seal helper to `sealSfx`. A scan of every script in index.html finds no other function declared twice. Rule for both chats: before naming a new top-level function, grep the assets for the name.
+
+## Chat A — dungeon battle skills (rtskills.js, loaded after dgplus.js)
+- Loadout: localStorage `wmt.rtload` {hero|rid|pet:id: [skill ids]}; `rtLoadoutSheet()`; button injected into the dgplus entrance sheet.
+- Wraps (never redeclared): dungeonStart, rtStart (loadout order, SP ≥ 50%), rtHit (Limit gain), rtBasic (+2% SP), rtFloat ("break" → party SP/Limit + 3 s chain; "Evaded" after a dodge → hero combo 2.5 s), rtDodge, rtDmgMul (×1.25 in combo), rtAlly (auto ultimate unless Hold), rtAiSkill (orders), rtSkills (ultimate/duo row, Weak tag), rtParty/rtPartyBars (Limit bar, order tag).
+- Ultimates reuse RECRUIT[rid].ult / limitOf(job) / JOB_LIMIT; duo = RECRUIT[rid].duo, 50 Limit each. Hero ultimates count toward `wmt.limit.<job>` evolution.
+- Test: harness s187.py.

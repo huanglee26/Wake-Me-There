@@ -2935,3 +2935,34 @@ body:not(.adventure) #wxcv{display:none!important}
 .dge.trap.spike.up{filter:drop-shadow(0 0 4px #ff5a3a)}
 .rtaoe.rock{border-color:#c98a3a!important;background:radial-gradient(circle,rgba(201,138,58,.35),rgba(201,138,58,.1))!important}
 .rtaoe.tide{border-radius:12px!important;border:3px dashed #4aa8ff!important;background:linear-gradient(90deg,rgba(74,168,255,.12),rgba(74,168,255,.32),rgba(74,168,255,.12))!important}
+/* v0.54 dungeon battle skills */
+.rtlopen{display:flex;flex-direction:column;align-items:center;width:100%;margin:4px 0 8px;padding:8px;border-radius:12px;border:2px solid #2a4a6b;background:#e3f1ff;color:#14304a}
+.rtlopen b{font:800 15px Nunito,sans-serif}.rtlopen small{font:700 12px Nunito,sans-serif;color:#2a4a6b}
+.rtlbox{max-height:84vh;overflow-y:auto}
+.rtlhero{margin:8px 0;text-align:left}.rtlhero>b{font:800 14px Nunito,sans-serif;color:#2f2218}
+.rtlchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.rtlchips>small{font:700 12px Nunito,sans-serif;color:#4f3d2b}
+.rtlchip{display:flex;flex-direction:column;align-items:center;min-width:84px;padding:5px 8px;border-radius:10px;border:2px solid #8a7258;background:#f3ead8;color:#2f2218}
+.rtlchip b{font:800 13px Nunito,sans-serif}.rtlchip small{font:700 11px Nunito,sans-serif;color:#4f3d2b}
+.rtlchip.on{background:#ffe08a;border-color:#6b4a2b;box-shadow:0 0 0 2px #ffd23f}
+.rtultrow{grid-column:1/-1;display:flex;gap:6px}
+.rtult,.rtduo{position:relative;overflow:hidden;flex:1;min-height:40px;border-radius:12px;border:2px solid #5a2a6b;background:#2a1a33;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 6px}
+.rtult b,.rtduo b{font:900 13px/1.1 Nunito,sans-serif;position:relative;z-index:1;text-shadow:0 1px 2px #000}
+.rtult small,.rtduo small{font:700 11px Nunito,sans-serif;color:#f3e6ff;position:relative;z-index:1;text-shadow:0 1px 2px #000}
+.rtult .rtfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#6a2a8a,#b04ad8)}
+.rtult.ready{border-color:#ffd23f;animation:rtultglow 1s ease-in-out infinite alternate}
+.rtult.ready .rtfill{background:linear-gradient(90deg,#8a3ab0,#d86af0)}
+.rtduo{background:linear-gradient(90deg,#1a4a6b,#2a7aa8);border-color:#ffd23f;animation:rtultglow 1s ease-in-out infinite alternate}
+@keyframes rtultglow{from{box-shadow:0 0 0 1px #ffd23f55}to{box-shadow:0 0 0 2px #ffd23f,0 0 14px #ffd23fcc}}
+html body #rtb .rtsk.weak{border-color:#c0392b!important}
+html body #rtb .rtsk .rtweak{display:none;position:absolute;top:2px;right:4px;font:900 10px/1.3 Nunito,sans-serif;color:#fff;background:#b02a1e;border-radius:6px;padding:0 4px;z-index:2}html body #rtb .rtsk.weak .rtweak{display:block}
+html body #rtb .rtsk.combo.ready{box-shadow:0 0 0 2px #ff8a3d,0 0 14px #ff8a3dcc!important}
+.rtpb.lim i{background:#c77dff}.rtpc.limfull .rtpb.lim i{background:#ffd23f}
+.rtpn{display:flex;align-items:center;gap:3px;min-width:0}.rtpn b{min-width:0;flex:1;font:800 11px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rtord{flex:none;font:800 9px/1.25 Nunito,sans-serif;padding:0 4px;border-radius:5px;background:#2f2218;color:#fff}
+.rtord.support{background:#1f6b3a}.rtord.hold{background:#5a5a5a}
+#rtcut{position:absolute;left:0;right:0;top:34%;z-index:6;display:none;flex-direction:column;align-items:center;padding:10px;background:linear-gradient(90deg,#0000,#2a1a33ee 20%,#2a1a33ee 80%,#0000);pointer-events:none}
+#rtcut.show{display:flex;animation:rtcut 1.3s ease-out forwards}
+#rtcut b{font:900 24px Nunito,sans-serif;color:#ffd23f;text-shadow:0 2px 4px #000}#rtcut small{font:800 13px Nunito,sans-serif;color:#fff}
+@keyframes rtcut{0%{transform:translateX(-60%);opacity:0}15%{transform:none;opacity:1}80%{opacity:1}100%{opacity:0;transform:translateX(20%)}}
+#rtfield.ultflash{animation:ultflash .5s}
+@keyframes ultflash{0%{filter:brightness(1)}30%{filter:brightness(1.8) saturate(1.4)}100%{filter:none}}
+.rtduo[hidden]{display:none!important}

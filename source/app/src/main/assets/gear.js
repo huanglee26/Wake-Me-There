@@ -89,10 +89,14 @@ bagCard = function (x, eq) {
     var rb = btn("Refine to +" + (ref + 1) + " · " + cost + " Lumens, " + ore + " Iron Ore · " + chance + "%", function () {
       var r = gcall("refine", {id: x.id});
       if (r.error) return;
-      toast(r.refined ? "Success! Now +" + r.level : "It did not take. Only the materials were lost");
+      var msg = r.refined ? "Success! Now +" + r.level : "It did not take. Only the materials were lost";
+      toast(msg); if (typeof sfx === "function") sfx(r.refined ? "buff" : "debuff");
       box.remove(); gameDraw(); bagCard({id: x.id, it: gcat().shop[x.id], gear: true}, eq);
+      var nc = document.querySelectorAll(".dexcard"), last = nc[nc.length - 1], act = last && last.querySelector(".gearact"); // the result also shows on the card itself
+      if (act) act.parentNode.insertBefore(el("p", "refres " + (r.refined ? "ok" : "no"), msg), act);
     }); rb.className = "plain gearact"; // v0.51: readable two-line label (the pixel caps broke apart on phones)
-    rb.replaceChildren(el("b", "", "Refine to +" + (ref + 1)), el("small", "", cost + " Lumens · " + ore + " Iron Ore · " + chance + "% success"));
+    var haveOre = (G.st.hero.items || {}).m_ore || 0; // v0.57: show what you have, so a missing material is plain
+    rb.replaceChildren(el("b", "", "Refine to +" + (ref + 1)), el("small", "", cost + " Lumens · " + ore + " Iron Ore (you have " + haveOre + ") · " + chance + "% success"));
     sec.append(rb);
   } else sec.append(el("p", "fxline", "Refined to +10, the most it can take"));
   // v0.40: show what refining adds
@@ -101,7 +105,12 @@ bagCard = function (x, eq) {
   var now = stats.filter(function (q) { return q[1] > 0; }).map(function (q) { return q[0] + " " + (q[1] + refAdd(q[1], ref)) + (ref ? " (+" + refAdd(q[1], ref) + ")" : ""); }).join(" · ");
   var nxt = ref < 10 ? stats.filter(function (q) { return q[1] > 0; }).map(function (q) { return q[0] + " +" + (refAdd(q[1], ref + 1) - refAdd(q[1], ref)); }).join(" · ") : "";
   if (now) sec.insertBefore(el("p", "fxline", "Refined stats: " + now + (nxt ? ". Next level: " + nxt : "")), sec.lastChild);
-  if (ref) inner.querySelector("h3").textContent = it.name + " +" + ref;
+  if (ref) { inner.querySelector("h3").textContent = it.name + " +" + ref;
+    [].forEach.call(inner.querySelectorAll("p"), function (q) { // the summary line shows the refined numbers too
+      if (q.closest(".gearsec")) return;
+      q.textContent = q.textContent.replace(/\b(ATK|MAG|DEF|MDEF) (\d+)/g, function (m0, k, v) { var key = {ATK: "atk", MAG: "mag", DEF: "def", MDEF: "mdef"}[k]; return +v === (it[key] || 0) ? k + " " + refV(x.id, +v) : m0; });
+    });
+  }
   if (!eq && it.rar < 6) {
     var sc = btn("Scrap for Iron Ore and Lumens", function () {
       if (!sc.dataset.sure) { sc.dataset.sure = 1; sc.replaceChildren(el("b", "", "Tap again to scrap"), el("small", "", "This cannot be undone")); return; }

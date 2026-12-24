@@ -9,6 +9,9 @@ var OUTC = ["#3d6fb6", "#b63d3d", "#3d9b55", "#7a4bb6", "#d08a2a", "#2b2b33", "#
 var HAIRS = ["Short", "Long", "Spiky", "Bun", "Hood"];
 
 function gcat() { if (!G.cat) { try { G.cat = JSON.parse(Phone.gameCatalog()); } catch (e) { G.cat = {jobs: {}, skills: {}, shop: {}, monsters: {}}; } } return G.cat; }
+/** v0.57: refined gear counts its plus everywhere it is listed (each level adds 10% of base, at least +2, as the server does). */
+function refLv(id) { var st = G.st || {}; return ((st.pots || {})[id] || {}).ref || ((st.hero || {}).ref || {})[id] || 0; }
+function refV(id, v) { var lv = refLv(id); return v > 0 && lv > 0 ? v + lv * Math.max(2, Math.round(v * .10)) : (v || 0); }
 function gcall(action, args) {
   var r;
   try { r = JSON.parse(Phone.game(action, args ? JSON.stringify(args) : "") || "{}"); } catch (e) { r = {error: "Something went wrong"}; }
@@ -312,7 +315,7 @@ function heroTab(b, st) {
   b.append(g);
   // weapons, sorted into their kinds: what your class uses first, the strongest first, with how each compares to what you hold
   var arms = gcat().jobs[h.job].arms, TYPE_NAME = {sword: "Swords", axe: "Axes", spear: "Spears", dagger: "Daggers", bow: "Bows", staff: "Staves", gun: "Guns", whip: "Whips", fist: "Fist weapons", hammer: "Hammers"};
-  var held = shop[h.weapon] || {}, heldAtk = s.atk, power = function (it) { return (it.atk || 0) + (it.mag || 0); };
+  var held = shop[h.weapon] || {}, heldAtk = s.atk, power = function (it, id) { return refV(id, it.atk || 0) + refV(id, it.mag || 0); };
   var ws = h.owned.filter(function (id) { return shop[id] && shop[id].kind === "weapon"; });
   var types = {}; ws.forEach(function (id) { (types[shop[id].type] = types[shop[id].type] || []).push(id); });
   var order = Object.keys(types).sort(function (a, c) { return (arms.indexOf(a) < 0) - (arms.indexOf(c) < 0) || (TYPE_NAME[a] || a).localeCompare(TYPE_NAME[c] || c); });
@@ -321,9 +324,9 @@ function heroTab(b, st) {
   order.forEach(function (ty) {
     var mineT = arms.indexOf(ty) >= 0, sec = el("details", "gearsec2"); sec.open = mineT || types[ty].indexOf(h.weapon) >= 0;
     sec.append(el("summary", "", (TYPE_NAME[ty] || ty) + " · " + types[ty].length + (mineT ? "" : " · not your class")));
-    types[ty].sort(function (a, c) { return (shop[c].rar || 0) - (shop[a].rar || 0) || power(shop[c]) - power(shop[a]); }).forEach(function (id) {
-      var it = shop[id], diff = power(it) - power(held), pot = (G.st.pots || {})[id], ref = pot && pot.ref ? " +" + pot.ref : "";
-      var info = rarName(it.rar) + " · Attack " + it.atk + (it.mag ? " · Magic " + it.mag : "") + (it.elem ? " · " + it.elem : "") + (h.weapon === id ? "" : diff ? " · " + (diff > 0 ? "▲ +" : "▼ ") + diff : " · same");
+    types[ty].sort(function (a, c) { return (shop[c].rar || 0) - (shop[a].rar || 0) || power(shop[c], c) - power(shop[a], a); }).forEach(function (id) {
+      var it = shop[id], diff = power(it, id) - power(held, h.weapon), ref = refLv(id) ? " +" + refLv(id) : "";
+      var info = rarName(it.rar) + " · Attack " + refV(id, it.atk) + (it.mag ? " · Magic " + refV(id, it.mag) : "") + (it.elem ? " · " + it.elem : "") + (h.weapon === id ? "" : diff ? " · " + (diff > 0 ? "▲ +" : "▼ ") + diff : " · same");
       var row = gearRow(gearIco(id, it.type, 28), it.name + ref, info, h.weapon === id ? "Equipped" : "Equip", function () {
         var r = gcall("equip", {id: id}); if (!r.error && !mineT) toast(offText(h.job)); gameDraw(); }, h.weapon === id);
       row.classList.add(RAR_CLS[it.rar || 0]);
@@ -333,12 +336,12 @@ function heroTab(b, st) {
     b.append(sec);
   });
   b.append(el("h2", "", "Armor"));
-  var heldA = shop[h.armor] || {}, guard = function (it) { return (it.def || 0) + (it.mdef || 0); };
-  var ars = h.owned.filter(function (id) { return shop[id] && shop[id].kind === "armor"; }).sort(function (a, c) { return (shop[c].rar || 0) - (shop[a].rar || 0) || guard(shop[c]) - guard(shop[a]); });
+  var heldA = shop[h.armor] || {}, guard = function (it, id) { return refV(id, it.def || 0) + refV(id, it.mdef || 0); };
+  var ars = h.owned.filter(function (id) { return shop[id] && shop[id].kind === "armor"; }).sort(function (a, c) { return (shop[c].rar || 0) - (shop[a].rar || 0) || guard(shop[c], c) - guard(shop[a], a); });
   var secA = el("details", "gearsec2"); secA.open = true; secA.append(el("summary", "", "Armor · " + ars.length));
   ars.forEach(function (id) {
-    var it = shop[id], diff = guard(it) - guard(heldA);
-    var row = gearRow(gearIco(id, "shield", 28), it.name, rarName(it.rar) + " · Defense " + it.def + " · Magic defense " + it.mdef + (h.armor === id ? "" : diff ? " · " + (diff > 0 ? "▲ +" : "▼ ") + diff : " · same"),
+    var it = shop[id], diff = guard(it, id) - guard(heldA, h.armor);
+    var row = gearRow(gearIco(id, "shield", 28), it.name + (refLv(id) ? " +" + refLv(id) : ""), rarName(it.rar) + " · Defense " + refV(id, it.def) + " · Magic defense " + refV(id, it.mdef) + (h.armor === id ? "" : diff ? " · " + (diff > 0 ? "▲ +" : "▼ ") + diff : " · same"),
       h.armor === id ? "Equipped" : "Equip", function () { gcall("equip", {id: id}); gameDraw(); }, h.armor === id);
     row.classList.add(RAR_CLS[it.rar || 0]);
     var nm = row.querySelector("b"); if (nm) { nm.style.cursor = "pointer"; nm.onclick = function () { bagCard({id: id, it: it, gear: true}, h.armor === id); }; }
@@ -778,8 +781,19 @@ function battleEnd(won, ran) {
   if (won) {
     box.append(el("h3", "", B.fight.how === "boss" ? "Boss defeated!" : "Victory!"));
     box.append(el("p", "", "+" + (res.coins || 0) + " Lumens · +" + (res.xp || 0) + " XP" + (res.levelUp ? " · LEVEL UP!" : "")));
-    var d = Object.keys(res.drops || {}).map(function (k) { var it = gcat().shop[k]; return it.name + (res.drops[k] > 1 ? " × " + res.drops[k] : "") + (it.rar ? " (" + rarName(it.rar) + ")" : ""); });
-    if (d.length) box.append(el("p", "", "Found: " + d.join(", ")));
+    // v0.57: a preview of what dropped: icon, name, rarity, count; tap one to see it in full
+    var dk = Object.keys(res.drops || {}).filter(function (k) { return gcat().shop[k]; }).sort(function (a, c) { return (gcat().shop[c].rar || 0) - (gcat().shop[a].rar || 0); });
+    if (dk.length) {
+      var grid = el("div", "dropgrid");
+      dk.forEach(function (k) {
+        var it = gcat().shop[k], n = res.drops[k], kindIco = it.kind === "weapon" ? it.type : it.kind === "armor" ? "shield" : it.kind === "accessory" ? "star" : it.kind === "mat" ? "gem" : "potion";
+        var cell = el("button", "dropcell r" + (it.rar || 0)), fr = el("span", "dropico"); fr.append(gearIco(k, kindIco, 32)); if (n > 1) fr.append(el("i", "dropn", "×" + n));
+        cell.append(fr, el("b", "", it.name), el("small", "", it.rar ? rarName(it.rar) : (it.kind === "mat" ? "Material" : "Item")));
+        cell.onclick = function () { var gear = /weapon|armor|accessory/.test(it.kind); bagCard({id: k, it: it, n: n, gear: gear}, false); };
+        grid.append(cell);
+      });
+      box.append(el("p", "drophead", "Found"), grid);
+    }
     if (B.sealed.length) box.append(el("p", "", "Sealed: " + B.sealed.map(function (i) { return B.foes[i].name; }).join(", ") + " · added to your cards"));
   } else box.append(el("h3", "", ran ? "Escaped" : "You fainted…"), el("p", "", ran ? "Live to fight another day." : "Rest, gear up and try again."));
   var ok = btn("Continue", function () { $("battle").hidden = true; B = null; $("game").hidden = true; if (typeof WD !== "undefined" && WD.on) { worldLoad(true); hudDraw(); } try { Phone.fullscreen(!!(st && st.trip && full)); } catch (e) {} gameDraw(); if (typeof wallet === "function") wallet(); }, true);

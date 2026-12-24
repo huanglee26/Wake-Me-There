@@ -1820,8 +1820,8 @@ final class Hero {
         save(c, h);
         if (how.equals("place")) coins += 2;
         JSONObject drops = new JSONObject();
-        if (r.nextInt(100) < 35) drops.put("i_potion", 1);
-        if (r.nextInt(100) < 12) drops.put("i_ether", 1);
+        if (r.nextInt(100) < 45) drops.put("i_potion", 1); // v0.57: more often (was 35% and 12%)
+        if (r.nextInt(100) < 18) drops.put("i_ether", 1);
         if (r.nextInt(100) < 4 || area.equals("boss")) {
             String g = loot(h, r, area.equals("boss"));
             if (g != null) drops.put(g, 1);
@@ -1849,6 +1849,11 @@ final class Hero {
         if (area.equals("boss")) { // the boss pays in full once a week; later wins are for practice
             JSONObject kills = h.optJSONObject("kills");
             if (kills != null && week().equals(kills.optString("week")) && kills.optInt(boss()) > 0) { coins = 5; xp /= 3; drops = new JSONObject(); }
+        }
+        if (drops.length() == 0) { // v0.57: every win finds something
+            JSONArray mm = catalog().getJSONObject("drops").optJSONArray(area);
+            if (mm == null) mm = catalog().getJSONObject("drops").optJSONArray("wild");
+            if (mm != null && mm.length() > 0) add(drops, mm.getString(r.nextInt(mm.length())), 1); else drops.put("i_potion", 1);
         }
         save(c, h); // new generated gear in the drops is kept with the hero until the battle ends
         JSONObject fight = new JSONObject().put("token", token).put("area", area).put("how", how).put("foes", foes).put("sid", sid == null ? "" : sid)
@@ -1935,8 +1940,8 @@ final class Hero {
     private static void roll(JSONObject h, JSONObject f, String area, Random r, JSONObject drops) throws JSONException {
         JSONObject cat = catalog(), shop = cat.getJSONObject("shop");
         JSONArray mats = cat.getJSONObject("drops").optJSONArray(f.optBoolean("boss") ? "boss" : area);
-        if (mats != null && r.nextDouble() < .45) add(drops, mats.getString(r.nextInt(mats.length())), 1);
-        double luck = (1 + 1.5 * f.optInt("v")) * (f.optBoolean("boss") ? 4 : 1) * (f.optBoolean("shiny") ? 2 : 1) * (h.optString("job").equals("merchant") ? 1.3 : 1);
+        if (mats != null && r.nextDouble() < .70) add(drops, mats.getString(r.nextInt(mats.length())), 1); // v0.57: drops more often (was 45%)
+        double luck = 1.6 * (1 + 1.5 * f.optInt("v")) * (f.optBoolean("boss") ? 4 : 1) * (f.optBoolean("shiny") ? 2 : 1) * (h.optString("job").equals("merchant") ? 1.3 : 1);
         int rar = 0;
         double x = r.nextDouble();
         for (int k = RARE_CHANCE.length - 1; k >= 0; k--) if (x < RARE_CHANCE[k] * luck) { rar = k + 1; break; }

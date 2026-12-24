@@ -494,3 +494,6 @@ html body .mksheet .mkstep>span{color:#6a5038!important}
 html body #game.m3.m3 .m3seg:has(>button:nth-child(5))>button{font-size:13px!important;padding-left:2px!important;padding-right:2px!important;letter-spacing:-.01em}
 html body .mksheet .mknote{margin:0;font:700 13px/1.35 Nunito,sans-serif;color:#5e4630!important}
 html body .stamp small{font-size:10.5px}
+/* the pack opening shows each card's own print, just zoomed out (owner, 25 Dec) */
+html body .pkcard .tcgwrap.ctsm .tcgin .c2name,html body .pkcard .tcgwrap.ctsm .tcgin .c2hp,html body .pkcard .tcgwrap.ctsm .tcgin .c2lv,html body .pkcard .tcgwrap.ctsm .tcgin .c2move,html body .pkcard .tcgwrap.ctsm .tcgin .c2stats,html body .pkcard .tcgwrap.ctsm .tcgin .c2weak,html body .pkcard .tcgwrap.ctsm .tcgin .c2seal,html body .pkcard .tcgwrap.ctsm .tcgin .c2stext{visibility:visible}
+html body .pkcard .c2cap{display:none}

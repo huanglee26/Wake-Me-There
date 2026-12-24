@@ -908,3 +908,4 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 ## Chat B · fluid movement (v0.67 draft, 25 Dec)
 - Owner's ask: study fluid movement and bring it into the game. Study and plan in notes/FLUID_MOVEMENT.md.
 - fluid.js (last script): FLUID.shape (round dead zone, curve) and FLUID.approach (frame-rate independent easing). Wraps dgTick (feeds the eased vector in as DG.stick, restores it after; dgSlip corner nudge) and dgCam (camera lead, DG._camLX/_camLY). world.js joyMake uses FLUID for the map hero and glides to a stop before roamSend/worldLoad. dungeon.js is Chat A's: only wrapped, not edited.
+- Pack opening (owner, 25 Dec): cozy.css shows the cards' own print inside .pkcard (packfx.js) instead of cardtext.js's caption; everywhere else small cards keep the caption.

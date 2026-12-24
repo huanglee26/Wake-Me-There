@@ -1,7 +1,7 @@
 {
-  "version": "0.55",
-  "code": 61,
-  "apk": "builds/WakeMeThere-v0.55.apk",
-  "sha256": "493b78ff4eaf8e216f692d8f797d349b8fdbc3315aea3692e8112939e86fa1d2",
-  "notes": "Dungeon overhaul: themed dungeons, three-floor runs, difficulty, traps, power-ups, weekly bosses, battle skills and ultimates"
+  "version": "0.56",
+  "code": 62,
+  "apk": "builds/WakeMeThere-v0.56.apk",
+  "sha256": "b6fb9c7e147cd516ad24c9bbbb14e094ff2375463486c046d88a92f0d17eb937",
+  "notes": "Mystery dungeons: 20 new themes and rarities from Common to Legendary, the Dungeon Lens, and free card packs"
 }

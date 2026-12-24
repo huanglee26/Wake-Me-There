@@ -29,12 +29,18 @@ function owmShapes(peaks) {
     var seed = Math.round(p.lon * 1e5) * 31 + Math.round(p.lat * 1e5);
     if (p.volcano) {
       out.push(owmFeature("volc", p.lon, p.lat, 1500, seed));
+      var kv = 111320 * Math.cos(p.lat * Math.PI / 180);
+      out.push(owmFeature("lit", p.lon - 330 / kv, p.lat + 300 / 110540, 900, seed + 17));
+      out.push(owmFeature("shade", p.lon + 390 / kv, p.lat - 360 / 110540, 880, seed + 19));
       out.push(owmFeature("core", p.lon, p.lat + .0006, 360, seed + 7));
       out.push(owmFeature("lava", p.lon, p.lat + .0006, 170, seed + 11));
       return;
     }
     var e = Math.max(500, Math.min(4500, p.ele || 800)), r = 750 + e * .55; // neighbours in a range overlap into one massif
     out.push(owmFeature("mtn", p.lon, p.lat, r, seed));
+    var k = 111320 * Math.cos(p.lat * Math.PI / 180);
+    out.push(owmFeature("lit", p.lon - r * .22 / k, p.lat + r * .2 / 110540, r * .62, seed + 17));   // the sunlit slopes (light from the north-west)
+    out.push(owmFeature("shade", p.lon + r * .26 / k, p.lat - r * .24 / 110540, r * .6, seed + 19)); // the far side in shade
     if (e >= 1100) out.push(owmFeature("high", p.lon, p.lat + r * .06 / 110540, r * .58, seed + 5));
     if (e >= 2200) out.push(owmFeature("snow", p.lon, p.lat + r * .1 / 110540, r * (e >= 3200 ? .32 : .24), seed + 3));
   });
@@ -78,6 +84,10 @@ function owMountainsSetup(map, getPeaks, before) {
     if (!map.getSource("owmtn")) map.addSource("owmtn", {type: "geojson", data: {type: "FeatureCollection", features: []}});
     var b = before && map.getLayer(before) ? before : undefined, is = function (k) { return ["==", ["get", "k"], k]; };
     var add = function (spec) { if (!map.getLayer(spec.id)) map.addLayer(spec, b); };
+    // cast shadows (south-east of each massif), soft at the edge
+    var sh = OWM_LIGHT.noon;
+    add({id: "ow-mtn-shadow", type: "fill", source: "owmtn", filter: ["in", ["get", "k"], ["literal", ["mtn", "volc"]]], paint: {"fill-color": "#140f0a", "fill-opacity": sh.so, "fill-translate": sh.t, "fill-antialias": true}});
+    add({id: "ow-mtn-shadowsoft", type: "line", source: "owmtn", filter: ["in", ["get", "k"], ["literal", ["mtn", "volc"]]], paint: {"line-color": "#140f0a", "line-opacity": sh.so * .8, "line-width": 10, "line-blur": 9, "line-translate": sh.t}});
     add({id: "ow-mtn-edge", type: "line", source: "owmtn", filter: is("mtn"), paint: {"line-color": "#3b2c1b", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 14, 4], "line-opacity": .85}});
     add({id: "ow-mtn", type: "fill", source: "owmtn", filter: is("mtn"), paint: {"fill-pattern": "owm-mtn", "fill-antialias": false}});
     add({id: "ow-mtn-highedge", type: "line", source: "owmtn", filter: is("high"), paint: {"line-color": "#2f2a24", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1, 14, 3], "line-opacity": .75}});
@@ -86,6 +96,11 @@ function owMountainsSetup(map, getPeaks, before) {
     add({id: "ow-mtn-snowedge", type: "line", source: "owmtn", filter: is("snow"), paint: {"line-color": "#55657a", "line-width": 1.5, "line-opacity": .7}});
     add({id: "ow-volc-edge", type: "line", source: "owmtn", filter: is("volc"), paint: {"line-color": "#1e1411", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 14, 4], "line-opacity": .9}});
     add({id: "ow-volc", type: "fill", source: "owmtn", filter: is("volc"), paint: {"fill-pattern": "owm-volc", "fill-antialias": false}});
+    add({id: "ow-mtn-shade", type: "fill", source: "owmtn", filter: is("shade"), paint: {"fill-color": "#1a120a", "fill-opacity": sh.do * .75, "fill-antialias": true}});
+    add({id: "ow-mtn-lit", type: "fill", source: "owmtn", filter: is("lit"), paint: {"fill-color": sh.lc, "fill-opacity": sh.lo * .75, "fill-antialias": true}});
+    var soft = ["interpolate", ["exponential", 1.6], ["zoom"], 8, 6, 12, 24, 15, 70];
+    add({id: "ow-mtn-litsoft", type: "line", source: "owmtn", filter: is("lit"), paint: {"line-color": sh.lc, "line-opacity": sh.lo * .7, "line-width": soft, "line-blur": soft}});
+    add({id: "ow-mtn-shadesoft", type: "line", source: "owmtn", filter: is("shade"), paint: {"line-color": "#1a120a", "line-opacity": sh.do * .7, "line-width": soft, "line-blur": soft}});
     add({id: "ow-volc-glow", type: "line", source: "owmtn", filter: is("core"), paint: {"line-color": "#ff7a2a", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4, 14, 14], "line-blur": ["interpolate", ["linear"], ["zoom"], 8, 3, 14, 10], "line-opacity": .55}});
     add({id: "ow-volc-core", type: "fill", source: "owmtn", filter: is("core"), paint: {"fill-color": "#d9481e"}});
     add({id: "ow-volc-coreedge", type: "line", source: "owmtn", filter: is("core"), paint: {"line-color": "#2a120a", "line-width": 2}});
@@ -97,14 +112,45 @@ function owMountainsSetup(map, getPeaks, before) {
       if (key === OWM.key) return; OWM.key = key;
       map.getSource("owmtn").setData(owmShapes(peaks));
     };
-    refresh();
-    if (!map._owmHook) { map._owmHook = true; map.on("idle", function () { if (map.getSource("owmtn")) refresh(); }); }
+    refresh(); OWM.per = ""; owmLight(map); owmPulse(map);
+    if (!map._owmHook) { map._owmHook = true; map.on("idle", function () { if (map.getSource("owmtn")) { refresh(); owmLight(map); owmPulse(map); } }); }
     OWM.refresh = refresh;
   } catch (e) { console.warn("mountains", e); }
 }
 function owMountainsOff(map) {
-  ["ow-mtn-edge", "ow-mtn", "ow-mtn-highedge", "ow-mtn-high", "ow-mtn-snow", "ow-mtn-snowedge", "ow-volc-edge", "ow-volc", "ow-volc-glow", "ow-volc-core", "ow-volc-coreedge", "ow-volc-lava"].forEach(function (id) { if (map.getLayer(id)) map.removeLayer(id); });
+  ["ow-mtn-shadow", "ow-mtn-shadowsoft", "ow-mtn-shade", "ow-mtn-lit", "ow-mtn-litsoft", "ow-mtn-shadesoft", "ow-mtn-edge", "ow-mtn", "ow-mtn-highedge", "ow-mtn-high", "ow-mtn-snow", "ow-mtn-snowedge", "ow-volc-edge", "ow-volc", "ow-volc-glow", "ow-volc-core", "ow-volc-coreedge", "ow-volc-lava"].forEach(function (id) { if (map.getLayer(id)) map.removeLayer(id); });
   if (map.getSource("owmtn")) map.removeSource("owmtn"); OWM.key = "";
+}
+// ---------- light: shadows, sunlit slopes and the lava glow follow the time of day ----------
+// t: shadow offset in pixels (x, y), so: shadow strength, lc/lo: light colour and strength, do: shade strength, glow: lava glow strength
+var OWM_LIGHT = {
+  dawn: {t: [14, 6], so: .34, lc: "#ffd2b0", lo: .2, do: .22, glow: .65},
+  morning: {t: [9, 7], so: .3, lc: "#fff4d6", lo: .2, do: .18, glow: .5},
+  noon: {t: [5, 5], so: .26, lc: "#fffbe8", lo: .16, do: .14, glow: .45},
+  golden: {t: [15, 7], so: .36, lc: "#ffc27a", lo: .24, do: .24, glow: .7},
+  night: {t: [6, 6], so: .2, lc: "#9fb4ff", lo: .08, do: .3, glow: 1}};
+function owmLight(map) {
+  if (!map || !map.getLayer("ow-mtn-shadow")) return;
+  var per = typeof todPeriod === "function" ? todPeriod() : "noon", L = OWM_LIGHT[per] || OWM_LIGHT.noon;
+  if (OWM.per === per) return; OWM.per = per; OWM.glow = L.glow;
+  try {
+    map.setPaintProperty("ow-mtn-shadow", "fill-translate", L.t); map.setPaintProperty("ow-mtn-shadow", "fill-opacity", L.so);
+    map.setPaintProperty("ow-mtn-shadowsoft", "line-translate", L.t); map.setPaintProperty("ow-mtn-shadowsoft", "line-opacity", L.so * .8);
+    map.setPaintProperty("ow-mtn-shade", "fill-opacity", L.do * .75); map.setPaintProperty("ow-mtn-shadesoft", "line-opacity", L.do * .7);
+    ["ow-mtn-lit"].forEach(function (id) { map.setPaintProperty(id, "fill-color", L.lc); map.setPaintProperty(id, "fill-opacity", L.lo * .75); });
+    map.setPaintProperty("ow-mtn-litsoft", "line-color", L.lc); map.setPaintProperty("ow-mtn-litsoft", "line-opacity", L.lo * .7);
+    map.setPaintProperty("ow-volc-lava", "fill-color", per === "night" ? "#ffd36a" : "#ffb84a");
+  } catch (e) {}
+}
+/** The crater glow breathes (about 6 updates a second, only while the volcano layers exist and the page is visible). */
+function owmPulse(map) {
+  if (OWM.pulse) return;
+  OWM.pulse = setInterval(function () {
+    if (!map.getLayer("ow-volc-glow")) { clearInterval(OWM.pulse); OWM.pulse = 0; return; }
+    if (document.hidden) return;
+    var t = Date.now() / 1000, g = OWM.glow || .5, w = .75 + .25 * Math.sin(t * 2.1) + .08 * Math.sin(t * 5.3);
+    try { map.setPaintProperty("ow-volc-glow", "line-opacity", Math.min(1, g * w)); } catch (e) {}
+  }, 170);
 }
 /** Peaks from the map's vector tiles (OpenMapTiles mountain_peak): mountains from 500 m up, and every volcano. */
 function owPeaksFromTiles(map) {

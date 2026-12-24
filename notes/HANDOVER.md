@@ -584,3 +584,6 @@ Owner asks (24 Dec): the monsters were all creatures of the dark; add a cozy fam
 - Client: dgFloor sizes, floors, rooms and monsters from the run; dgart has 20 palettes on 4 base patterns (`A.pat`) plus ember, snow, spore, leaf and star particles. The entrance sheet (dgplus) is now "Unknown Dungeon"; start with `{go: true}` to skip it. Boss tricks use `DG.run.base`.
 - SupCards: `suppack {free:true}` uses the daily pack (`freePack` day), then `starterPacks` (5, given once). supinfo `free` = packs available.
 - Tests: harness s190 (random, rarity, lens, sizes, packs), s191 (map card, parlour), s193 (dungeon top bar contrast across themes).
+
+## v0.56 (code 62) — Chat A, owner said "Yes" to publish
+- Ships random dungeons (24 themes, rarity, Dungeon Lens), free daily and welcome card packs, clouds pinned to the map. Notes: notes/v0.56.md. Next release: 0.57, code 63.

@@ -1,7 +1,7 @@
 {
-  "version": "0.58",
-  "code": 64,
-  "apk": "builds/WakeMeThere-v0.58.apk",
-  "sha256": "d7b525ce313e823be40f64aecd89d27a646c803e5579b61aaf5c71e3b1c9b33a",
-  "notes": "Merry Christmas! A gift for every adventurer, the new Trinket Box, and gear boxes that open with a show"
+  "version": "0.59",
+  "code": 65,
+  "apk": "builds/WakeMeThere-v0.59.apk",
+  "sha256": "dcb1b8ab12dadb504df2fde2365513922e4bbde47af14e82492d2410d302c449",
+  "notes": "Voice Studio: record and change your characters' voices; your team follows you on the map; bosses keep their spot all week"
 }

@@ -732,6 +732,25 @@ final class Hero {
                         int t = 2; for (String row : TIER_LIST) if ((" " + row.substring(2) + " ").contains(" " + k + " ")) { t = row.charAt(0) - '0'; break; }
                         m.put("tier", t); }
                 }
+                { // v0.66: Brave Point and SP sharing skills, learned from books (owner: "Add skills with BP regeneration and SP share")
+                    JSONObject sk = c.getJSONObject("skills"), shopR = c.getJSONObject("shop");
+                    Object[][] R = {
+                            // id, name, kind, to, sp, extra fields (JSON), classes, book kind, book price, rarity, description
+                            {"r_warcry", "War Cry", "buff", "party", 8, "{\"rally\":true,\"bp\":1}", "warrior,guardian,smith,vampire", "manual", 600, 1, "Grants 1 BP to the party"},
+                            {"r_secondwind", "Second Wind", "buff", "self", 0, "{\"rally\":true,\"bp\":2,\"hpCost\":0.12}", "warrior,thief,gunner,vampire,wayfarer", "manual", 500, 1, "Grants 2 BP. Costs 12% of max HP"},
+                            {"r_rallyblow", "Rallying Blow", "hit", "one", 6, "{\"pow\":1.0,\"bpGain\":1}", "warrior,guardian,thief,archer,tamer,smith", "manual", 450, 0, "Deals ATK damage and Grants 1 BP"},
+                            {"r_inspire", "Inspire", "buff", "ally", 10, "{\"rally\":true,\"bp\":2}", "bard,cleric,merchant,business,pilgrim", "scroll", 650, 1, "Grants 2 BP to one ally"},
+                            {"r_chorus", "Kindred Chorus", "buff", "party", 18, "{\"rally\":true,\"bp\":1,\"spPct\":0.1}", "bard,cleric,pilgrim", "scroll", 1100, 2, "Grants 1 BP and Restores 10% SP to the party"},
+                            {"r_spiritlink", "Spirit Link", "buff", "ally", 0, "{\"rally\":true,\"spGive\":0.3}", "mage,cleric,apothecary,stargazer,geomancer,chronomancer,hermit", "tome", 550, 1, "Shares 30% of max SP with one ally"},
+                            {"r_manatide", "Mana Tide", "buff", "party", 0, "{\"rally\":true,\"spGive\":0.45}", "mage,cleric,geomancer,stargazer,chronomancer", "tome", 1000, 2, "Shares 45% of max SP among the party"}};
+                    for (Object[] r : R) {
+                        JSONObject x = new JSONObject((String) r[5]).put("name", r[1]).put("kind", r[2]).put("to", r[3]).put("sp", r[4]).put("d", r[10]).put("cls", new JSONArray(java.util.Arrays.asList(((String) r[6]).split(","))));
+                        if (!x.has("pow")) x.put("pow", 1);
+                        sk.put((String) r[0], x);
+                        String bk = (String) r[7], pre = bk.equals("manual") ? "Manual" : bk.equals("scroll") ? "Scroll" : "Tome";
+                        shopR.put("bk_" + ((String) r[0]).substring(2), new JSONObject().put("kind", "tome").put("book", bk).put("spell", r[0]).put("name", pre + " of " + r[1]).put("price", r[8]).put("rar", r[9]).put("cat", "gear").put("d", r[10]));
+                    }
+                }
                 cat = c;
             }
         } catch (JSONException e) {

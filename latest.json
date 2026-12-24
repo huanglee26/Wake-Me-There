@@ -1,7 +1,7 @@
 {
-  "version": "0.57",
-  "code": 63,
-  "apk": "builds/WakeMeThere-v0.57.apk",
-  "sha256": "876dfbb6c87e5d19d1a4d4b02883f5a45507790e64775363851c0e4e33cb9370",
-  "notes": "Upbeat battle music, cozy battle sounds, tougher monsters, SP from basic attacks, more drops with a loot preview, and crisper text"
+  "version": "0.58",
+  "code": 64,
+  "apk": "builds/WakeMeThere-v0.58.apk",
+  "sha256": "d7b525ce313e823be40f64aecd89d27a646c803e5579b61aaf5c71e3b1c9b33a",
+  "notes": "Merry Christmas! A gift for every adventurer, the new Trinket Box, and gear boxes that open with a show"
 }

@@ -571,3 +571,6 @@ Owner asks (24 Dec): the monsters were all creatures of the dark; add a cozy fam
 - Wraps (never redeclared): dungeonStart, rtStart (loadout order, SP ≥ 50%), rtHit (Limit gain), rtBasic (+2% SP), rtFloat ("break" → party SP/Limit + 3 s chain; "Evaded" after a dodge → hero combo 2.5 s), rtDodge, rtDmgMul (×1.25 in combo), rtAlly (auto ultimate unless Hold), rtAiSkill (orders), rtSkills (ultimate/duo row, Weak tag), rtParty/rtPartyBars (Limit bar, order tag).
 - Ultimates reuse RECRUIT[rid].ult / limitOf(job) / JOB_LIMIT; duo = RECRUIT[rid].duo, 50 Limit each. Hero ultimates count toward `wmt.limit.<job>` evolution.
 - Test: harness s187.py.
+
+## v0.55 (code 61) — Chat A, owner said "Yes" to publish
+- Ships the dungeon overhaul, dungeon battle skills (rtskills.js) and the sealing-scene fix. Notes: notes/v0.55.md. Next release: 0.56, code 62.

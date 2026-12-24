@@ -14,8 +14,8 @@ android {
         applicationId 'app.wakemethere'
         minSdk 28
         targetSdk 34
-        versionCode 62        // raise by 1 for every release
-        versionName '0.56'    // keep the same as VERSION in MainActivity.java
+        versionCode 63        // raise by 1 for every release
+        versionName '0.57'    // keep the same as VERSION in MainActivity.java
     }
     signingConfigs {
         app { // the key from v0.15 on (made 2026-12-19); every later version must use it

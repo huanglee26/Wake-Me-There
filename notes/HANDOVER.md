@@ -654,3 +654,6 @@ State of main: c8b920f. v0.56 (code 62) is the last release. v0.57 is NOT publis
 
 ### Files Chat A is likely to touch next (avoid editing these in place; wrap instead)
 battlebal.js, rtskills.js, dgplus.js, dungeon.js, dgart.js, gear.js, sfx.js, music.js (battle section), game.css (end of file only).
+
+## v0.57 (code 63) — Chat A, owner said to push the updates
+- Ships: upbeat battle music, cozy recorded battle sounds, refine display fix, more drops and the win-screen loot preview, stronger monsters and SP from basic attacks, crisp text and centred labels, the stray special-button fix. Notes: notes/v0.57.md. Next release: 0.58, code 64 (the voicelines note above said 0.57; it is now taken).

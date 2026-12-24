@@ -755,3 +755,7 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
   - act.js frames for the new ones: `actImg(n)` for n > 32 returns the base character's drawn frames recoloured (nearest base colour, shifted by the same amount). So with the private act pack every one of the 104 has drawn dungeon frames.
 - poses.js (after chars.js): code-built poses (head/body/legs shifted per step) for when act.js has no drawn frames for a character (no private pack, a missing sheet). Off whenever `actImg(n)` returns frames. Wraps srwDraw, rtAnim, rtHit, rtFloat, rtKo (lying-down CSS `rotate`, cozy.css), rtFinish, rtxUnleash.
 - Lab note: the lab server stalls images requested after page load; act frames were tested as data URLs (recoloured frames matched the new characters' sheets pixel for pixel).
+## v0.62 (Chat A, 24 Dec): bigger rooms, room layouts, hidden traps
+- dungeon.js dgFloor: rooms 8-13 x 6-9 (were 5-9 x 4-6), map DG.W = run.w x 1.55, DG.H = run.h x 1.5, side rooms 6x4.
+- dgroom.js (loaded last): dgaProps wrapper adds a layout per main room >= 8x6 (pillars blocking / rug / 2x2 pool `pool0-3` blocking / braziers blocking + DG.torches light / rubble); new kinds drawn in a dgaDrawProp wrapper. Traps: `e.hid` set after dgFloor, `.dge.trap.hid` opacity 0; revealed when gcall dungeon op=trap fires on that tile, or a thief within 1.8 tiles.
+- game.css: #toast ignores touches while the dungeon is open.

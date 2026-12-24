@@ -74,12 +74,13 @@ function dgLeave() {
 var DG_FLOORS = 3;
 function dgFloor(n) {
   DG.floor = n;
-  DG_FLOORS = DG.run.floors || 3; DG.W = DG.run.w || 38; DG.H = DG.run.h || 28; // v0.56: rarer dungeons are bigger and deeper
+  DG_FLOORS = DG.run.floors || 3; DG.W = Math.round((DG.run.w || 38) * 1.55); DG.H = Math.round((DG.run.h || 28) * 1.5); // v0.62: roomier floors for the bigger rooms // v0.56: rarer dungeons are bigger and deeper
   var RAR = DG.run.rar || 0;
   var rnd = dgRand(DG.run.seed + n * 7919), W = DG.W, H = DG.H, g = [], rooms = [];
   for (var y = 0; y < H; y++) { g.push([]); for (var x = 0; x < W; x++) g[y].push(1); } // 1 wall, 0 floor
   for (var t = 0; t < 400 && rooms.length < (DG.run.rooms || 8); t++) {
-    var w = 5 + Math.floor(rnd() * 5), h = 4 + Math.floor(rnd() * 3), rx = 2 + Math.floor(rnd() * (W - w - 4)), ry = 2 + Math.floor(rnd() * (H - h - 4));
+    var w = 8 + Math.floor(rnd() * 6), h = 6 + Math.floor(rnd() * 4), // v0.62: bigger rooms (were 5-9 by 4-6)
+        rx = 2 + Math.floor(rnd() * (W - w - 4)), ry = 2 + Math.floor(rnd() * (H - h - 4));
     if (rooms.some(function (q) { return rx < q.x + q.w + 2 && rx + w + 2 > q.x && ry < q.y + q.h + 2 && ry + h + 2 > q.y; })) continue;
     rooms.push({x: rx, y: ry, w: w, h: h, cx: rx + (w >> 1), cy: ry + (h >> 1)});
   }
@@ -125,7 +126,7 @@ function dgFloor(n) {
   // side rooms off the main path: a vault behind a locked door (its key lies on this floor) and sometimes a secret room
   var side = function (kind) {
     for (var tr = 0; tr < 80; tr++) {
-      var q = rooms[1 + Math.floor(rnd() * Math.max(1, rooms.length - 2))], sw = 4, sh2 = 3, dir = Math.floor(rnd() * 4), gap = 2;
+      var q = rooms[1 + Math.floor(rnd() * Math.max(1, rooms.length - 2))], sw = 6, sh2 = 4, dir = Math.floor(rnd() * 4), gap = 2;
       var x1, y1, dx, dy, doorX, doorY;
       if (dir === 0) { x1 = q.x + Math.floor(rnd() * Math.max(1, q.w - sw)); y1 = q.y - gap - sh2; doorX = x1 + 1 + Math.floor(rnd() * 2); doorY = q.y - 1; dx = 0; dy = -1; }
       else if (dir === 1) { x1 = q.x + Math.floor(rnd() * Math.max(1, q.w - sw)); y1 = q.y + q.h + gap; doorX = x1 + 1 + Math.floor(rnd() * 2); doorY = q.y + q.h; dx = 0; dy = 1; }
@@ -137,7 +138,7 @@ function dgFloor(n) {
       if (!clear) continue;
       for (var yy2 = y1; yy2 < y1 + sh2; yy2++) for (var xx2 = x1; xx2 < x1 + sw; xx2++) g[yy2][xx2] = 0;
       cx2 = doorX; cy2 = doorY; for (var st2 = 0; st2 < gap; st2++) { g[cy2][cx2] = 0; cx2 += dx; cy2 += dy; }
-      var sr = {x: x1, y: y1, w: sw, h: sh2, cx: x1 + 2, cy: y1 + 1, kind: kind, side: true}; rooms.push(sr);
+      var sr = {x: x1, y: y1, w: sw, h: sh2, cx: x1 + 3, cy: y1 + 2, kind: kind, side: true}; rooms.push(sr);
       put({t: kind === "vault" ? "door" : "crack", x: doorX, y: doorY}); DG.block[doorX + "," + doorY] = 1;
       put({t: "chest", x: sr.cx, y: sr.cy, i: cid++, rich: true});
       if (kind === "vault") { put({t: "chest", x: sr.cx - 1, y: sr.cy, i: cid++, rich: true}); }

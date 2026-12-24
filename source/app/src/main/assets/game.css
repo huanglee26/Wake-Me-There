@@ -3087,3 +3087,6 @@ html body #battle>canvas.motcv,html body #rtfield>canvas.motcv{position:absolute
 .rtu.flip canvas.srw.rtspr{scale:1 1}
 /* v0.61: drawn action frames (act.js) */
 .rtu canvas.rtact{position:absolute;display:none;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 0 #0007);z-index:1}
+/* v0.62: hidden traps (dgroom.js) */
+#dgworld .dge.trap.hid{opacity:0!important;transition:none!important;pointer-events:none}
+body:has(#dungeon:not([hidden])) #toast{pointer-events:none} /* v0.62: messages never block the joystick in dungeons */

@@ -1,5 +1,5 @@
 "use strict";
-/* v0.52: sound effects for skills and battle moments. Soft, rounded synth sounds (Web Audio, no files), quieter than the
+/* v0.52: sound effects for skills and battle moments (v0.57: the combat sounds are now big and cinematic). Synth sounds (Web Audio, no files), quieter than the
    music's peaks and never harsh: a swish for blades, a thump for blunt blows, a twang for bows, one sound for each element,
    a rising chime for healing, a sparkle for buffs, a glassy crack for a Break. Options > Sound > Sound effects. */
 var SFX = {on: true, last: {}};
@@ -8,11 +8,18 @@ function sfxSave() { try { localStorage.setItem("wmt.sfx", JSON.stringify({on: S
 function sfxCtx() {
   if (!SFX.on || typeof musCtx !== "function") return null;
   var c = musCtx(); if (!c) return null;
-  if (!SFX.out) {
-    SFX.out = c.createGain(); SFX.out.gain.value = .55;
-    var soft = c.createBiquadFilter(); soft.type = "lowpass"; soft.frequency.value = 6500; soft.Q.value = .4; // rounds off any edge
-    var comp = c.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4; // many sounds at once never pile up loud
-    SFX.out.connect(soft); soft.connect(comp); comp.connect(c.destination);
+  if (!SFX.out) { // v0.57: a bigger chain. Bright and loud, a hall behind the blows, a drive bus for grit; a limiter keeps it from clipping
+    var master = c.createGain(); master.gain.value = .9;
+    var comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 6; comp.ratio.value = 8; comp.attack.value = .002; comp.release.value = .18;
+    master.connect(comp); comp.connect(c.destination);
+    SFX.dry = c.createGain(); SFX.dry.gain.value = .55; SFX.dry.connect(master); // menus, cards and coins stay small and clean
+    SFX.out = c.createGain(); SFX.out.gain.value = .85;
+    var air = c.createBiquadFilter(); air.type = "lowpass"; air.frequency.value = 14000; SFX.out.connect(air); air.connect(master);
+    var hall = c.createConvolver(), len = Math.floor(c.sampleRate * 1.6), ir = c.createBuffer(2, len, c.sampleRate);
+    for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    hall.buffer = ir; var send = c.createGain(); send.gain.value = .32; SFX.out.connect(send); send.connect(hall); hall.connect(master);
+    SFX.drive = c.createWaveShaper(); var cv = new Float32Array(1024); for (var k = 0; k < 1024; k++) { var x = k / 511.5 - 1; cv[k] = Math.tanh(x * 3.2) / Math.tanh(3.2); }
+    SFX.drive.curve = cv; SFX.drive.oversample = "2x"; SFX.drive.connect(SFX.out);
   }
   if (c.state === "suspended") { try { c.resume(); } catch (e) {} }
   return c;
@@ -21,13 +28,13 @@ function sfxCtx() {
 function sfxTone(type, f0, f1, t, dur, vol, att) {
   var c = SFX.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + (att || .01)); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
-  o.connect(g); g.connect(SFX.out); o.start(t); o.stop(t + dur + .02);
+  o.connect(g); g.connect(SFX.bus || SFX.out); o.start(t); o.stop(t + dur + .02);
 }
 function sfxNoise(type, f0, f1, t, dur, vol, q, att) {
   var c = SFX.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = MUS.noise;
   f.type = type; f.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur); f.Q.value = q || 1;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + (att || .015)); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
-  s.connect(f); f.connect(g); g.connect(SFX.out); s.start(t, Math.random() * .3); s.stop(t + dur + .02);
+  s.connect(f); f.connect(g); g.connect(SFX.bus || SFX.out); s.start(t, Math.random() * .3); s.stop(t + dur + .02);
 }
 var SFX_LIB = {
   swish: function (t) { sfxNoise("bandpass", 1800, 600, t, .18, .22, 1.4, .03); },
@@ -72,8 +79,13 @@ function sfx(name, delay) {
   var c = sfxCtx(), f = SFX_LIB[name]; if (!c || !f) return;
   SFX.ctx = c; var now = c.currentTime + (delay || 0);
   if (SFX.last[name] && now - SFX.last[name] < .045) return; SFX.last[name] = now;
+  SFX.bus = SFX_DRY[name] ? SFX.dry : null;
   try { f(now); } catch (e) {}
+  SFX.bus = null;
 }
+var SFX_DRY = {card: 1, draw: 1, dice: 1, diceland: 1, coin: 1, turn: 1, tap: 1, sleep: 1, shield: 1, trap: 1};
+/** Run part of a sound through the drive bus (grit and weight). */
+function sfxGrit(fn) { var b = SFX.bus; SFX.bus = SFX.drive; try { fn(); } finally { SFX.bus = b; } }
 /** The sound for a skill or an attack. */
 function sfxFor(x, weapon) {
   if (!x) return "tap";
@@ -113,8 +125,87 @@ function sfxFor(x, weapon) {
   m3Groups = function () {
     var g = _g.apply(this, arguments);
     if (g.sound) { var at = g.sound.rows.findIndex(function (r) { return r.id === "musown"; }); g.sound.rows.splice(at < 0 ? 3 : at + 1, 0,
-      {id: "sfx", label: "Sound effects", help: "Soft sounds for skills, hits, healing and Breaks in battle.", kind: "pick", vals: ["Off", "On"],
+      {id: "sfx", label: "Sound effects", help: "Sounds for skills, hits, healing and Breaks in battle.", kind: "pick", vals: ["Off", "On"],
         get: function () { return SFX.on ? 1 : 0; }, set: function (v) { SFX.on = !!v; sfxSave(); if (SFX.on) sfx("buff"); }}); }
     return g;
   };
+})();
+
+// ---------- v0.57: epic combat sounds (blows, spells, Breaks and knockouts) ----------
+(function () {
+  var boom = function (t, f0, f1, dur, vol) { sfxGrit(function () { sfxTone("sine", f0, f1, t, dur, vol, .004); }); }; // the weight under every blow
+  var crack = function (t, vol, dur) { sfxNoise("highpass", 2500, 1200, t, dur || .05, vol, .7, .001); };              // the transient that makes it hit
+  Object.assign(SFX_LIB, {
+    // a steel blade: a bright shing, the cut, a thud and a ring that hangs in the hall
+    swish: function (t) {
+      sfxNoise("bandpass", 7000, 1800, t, .14, .42, 3, .004); sfxGrit(function () { sfxTone("sawtooth", 2200, 500, t, .09, .12, .002); });
+      crack(t + .05, .45); boom(t + .05, 150, 42, .32, .75);
+      sfxTone("sine", 2637, 2600, t + .05, .5, .05, .002); sfxTone("sine", 3520, 3480, t + .05, .38, .035, .002);
+    },
+    // a heavy blow: a crack, a deep boom and dust
+    thump: function (t) {
+      crack(t, .5, .035); boom(t, 120, 34, .5, .95);
+      sfxGrit(function () { sfxNoise("lowpass", 2200, 180, t, .26, .5, .8, .003); });
+    },
+    // a bowshot: the string, the whistle and the arrow striking home
+    twang: function (t) {
+      sfxTone("triangle", 196, 170, t, .22, .22, .002); sfxNoise("bandpass", 1200, 4200, t + .02, .16, .3, 4, .01);
+      crack(t + .17, .45); boom(t + .17, 130, 45, .3, .7);
+    },
+    // a gunshot: a sharp report, the kick and the echo
+    pop: function (t) {
+      sfxGrit(function () { sfxNoise("highpass", 900, 600, t, .07, .9, .6, .001); }); boom(t, 95, 38, .34, .9);
+      sfxNoise("lowpass", 1400, 300, t + .04, .6, .18, .5, .02);
+    },
+    // fire: a roaring burst that crackles
+    fire: function (t) {
+      sfxGrit(function () { sfxNoise("lowpass", 300, 3200, t, .5, .6, .9, .03); }); boom(t, 80, 40, .55, .8);
+      for (var i = 0; i < 6; i++) crack(t + .08 + Math.random() * .4, .14 + Math.random() * .12, .02);
+    },
+    // ice: a cold flash, then a crystal shattering
+    ice: function (t) {
+      sfxNoise("highpass", 6000, 3000, t, .2, .3, .8, .01); [1760, 2349, 2960, 3520].forEach(function (f, i) { sfxTone("sine", f, f * .99, t + .1 + i * .03, .6, .09, .002); });
+      crack(t + .1, .55, .09); boom(t + .1, 140, 50, .4, .7);
+    },
+    // thunder: a blinding crack and a long rolling tail
+    thunder: function (t) {
+      sfxGrit(function () { sfxTone("sawtooth", 1600, 90, t, .16, .4, .001); sfxNoise("bandpass", 3000, 500, t, .22, .8, .7, .002); });
+      boom(t, 70, 28, .9, 1); sfxNoise("lowpass", 500, 80, t + .1, 1.4, .35, .6, .08);
+    },
+    // wind: a howling gust that tears past
+    wind: function (t) { sfxNoise("bandpass", 300, 3000, t, .5, .45, 3, .08); sfxNoise("bandpass", 2400, 500, t + .25, .4, .3, 3, .02); boom(t + .3, 110, 45, .3, .5); },
+    // earth: the ground heaves and stone tumbles
+    earth: function (t) {
+      boom(t, 62, 26, 1, 1); sfxGrit(function () { sfxNoise("lowpass", 900, 120, t, .7, .6, .7, .01); });
+      for (var i = 0; i < 5; i++) sfxNoise("bandpass", 600 + Math.random() * 800, 300, t + .1 + i * .09, .08, .2, 2, .003);
+    },
+    // water: a crashing wave
+    water: function (t) { sfxNoise("bandpass", 600, 2600, t, .25, .5, 1.2, .04); sfxNoise("lowpass", 1800, 250, t + .15, .6, .4, .7, .02); boom(t + .12, 100, 40, .4, .65); },
+    // holy light: a radiant chord over a deep swell
+    light: function (t) {
+      [523, 659, 784, 1047, 1319].forEach(function (f, i) { sfxTone("sawtooth", f, f, t + i * .02, .9, .035, .08); sfxTone("sine", f * 2, f * 2, t + i * .03, .7, .04, .01); });
+      boom(t, 90, 45, .7, .6); sfxNoise("highpass", 7000, 5000, t, .6, .12, .5, .1);
+    },
+    // darkness: a growl rising out of the deep, then the impact
+    dark: function (t) {
+      sfxGrit(function () { sfxTone("sawtooth", 55, 82, t, .55, .3, .3); sfxTone("sawtooth", 58, 87, t, .55, .2, .3); });
+      crack(t + .5, .4); boom(t + .5, 90, 30, .6, .9);
+    },
+    poison: function (t) { sfxGrit(function () { sfxNoise("bandpass", 400, 1400, t, .35, .4, 5, .02); }); for (var i = 0; i < 4; i++) sfxTone("sine", 200 + i * 70, 600 + i * 90, t + .05 + i * .06, .1, .1, .005); boom(t + .1, 100, 45, .3, .5); },
+    // arcane magic: a charging zap and a blast
+    magic: function (t) {
+      sfxTone("sine", 300, 1800, t, .22, .2, .02); sfxTone("triangle", 450, 2700, t, .22, .1, .02);
+      crack(t + .22, .45); boom(t + .22, 140, 40, .45, .8); sfxNoise("highpass", 4000, 2000, t + .22, .4, .15, .6, .01);
+    },
+    // a Break: armour shattering
+    brk: function (t) {
+      crack(t, .8, .12); [2093, 2794, 3136, 3951].forEach(function (f, i) { sfxTone("sine", f, f * .95, t + i * .025, .7, .08, .002); });
+      boom(t, 160, 36, .7, 1); sfxGrit(function () { sfxNoise("bandpass", 3500, 900, t, .5, .5, 1.2, .002); });
+    },
+    // a knockout: a heavy fall
+    ko: function (t) { boom(t, 200, 30, .8, .9); sfxNoise("lowpass", 1200, 100, t, .5, .35, .6, .005); sfxTone("sawtooth", 220, 55, t, .6, .08, .01); },
+    // a dodge or a miss: a fast whoosh
+    dodge: function (t) { sfxNoise("bandpass", 600, 3600, t, .22, .4, 2.5, .03); },
+    miss: function (t) { sfxNoise("bandpass", 2600, 700, t, .18, .3, 2.5, .01); }
+  });
 })();

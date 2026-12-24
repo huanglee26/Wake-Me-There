@@ -587,3 +587,7 @@ Owner asks (24 Dec): the monsters were all creatures of the dark; add a cozy fam
 
 ## v0.56 (code 62) — Chat A, owner said "Yes" to publish
 - Ships random dungeons (24 themes, rarity, Dungeon Lens), free daily and welcome card packs, clouds pinned to the map. Notes: notes/v0.56.md. Next release: 0.57, code 63.
+
+## Epic combat sounds, stray special button (Chat A)
+- sfx.js: new output chain (hall reverb send, drive bus via `sfxGrit`, limiter, dry bus for UI sounds listed in `SFX_DRY`); combat recipes in SFX_LIB rewritten (swish, thump, twang, pop, elements, magic, brk, ko, dodge, miss). Gentle sounds (heal, buff, cards, coins) are unchanged. Test: harness s194 renders all sounds offline.
+- turns.js: the recruit special button now needs `B.menu === "main"` (it showed while `B.menu` was null during an action).

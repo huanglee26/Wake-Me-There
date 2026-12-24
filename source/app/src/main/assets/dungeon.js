@@ -98,7 +98,7 @@ function dgFloor(n) {
   if (rnd() < .5) kinds.push("puzzle");
   if (rnd() < .45) kinds.push("shrine");
   if (n === 2 || (n === 1 && rnd() < .3)) kinds.push("merchant");
-  while (kinds.length < mid.length) kinds.push(["fight", "treasure", "traps"][Math.floor(rnd() * 3)]);
+  while (kinds.length < mid.length) { var pk = ["fight", "treasure", "traps"][Math.floor(rnd() * 3)]; if (pk === "traps" && kinds.indexOf("traps") >= 0) pk = rnd() < .6 ? "fight" : "treasure"; kinds.push(pk); } // at most one trap hall a floor
   for (var s1 = kinds.length - 1; s1 > 0; s1--) { var j = Math.floor(rnd() * (s1 + 1)), tmp = kinds[s1]; kinds[s1] = kinds[j]; kinds[j] = tmp; }
   var TRAP = {cave: ["spike", "gas"], crypt: ["spike", "dart"], ruins: ["dart", "spike"], sea: ["gas", "spike"]}[DG.run.theme] || ["spike"];
   var trap = function (x, y) { return put({t: "trap", x: x, y: y, kind: TRAP[Math.floor(rnd() * TRAP.length)], per: 2.2 + rnd() * 1.2, ph: rnd() * 3}); };

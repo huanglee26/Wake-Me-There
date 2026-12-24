@@ -1,7 +1,7 @@
 {
-  "version": "0.51",
-  "code": 57,
-  "apk": "builds/WakeMeThere-v0.51.apk",
-  "sha256": "62e3d87e22ce9cf3aa0ee4ada3d542136a8747b3e042d07589386502d0b84609",
-  "notes": "Duelists, lairs and merchants dwell across the realm; swifter mounts; gentler night colours; flicker and gear text fixes."
+  "version": "0.52",
+  "code": 58,
+  "apk": "builds/WakeMeThere-v0.52.apk",
+  "sha256": "15faddd399732b149b94c61c9b17a1bebf2f8504bb8c7493062ae5ec6c8be4a9",
+  "notes": "Remade dungeons with free movement and real-time party battles, Auto for turn battles, time-of-day music and map colours, sound effects, a smarter End Turn in card duels, a bigger starter pack and clearer text."
 }

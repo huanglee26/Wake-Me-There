@@ -3051,7 +3051,7 @@ final class Hero {
             JSONObject old = new JSONObject(s.getString("wx", "{}"));
             if (System.currentTimeMillis() - old.optLong("at") < 30 * 60000 && Math.abs(old.optDouble("lat") - lat) < .2 && Math.abs(old.optDouble("lon") - lon) < .2) return old;
             java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(String.format(java.util.Locale.US,
-                    "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f&current=weather_code,is_day,temperature_2m", lat, lon)).openConnection();
+                    "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f&current=weather_code,is_day,temperature_2m,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation", lat, lon)).openConnection();
             h.setConnectTimeout(5000); h.setReadTimeout(5000);
             java.io.InputStream in = h.getInputStream();
             java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int n;
@@ -3061,12 +3061,38 @@ final class Hero {
             int code = cur.optInt("weather_code");
             String kind = code >= 95 ? "storm" : (code >= 71 && code <= 77) || code == 85 || code == 86 ? "snow" : (code >= 51 && code <= 67) || (code >= 80 && code <= 82) ? "rain"
                     : code == 45 || code == 48 ? "fog" : code <= 1 ? "clear" : "cloudy";
-            JSONObject out = new JSONObject().put("kind", kind).put("day", cur.optInt("is_day") == 1).put("temp", cur.optDouble("temperature_2m")).put("at", System.currentTimeMillis()).put("lat", lat).put("lon", lon);
+            double temp = cur.optDouble("temperature_2m"), wind = cur.optDouble("wind_speed_10m", 0), gust = cur.optDouble("wind_gusts_10m", wind), rainMm = cur.optDouble("precipitation", 0);
+            if (Double.isNaN(wind)) wind = 0; if (Double.isNaN(gust)) gust = wind; if (Double.isNaN(rainMm)) rainMm = 0;
+            String sev = severe(kind, code, temp, wind, gust, rainMm);
+            JSONObject out = new JSONObject().put("kind", kind).put("day", cur.optInt("is_day") == 1).put("temp", temp).put("at", System.currentTimeMillis()).put("lat", lat).put("lon", lon)
+                    .put("code", code).put("cloud", cur.optInt("cloud_cover", kind.equals("clear") ? 10 : 70)).put("wind", wind).put("gust", gust).put("wdir", cur.optDouble("wind_direction_10m", 90)).put("rain", rainMm)
+                    .put("sev", sev).put("cyclone", cycloneName(lat, lon));
             s.edit().putString("wx", out.toString()).commit();
             return out;
         } catch (Exception e) {
             try { return new JSONObject().put("kind", "").put("error", "offline"); } catch (JSONException x) { return new JSONObject(); }
         }
+    }
+    /** Severe weather from the live readings (km/h, mm in the last hour, degrees C). Thresholds follow common warning levels:
+     *  tropical cyclone: gusts of 118 km/h or more with rain or thunder (typhoon/hurricane force); gale: gusts of 75 km/h or more;
+     *  blizzard: snow with wind 40+ or gusts 56+; hail: thunderstorm codes 96 and 99; downpour: 7.6 mm or more in an hour;
+     *  heat wave: 38 C or more; deep freeze: -15 C or less. Empty when none. */
+    static String severe(String kind, int code, double temp, double wind, double gust, double rainMm) {
+        boolean wet = kind.equals("rain") || kind.equals("storm");
+        if (gust >= 118 && wet) return "cyclone";
+        if (kind.equals("snow") && (wind >= 40 || gust >= 56)) return "blizzard";
+        if (code == 96 || code == 99) return "hail";
+        if (gust >= 75) return "gale";
+        if (rainMm >= 7.6) return "downpour";
+        if (!Double.isNaN(temp) && temp >= 38) return "heat";
+        if (!Double.isNaN(temp) && temp <= -15) return "freeze";
+        return "";
+    }
+    /** What a tropical cyclone is called where you are: typhoon in the north-west Pacific, hurricane in the Atlantic and north-east Pacific, cyclone elsewhere. */
+    static String cycloneName(double lat, double lon) {
+        if (lat >= 0 && lon >= 100 && lon <= 180) return "Typhoon";
+        if (lat >= 0 && lon >= -180 && lon <= -10) return "Hurricane"; // North Atlantic and north-east Pacific
+        return "Cyclone";
     }
     static String lastWeek() { Calendar k = Calendar.getInstance(); k.setFirstDayOfWeek(Calendar.MONDAY); k.setMinimalDaysInFirstWeek(4); k.add(Calendar.DATE, -7); return k.get(Calendar.YEAR) + "w" + k.get(Calendar.WEEK_OF_YEAR); }
 

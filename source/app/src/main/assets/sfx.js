@@ -61,6 +61,7 @@ var SFX_LIB = {
   shield: function (t) { sfxTone("sine", 1319, 1319, t, .4, .07, .005); sfxTone("sine", 1976, 1976, t + .02, .3, .04, .005); },
   turn: function (t) { sfxTone("sine", 659, 659, t, .5, .07, .01); sfxTone("sine", 988, 988, t + .11, .6, .07, .01); },
   sleep: function (t) { sfxTone("sine", 660, 440, t, .5, .07, .05); },
+  rumble: function (t) { sfxNoise("lowpass", 260, 70, t, 2.6, .2, .7, .35); sfxNoise("lowpass", 160, 60, t + .5, 2.2, .14, .7, .5); }, // distant thunder
   miss: function (t) { sfxNoise("bandpass", 1400, 900, t, .12, .06, 2, .02); }
 };
 var SFX_ELEM = {fire: "fire", flame: "fire", ice: "ice", frost: "ice", thunder: "thunder", lightning: "thunder", bolt: "thunder", wind: "wind", air: "wind",

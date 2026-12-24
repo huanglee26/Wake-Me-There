@@ -2863,3 +2863,7 @@ body.adventure.tod-morning #map::after{background:linear-gradient(180deg,rgba(25
 body.adventure.tod-noon #map::after{background:linear-gradient(180deg,rgba(255,244,205,.08),transparent 40%),radial-gradient(ellipse at 50% 52%,transparent 58%,rgba(6,10,18,.32) 100%)}
 body.adventure.tod-golden #map::after{background:radial-gradient(ellipse at 12% -5%,rgba(255,170,80,.3),transparent 60%),linear-gradient(0deg,rgba(255,130,70,.1),transparent 40%),radial-gradient(ellipse at 50% 52%,transparent 54%,rgba(50,22,8,.36) 100%)}
 body.adventure.tod-night #map::after{background:linear-gradient(180deg,rgba(40,60,150,.2),transparent 55%),radial-gradient(ellipse at 50% 52%,transparent 50%,rgba(6,10,18,.5) 100%)}
+
+/* v0.53: clouds, weather and seasons over the adventure map (wxfx.js) */
+#wxcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;display:block}
+body:not(.adventure) #wxcv{display:none!important}

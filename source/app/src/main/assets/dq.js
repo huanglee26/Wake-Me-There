@@ -294,4 +294,6 @@ dqTopline = function () {
   Object.keys(f.el || {}).forEach(function (t) { var k = f.el[t]; box.append(el("span", k >= 1 ? "up" : "down", cap(t) + (k >= 1 ? " +" : " −") + pc(k))); });
   if (f.dodge) box.append(el("span", "up", "Dodge +" + Math.round(f.dodge * 100) + "%"));
   if (WX.kind === "clear") box.append(el("span", "up", (WX.day ? "Light" : "Dark") + " +15%"));
+  var sv = window.WX_SEV && WX.sev && WX_SEV[WX.sev]; // v0.53: severe weather adds its own effects
+  if (sv) { box.firstChild.textContent = wxSevName().toUpperCase() + (WX.temp != null ? " " + Math.round(WX.temp) + "°" : ""); Object.keys(sv.el).forEach(function (t) { var k = sv.el[t]; box.append(el("span", k >= 1 ? "up" : "down", cap(t) + (k >= 1 ? " +" : " −") + pc(k))); }); }
 };

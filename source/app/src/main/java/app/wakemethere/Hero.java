@@ -105,6 +105,7 @@ final class Hero {
             + "\"t_purify\":{\"kind\":\"tome\",\"spell\":\"purify\",\"name\":\"Tome of Purify\",\"price\":160},"
             + "\"i_lure\":{\"kind\":\"item\",\"name\":\"Monster Lure\",\"lure\":true,\"price\":20},"
             + "\"i_chestfind\":{\"kind\":\"item\",\"name\":\"Chest Finder\",\"chestfind\":true,\"price\":0,\"nosell\":true},"
+            + "\"i_tbox\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Trinket Box\",\"price\":0,\"rar\":2,\"box\":\"trinket\",\"d\":\"Opens into a trinket you do not have yet: Common to Unique\"},"
             + "\"i_dlens\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Dungeon Lens\",\"price\":60,\"rar\":1,\"dlens\":true,\"d\":\"Reveals the rarity of a dungeon entrance on the map\"},"
             + "\"i_seal\":{\"kind\":\"item\",\"name\":\"Seal Card\",\"seal\":true,\"price\":30}},"
             // monsters: emoji, area, hp, atk, mag, def, spd, weak, shields
@@ -916,6 +917,18 @@ final class Hero {
         } else if (action.equals("vehicle")) { return vehicle(c, h, a);
         } else if (action.equals("teach")) { return teach(c, h, a);
         } else if (action.equals("packseen")) { h.remove("packNew"); save(c, h);
+        } else if (action.equals("xmas")) { // v0.58: the Christmas 2026 gift, once per player, 24 Dec to 6 Jan
+            if (!xmasOpen(h)) return err("Your Christmas gift is already open");
+            Random r = new SecureRandom();
+            JSONObject items = h.getJSONObject("items"), got = new JSONObject();
+            String[][] G = {{"i_elixir", "5"}, {"i_hipotion", "20"}, {"i_ether", "20"}, {"m_ore", "30"}, {"i_seal3", "5"}, {"i_dkey", "5"}, {"i_dlens", "5"},
+                            {"i_smithseal", "2"}, {"i_appseal", "2"}, {"i_wbox", "2"}, {"i_abox", "2"}, {"i_tbox", "2"}, {"i_lure", "10"}, {"i_chestfind", "1"}};
+            JSONObject shopX = catalog().getJSONObject("shop");
+            for (String[] g : G) { if (!shopX.has(g[0])) continue; int n = Integer.parseInt(g[1]); if (g[0].equals("i_chestfind") && items.optInt(g[0]) > 0) continue; items.put(g[0], items.optInt(g[0]) + n); got.put(g[0], n); }
+            SupCards.starter(h); h.put("starterPacks", h.optInt("starterPacks") + 10); // 10 free booster packs
+            h.put("xmas2026", true); save(c, h);
+            Wallet.add(c, 20000, "Christmas gift");
+            return state(c).put("xmas", new JSONObject().put("items", got).put("coins", 20000).put("packs", 10));
         } else if (action.equals("welcomeseen")) { h.remove("welcomeNew"); save(c, h);
         } else if (action.equals("deals")) { // what a shop charges you this week: its deals and your prices
             JSONObject shopAt = a.optJSONObject("shop");
@@ -2662,6 +2675,7 @@ final class Hero {
         int xp = h.optInt("xp"), lv = level(xp);
         { JSONArray ds = new JSONArray(); for (String d : DESIGNS) { String[] p = d.split(":"); ds.put(new JSONObject().put("id", p[0]).put("price", Integer.parseInt(p[1]))); } out.put("designList", ds);
           out.put("designs", h.optJSONArray("designs") == null ? new JSONArray().put("classic") : h.getJSONArray("designs")).put("design", h.optString("design", "classic")); }
+        out.put("xmasGift", xmasOpen(h)); // v0.58
         out.put("pots", potState(c, h)).put("rumors", rumors(h)).put("seasonTierXp", SEASON_TIER_XP).put("seasonTiers", SEASON_TIERS);
         JSONArray sr = new JSONArray(); for (int t = 1; t <= SEASON_TIERS; t++) sr.put(seasonReward(t)); out.put("seasonRewards", sr);
         out.put("level", lv).put("xpNext", need(lv)).put("xpFrom", lv == 1 ? 0 : need(lv - 1)).put("stats", stats(h))
@@ -3251,6 +3265,12 @@ final class Hero {
         e.put("v", Math.round(e.getDouble("v") * 100) / 100.0);
         return e;
     }
+    /** v0.58: the Christmas gift can be opened from 24 Dec 2026 to 6 Jan 2027 (the phone's own date), once. */
+    static boolean xmasOpen(JSONObject h) {
+        if (h == null || h.optBoolean("xmas2026")) return false;
+        java.util.Calendar k = java.util.Calendar.getInstance(); int ymd = k.get(java.util.Calendar.YEAR) * 10000 + (k.get(java.util.Calendar.MONTH) + 1) * 100 + k.get(java.util.Calendar.DAY_OF_MONTH);
+        return ymd >= 20261224 && ymd <= 20270106;
+    }
     /** Puts the hero's generated gear in the catalog, so it is known like any other item. */
     static void genLoad(JSONObject h) throws JSONException {
         JSONObject gen = h.optJSONObject("gen");
@@ -3615,6 +3635,16 @@ final class Hero {
         items.put(id, items.optInt(id) - 1);
         Random r = new SecureRandom();
         int x = r.nextInt(100), rar = x < 50 ? 1 : x < 85 ? 2 : 3;
+        if (it.getString("box").equals("trinket")) { // v0.58: a trinket you do not have yet (Common to Unique)
+            JSONObject shop = catalog().getJSONObject("shop"); java.util.List<String> pool = new java.util.ArrayList<String>();
+            for (int tries = 0; tries < 3 && pool.isEmpty(); tries++, rar = Math.max(1, rar - 1))
+                for (Iterator<String> k = shop.keys(); k.hasNext(); ) { String q = k.next(); JSONObject a2 = shop.getJSONObject(q);
+                    if ("accessory".equals(a2.optString("kind")) && a2.optInt("rar") == rar && !a2.has("box") && !has(h.getJSONArray("owned"), q)) pool.add(q); }
+            if (pool.isEmpty()) { items.put(id, items.optInt(id) + 1); return err("You already have every trinket this box could hold"); }
+            java.util.Collections.sort(pool); String q = pool.get(r.nextInt(pool.size()));
+            h.getJSONArray("owned").put(q); save(c, h);
+            return state(c).put("opened", q);
+        }
         JSONObject g = genGear(h, rar, r, it.getString("box"));
         h.getJSONArray("owned").put(g.getString("id"));
         save(c, h);

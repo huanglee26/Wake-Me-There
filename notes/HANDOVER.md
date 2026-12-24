@@ -657,3 +657,8 @@ battlebal.js, rtskills.js, dgplus.js, dungeon.js, dgart.js, gear.js, sfx.js, mus
 
 ## v0.57 (code 63) — Chat A, owner said to push the updates
 - Ships: upbeat battle music, cozy recorded battle sounds, refine display fix, more drops and the win-screen loot preview, stronger monsters and SP from basic attacks, crisp text and centred labels, the stray special-button fix. Notes: notes/v0.57.md. Next release: 0.58, code 64 (the voicelines note above said 0.57; it is now taken).
+
+## Christmas gift, gear box animation (Chat A, v0.58 work)
+- Hero.java action `xmas` (once, `xmas2026` flag, phone date 24 Dec 2026 to 6 Jan 2027, `xmasOpen(h)`; state has `xmasGift`): 20,000 Lumens, 10 packs via starterPacks, item stacks. Owner cut it from the first draft: no Mythical gear. xmas.js shows the card (snow canvas, present, reveal).
+- Trinket Box `i_tbox` (box "trinket"): openBox gives an unowned accessory, rarity 1 to 3. boxfx.js wraps openBoxShow with a queued animation (shake, rarity glow, rays, sparks, item rises; See it / Next box).
+- Victory box scrolls on short screens. Tests: harness s205 (gift), s206 (boxes).

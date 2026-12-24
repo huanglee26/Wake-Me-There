@@ -3006,3 +3006,71 @@ html body #game .tile .pr{color:#7a3a1e!important}
 html body #game .ctbrowse h3{color:#5a3a12!important}
 html body #m3opt .m3arrow,html body .m3arrow{text-align:center!important;display:flex!important;align-items:center;justify-content:center}
 html body .tiles.dex .tile.unseen{opacity:1!important}html body .tiles.dex .tile.unseen :is(canvas,img,.gi){opacity:.45;filter:grayscale(1)}html body .tiles.dex .tile.unseen b{color:#5a4632!important}
+/* v0.58: Christmas gift */
+.xmas{position:fixed;inset:0;z-index:9000;background:radial-gradient(ellipse at 50% 30%,#1d4a33ee,#0b1f17f5);display:flex;align-items:center;justify-content:center;padding:16px}
+.xmas .xsnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.xmas .xcard{position:relative;width:min(400px,100%);max-height:92vh;overflow-y:auto;background:#fff8ea;border:3px solid #c9a03a;border-radius:20px;padding:18px 16px 14px;text-align:center;box-shadow:0 0 0 4px #a3242a,0 20px 60px #000a}
+.xmas .xkick{margin:0;font:800 13px var(--crisp-ui);letter-spacing:.14em;text-transform:uppercase;color:#a3242a}
+.xmas h2{margin:4px 0 8px;font:800 24px/1.15 Fraunces,Georgia,serif;color:#1d4a33}
+.xmas .xsub{margin:6px 4px 12px;font:600 14px/1.4 var(--crisp-ui);color:#4f3d2b}
+html body .xmas button.xopen{display:block;width:100%;min-height:52px;margin-top:8px;border:0;border-radius:14px;background:#a3242a;color:#fff;font:800 17px var(--crisp-ui);box-shadow:0 4px 0 #6b1418}
+html body .xmas button.xopen:disabled{opacity:.7}
+html body .xmas button.xlater{display:block;width:100%;min-height:44px;margin-top:8px;border:2px solid #c9b48e;border-radius:14px;background:transparent;color:#4f3d2b;font:700 15px var(--crisp-ui)}
+.xgift{position:relative;width:130px;height:130px;margin:8px auto 4px}
+.xgift i{position:absolute;display:block}
+.xgift .xbox{left:15px;right:15px;bottom:0;height:80px;background:#c4282f;border-radius:6px;box-shadow:inset 0 -8px 0 #9a1d23}
+.xgift .xlid{left:8px;right:8px;top:34px;height:24px;background:#d93a40;border-radius:6px;z-index:2;box-shadow:inset 0 -5px 0 #b02a30}
+.xgift .xribv{left:57px;width:16px;top:34px;bottom:0;background:#f2c94c;z-index:3}
+.xgift .xbow{left:41px;top:10px;width:48px;height:28px;z-index:4;background:radial-gradient(circle at 25% 60%,#f2c94c 0 9px,transparent 10px),radial-gradient(circle at 75% 60%,#f2c94c 0 9px,transparent 10px),radial-gradient(circle at 50% 75%,#e0b23a 0 6px,transparent 7px)}
+.xgift.shake{animation:xshake .3s ease-in-out 3}
+@keyframes xshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.xgift.burst .xlid,.xgift.burst .xbow{animation:xlid .6s ease-out forwards}
+.xgift.burst{animation:xglow .6s ease-out forwards}
+@keyframes xlid{to{transform:translateY(-70px) rotate(-25deg);opacity:0}}
+@keyframes xglow{to{filter:drop-shadow(0 0 24px #ffd23f)}}
+.xmas .xbig{margin:4px 0 10px;padding:10px;border-radius:14px;background:linear-gradient(135deg,#ffe8a3,#f2c94c);box-shadow:inset 0 0 0 2px #c9a03a}
+.xmas .xbig b{display:block;font:900 34px/1.1 var(--crisp-ui);color:#5a3a00}.xmas .xbig small{font:800 13px var(--crisp-ui);color:#5a3a00;letter-spacing:.1em;text-transform:uppercase}
+.xmas .xgear{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.xmas .xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+html body .xmas .xcell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;border:2px solid #c9b48e;background:#fbf4e4;color:#2f2218;min-height:0;box-shadow:none}
+html body .xmas .xcell.myth{border-color:#a8620a;background:#fff1dc;box-shadow:0 0 10px #ffb34799}
+.xmas .xcell b{font:800 11px/1.2 var(--crisp-ui);color:#2f2218;text-align:center}.xmas .xcell.myth b{font-size:12px}
+.xmas .xcell small{font:700 10px var(--crisp-ui);color:#5a4632}
+.xmas .xico{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;background:#efe3c8}
+.xmas .xn{position:absolute;right:1px;bottom:1px;font:900 10px/1.3 var(--crisp-ui);font-style:normal;background:#2f2218;color:#fff;border-radius:6px;padding:0 4px}
+.xmas .xpack{display:block;width:24px;height:32px;border-radius:4px;background:linear-gradient(135deg,#7a3aa8,#a3242a);box-shadow:inset 0 0 0 2px #f2c94c}
+html body .xmas button.xopen,html body .xmas button.xlater{display:flex!important;align-items:center;justify-content:center;text-align:center!important;padding:0 14px!important}
+/* v0.58: the victory box scrolls on short (landscape) screens, so the loot never runs under Continue */
+html body #bresult>div{max-height:calc(100vh - 32px);overflow-y:auto}
+html body #bresult .dropgrid{max-height:none!important;overflow:visible!important}
+@media (max-height:520px){html body #bresult>div{max-width:min(560px,92vw)}#bresult .dropgrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+/* v0.58: opening a gear box */
+.boxfx{position:fixed;inset:0;z-index:8500;background:radial-gradient(circle at 50% 42%,#2a1d12f0,#0d0905f8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
+.boxfx .bxstage{position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center}
+.boxfx .bxrays{position:absolute;inset:-60px;border-radius:50%;opacity:0;background:repeating-conic-gradient(from 0deg,var(--glow) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+.boxfx .bxrays.on{animation:bxrays 6s linear infinite,bxfade .5s ease-out forwards}
+@keyframes bxrays{to{transform:rotate(360deg)}}@keyframes bxfade{to{opacity:.55}}
+.boxfx .bxcrate{position:relative;width:120px;height:100px}
+.boxfx .bxcrate i{position:absolute;display:block}
+.boxfx .bxbody{left:0;right:0;bottom:0;height:72px;border-radius:8px;background:var(--bx1);box-shadow:inset 0 -10px 0 var(--bx2),inset 0 0 0 3px var(--bx2)}
+.boxfx .bxband{left:52px;width:16px;bottom:0;height:72px;background:var(--bx3);opacity:.9}
+.boxfx .bxlid{left:-6px;right:-6px;top:6px;height:26px;border-radius:7px;background:var(--bx1);box-shadow:inset 0 -6px 0 var(--bx2),inset 0 0 0 3px var(--bx2);z-index:2}
+.boxfx .bxlid::after{content:"";position:absolute;left:58px;top:0;width:16px;height:100%;background:var(--bx3)}
+.boxfx .bxcrate.shake{animation:bxshake .22s ease-in-out infinite}
+@keyframes bxshake{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-6deg) translateY(-2px)}75%{transform:rotate(6deg) translateY(-2px)}}
+.boxfx .bxcrate.glow{filter:drop-shadow(0 0 18px var(--glow)) drop-shadow(0 0 6px var(--glow));animation:bxpulse .5s ease-in-out}
+@keyframes bxpulse{50%{transform:scale(1.08)}}
+.boxfx .bxcrate.open .bxlid{animation:bxlid .55s cubic-bezier(.2,.8,.3,1) forwards}
+.boxfx .bxcrate.open{animation:bxdrop .6s ease-out forwards}
+@keyframes bxlid{to{transform:translate(70px,-90px) rotate(40deg);opacity:0}}
+@keyframes bxdrop{to{transform:translateY(46px) scale(.9);opacity:.85}}
+.boxfx .bxspark{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow);animation:bxspark .8s ease-out forwards}
+@keyframes bxspark{from{transform:rotate(var(--a)) translateX(0);opacity:1}to{transform:rotate(var(--a)) translateX(var(--d));opacity:0}}
+.boxfx .bxitem{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-58px 0 0 -48px;border-radius:20px;background:#fff8ea;box-shadow:0 0 0 3px var(--glow),0 0 28px var(--glow);display:flex;align-items:center;justify-content:center;animation:bxrise .6s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes bxrise{from{transform:translateY(40px) scale(.3);opacity:0}to{transform:translateY(-14px) scale(1);opacity:1}}
+html body .boxfx p.bxcap{margin:0;text-align:center;color:#fff5e0;font:700 15px var(--crisp-ui);min-height:44px}
+.boxfx .bxcap b{display:block;font:800 20px/1.2 var(--crisp-ui);color:#fff}.boxfx .bxcap small{font:700 13px var(--crisp-ui);color:#f2dcae;text-transform:capitalize}
+.boxfx .bxbtns{display:flex;gap:10px;width:min(320px,100%)}
+html body .boxfx .bxbtns button{flex:1;min-height:48px;border-radius:14px;font:800 16px var(--crisp-ui);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px}
+html body .boxfx button.bxsee{background:#fff8ea;color:#2f2218;border:2px solid #c9a03a}
+html body .boxfx button.bxok{background:#a3242a;color:#fff;border:0;box-shadow:0 4px 0 #6b1418}

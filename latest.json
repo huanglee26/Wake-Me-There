@@ -1,7 +1,7 @@
 {
-  "version": "0.62",
-  "code": 68,
-  "apk": "builds/WakeMeThere-v0.62.apk",
-  "sha256": "90e9dad9f873365b639c67fae8534253a178d7647fa468a4d81d88a858b4cac3",
-  "notes": "Co-op dungeons with a friend nearby. Bigger dungeon rooms with pillars, pools, carpets and braziers. Hidden traps. 72 new characters with dungeon animations."
+  "version": "0.63",
+  "code": 69,
+  "apk": "builds/WakeMeThere-v0.63.apk",
+  "sha256": "85fda46009f3874f1da11d0e2ab142512950d2b159b413d99ff4a1757dc9e7b6",
+  "notes": "Every card is easy to read: clear labels on small cards, larger opened cards, and a tidier Weak line."
 }

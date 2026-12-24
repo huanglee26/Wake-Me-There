@@ -79,12 +79,31 @@ function wxCloudSprite(r, dark) {
   }
   return c;
 }
+/** Where the cloud field sits on screen: an anchor on the land, projected each frame, and the zoom since the clouds formed. */
+function wxMapOff(W, H) {
+  var A = WXFX.anc, z = 0, P = null;
+  try { z = map.rawZoom ? map.rawZoom() : map.zoom(); } catch (e) {}
+  try {
+    if (!A) { var c0 = map.center(); A = WXFX.anc = {lat: c0.lat, lon: c0.lon, z: z}; }
+    P = map.project(A.lat, A.lon);
+    if (!P || !isFinite(P.x) || Math.abs(P.x) > 6000 || Math.abs(P.y) > 6000) { // far from the anchor: re-anchor without a jump
+      var c1 = map.center(), Q = map.project(c1.lat, c1.lon), s0 = Math.max(.6, Math.min(1.8, Math.pow(2, z - A.z)));
+      if (P && isFinite(P.x)) { var dx = (P.x - Q.x) / s0, dy = (P.y - Q.y) / s0; WXFX.cl.forEach(function (c) { c.x += dx; c.y += dy; }); }
+      A = WXFX.anc = {lat: c1.lat, lon: c1.lon, z: A.z}; P = Q;
+    }
+  } catch (e) { P = null; }
+  if (!P) return {x: W / 2, y: H / 2, s: 1};
+  var r = WXFX.cv.getBoundingClientRect(), mr = (document.querySelector("#map") || WXFX.cv).getBoundingClientRect();
+  return {x: P.x + mr.left - r.left, y: P.y + mr.top - r.top, s: Math.max(.6, Math.min(1.8, Math.pow(2, z - A.z)))};
+}
 function wxfxSeed(L) {
   var W = WXFX.W, H = WXFX.H, wet = /rain|storm/.test(L.kind), sev = L.sev;
   // clouds: shadows on the land; storms and cyclones darker and more of them
   var n = Math.round(L.cloud / 100 * 8) + (sev === "cyclone" ? 6 : 0), shade = sev === "cyclone" ? .34 : L.kind === "storm" ? .3 : wet ? .24 : .17;
-  WXFX.cl = [];
-  for (var i = 0; i < n; i++) { var r = (40 + Math.random() * 50) * (W / 206); WXFX.cl.push({x: Math.random() * (W + 300) - 150, y: Math.random() * (H + 200) - 100, r: r, sp: .7 + Math.random() * .6, img: wxCloudSprite(r, "rgba(16,20,30," + (shade * (.7 + Math.random() * .5)).toFixed(3) + ")")}); }
+  WXFX.cl = []; WXFX.anc = null;
+  for (var i = 0; i < n; i++) { var r = (40 + Math.random() * 50) * (W / 206); WXFX.cl.push({x: Math.random() * (W + 360) - (W + 360) / 2, y: Math.random() * (H + 300) - (H + 300) / 2, r: r, sp: .7 + Math.random() * .6, img: wxCloudSprite(r, "rgba(16,20,30," + (shade * (.7 + Math.random() * .5)).toFixed(3) + ")")}); }
+  var big = 0; WXFX.cl.forEach(function (c) { big = Math.max(big, c.img.width, c.img.height); }); var SW = W + big + 40, SH = H + big + 40;
+  WXFX.cl.forEach(function (c) { c.x = (Math.random() - .5) * SW; c.y = (Math.random() - .5) * SH; }); // spread over the whole repeating field
   // falling and drifting things
   WXFX.parts = [];
   var rainN = sev === "cyclone" ? 360 : sev === "downpour" ? 280 : L.kind === "storm" ? 230 : L.kind === "rain" ? 130 : 0;
@@ -128,12 +147,16 @@ function wxfxFrame(now) {
   var sway = sev === "cyclone" ? 1 + Math.sin(t * 1.7) * .45 + Math.sin(t * 4.1) * .2 : sev === "gale" ? 1 + Math.sin(t * 2.3) * .3 : 1;
   var drift = (3 + L.wind * .35) * sway * (W / 206);
   // cloud shadows drifting with the wind
-  if (WXFX.clouds) WXFX.cl.forEach(function (c) {
-    c.x += L.vx * drift * c.sp * dt; c.y += L.vy * drift * c.sp * dt;
-    var w = c.img.width, h = c.img.height;
-    if (c.x > W + 40) c.x = -w; else if (c.x < -w - 40) c.x = W; if (c.y > H + 40) c.y = -h; else if (c.y < -h - 40) c.y = H;
-    g.drawImage(c.img, c.x, c.y);
-  });
+  // they sit over the land: panning and zooming the map carries them along (wxMapOff)
+  if (WXFX.clouds && WXFX.cl.length) { var mo = wxMapOff(W, H), big = 0; WXFX.cl.forEach(function (c) { big = Math.max(big, c.img.width, c.img.height); });
+    var mx = big * mo.s / 2 + 20, PW = W + 2 * mx, PH = H + 2 * mx; // a cloud leaves one edge fully before it comes back at the other
+    WXFX.cl.forEach(function (c) {
+      c.x += L.vx * drift * c.sp * dt / mo.s; c.y += L.vy * drift * c.sp * dt / mo.s;
+      var w = c.img.width * mo.s, h = c.img.height * mo.s;
+      var x = ((mo.x + c.x * mo.s + mx) % PW + PW) % PW - mx - w / 2, y = ((mo.y + c.y * mo.s + mx) % PH + PH) % PH - mx - h / 2;
+      g.drawImage(c.img, x, y, w, h);
+    });
+  }
   if (WXFX.weather && WXFX.fog.length) WXFX.fog.forEach(function (f) {
     f.x += (L.vx * 6 + 3) * f.sp * dt; if (f.x - f.rx > W) f.x = -f.rx;
     var gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.rx); gr.addColorStop(0, "rgba(235,240,245,.34)"); gr.addColorStop(1, "rgba(235,240,245,0)");

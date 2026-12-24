@@ -49,3 +49,10 @@
   - Weapons your class can't use sit at the end of their section, under "Other classes · N" (fade lightened from .42 to .62).
   - Copies of the same gear id stack as ×N. The count row reads "189 items · 51 kinds".
   - New sort: Newest first. A search box (shown at more than 15 kinds) filters in place, including folded sections.
+
+## Chat B · RPG controls (v0.64)
+- The user asked for more RPG-like controls. The look is CSS in cozy.css ("RPG controls"); controls.js (last script) wraps rtSkills to add icons and the .rpgctl class. Behaviour is unchanged: same buttons and handlers.
+  - Battle (#rtskills.rpgctl) is a grid: the Ultimate as a limit gauge on top (gold rim, purple fill, gold when ready, star gem). Below it, 4 skills in an FF-style blue command window (skillIco icon, name, SP; a gold ▶ cursor on ready skills; grey-blue when not ready; Weak tab on the corner). At the bottom, Dodge (64 px blue medallion, wind icon) and Attack (84 px red medallion, weapon-type icon). The text hints "Hold to chain" and "Evade blows" are hidden.
+  - Long skill names shrink to fit (never under 10.5 px). Skill buttons are .rtsk:nth-of-type(3..6), because .rtatk and .rtdodge are the first two buttons.
+  - Joysticks (#rtjoy, #dgjoy, #joy): dark stone ring with a gold rim and a gold knob. Dash buttons (#dgdash, #dashbtn) use the same blue medallion as Dodge.
+- Checked at 360×740 and 892×412: contrast and text sweep clean, no page errors.

@@ -345,3 +345,73 @@ html body #game.m3.m3 .bagfinding .bagsec.folded .m3grid:not([hidden]),html body
 html body #game.m3.m3 .bagfinding .bagsec.folded .bagsub:not([hidden]){display:block}
 html body #game.m3.m3 .bagsub{margin:10px 2px 6px;font:700 12px Nunito,sans-serif;color:#6a5038}
 html body #game.m3.m3 .m3cell.off{opacity:.62}
+/* ===== v0.64 RPG controls (controls.js adds the icons) =====
+   HUD: dark panel with a gold line; the Ultimate as a limit gauge; skills in a blue command window;
+   Attack and Dodge as round medallions; the joystick as a stone ring with a gold knob. */
+html body #rtb #rtbottom{background:linear-gradient(180deg,#0000,#120c08e6 22%,#120c08f5);border-top:0}
+html body #rtb #rtparty{background:#120c08f5;box-shadow:inset 0 1px 0 #c9a45a66}
+html body #rtb #rtskills.rpgctl{display:grid!important;grid-template-columns:1fr 1fr;grid-template-areas:"ult ult" "s1 s2" "s3 s4" "dodge atk";gap:9px 6px;
+  padding:0;background:none;align-items:center}
+/* the limit gauge */
+html body #rtb .rpgctl .rtultrow{grid-area:ult;gap:6px}
+html body #rtb .rpgctl .rtult,html body #rtb .rpgctl .rtduo{min-height:38px;border-radius:8px;border:2px solid #c9a45a;background:#1b1426;box-shadow:inset 0 0 0 1px #000,0 2px 0 #000a;
+  flex-direction:row;justify-content:flex-start;gap:6px;padding:0 10px}
+html body #rtb .rpgctl .rtult .rtfill{background:linear-gradient(90deg,#4a1f6a,#9a4ad0)!important;opacity:.85}
+html body #rtb .rpgctl .rtult.ready{border-color:#ffd23f}
+html body #rtb .rpgctl .rtult.ready .rtfill{background:linear-gradient(90deg,#8a5a10,#e8b04a,#fff0a8)!important;opacity:1}
+html body #rtb .rpgctl .rtult.ready b,html body #rtb .rpgctl .rtult.ready small{color:#2a1606!important;text-shadow:0 1px 0 #fff6!important}
+html body #rtb .rpgctl .rtult b{font:900 13px/1.1 Nunito,sans-serif!important}
+html body #rtb .rpgctl .rtult small{margin-left:auto;font:800 11px Nunito,sans-serif!important}
+html body #rtb .rpgctl .rtult .ctlico{position:relative;z-index:1;display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:#000a;box-shadow:0 0 0 1px #c9a45a}
+html body #rtb .rpgctl .rtult .ctlico .ico{width:16px!important;height:16px!important}
+/* the command window: four skills */
+html body #rtb .rpgctl .rtsk{min-height:46px;border-radius:6px;border:0;padding:4px 6px 4px 30px;text-align:left;align-items:flex-start;justify-content:center;
+  background:linear-gradient(180deg,#24407a,#142650)!important;box-shadow:inset 0 0 0 1px #e8e0c8,inset 0 0 0 2px #0a1430,0 0 0 2px #c9a45a,0 3px 0 #000b!important;color:#fff!important}
+html body #rtb .rpgctl .rtsk:nth-of-type(3){grid-area:s1}html body #rtb .rpgctl .rtsk:nth-of-type(4){grid-area:s2}
+html body #rtb .rpgctl .rtsk:nth-of-type(5){grid-area:s3}html body #rtb .rpgctl .rtsk:nth-of-type(6){grid-area:s4}
+html body #rtb .rpgctl .rtsk b{display:block;max-width:100%;font:800 12.5px/1.15 Nunito,sans-serif!important;color:#fff!important;text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #rtb .rpgctl .rtsk small{font:800 11px Nunito,sans-serif!important;color:#bfe0ff!important;text-shadow:0 1px 0 #000}
+html body #rtb .rpgctl .rtsk.nosp small{color:#ffb0a0!important}
+html body #rtb .rpgctl .rtsk:not(.ready){background:linear-gradient(180deg,#3a4256,#252b3a)!important}
+html body #rtb .rpgctl .rtsk:not(.ready) b{color:#d4d8e0!important}
+html body #rtb .rpgctl .rtsk.ready::before{content:"";position:absolute;left:-1px;top:50%;width:0;height:0;margin-top:-6px;border:6px solid transparent;border-left:7px solid #ffd23f;filter:drop-shadow(0 1px 0 #000);z-index:2}
+html body #rtb .rpgctl .rtsk .ctlico{position:absolute;left:6px;top:50%;translate:0 -50%;display:grid;place-items:center;width:20px;height:20px;z-index:1}
+html body #rtb .rpgctl .rtsk .ctlico .ico{width:20px!important;height:20px!important;filter:drop-shadow(0 1px 0 #000)}
+html body #rtb .rpgctl .rtsk .rtcd{background:#000a!important}
+html body #rtb .rpgctl .rtsk .rtweak{z-index:2}
+/* Attack and Dodge: round medallions */
+html body #rtb .rpgctl .rtatk,html body #rtb .rpgctl .rtdodge{justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;border-radius:50%!important;overflow:hidden}
+html body #rtb .rpgctl .rtatk{grid-area:atk;width:84px;height:84px;min-height:0;border:3px solid #c9a45a!important;
+  background:radial-gradient(circle at 50% 35%,#c2402a,#7a1a10 70%,#4a0e08)!important;box-shadow:0 0 0 2px #000,inset 0 2px 0 #ff9a7a66,0 4px 0 #000b!important;color:#fff3dc!important}
+html body #rtb .rpgctl .rtatk.on{background:radial-gradient(circle at 50% 35%,#e8603a,#9a2414 70%,#5a1008)!important;box-shadow:0 0 0 2px #000,0 0 18px #ffb04a,0 2px 0 #000b!important;transform:translateY(2px)}
+html body #rtb .rpgctl .rtatk b{font:900 13px/1 Nunito,sans-serif!important;color:#fff3dc!important;text-shadow:0 1px 0 #000}
+html body #rtb .rpgctl .rtatk small{display:none}
+html body #rtb .rpgctl .rtatk .ctlico .ico{width:30px!important;height:30px!important;filter:drop-shadow(0 1px 0 #000) brightness(1.15)}
+html body #rtb .rpgctl .rtdodge{grid-area:dodge;width:64px;height:64px;min-height:0;border:3px solid #c9a45a!important;
+  background:radial-gradient(circle at 50% 35%,#24618a,#164060 70%,#0c2438)!important;box-shadow:0 0 0 2px #000,inset 0 2px 0 #9ad8ff55,0 4px 0 #000b!important;color:#eaf6ff!important}
+html body #rtb .rpgctl .rtdodge b{font:900 12px/1 Nunito,sans-serif!important;color:#eaf6ff!important;text-shadow:0 1px 0 #000}
+html body #rtb .rpgctl .rtdodge small{display:none}
+html body #rtb .rpgctl .rtdodge .ctlico .ico{width:22px!important;height:22px!important;filter:drop-shadow(0 1px 0 #000) brightness(1.3)}
+html body #rtb .rpgctl .rtdodge .rtcd{background:#000a!important}
+html body #rtb .rpgctl .ctlico{position:relative;z-index:1;line-height:0}
+/* the joystick: a stone ring with a gold knob (battle and dungeon) */
+html body #rtjoy .jbase,html body #dgjoy .jbase{background:radial-gradient(circle,#2a2230cc 0 52%,#1a141ecc 53% 100%)!important;border:3px solid #c9a45a!important;
+  box-shadow:0 0 0 2px #000a,inset 0 0 0 6px #0006,inset 0 0 0 7px #c9a45a55!important}
+html body #rtjoy .jknob,html body #dgjoy .jknob{background:radial-gradient(circle at 35% 30%,#fff3c0,#e8b04a 55%,#8a5a10)!important;border:2px solid #4a3010!important;box-shadow:0 3px 0 #000a,inset 0 -3px 0 #0003!important}
+html body #rtb .rpgctl .rtult{display:grid!important;grid-template-columns:22px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:1px;align-content:center;justify-items:start}
+html body #rtb .rpgctl .rtult .ctlico{grid-column:1;grid-row:1/3;align-self:center}
+html body #rtb .rpgctl .rtult b,html body #rtb .rpgctl .rtult small{grid-column:2;margin:0!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #rtb .rpgctl .rtult .rtfill{position:absolute!important;left:0;top:0;bottom:0;grid-area:auto}
+html body #rtb .rpgctl .rtsk{padding-left:27px}
+html body #rtb .rpgctl .rtsk .ctlico{left:5px;width:18px;height:18px}
+html body #rtb .rpgctl .rtsk .ctlico .ico{width:18px!important;height:18px!important}
+html body #rtb .rpgctl .rtsk .rtweak{position:absolute;top:-8px;right:-4px;left:auto;bottom:auto;padding:2px 6px;border-radius:99px;font:900 10.5px/1.1 Nunito,sans-serif;background:#b3261e;color:#fff;box-shadow:0 0 0 1px #000,0 0 0 2px #ffd23f}
+html body #rtb .rpgctl .rtsk{overflow:visible!important}
+html body #rtb .rpgctl .rtsk .rtcd{border-radius:6px}
+/* same RPG look outside battle: the map and dungeon joysticks, and the Dash buttons as medallions */
+html body #joy#joy .jbase{background:radial-gradient(circle,#2a2230cc 0 52%,#1a141ecc 53% 100%)!important;border:3px solid #c9a45a!important;box-shadow:0 0 0 2px #000a,inset 0 0 0 6px #0006,inset 0 0 0 7px #c9a45a55,0 4px 10px #0006!important}
+html body #joy#joy .jknob{background:radial-gradient(circle at 35% 30%,#fff3c0,#e8b04a 55%,#8a5a10)!important;border:2px solid #4a3010!important;box-shadow:0 3px 0 #000a,inset 0 -3px 0 #0003!important}
+html body #dgdash,html body #dashbtn#dashbtn{border-radius:50%!important;border:3px solid #c9a45a!important;background:radial-gradient(circle at 50% 35%,#24618a,#164060 70%,#0c2438)!important;
+  box-shadow:0 0 0 2px #000a,inset 0 2px 0 #9ad8ff55,0 4px 0 #000b!important;color:#eaf6ff!important}
+html body #dgdash span,html body #dashbtn#dashbtn span,html body #dashbtn#dashbtn *{color:#eaf6ff!important;text-shadow:0 1px 0 #000!important}
+html body #dgdash:active,html body #dashbtn#dashbtn:active{transform:translateY(2px)}

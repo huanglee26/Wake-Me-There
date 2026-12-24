@@ -202,6 +202,7 @@ function overworldSet(map, on) {
   const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex", "ow-town", "ow-bld", "ow-woodedge", "ow-sand", "ow-rock", "ow-wet", "ow-farm", "ow-peaks", "ow-coast", "ow-high", "ow-volc", "ow-volc2"];
   if (!on) {
     ids.forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
+    if (window.owMountainsOff) owMountainsOff(map);
     Object.keys(OW_SAVE).forEach(k => { const [l, prop] = k.split("|"); try { if (!map.getLayer(l)) return; if (prop === "zoom") map.setLayerZoomRange(l, OW_SAVE[k], 24); else map.setPaintProperty(l, prop, OW_SAVE[k]); } catch (e) {} });
     return;
   }
@@ -306,14 +307,8 @@ function overworldSet(map, on) {
   // all of it sits under the water layer, so the sea stays clean
   const R = (a, b, c, d) => ["interpolate", ["exponential", 2], ["zoom"], 5, a, 9, b, 12, c, 15, d];
   const hiEle = ["coalesce", ["to-number", ["get", "ele"]], 0];
-  if (!map.getLayer("ow-high")) map.addLayer({id: "ow-high", type: "circle", source: "m", "source-layer": "mountain_peak",
-    filter: ["all", ["==", ["get", "class"], "peak"], [">", hiEle, 700]],
-    paint: {"circle-color": ["interpolate", ["linear"], hiEle, 700, "#8f7a4e", 1500, "#7d6243", 2500, "#8a8178"], "circle-opacity": .32, "circle-blur": 1,
-      "circle-radius": ["*", ["interpolate", ["linear"], hiEle, 700, .7, 2500, 1.4], R(5, 40, 260, 1800)], "circle-pitch-alignment": "map"}}, before("ow-water"));
-  if (!map.getLayer("ow-volc")) map.addLayer({id: "ow-volc", type: "circle", source: "m", "source-layer": "mountain_peak", filter: ["==", ["get", "class"], "volcano"],
-    paint: {"circle-color": "#b8562a", "circle-opacity": .34, "circle-blur": 1, "circle-radius": R(9, 60, 420, 2800), "circle-pitch-alignment": "map"}}, before("ow-water"));
-  if (!map.getLayer("ow-volc2")) map.addLayer({id: "ow-volc2", type: "circle", source: "m", "source-layer": "mountain_peak", filter: ["==", ["get", "class"], "volcano"],
-    paint: {"circle-color": "#8e3a1e", "circle-opacity": .38, "circle-blur": 1, "circle-radius": R(4, 24, 160, 1100), "circle-pitch-alignment": "map"}}, before("ow-water"));
+  // v0.53: mountains and volcanoes as patterned massifs with clear edges (owmtn.js), not blurred colour spots; under the water layer
+  if (window.owMountainsSetup) owMountainsSetup(map, () => owPeaksFromTiles(map), before("ow-water"));
   // mountain peaks and volcanoes stand out as landmarks
   owPattern(map, "owi-peak", 0, null, 2, {w: 32, h: 28, draw: g => {
     g.fillStyle = "#342228"; g.beginPath(); g.moveTo(1, 27); g.lineTo(16, 2); g.lineTo(31, 27); g.fill();

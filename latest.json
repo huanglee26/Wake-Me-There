@@ -1,7 +1,7 @@
 {
-  "version": "0.54",
-  "code": 60,
-  "apk": "builds/WakeMeThere-v0.54.apk",
-  "sha256": "036c3b8696d5f1165ff681649413f96edfe4a9d41cd51165b40eafa02e6f9819",
-  "notes": "80 cozy creatures of myth, holiday and rumour roam by day while the dark monsters rule the night, the Twilight Lure and Twilight Bell, new hidden passives, and landscape fixes."
+  "version": "0.55",
+  "code": 61,
+  "apk": "builds/WakeMeThere-v0.55.apk",
+  "sha256": "493b78ff4eaf8e216f692d8f797d349b8fdbc3315aea3692e8112939e86fa1d2",
+  "notes": "Dungeon overhaul: themed dungeons, three-floor runs, difficulty, traps, power-ups, weekly bosses, battle skills and ultimates"
 }

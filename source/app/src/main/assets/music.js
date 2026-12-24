@@ -55,14 +55,14 @@ var MUS_LOFI = {
     melody: [". . A5 - G5 - E5 -", "D5 - - - . . . .", ". . F5 - E5 - C5 -", "B4 - - - G4 - . .",
              ". . A5 - C6 - B5 A5", "G5 - - - E5 - . .", "F5 - E5 - D5 - C5 -", "D5 - - - - - . ."],
     pad: "X - - - - - X -", bass: "R - - . 5 - R .", drums: "k . h . s . h k | . k h . s . h ."},
-  battle: {name: "Steady Focus", bpm: 92, swing: .15, chords: "Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7b5 E7 Am7",
+  battle: {name: "Steady Focus", bpm: 108, swing: .12, fight: true, chords: "Am7 Dm7 G7 Cmaj7 Fmaj7 Bm7b5 E7 Am7",
     melody: [". E5 A5 - C6 - B5 A5", "F5 - - - A5 - G5 F5", "D5 - G5 - B5 - A5 G5", "E5 - - - . . . .",
              ". A5 C6 - E6 - D6 C6", "B5 - - - D6 - C6 B5", "G#5 - B5 - D6 - B5 G#5", "A5 - - - - - . ."],
-    pad: "X - - X - - X -", bass: "R - R 5 - R 5 .", drums: "k . h k s . h . | k k h . s . h h"},
-  boss: {name: "Heavy Clouds", bpm: 86, swing: .1, chords: "Dm7 Bbmaj7 Gm7 A7 Dm7 Bbmaj7 Gm7 A7",
+    pad: ". X . X . X . X", bass: "R . 5 R . 5 O .", drums: "k . h k s . h . | k k h . s . h k"},
+  boss: {name: "Heavy Clouds", bpm: 100, swing: .08, fight: true, chords: "Dm7 Bbmaj7 Gm7 A7 Dm7 Bbmaj7 Gm7 A7",
     melody: ["D5 - F5 - A5 - - .", ". . D6 - C6 - Bb5 -", "G5 - - - Bb5 - A5 G5", "C#5 - E5 - G5 - - .",
              "F5 - A5 - D6 - - .", ". . F6 - E6 - D6 -", "Bb5 - A5 - G5 - F5 -", "E5 - - - C#5 - - ."],
-    pad: "X - - - X - - -", bass: "R - - R 5 - O .", drums: "k . h . s . h . | k . k . s . h ."},
+    pad: "X - . X - . X .", bass: "R . R 5 . R O .", drums: "k . h k s . h . | k k h . s k h ."},
   dungeon: {name: "Candle Corridors", bpm: 68, swing: .2, echo: true, chords: "Em7 Cmaj7 Am7 B7 Em7 Cmaj7 Am7 B7",
     melody: ["B4 - - - . . . .", ". . E5 - - - D5 -", "C5 - - - . . . .", ". . D#5 - F#5 - - -",
              "G5 - - - . . . .", ". . B5 - - - G5 -", "A5 - - - E5 - - -", "F#5 - - - - - . ."],
@@ -122,7 +122,11 @@ function musArrange(id, S, p) {
   var o = Object.assign({}, S, {_steps: null, name: S.name + " (" + TOD_NAMES[p] + ")", bpm: Math.round(S.bpm * (id === "boss" ? Math.max(.95, A.tempo) : A.tempo)),
     chords: S.chords.split(" ").map(function (c) { return musShiftChord(c, A.shift); }).join(" "),
     melody: S.melody.map(function (bar) { return bar.split(" ").map(function (t) { return t === "." || t === "-" ? t : musShiftNote(t, A.shift); }).join(" "); })});
-  if (id !== "victory") { o.pad = A.pad; o.bass = A.bass; o.drums = id === "dungeon" ? A.deep : id === "duel" ? A.duel : A.drums; }
+  if (S.fight) { // battles stay upbeat at every hour: never slower, a bouncing bass, chord stabs, a lively light kit
+    o.bpm = Math.round(S.bpm * Math.max(1, A.tempo));
+    o.pad = MUS_PAL[p].pad === "strings" ? "X - - X - - X -" : ". X . X . X . X";
+    o.bass = "R . 5 R . 5 O ."; o.drums = id === "boss" ? "k . h k r . h . | k k h . r k h ." : "k . h k r . h . | k k h . r . h k";
+  } else if (id !== "victory") { o.pad = A.pad; o.bass = A.bass; o.drums = id === "dungeon" ? A.deep : id === "duel" ? A.duel : A.drums; }
   return o;
 }
 var MUS_SETS = {};
@@ -226,10 +230,10 @@ function musStrings(hz, t, dur, vol) {
 }
 /** Day drums: a soft kick, a wooden rim click, a whisper of a hat. */
 function musDayDrum(k, t, kit) {
-  var c = MUS.ctx, v = kit === "light" ? 1 : .75;
-  if (k === "k") { var o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(74, t); o.frequency.exponentialRampToValueAtTime(44, t + .18); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2 * v, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g); g.connect(MUS.day); o.start(t); o.stop(t + .3); return; } // a soft, round kick
+  var c = MUS.ctx, v = kit === "light" || kit === "fight" ? 1 : .75, kv = kit === "fight" ? .14 : .2; // fights: lively but a lighter kick
+  if (k === "k") { var o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(74, t); o.frequency.exponentialRampToValueAtTime(44, t + .18); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(kv * v, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g); g.connect(MUS.day); o.start(t); o.stop(t + .3); return; } // a soft, round kick
   if (k === "r" || k === "s") { var r = c.createOscillator(), rg = c.createGain(); r.type = "triangle"; r.frequency.setValueAtTime(k === "s" ? 900 : 1400, t); r.frequency.exponentialRampToValueAtTime(500, t + .03); rg.gain.setValueAtTime(.06 * v, t); rg.gain.exponentialRampToValueAtTime(.0005, t + .06); r.connect(rg); rg.connect(MUS.day); r.start(t); r.stop(t + .07); return; }
-  if (k === "h" && kit === "light") { var s2 = c.createBufferSource(), f2 = c.createBiquadFilter(), g3 = c.createGain(); s2.buffer = MUS.noise; f2.type = "bandpass"; f2.frequency.value = 6500; f2.Q.value = 1.2; g3.gain.setValueAtTime(.012, t); g3.gain.exponentialRampToValueAtTime(.0003, t + .03); s2.connect(f2); f2.connect(g3); g3.connect(MUS.day); s2.start(t); s2.stop(t + .04); }
+  if (k === "h" && (kit === "light" || kit === "fight")) { var s2 = c.createBufferSource(), f2 = c.createBiquadFilter(), g3 = c.createGain(); s2.buffer = MUS.noise; f2.type = "bandpass"; f2.frequency.value = 6500; f2.Q.value = 1.2; g3.gain.setValueAtTime(.012, t); g3.gain.exponentialRampToValueAtTime(.0003, t + .03); s2.connect(f2); f2.connect(g3); g3.connect(MUS.day); s2.start(t); s2.stop(t + .04); }
 }
 /** v0.52: the bass fades in and out like a breath (no thump): a slow swell, a long ease out, the edge filtered away. */
 function musSoftBass(hz, t, dur, vol, dest) {
@@ -294,14 +298,14 @@ function musStep(S, st, t, spb) {
       if (P.lead === "box") musBox(hz, t, P.lv); else if (P.lead === "flute") musFlute(hz, t, dur, P.lv); else if (P.lead === "marimba") musMarimba(hz, t, P.lv); else musKeys(hz, t, dur, P.lv, false, MUS.day);
     }
     if (st.bass) musSoftBass(musHz(st.bass[0]), t, st.bass[1] * spb * .9, .16, MUS.day);
-    if (st.drum) musDayDrum(st.drum, t, P.kit);
+    if (st.drum) musDayDrum(st.drum, t, S.fight ? "fight" : P.kit); // fights: the light kit's soft hats, a lighter kick
     return;
   }
   if (S.lofi) {
     if (st.pad) st.pad[0].forEach(function (n) { musKeys(musHz(n), t, st.pad[1] * spb * .98, .038, S.echo); });
     if (st.lead) musKeys(musHz(st.lead[0]), t, st.lead[1] * spb * .95, .11, S.echo);
     if (st.bass) musSoftBass(musHz(st.bass[0]), t, st.bass[1] * spb * .9, .19);
-    if (st.drum) musSoftDrum(st.drum, t, .42);
+    if (st.drum) musSoftDrum(st.drum, t, S.fight ? .34 : .42);
     return;
   }
   if (st.lead) musTone(S.lead, musHz(st.lead[0]), t, st.lead[1] * spb * .95, .11 * (S.leadVol || .5) * 2, S.echo);

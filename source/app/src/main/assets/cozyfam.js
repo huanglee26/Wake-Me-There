@@ -79,3 +79,12 @@ lureCard = function () {
   var c = btn("Close", function () { $("gpop").hidden = true; }); c.className = "plain"; box.append(c);
   $("gpop").hidden = false;
 };
+// card backdrops: the cozy bosses would otherwise all sit in the dark lair
+var COZY_BG = {snow: ["fatherxmas", "jackfrost", "dedmoroz", "befana", "julbock", "yulelad", "tomte"], sea: ["chipfalamfula", "kimquy", "melusine"],
+  desert: ["shahmaran"], spirit_journey: ["sandman", "toothfairy", "jaderabbit", "cupid"], autumn: ["paulbunyan", "papabois", "jackolantern"]};
+var _cardBiomeCz = cardBiome;
+cardBiome = function (id) {
+  var m = (gcat().monsters || {})[id] || {};
+  if (m.cozy && m.fresh) { for (var k in COZY_BG) if (COZY_BG[k].indexOf(id) >= 0) return k; if (m.area === "boss") return "grass"; }
+  return _cardBiomeCz.apply(this, arguments);
+};

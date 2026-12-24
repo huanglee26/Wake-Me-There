@@ -38,7 +38,8 @@ for r in d.C:
     m = {"name": name, "e": "", "area": area}
     m.update(stats(cid, tier, style, boss))
     m["weak"] = weak; m["sh"] = 7 if boss else SH[tier]; m["tier"] = 5 if boss else tier
-    m["cozy"] = True; m["fresh"] = True; m["wip"] = True
+    m["cozy"] = True; m["fresh"] = True
+    if not os.path.exists(os.path.join(ROOT, "source/app/src/main/assets/art/hd", cid + ".webp")): m["wip"] = True  # no art yet: kept out of the world
     if origin: m["origin"] = origin
     if ex.get("night"): m["nightok"] = True
     if ex.get("only"): m["only"] = [list(w) for w in ex["only"]]

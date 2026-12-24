@@ -508,3 +508,4 @@ and credit @JDSherbert if it is used. The TCG prototype uses its own CSS-built d
 
 ## v0.52 released (24 Dec 2026)
 - Version 0.52, code 58. Branch v0.52-dungeons merged into main; build run 51489867463, published by run 51490105802 with notes/v0.52.md. The next release is 0.53, code 59.
+- Bug (owner video, 24 Dec, v0.52): picking a spot in Wake Me There mode, then switching to RPG mode, left the spot sheet open: the game map was squeezed into the top half (sometimes blank) and the HUD, stick and buttons piled up. Fix in worldOn: a picked spot with no alarm running is dropped (`unchoose`) before the adventure layout is set, and the map is resized next frame. A running alarm keeps its destination and trip card. Harness s174.

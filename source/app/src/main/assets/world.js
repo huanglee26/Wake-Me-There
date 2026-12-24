@@ -21,6 +21,9 @@ function worldToggle() {
 }
 function worldOn() {
   WD.on = true; write("worldOn", true);
+  // a spot picked in Wake Me There mode (no alarm set yet) is dropped, so its sheet closes and the game gets the whole screen;
+  // a running alarm is kept
+  if (typeof dest !== "undefined" && dest && !(st && st.trip)) { try { unchoose(); } catch (e) {} }
   document.body.classList.add("adventure");
   $("ghud").hidden = false;
   if (G.st && G.st.roam) WD.roam = {lat: G.st.roam.lat, lon: G.st.roam.lon};
@@ -32,6 +35,7 @@ function worldOn() {
   setTimeout(dailyCheck, 600);
   if (!WD.timer) WD.timer = setInterval(worldTick, 250);
   var o = worldOrigin();
+  requestAnimationFrame(function () { try { if (map) map.resize(); } catch (e) {} }); // the map fills the space the sheet left
   if (o && map) map.go(o.lat, o.lon, 16.5);
   if (!o) toast("Finding where you are…");
 }

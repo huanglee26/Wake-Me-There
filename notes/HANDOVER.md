@@ -873,3 +873,8 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
   - Page: a "Bounty board" panel in shopTab; map marks bounty:<bid> (a map.things wrapper with flag _bty) at the place, or at the shop once done; a worldTap card with Hunt / Enter the shop; "Shop bounties" in the Guild's Bounties view; a toast after each bounty fight (gcall wrapper on "end").
 - Lab: gamelab TripService stub reads /tmp/lab_loc.txt ("lat,lon") so far() can be tested. Tests: btytest.py (see, take, hunt ×3, claim far and near, done) and mktest.py (stand-in friends' server: browse, buy, list, sold and paid, take down).
 - Also: .stamp small is 10.5px.
+
+## Chat B · recruit Ascend opened the hero maker (fixed, 25 Dec)
+- MainActivity's game bridge only accepted actions matching [a-z]{2,12}, so "allyAscend" (capital A) got "{}". gcall then set G.st = {}, showed the success toast, and gameDraw drew the hero maker. Nothing was saved server-side.
+- The bridge now accepts [a-zA-Z]{2,16} and answers a refused action with an error instead of {}. bounty.js's gcall wrapper also keeps the old G.st if any action comes back as an empty object (it toasts "Something went wrong").
+- allyAscend was the only action the old pattern refused (checked every gcall name in the page and every action in Hero.java).

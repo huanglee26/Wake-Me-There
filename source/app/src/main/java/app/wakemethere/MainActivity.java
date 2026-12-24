@@ -284,7 +284,7 @@ public class MainActivity extends Activity implements LocationListener {
 
         /** RPG mode: hero, shop, encounters, battles and the guild. */
         @JavascriptInterface public String game(String action, String args) {
-            if (!action.matches("[a-z]{2,12}")) return "{}";
+            if (!action.matches("[a-zA-Z]{2,16}")) return "{\"error\":\"Something went wrong\"}"; // v0.65: allyAscend has a capital letter; it used to be refused here, and the page then showed the hero maker
             try {
                 return Hero.act(MainActivity.this, action, args == null || args.isEmpty() ? new JSONObject() : new JSONObject(args)).toString();
             } catch (Exception e) {

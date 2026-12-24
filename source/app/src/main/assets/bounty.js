@@ -111,7 +111,9 @@ function btyThings(list) {
 (function () {
   var _gc = gcall;
   gcall = function (action, args) {
-    var r = _gc.apply(this, arguments);
+    var keep = G.st, r = _gc.apply(this, arguments);
+    // an empty answer is never a game state: keep the old one (it used to open the hero maker, as recruit Ascend did)
+    if (r && !r.error && typeof r === "object" && !Object.keys(r).length && action !== "state") { G.st = keep; r.error = "Something went wrong"; try { toast(r.error); } catch (e) {} return r; }
     try { if (action === "end" && r && r.result && r.result.bounty && r.result.bounty.need) { var q = r.result.bounty; setTimeout(function () { toast(q.got >= q.need ? "Bounty done: " + q.name + " " + q.got + "/" + q.need + ". Bring word back to the shop" : "Bounty: " + q.name + " " + q.got + "/" + q.need); }, 1200); } } catch (e) {}
     return r;
   };

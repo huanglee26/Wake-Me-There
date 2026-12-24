@@ -1,7 +1,7 @@
 {
-  "version": "0.59",
-  "code": 65,
-  "apk": "builds/WakeMeThere-v0.59.apk",
-  "sha256": "dcb1b8ab12dadb504df2fde2365513922e4bbde47af14e82492d2410d302c449",
-  "notes": "Voice Studio: record and change your characters' voices; your team follows you on the map; bosses keep their spot all week"
+  "version": "0.60",
+  "code": 66,
+  "apk": "builds/WakeMeThere-v0.60.apk",
+  "sha256": "e71e9ea9a16ce120b86175291236a72fd5fd9300cf75d5acd5754bd78efa6cbf",
+  "notes": "Fluid battle motion, 4-way facing, a real dodge roll and full weapon swings in dungeon battles. Support cards now come mainly from dungeons, monster cards from the overworld. Lower support card odds."
 }

@@ -1,0 +1,30 @@
+/* v0.64 RPG look for the card duel (Chat B). Loaded into duel/index.html by controls.js; changes no rules or data.
+   Gold-trimmed stat plaques, Energy as gems, an ornate End turn, framed piles. */
+.stat{background:linear-gradient(180deg,#3a2614,#1e130a)!important;border:1.5px solid #c9a45a!important;border-radius:6px!important;
+  box-shadow:0 0 0 1.5px #000a,inset 0 1px 0 #ffe9b033,0 2px 4px #0009!important;color:#e8d8b8!important;font-weight:700}
+.stat b{color:#fff3dc!important}
+.stat:has(.engems){height:auto!important;padding-bottom:4px!important;white-space:nowrap}
+.stat .engems{display:flex;flex-basis:100%;justify-content:flex-end;gap:4px;margin:3px 1px 0}
+.stat .engems i{display:block;width:8px;height:8px;transform:rotate(45deg);background:#0e1a36!important;border:1px solid #8aa0c8;box-sizing:border-box}
+.stat .engems i.on{background:linear-gradient(135deg,#d8f6ff,#3aa8e8)!important;border-color:#e8faff;box-shadow:0 0 5px #6ad0ffaa}
+#logbtn.pile,.pile.gravep{border:1.5px solid #c9a45a!important;box-shadow:0 0 0 1.5px #000a,inset 0 2px 6px #000c!important}
+#leave{border:2px solid #c9a45a!important;background:#1e130a!important;color:#fff3dc!important}
+
+/* the big buttons (Roll the dice, Start duel, End turn, Play again): an RPG plaque.
+   Crimson enamel in a gold frame with a thin cream inner line, serif lettering, gold diamonds either side. */
+#rollbtn,#go,#endbtn,#again,.acts button.pri{position:relative;border:2px solid #e8c060!important;border-radius:10px!important;
+  background:linear-gradient(180deg,#a83a26,#7a2014 55%,#561208)!important;color:#fff3dc!important;
+  box-shadow:0 0 0 2px #2a0e06,inset 0 0 0 1px #ffd9a0aa,inset 0 2px 0 #ff9a7a66,0 4px 0 #000b,0 6px 12px #0008!important;
+  font:800 17px/1.15 Fraunces,"Cinzel",Georgia,serif!important;letter-spacing:.03em;text-shadow:0 1px 0 #000,0 0 6px #0008}
+#rollbtn,#go,#again{padding:12px 34px!important;min-height:48px}
+#rollbtn::before,#rollbtn::after,#go::before,#go::after,#endbtn::before,#endbtn::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;transform:rotate(45deg);
+  background:linear-gradient(135deg,#fff3c0,#e8b04a);box-shadow:0 0 0 1px #2a0e06}
+#rollbtn::before,#go::before,#endbtn::before{left:10px}
+#rollbtn::after,#go::after,#endbtn::after{right:10px}
+#rollbtn:active,#go:active,#endbtn:active,#again:active,.acts button.pri:active{transform:translateY(2px);box-shadow:0 0 0 2px #2a0e06,inset 0 0 0 1px #ffd9a0aa,0 2px 0 #000b!important}
+#endbtn{padding:0 22px!important;line-height:1.05!important}
+#endbtn.ready{animation:rpgendglow 1.6s ease-in-out infinite!important}
+@keyframes rpgendglow{50%{box-shadow:0 0 0 2px #2a0e06,inset 0 0 0 1px #ffd9a0,0 0 18px #ffd36acc,0 4px 0 #000b!important;filter:brightness(1.15)}}
+#endbtn:disabled{opacity:1!important;border-color:#8a6a3a!important;background:linear-gradient(180deg,#4a3a2c,#2e231a)!important;color:#d8ccb4!important;text-shadow:0 1px 0 #000}
+#endbtn:disabled::before,#endbtn:disabled::after{background:#8a6a3a}
+@media (prefers-reduced-motion:reduce){#endbtn.ready{animation:none!important}}

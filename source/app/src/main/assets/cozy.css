@@ -415,3 +415,44 @@ html body #dgdash,html body #dashbtn#dashbtn{border-radius:50%!important;border:
   box-shadow:0 0 0 2px #000a,inset 0 2px 0 #9ad8ff55,0 4px 0 #000b!important;color:#eaf6ff!important}
 html body #dgdash span,html body #dashbtn#dashbtn span,html body #dashbtn#dashbtn *{color:#eaf6ff!important;text-shadow:0 1px 0 #000!important}
 html body #dgdash:active,html body #dashbtn#dashbtn:active{transform:translateY(2px)}
+/* ===== v0.64 RPG look for turn-based battle (same as the real-time command window) =====
+   Dark HUD, a blue command window with a gold ▶ cursor, a navy message box, dark name plates. Layout unchanged. */
+html body #battle#battle #cmds#cmds{background:linear-gradient(180deg,#1a120c,#120c08)!important;border-top:2px solid #c9a45a!important;box-shadow:inset 0 1px 0 #000!important;color:#f3e6cc!important}
+html body #battle#battle #cmds#cmds>.boost{background:linear-gradient(180deg,#1f3768,#142650)!important;border:0!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px #e8e0c8,inset 0 0 0 2px #0a1430,0 0 0 2px #c9a45a!important}
+html body #battle#battle #cmds#cmds>.boost>b{color:#ffd76a!important;text-shadow:0 1px 0 #000!important}
+html body #battle#battle #cmds#cmds>.boost small{color:#d6e2f5!important}
+html body #battle#battle #cmds#cmds>.boost .bpips i{background:#0e1a36!important;border:1px solid #8aa0c8!important}
+html body #battle#battle #cmds#cmds>.boost .bpips i.on{background:linear-gradient(135deg,#fff0a8,#e8b04a)!important;border-color:#fff3c0!important;box-shadow:0 0 6px #ffd23f99!important}
+html body #battle#battle #cmds#cmds>.boost .ctlbtn,html body #battle#battle #cmds#cmds>.boost .limbtn,html body #battle#battle #cmds .limbtn{background:#2a1a0e!important;color:#ffe9b0!important;border:1.5px solid #c9a45a!important}
+html body #battle#battle #cmds#cmds>.b45head,html body #battle#battle #cmds p.hint{color:#f3e6cc!important}
+html body #battle#battle #cmds#cmds>.b45body>.b45note{color:#d8c49a!important}
+html body #battle#battle #cmds#cmds button{position:relative;background:linear-gradient(180deg,#24407a,#142650)!important;color:#fff!important;border:0!important;border-radius:6px!important;
+  box-shadow:inset 0 0 0 1px #e8e0c8,inset 0 0 0 2px #0a1430,0 0 0 2px #c9a45a,0 3px 0 #000b!important;text-shadow:0 1px 0 #000!important}
+html body #battle#battle #cmds#cmds button *{color:#fff!important}
+html body #battle#battle #cmds#cmds button small,html body #battle#battle #cmds#cmds button .icot>small{color:#bfe0ff!important}
+html body #battle#battle #cmds#cmds button .ico,html body #battle#battle #cmds#cmds button canvas,html body #battle#battle #cmds#cmds button img{filter:drop-shadow(0 1px 0 #000) brightness(1.15)!important}
+html body #battle#battle #cmds#cmds button svg{color:#ffe9b0!important}
+html body #battle#battle #cmds#cmds>.b45body>button.sel,html body #battle#battle #cmds#cmds>.b45body>button:focus-visible,html body #battle#battle #cmds#cmds>.b45body>button.on{background:linear-gradient(180deg,#3460b0,#1e3a7a)!important;
+  box-shadow:inset 0 0 0 1px #fff8e0,inset 0 0 0 2px #0a1430,0 0 0 2px #ffd23f,0 0 10px #ffd23f88,0 3px 0 #000b!important}
+html body #battle#battle #cmds#cmds>.b45body>button.sel::before{content:"";position:absolute;left:-2px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:7px solid #ffd23f;filter:drop-shadow(0 1px 0 #000);z-index:2}
+html body #battle#battle #cmds#cmds>.b45body>button:active{transform:translateY(1px)}
+html body #battle#battle #cmds#cmds>.b45body>button[disabled],html body #battle#battle #cmds#cmds>.b45body>button.off{opacity:1!important;background:linear-gradient(180deg,#3a4256,#252b3a)!important}
+html body #battle#battle #cmds#cmds>.b45body>button[disabled] *,html body #battle#battle #cmds#cmds>.b45body>button.off *{color:#c4c9d4!important}
+html body #battle#battle #cmds#cmds>.b45body>button.recsp{box-shadow:inset 0 0 0 1px #e8e0c8,inset 0 0 0 2px #0a1430,0 0 0 2px #e8b04a,0 0 8px #e8b04a77,0 3px 0 #000b!important}
+html body #battle#battle #cmds#cmds button .tgname,html body #battle#battle #cmds#cmds button .tgname b{color:#fff!important}
+html body #battle#battle #blog{background:linear-gradient(180deg,#1f3768,#142650)!important;color:#fff!important;border:0!important;border-radius:6px!important;
+  box-shadow:inset 0 0 0 1px #e8e0c8,inset 0 0 0 2px #0a1430,0 0 0 2px #c9a45a,0 3px 0 #000b!important;text-shadow:0 1px 0 #000!important}
+html body #battle#battle #heroes .hs .mini{background:linear-gradient(180deg,#2a1c12,#1a120c)!important;border:1.5px solid #c9a45a!important;box-shadow:0 2px 0 #000a!important}
+html body #battle#battle #heroes .hs .mini b{color:#fff3dc!important}
+html body #battle#battle #heroes .hs.turn .mini{background:linear-gradient(180deg,#3a2a14,#24180c)!important;border-color:#ffd23f!important;box-shadow:0 0 0 2px #ffd23f,0 0 10px #ffd23f66!important}
+html body #battle#battle #heroes .hs.target .mini{background:#3a2a14!important}
+/* ===== v0.64 RPG look for the map HUD: a dark wood frame with gold trim, item sockets, a blue status window ===== */
+html body #ghud#ghud{background:linear-gradient(180deg,#3a2614,#24170c)!important;border:2px solid #c9a45a!important;box-shadow:0 0 0 2px #000a,inset 0 1px 0 #ffe9b033,0 4px 10px #0006!important}
+html body #ghud#ghud>button{background:radial-gradient(circle at 50% 35%,#2e2318,#17100a)!important;border:1.5px solid #8a6a3a!important;box-shadow:inset 0 2px 4px #000a!important}
+html body #ghud#ghud b,html body #ghud#ghud span,html body #ghud#ghud small{color:#fff3dc!important}
+html body #ghud#ghud>button>i.n{background:#120c08!important;color:#ffe9b0!important;border:1px solid #c9a45a!important}
+html body #hudstrip#hudstrip{background:linear-gradient(180deg,#1f3768,#142650)!important;color:#fff!important;border:0!important;border-radius:8px!important;
+  box-shadow:inset 0 0 0 1px #e8e0c8,inset 0 0 0 2px #0a1430,0 0 0 2px #c9a45a,0 3px 0 #000b!important;text-shadow:0 1px 0 #000!important}
+html body #hudstrip#hudstrip *{color:#fff!important;text-shadow:0 1px 0 #000!important}
+html body #advside#advside>button,html body #sheet>button#advfab#advfab,html body #sheet>button#filt#filt,html body #sheet>button#locate#locate,html body #joy#joy>button.jhome,html body #joy#joy>button.jwarp{
+  background:linear-gradient(180deg,#5a3a20,#3a2412)!important;border:2px solid #c9a45a!important;box-shadow:0 0 0 2px #000a,inset 0 1px 0 #ffe9b044,0 3px 0 #000a,0 4px 10px #0005!important}

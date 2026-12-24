@@ -62,3 +62,13 @@
   - Most likely cause: the Android WebView only hands the page the microphone (getUserMedia) if the app also declares MODIFY_AUDIO_SETTINGS. It was missing; it's added to AndroidManifest (a normal permission, so no prompt).
   - Also, any error after the stream opened (MediaRecorder settings, start) fell into the same "microphone is off" catch. Now: MediaRecorder falls back to the phone's own settings, start() errors say so, and getUserMedia errors are told apart (not allowed / not found / in use by another app / other, with the error's name).
 - Music is 0 for as long as the recorder sheet is open, not just while recording: vsRecMute, plus a musLevel wrapper that returns 0 while muted, so nothing turns it back up. It comes back on Back (vsChar) or on closing the studio (vsClose). Test with a fake microphone: level .24 → 0 on opening the recorder, 0 through recording and the take, .24 after Back.
+
+## Chat B · RPG look for turn-based battle, the map HUD and the card duel (v0.64)
+- Turn-based battle (cozy.css, "RPG look for turn-based battle"; uses #battle#battle to sit above the cozy rules):
+  - Commands in the blue command window with a gold frame and a gold ▶ on the selected one. Disabled commands are slate.
+  - BP pips are gold diamonds in a navy bar. #blog is a navy message box. Party name plates are dark with gold trim. Layout is unchanged.
+- Map HUD: #ghud is a dark wood frame with gold trim and item sockets. #hudstrip is a blue status window. The side and bottom wood buttons have a black-and-gold rim.
+- Card duel: new duelrpg.css, which controls.js loads into the duel/index.html iframe (no edit to duel/index.html, no rules or data touched).
+  - Stat plaques have gold trim. Your Energy also shows as 6 gems under the number (a span the parent script adds and keeps in sync with #yen).
+  - The user circled Roll the dice and End turn ("Redesign these buttons"). #rollbtn, #go, #endbtn, #again and .acts .pri are now a crimson plaque in a gold frame with serif lettering and gold diamonds. End turn's ready glow is rpgendglow; when disabled it's a muted brown plaque.
+- Sweeps at 360×740 and 892×412 are clean.

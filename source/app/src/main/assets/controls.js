@@ -29,3 +29,19 @@
     return r;
   };
 })();
+
+// the card duel runs in its own page (duel/index.html): give it the same gold-trimmed look, and show Energy as gems
+setInterval(function () {
+  [].forEach.call(document.querySelectorAll('iframe[src*="duel/index.html"]'), function (fr) {
+    var d; try { d = fr.contentDocument; } catch (e) { return; }
+    if (!d || !d.head || d.getElementById("duelrpg")) return;
+    var l = d.createElement("link"); l.id = "duelrpg"; l.rel = "stylesheet"; l.href = "../duelrpg.css"; d.head.append(l);
+    var w = fr.contentWindow, gems = function () {
+      var b = d.getElementById("yen"), st = b && b.parentElement; if (!st) return;
+      var n = Math.max(0, Math.min(6, parseInt(b.textContent, 10) || 0)), g = st.querySelector(".engems");
+      if (!g) { g = d.createElement("span"); g.className = "engems"; g.setAttribute("aria-hidden", "true"); for (var i = 0; i < 6; i++) g.append(d.createElement("i")); st.append(g); }
+      [].forEach.call(g.children, function (x, i) { x.className = i < n ? "on" : ""; });
+    };
+    try { w.setInterval(gems, 300); var yb = d.getElementById("yen"); if (yb) new w.MutationObserver(gems).observe(yb, {childList: true, characterData: true, subtree: true}); gems(); } catch (e) {}
+  });
+}, 700);

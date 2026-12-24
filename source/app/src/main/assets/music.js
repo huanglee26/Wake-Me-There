@@ -106,11 +106,31 @@ var MUS_PAL = {
   night: {lofi: true, rev: 0}
 };
 function musPal() { return MUS.style === "lofi" ? "night" : todPeriod(); }
+/* v0.52: battles, bosses, dungeons, duels and victory get their own arrangement for each hour of the day:
+   another key, another pace and another groove (plus the hour's instruments). The bass stays the soft fading bass. */
+var MUS_ARR = {
+  dawn: {shift: 2, tempo: .85, pad: "X - - - - - - -", bass: "R - - - - - - -", drums: "k . . . r . . . | k . . . r . . .", deep: ". . . . . . . .", duel: "k . . . . . r ."},
+  morning: {shift: 5, tempo: .96, pad: "X - - - X - - -", bass: "R - - - 5 - - -", drums: "k . h . r . h . | k . h k r . h .", deep: "k . . . . . . . | . . . . r . . .", duel: "k . h . r . h ."},
+  noon: {shift: -5, tempo: 1.04, pad: ". . X - . . X -", bass: "R . 5 . R . 5 .", drums: "k . h . r . h . | k k h . r . h h", deep: "k . . . r . . . | k . . . . . . .", duel: "k . h . r . h h"},
+  golden: {shift: -2, tempo: .9, pad: "X - - - - - X -", bass: "R - - . 5 - - .", drums: "k . . . r . . . | k . . k r . r .", deep: "k . . . . . . . | k . . . r . . .", duel: "k . . . r . . ."}
+};
+var MUS_NOTE_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+function musShiftNote(n, k) { var m = musMidi(n); if (m == null) return n; m += k; return MUS_NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
+function musShiftChord(c, k) { var m = /^([A-G][#b]?)(.*)$/.exec(c); return MUS_NOTE_NAMES[(((MUS_NOTE[m[1]] + k) % 12) + 12) % 12] + m[2]; }
+function musArrange(id, S, p) {
+  var A = MUS_ARR[p]; if (!A || !S) return S;
+  var o = Object.assign({}, S, {_steps: null, name: S.name + " (" + TOD_NAMES[p] + ")", bpm: Math.round(S.bpm * (id === "boss" ? Math.max(.95, A.tempo) : A.tempo)),
+    chords: S.chords.split(" ").map(function (c) { return musShiftChord(c, A.shift); }).join(" "),
+    melody: S.melody.map(function (bar) { return bar.split(" ").map(function (t) { return t === "." || t === "-" ? t : musShiftNote(t, A.shift); }).join(" "); })});
+  if (id !== "victory") { o.pad = A.pad; o.bass = A.bass; o.drums = id === "dungeon" ? A.deep : id === "duel" ? A.duel : A.drums; }
+  return o;
+}
 var MUS_SETS = {};
 function musSongs() {
   if (MUS.style === "chip") return MUS_SONGS;
   var p = musPal(); if (p === "night") return MUS_LOFI;
-  return MUS_SETS[p] || (MUS_SETS[p] = Object.assign({}, MUS_LOFI, {map: MUS_DAYMAP[p]}));
+  if (!MUS_SETS[p]) { var set = {map: MUS_DAYMAP[p]}; ["battle", "boss", "dungeon", "duel", "victory"].forEach(function (k) { set[k] = musArrange(k, MUS_LOFI[k], p); }); MUS_SETS[p] = set; }
+  return MUS_SETS[p];
 }
 var MUS_PLACES = [["map", "Adventure map"], ["battle", "Battles"], ["boss", "Boss battles"], ["dungeon", "Dungeons"], ["duel", "Card duels"], ["victory", "Victory"]];
 
@@ -207,18 +227,22 @@ function musStrings(hz, t, dur, vol) {
 /** Day drums: a soft kick, a wooden rim click, a whisper of a hat. */
 function musDayDrum(k, t, kit) {
   var c = MUS.ctx, v = kit === "light" ? 1 : .75;
-  if (k === "k") { var o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(42, t + .16); g.gain.setValueAtTime(.32 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .24); o.connect(g); g.connect(MUS.day); o.start(t); o.stop(t + .26); return; }
+  if (k === "k") { var o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(74, t); o.frequency.exponentialRampToValueAtTime(44, t + .18); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2 * v, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g); g.connect(MUS.day); o.start(t); o.stop(t + .3); return; } // a soft, round kick
   if (k === "r" || k === "s") { var r = c.createOscillator(), rg = c.createGain(); r.type = "triangle"; r.frequency.setValueAtTime(k === "s" ? 900 : 1400, t); r.frequency.exponentialRampToValueAtTime(500, t + .03); rg.gain.setValueAtTime(.06 * v, t); rg.gain.exponentialRampToValueAtTime(.0005, t + .06); r.connect(rg); rg.connect(MUS.day); r.start(t); r.stop(t + .07); return; }
   if (k === "h" && kit === "light") { var s2 = c.createBufferSource(), f2 = c.createBiquadFilter(), g3 = c.createGain(); s2.buffer = MUS.noise; f2.type = "bandpass"; f2.frequency.value = 6500; f2.Q.value = 1.2; g3.gain.setValueAtTime(.012, t); g3.gain.exponentialRampToValueAtTime(.0003, t + .03); s2.connect(f2); f2.connect(g3); g3.connect(MUS.day); s2.start(t); s2.stop(t + .04); }
 }
+/** v0.52: the bass fades in and out like a breath (no thump): a slow swell, a long ease out, the edge filtered away. */
 function musSoftBass(hz, t, dur, vol, dest) {
-  var c = MUS.ctx, o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = hz; dest = dest || MUS.warm;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(vol * .6, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur + .05);
-  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .08);
+  var c = MUS.ctx, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); dest = dest || MUS.warm;
+  o.type = "sine"; o.frequency.value = hz; f.type = "lowpass"; f.frequency.value = 320; f.Q.value = .3;
+  var swell = Math.min(.16, dur * .45), v = vol * .8;
+  g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(v, t, swell / 2.5);
+  g.gain.setTargetAtTime(v * .55, t + swell, dur * .5); g.gain.setTargetAtTime(0, t + dur, .12);
+  o.connect(f); f.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .7);
 }
 function musSoftDrum(k, t, vol) {
   var c = MUS.ctx;
-  if (k === "k") { var o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(40, t + .18); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g); g.connect(MUS.warm); o.start(t); o.stop(t + .3); return; }
+  if (k === "k") { var o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(78, t); o.frequency.exponentialRampToValueAtTime(44, t + .2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * .55, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(MUS.warm); o.start(t); o.stop(t + .32); return; } // a soft, round kick
   var s = c.createBufferSource(), f = c.createBiquadFilter(), g2 = c.createGain(); s.buffer = MUS.noise;
   if (k === "s") { f.type = "lowpass"; f.frequency.value = 2600; g2.gain.setValueAtTime(vol * .42, t); g2.gain.exponentialRampToValueAtTime(.001, t + .22); }
   else { f.type = "bandpass"; f.frequency.value = 5200; g2.gain.setValueAtTime(vol * .08, t); g2.gain.exponentialRampToValueAtTime(.001, t + .05); }
@@ -281,7 +305,7 @@ function musStep(S, st, t, spb) {
     return;
   }
   if (st.lead) musTone(S.lead, musHz(st.lead[0]), t, st.lead[1] * spb * .95, .11 * (S.leadVol || .5) * 2, S.echo);
-  if (st.bass) musTone("tri", musHz(st.bass[0]), t, st.bass[1] * spb * .9, .16);
+  if (st.bass) musSoftBass(musHz(st.bass[0]), t, st.bass[1] * spb * .9, .2, MUS.bus); // the soft fading bass here too
   if (st.arp != null) musTone("pulse12", musHz(st.arp), t, spb * .5, .035, S.echo);
   if (st.drum) musDrum(st.drum, t, .5);
 }
@@ -303,17 +327,34 @@ function musStop() {
   if (MUS.play) MUS.play = null;
   if (MUS.el) { try { MUS.el.pause(); } catch (e) {} }
 }
+/** v0.52: changing music fades: the old piece fades out, the new one fades in (quicker for the victory fanfare). */
+function musFade(v, sec) {
+  if (MUS.ctx && MUS.out) { var g = MUS.out.gain, t = MUS.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + sec); }
+  if (MUS.el) {
+    clearInterval(MUS.elFade); var a = MUS.el.volume, steps = Math.max(1, Math.round(sec * 20)), k = 0;
+    MUS.elFade = setInterval(function () { k++; try { MUS.el.volume = Math.max(0, Math.min(1, a + (v - a) * k / steps)); } catch (e) {} if (k >= steps) clearInterval(MUS.elFade); }, 50);
+  }
+}
+function musLevel() { return MUS_VOLS[MUS.vol] || .24; }
 function musPlay(id) {
   if (MUS.cur === id) return;
-  MUS.cur = id; musStop();
-  if (!id || !MUS.on) return;
-  if (MUS.own[id]) return musOwnPlay(id);
-  var c = musCtx(); if (!c) return;
-  var S = musBuild(id); S.id = id;
-  MUS.wet.gain.setTargetAtTime(S.echo ? .35 : 0, c.currentTime, .2);
-  var P = MUS_PAL[musPal()]; MUS.revWet.gain.setTargetAtTime(P && !P.lofi && MUS.style !== "chip" ? P.rev : 0, c.currentTime, .3);
-  MUS.play = {id: id, S: S, i: 0, next: c.currentTime + .08};
-  if (!MUS.timer) MUS.timer = setInterval(musTick, 40);
+  var playing = !!(MUS.play || (MUS.el && !MUS.el.paused)), quick = id === "victory";
+  MUS.cur = id; clearTimeout(MUS.swT);
+  var start = function () {
+    musStop();
+    if (!id || !MUS.on || MUS.cur !== id) return;
+    if (MUS.own[id]) { if (MUS.el) MUS.el.volume = 0; musOwnPlay(id); musFade(Math.min(1, musLevel() * 1.8), quick ? .3 : 1.4); if (MUS.out) musFade(0, 0); return; }
+    var c = musCtx(); if (!c) return;
+    var S = musBuild(id); S.id = id;
+    MUS.wet.gain.setTargetAtTime(S.echo ? .35 : 0, c.currentTime, .2);
+    var P = MUS_PAL[musPal()]; MUS.revWet.gain.setTargetAtTime(P && !P.lofi && MUS.style !== "chip" ? P.rev : 0, c.currentTime, .3);
+    MUS.out.gain.cancelScheduledValues(c.currentTime); MUS.out.gain.setValueAtTime(0, c.currentTime);
+    MUS.play = {id: id, S: S, i: 0, next: c.currentTime + .08};
+    if (!MUS.timer) MUS.timer = setInterval(musTick, 40);
+    musFade(musLevel(), quick ? .3 : 1.4);
+  };
+  if (playing) { var out = quick ? .35 : .9; musFade(0, out); MUS.swT = setTimeout(start, out * 1000 + 40); } // fade the old piece away first
+  else start();
 }
 /** Your own track for a place: an audio file you chose, kept on the phone (IndexedDB). */
 function musDB(fn) {
@@ -323,7 +364,7 @@ function musOwnPlay(id) {
   var go = function (url) {
     if (MUS.cur !== id) return;
     if (!MUS.el) { MUS.el = new Audio(); MUS.el.loop = true; }
-    MUS.el.loop = id !== "victory"; MUS.el.src = url; MUS.el.volume = Math.min(1, (MUS_VOLS[MUS.vol] || .32) * 1.8);
+    MUS.el.loop = id !== "victory"; MUS.el.src = url;
     var pr = MUS.el.play(); if (pr && pr.catch) pr.catch(function () {});
   };
   if (MUS.ownUrl[id]) return go(MUS.ownUrl[id]);
@@ -370,7 +411,7 @@ setInterval(musUpdate, 500);
 
 // ---------- Options > Sound ----------
 function musSetOn(on) { MUS.on = !!on; musSave(); if (!MUS.on) { musStop(); MUS.cur = null; } else { var c = musCtx(); if (c) c.resume(); MUS.cur = null; } }
-function musSetVol(v) { MUS.vol = v; musSave(); if (MUS.out) MUS.out.gain.setTargetAtTime(MUS_VOLS[v], MUS.ctx.currentTime, .05); if (MUS.el) MUS.el.volume = Math.min(1, MUS_VOLS[v] * 1.8); }
+function musSetVol(v) { MUS.vol = v; musSave(); if (MUS.play) musFade(MUS_VOLS[v], .3); if (MUS.el && !MUS.el.paused) musFade(Math.min(1, MUS_VOLS[v] * 1.8), .3); }
 /** Your own tracks: one row per place; tap to choose a file, or go back to the game's own piece. */
 function musOwnSheet() {
   var old = document.querySelector(".dexcard.musown"); if (old) old.remove();

@@ -1,7 +1,7 @@
 {
-  "version": "0.53",
-  "code": 59,
-  "apk": "builds/WakeMeThere-v0.53.apk",
-  "sha256": "1a702e3c775c828a558f9acf5bdaf82247d1969c339fce7db987cfd2e13b9066",
-  "notes": "The Monster Realm in Antarctica, treasure chests and the Chest Finder, live weather with typhoons and severe storms, clouds and seasons, recruit personalities and roaming recruits, new mountains and volcanoes with lighting, and fixes."
+  "version": "0.54",
+  "code": 60,
+  "apk": "builds/WakeMeThere-v0.54.apk",
+  "sha256": "036c3b8696d5f1165ff681649413f96edfe4a9d41cd51165b40eafa02e6f9819",
+  "notes": "80 cozy creatures of myth, holiday and rumour roam by day while the dark monsters rule the night, the Twilight Lure and Twilight Bell, new hidden passives, and landscape fixes."
 }

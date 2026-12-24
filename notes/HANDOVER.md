@@ -663,3 +663,6 @@ battlebal.js, rtskills.js, dgplus.js, dungeon.js, dgart.js, gear.js, sfx.js, mus
 - Trinket Box `i_tbox` (box "trinket"): openBox gives an unowned accessory, rarity 1 to 3. boxfx.js wraps openBoxShow with a queued animation (shake, rarity glow, rays, sparks, item rises; See it / Next box).
 - Victory box scrolls on short screens. Tests: harness s205 (gift), s206 (boxes).
 - Christmas gift final (owner): 20,000 Lumens, no Mythical gear, the full first-draft stacks kept (50 packs, 99 Hi-Potions, 99 Ethers, 30 Elixirs, 200 ore, 25 Ultra Seals, 25 keys, 25 lenses, 10 each of the seals and boxes incl. Trinket Box, 50 lures, Chest Finder).
+
+## v0.58 (code 64) — Chat A, owner said "Push it"
+- Ships the Christmas gift (until 6 Jan), Trinket Box, gear box animation, victory box scroll fix. Notes: notes/v0.58.md. Next release: 0.59, code 65.

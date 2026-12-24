@@ -6,3 +6,17 @@
   - Branch headers (Guardian / Berserker / Weapon Master): 10.5px, one line, equal height, so the first row of nodes lines up (Weapon Master used to wrap and push its column down).
   - Class ladder tiers 11px; bottom-bar badge 10.5px; bag counts/▲ 11px, E 10.5px; map HUD counts and Dash 11px; battle turn-order % 10.5px (bar 15px tall, text fits with 4px either side).
 - Left alone, for the TCG owner: card thumbnails in the binder are the full card scaled to 0.46, so their names, LV, stats, Weak and Seal read at 6.5–10px, and "Weak: Sword" can touch the Seal ribbon. The c2hp contrast reading is a false alarm (its dark backing is a sibling element).
+
+## Chat B · card text readable (v0.62; new cardtext.js, last script; cozy.css)
+- The user asked me to fix the card print after all, so this supersedes the "left alone for the TCG owner" line above. No card data or tcg/support/binder/duel code was edited; it only wraps.
+- cardtext.js wraps tcgCard, supportCard and c2fit:
+  - Small cards (size under 0.6: binder pockets, party tiles, duel, gallery, seal throw) hide their print and get a real-size caption on the parchment (.c2cap): the name, then "Lv 5 · HP 152" or "Cost 8 · Spell". If that second line won't fit, it keeps only the first part. Tiles under 0.36 show the name only; party tiles show only the second line, since the tile already prints the name.
+  - Big cards (0.9 up to 1.3) are drawn at 1.3, and c2fit never shrinks text below 10.5px on screen. A long name goes onto two lines (.ct2); long effect text gets 4–5 tighter lines (.ctlines) instead of shrinking.
+- cozy.css:
+  - the caption style;
+  - big-card print set to at least 8.2 card px (stats, Weak, HP label, Seal, type);
+  - the Weak row's icons lost a stray auto margin from .cardinfo, which had spread "Sword" and "Fire" outside the ribbon;
+  - popup "Level N" set to dark gold (it was #e8c063 on cream, 1.7:1), and the flip note darkened (it was 2.0:1);
+  - the pack reveal stage sized for the 1.3 card, with words beside the card on a landscape phone;
+  - the battle "?" weakness dot set to 12px.
+- Checked: all 340 monster and 111 support cards at sizes 1, 1.15, 1.2, 1.3, 1.45 and 0.46 have no on-screen print under 10.5px. The card popups, gallery, reveal and tab popups pass contrast at 360×740 and 892×412. In landscape, the opened card is taller than the popup, so the popup scrolls.

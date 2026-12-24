@@ -293,3 +293,33 @@ html body #ghud#ghud>button>i.n{font-size:11px!important}
 html body #joy#joy>button.jwarp,html body #dashbtn#dashbtn{font-size:11px!important}
 html body #battle #torder .tpct{height:15px!important}
 html body #battle #torder .tpct span{font-size:10.5px!important;font-weight:700!important;letter-spacing:-.03em!important}
+/* v0.62 readable card text (cardtext.js): small cards get a real-size caption, big cards keep print at 10.5px+ */
+.tcgwrap{position:relative}
+.tcgwrap.ctsm .tcgin .c2name,.tcgwrap.ctsm .tcgin .c2hp,.tcgwrap.ctsm .tcgin .c2lv,.tcgwrap.ctsm .tcgin .c2move,.tcgwrap.ctsm .tcgin .c2stats,.tcgwrap.ctsm .tcgin .c2weak,.tcgwrap.ctsm .tcgin .c2seal,.tcgwrap.ctsm .tcgin .c2stext{visibility:hidden}
+.c2cap{position:absolute;left:calc(20px * var(--s));right:calc(20px * var(--s));top:calc(206px * var(--s));height:calc(74px * var(--s));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;pointer-events:none;z-index:3;text-align:center}
+.c2cap b,.c2cap span{display:block;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;border-radius:3px;background:#f6ecd2;color:#3a2410}
+.c2cap b{font:700 12.5px/1.15 "Rajdhani Bold","Rajdhani",sans-serif;letter-spacing:.01em}
+.c2cap span{font:700 12px/1.15 "Rajdhani Bold","Rajdhani",sans-serif;color:#5a3818}
+.tcgwrap.flipped .c2cap{display:none}
+.tcgwrap.ctxs .c2cap span,.tcgtile .c2cap b{display:none}
+.tcgwrap.ctbig .tcg2 .c2hp small{font-size:8.2px!important;color:#e4e9f1!important}
+.tcgwrap.ctbig .tcg2 .c2stats{font-size:8.2px!important}
+.tcgwrap.ctbig .tcg2 .c2weak{font-size:8.2px!important}
+.tcgwrap .tcg2 .c2weak canvas{margin:0 1px!important}
+.tcgwrap.ctbig .tcg2 .c2lv{font-size:8.6px!important}
+.tcgwrap.ctbig .c2seal{font-size:8.2px!important}
+.tcgwrap.ctbig .tcg2s .c2type{font-size:8.2px!important}
+.tcgwrap.ctbig .tcg2 .c2name.ct2{white-space:normal!important;line-height:.95!important;text-overflow:clip!important}
+.tcgwrap.ctbig .tcg2s .c2stext.ctlines{display:flex!important;align-items:center;justify-content:center}
+html body .dexcard .gcard.cardinfo p.rar{color:#6b4e1a!important}
+html body .dexcard .gcard.cardinfo p.rar.r1,html body .dexcard .gcard.cardinfo p.rar.r2{color:#2a6b34!important}
+html body .dexcard .cardinfo .tflipnote{color:#6b5a40!important}
+html body #battle #foes .foe .wk i span{font-size:12px!important}
+/* the card-pack reveal holds the 1.3x card (cardtext.js); on a landscape phone the words sit beside it */
+html body .suprevstage{width:266px;height:388px}
+@media (orientation:landscape) and (max-height:520px){
+  html body .suprev{display:grid;grid-template-columns:auto minmax(0,300px);grid-template-rows:1fr repeat(4,auto) 1fr;align-content:center;justify-content:center;column-gap:28px;row-gap:6px;padding:8px 16px}
+  html body .suprev .suprevstage{grid-column:1;grid-row:1/7;align-self:center}
+  html body .suprev>p{grid-column:2}
+  html body .suprev>.suprevtop{grid-row:2}html body .suprev>.suprevname{grid-row:3}html body .suprev>.suprevsub{grid-row:4}html body .suprev>.suprevtap{grid-row:5}
+}

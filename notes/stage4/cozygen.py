@@ -7,7 +7,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import cozy_data as d
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 JAVA = os.path.join(ROOT, "source/app/src/main/java/app/wakemethere/CatalogCozy.java")
-JS = os.path.join(ROOT, "source/app/src/main/assets/cozy-data.js")
+MONJS = os.path.join(ROOT, "source/app/src/main/assets/monsters.js")
+LOREJS = os.path.join(ROOT, "source/app/src/main/assets/lore.js")
 
 # base stats at Lv 1 by tier (medians from the existing set, notes MONSTER_SPEC.md)
 BASE = {1: (45, 9, 5, 5, 13), 2: (80, 13, 7, 9, 10), 3: (100, 14, 9, 10, 13), 4: (180, 15, 14, 11, 10)}
@@ -65,7 +66,7 @@ parts = [js[i:i + 140].replace("\\", "\\\\").replace('"', '\\"') for i in range(
 body = "\n".join('            + "' + p + '"' for p in parts)
 open(JAVA, "w").write('''package app.wakemethere;
 
-/** v0.54: the cozy family: 80 friendly creatures from folklore, holidays and rumours around the world (made by notes/stage4/cozygen.py).
+/** v0.53: the cozy family: 80 friendly creatures from folklore, holidays and rumours around the world (made by notes/stage4/cozygen.py).
  *  They roam by day; the older, darker monsters come out at night. "origin" is the land each one comes from (seen more often there, not only
  *  there); "wip" keeps one out of the world until its art arrives; "only" is a holiday window, "boost" a window it is seen more often. */
 final class CatalogCozy {
@@ -76,9 +77,13 @@ final class CatalogCozy {
 }
 ''')
 
-out = ["/* v0.54: the cozy family (made by notes/stage4/cozygen.py from cozy_data.py): looks for the stand-in sprite, own moves, lore. */"]
-out.append("Object.assign(MONSTER_LOOK, " + json.dumps(look, ensure_ascii=False) + ");")
-out.append("Object.assign(ABIL_OWN, " + json.dumps(moves, ensure_ascii=False).replace("null", "null") + ");")
-out.append("Object.assign(LORE, " + json.dumps(lore, ensure_ascii=False) + ");")
-open(JS, "w").write("\n".join(out) + "\n")
+BEGIN, END = "/* v0.53 cozy family (Chat B, made by notes/stage4/cozygen.py): begin */", "/* v0.53 cozy family: end */"
+def put_block(path, lines):
+    """Write the block at the end of the file (COORDINATION.md: one new block at the end, existing lines untouched); a rerun replaces it."""
+    src = open(path).read()
+    if BEGIN in src: src = src[:src.index(BEGIN)].rstrip("\n") + "\n"
+    open(path, "w").write(src.rstrip("\n") + "\n" + "\n".join([BEGIN] + lines + [END]) + "\n")
+put_block(MONJS, ["Object.assign(MONSTER_LOOK, " + json.dumps(look, ensure_ascii=False) + ");",
+                  "Object.assign(ABIL_OWN, " + json.dumps(moves, ensure_ascii=False) + ");"])
+put_block(LOREJS, ["Object.assign(LORE, " + json.dumps(lore, ensure_ascii=False) + ");"])
 print(len(mons), "monsters;", len(js), "bytes of catalog;", len(seas), "seasonal")

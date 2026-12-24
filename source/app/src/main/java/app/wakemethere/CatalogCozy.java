@@ -1,6 +1,6 @@
 package app.wakemethere;
 
-/** v0.54: the cozy family: 80 friendly creatures from folklore, holidays and rumours around the world (made by notes/stage4/cozygen.py).
+/** v0.53: the cozy family: 80 friendly creatures from folklore, holidays and rumours around the world (made by notes/stage4/cozygen.py).
  *  They roam by day; the older, darker monsters come out at night. "origin" is the land each one comes from (seen more often there, not only
  *  there); "wip" keeps one out of the world until its art arrives; "only" is a holiday window, "boost" a window it is seen more often. */
 final class CatalogCozy {

@@ -1,7 +1,7 @@
 {
-  "version": "0.63",
-  "code": 69,
-  "apk": "builds/WakeMeThere-v0.63.apk",
-  "sha256": "85fda46009f3874f1da11d0e2ab142512950d2b159b413d99ff4a1757dc9e7b6",
-  "notes": "Every card is easy to read: clear labels on small cards, larger opened cards, and a tidier Weak line."
+  "version": "0.64",
+  "code": 70,
+  "apk": "builds/WakeMeThere-v0.64.apk",
+  "sha256": "3231404b4fe243c45401eb8ed7cdc8d7fe79bdbcb654051dc7775dcce2303d9c",
+  "notes": "A new RPG look for every battle and the map, readable battle text, an organized bag, pictures for every trinket, pack and chest opening shows, and working Voice Studio recording."
 }

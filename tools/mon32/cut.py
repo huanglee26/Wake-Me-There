@@ -50,3 +50,23 @@ if __name__ == '__main__':
     for k, b in enumerate(bx):
         p = pitch(a, *b); s, n = snap(a, mag, b, p, force)
         Image.fromarray(s, 'RGBA').save('%s_%d.png' % (tag, k)); print(k, b, 'pitch %.1f' % p, '->', n)
+
+def pitch_score(a, box, p):
+    x0, y0, x1, y1 = box; sub = a[y0:y1, x0:x1].astype(int)
+    dx = (np.abs(np.diff(sub, axis=1)).sum(2) > 60).sum(0); dy = (np.abs(np.diff(sub, axis=0)).sum(2) > 60).sum(1)
+    sc = 0
+    for prof in (dx, dy):
+        idx = np.arange(len(prof)); ph = (idx + 1) % p; near = np.minimum(ph, p - ph) < .9
+        sc += prof[near].sum() / max(1, prof.sum()) - near.mean()
+    return sc
+def pitch2(a, box):
+    """The art's pixel size in screen pixels: the best grid, then the smallest of its fractions that fits nearly as well."""
+    cands = [p / 10 for p in range(45, 260)]
+    sc = {p: pitch_score(a, box, p) for p in cands}
+    best = max(sc, key=sc.get)
+    for k in (4, 3, 2):
+        q = best / k
+        if q >= 4.5:
+            qq = max((c for c in cands if abs(c - q) <= .35), key=lambda c: sc[c], default=None)
+            if qq and sc[qq] >= .8 * sc[best]: return qq
+    return best

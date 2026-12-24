@@ -333,7 +333,7 @@ function joyMake() {
     j = el("div"); j.id = "joy";
     var base = el("div", "jbase"), knob = el("div", "jknob"), home = btn("", roamHome); home.className = "jhome"; home.append(ico("house", 20)); home.setAttribute("aria-label", "Back to where I am");
     base.append(knob); j.append(base, home); document.body.append(j);
-    var v = null, id = null, timer = 0, sent = 0, last = 0;
+    var v = null, id = null, timer = 0, sent = 0, last = 0, vel = null, ended = null; // vel: the eased walk (fluid.js)
     var at = function (e) {
       var r = base.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
       var x = e.clientX - cx, y = e.clientY - cy, d = Math.hypot(x, y);
@@ -342,11 +342,14 @@ function joyMake() {
     };
     var step = function () {
       var sp = G.st && G.st.spirit && G.st.spirit.until > Date.now() ? G.st.spirit : null;
-      if (!v || (!st.here && !sp)) return;
+      if (!st.here && !sp) return v ? undefined : "stop";
       var now = Date.now(), dt = Math.min(.2, (now - (last || now)) / 1000); last = now;
+      if (window.FLUID) { vel = FLUID.approach(vel, FLUID.shape(v), dt); if (!FLUID.moving(vel)) { vel = null; if (!v) return "stop"; return; } }
+      else if (!v) return "stop";
+      var w = window.FLUID ? vel : v;
       var o = sp || WD.roam || {lat: st.here.lat, lon: st.here.lon};
       var m = (sp ? SPIRIT_SPEED : ROAM_SPEED) * (window.DASH && DASH.on ? 2.5 : 1) * dt, k = 111320 * Math.cos(o.lat * Math.PI / 180);
-      var n = {lat: o.lat - v.y * m / 110540, lon: o.lon + v.x * m / k};
+      var n = {lat: o.lat - w.y * m / 110540, lon: o.lon + w.x * m / k};
       if (sp) { // a spirit walks freely
         sp.lat = n.lat; sp.lon = n.lon;
         if (map && map.follow) { map.move("me", n.lat, n.lon); map.follow(n.lat, n.lon); }
@@ -364,14 +367,17 @@ function joyMake() {
       else if (map && now - (WD.panAt || 0) > 300) { WD.panAt = now; map.go(n.lat, n.lon, map.zoom()); }
       if (now - sent > 1500) { sent = now; roamSend(); }
     };
-    var frame = function () { if (!timer) return; step(); requestAnimationFrame(frame); }; // every screen frame, not every 50 ms
+    var frame = function () { if (!timer) return; if (step() === "stop") { timer = 0; if (ended) { var f = ended; ended = null; f(); } return; } requestAnimationFrame(frame); }; // every screen frame, not every 50 ms
     base.addEventListener("pointerdown", function (e) { id = e.pointerId; base.setPointerCapture(id); at(e); last = 0; if (!timer) { timer = 1; requestAnimationFrame(frame); } e.preventDefault(); });
     base.addEventListener("pointermove", function (e) { if (e.pointerId === id) at(e); });
     var up = function (e) {
-      if (e.pointerId !== id) return; id = null; v = null; knob.style.transform = ""; timer = 0;
-      var sp = G.st && G.st.spirit && G.st.spirit.until > Date.now() ? G.st.spirit : null;
-      if (sp) spiritWalk(sp.lat, sp.lon); else roamSend();
-      worldLoad(true);
+      if (e.pointerId !== id) return; id = null; v = null; knob.style.transform = "";
+      var done = function () {
+        var sp = G.st && G.st.spirit && G.st.spirit.until > Date.now() ? G.st.spirit : null;
+        if (sp) spiritWalk(sp.lat, sp.lon); else roamSend();
+        worldLoad(true);
+      };
+      if (timer && window.FLUID) ended = done; else { timer = 0; done(); } // with fluid.js the hero glides to a stop first
     };
     base.addEventListener("pointerup", up); base.addEventListener("pointercancel", up);
   }

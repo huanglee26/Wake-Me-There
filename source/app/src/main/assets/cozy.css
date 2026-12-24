@@ -494,3 +494,5 @@ html body .mksheet .mkstep>span{color:#6a5038!important}
 html body #game.m3.m3 .m3seg:has(>button:nth-child(5))>button{font-size:13px!important;padding-left:2px!important;padding-right:2px!important;letter-spacing:-.01em}
 html body .mksheet .mknote{margin:0;font:700 13px/1.35 Nunito,sans-serif;color:#5e4630!important}
 html body .stamp small{font-size:10.5px}
+/* battlehd.js: the hero and recruits in the monsters' 64 x 64 style, one art pixel per CSS pixel */
+html body #battle #heroes .hs>canvas.hd{width:64px!important;height:64px!important;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0005)}

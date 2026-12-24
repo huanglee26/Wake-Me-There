@@ -883,3 +883,10 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 ## v0.66: BP and SP sharing skills (Chat A, 25 Dec; owner: "Add skills with BP regeneration and SP share")
 - Hero.catalog() end: skills r_warcry, r_secondwind, r_rallyblow, r_inspire, r_chorus, r_spiritlink, r_manatide (kind buff with `rally:true`, fields bp, hpCost, spPct, spGive; Rallying Blow is kind hit with `bpGain`), each with `cls` and `d`; books bk_* (kind tome, book manual/scroll/tome) join the tome shops' weekly stock.
 - rally.js (loaded last): doAction wrapper handles rally skills (off-class: half BP, 60% SP via cbNative) and bpGain; skillText shows `d`; rtUse wrapper for dungeon battles (BP -> +12% Ultimate gauge each, SP share), co-op guests pass through to the host.
+
+## Chat B · battle sprites in the monster style (v0.66, 25 Dec)
+- Owner's ask: new battle art for the party in the same theme as the monster art, using the current art. New battlehd.js (last script) draws 64 x 64 sprites in code: parts as canvas shapes, cut to pixels at half cover, 5-tone shading lit from the top left, hair strands, a crease where parts overlap, and an outline in the deep shade of the part beside it. No outside pixels.
+- hdHeroCanvas(look, job, wtype, back). Families: warrior (plate, pauldrons, cape), mage (pointed hat, robe), cleric (white robe, gold hem, circlet), thief (cloak; a mask from the front unless a bow). hdFamily maps any class to one of these.
+- Colours come from the character's own srw map sprite (hdPalette reads its facing frame: skin, hair, outfit, trim), so each one looks like themselves; without the art pack they use look's colours. Only colours are read; no pack pixels are copied.
+- In turn-based battle (bdraw wrapper) each hero slot gets the back view, with class "srw live hd" so rpg.js keeps it. srwDraw and srwWalk are wrapped to skip .hd canvases. cozy.css shows it at 64 px (one art pixel per CSS pixel). Monster allies keep their own art. The front view is ready for other screens but not used yet.
+- Checked in the lab: portrait and landscape battle screenshots, a full auto battle (sprites stay through every turn), no page errors.

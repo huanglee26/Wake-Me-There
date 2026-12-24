@@ -272,6 +272,16 @@ public class MainActivity extends Activity implements LocationListener {
             });
         }
 
+        /** v0.62: co-op dungeons: changes to the watched room come to App.liveEvent(change) as they happen. "" stops. */
+        @JavascriptInterface public void liveWatch(final String path) {
+            if (path == null || (!path.isEmpty() && !path.matches("rooms(/[A-Za-z0-9_:-]+){1,3}"))) return;
+            Social.get(MainActivity.this).watch(path, new Social.Done() {
+                @Override public void done(final String json) {
+                    ui(new Runnable() { @Override public void run() { if (ready) js("App.liveEvent&&App.liveEvent(" + json + ")"); } });
+                }
+            });
+        }
+
         /** RPG mode: hero, shop, encounters, battles and the guild. */
         @JavascriptInterface public String game(String action, String args) {
             if (!action.matches("[a-z]{2,12}")) return "{}";

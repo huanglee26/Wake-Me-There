@@ -137,4 +137,44 @@ final class Fire {
             h.disconnect();
         }
     }
+
+    /** v0.62: something that takes the changes of a watched place as they happen. */
+    interface Sink { void event(String json); }
+
+    /** Watches one place on the database and passes on every change ({"ev": "put"|"patch", "d": {"path", "data"}}) until stop is set.
+     *  The database pushes changes over one open connection (server-sent events), so co-op dungeons stay in step without asking every second. */
+    void stream(String path, Sink sink, java.util.concurrent.atomic.AtomicBoolean stop) {
+        if (!path.matches("[A-Za-z0-9_/-]*")) return;
+        int fails = 0;
+        while (!stop.get()) {
+            HttpURLConnection h = null;
+            try {
+                h = (HttpURLConnection) new URL(db + "/" + path + ".json?auth=" + token()).openConnection();
+                h.setRequestProperty("Accept", "text/event-stream");
+                h.setRequestProperty("User-Agent", "WakeMeThere");
+                h.setConnectTimeout(10_000);
+                h.setReadTimeout(75_000); // the database sends a keep-alive every 30 seconds
+                int code = h.getResponseCode();
+                if (code == 401 || code == 403) { saved.put("fb.exp", "0"); throw new IOException("denied"); }
+                if (code / 100 != 2) throw new IOException("http " + code);
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(h.getInputStream(), "UTF-8"));
+                String ev = null, line;
+                fails = 0;
+                while (!stop.get() && (line = r.readLine()) != null) {
+                    if (line.startsWith("event:")) ev = line.substring(6).trim();
+                    else if (line.startsWith("data:")) {
+                        String d = line.substring(5).trim();
+                        if ("put".equals(ev) || "patch".equals(ev)) sink.event("{\"ev\":\"" + ev + "\",\"d\":" + d + "}");
+                        else if ("auth_revoked".equals(ev) || "cancel".equals(ev)) { saved.put("fb.exp", "0"); break; }
+                    }
+                }
+            } catch (IOException e) {
+                fails++;
+            } finally {
+                if (h != null) h.disconnect();
+            }
+            if (stop.get()) return;
+            try { Thread.sleep(Math.min(5000, 400L * Math.max(1, fails))); } catch (InterruptedException e) { return; }
+        }
+    }
 }

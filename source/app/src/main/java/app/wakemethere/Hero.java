@@ -1212,6 +1212,23 @@ final class Hero {
             if (!s.getString("dunSeen", "").contains(week() + ":" + place + ";")) return state(c).put("rarity", -1);
             int rr = dunRarRoll(dunHash(place, "r")); return state(c).put("rarity", rr).put("rarName", (String) DUN_RAR[rr][0]);
         }
+        if (op.equals("start") && a.optJSONObject("join") != null) { // v0.62: joining a friend's dungeon (co-op, within 150 m): the same floors, your own chests and rewards; no key needed
+            JSONObject j = a.getJSONObject("join");
+            int ri = Math.max(0, Math.min(DUN_RAR.length - 1, j.optInt("rar")));
+            Object[] R = DUN_RAR[ri];
+            String theme = j.optString("theme"); String[] tt = null;
+            for (String[] t0 : DUN_THEMES) if (t0[0].equals(theme)) tt = t0;
+            if (tt == null) return err("That dungeon is gone");
+            run = new JSONObject().put("id", Long.toHexString(new SecureRandom().nextLong())).put("theme", theme).put("tname", tt[1]).put("base", tt[2]).put("area", tt[3])
+                    .put("lv", Math.max(1, Math.min(level(h.optInt("xp")) + 6, j.optInt("lv", level(h.optInt("xp")))))).put("rar", ri).put("rarName", (String) R[0]).put("known", true)
+                    .put("floors", (Integer) R[1]).put("w", (Integer) R[2]).put("h", (Integer) R[3]).put("rooms", (Integer) R[4]).put("mult", (Double) R[6])
+                    .put("boons", new JSONArray()).put("fount", new JSONArray()).put("seed", j.optInt("seed")).put("place", "").put("key", false).put("chests", new JSONArray())
+                    .put("region", region(a.optDouble("lat", 0), a.optDouble("lon", 0))).put("at", System.currentTimeMillis()).put("coop", true);
+            run.put("mons", j.optJSONArray("mons") != null ? j.getJSONArray("mons") : new JSONArray(dunPool(run)));
+            if (j.has("bossId")) run.put("bossId", j.optString("bossId"));
+            s.edit().putString("dun", run.toString()).commit();
+            return state(c).put("dungeon", run);
+        }
         if (op.equals("start")) { // at a dungeon on the map (walk there), or anywhere with a Dungeon Key. Its theme and rarity are hidden until you go in.
             boolean key = a.optBoolean("key");
             String place = a.optString("place");

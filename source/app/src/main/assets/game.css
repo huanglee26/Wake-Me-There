@@ -3090,3 +3090,5 @@ html body #battle>canvas.motcv,html body #rtfield>canvas.motcv{position:absolute
 /* v0.62: hidden traps (dgroom.js) */
 #dgworld .dge.trap.hid{opacity:0!important;transition:none!important;pointer-events:none}
 body:has(#dungeon:not([hidden])) #toast{pointer-events:none} /* v0.62: messages never block the joystick in dungeons */
+/* v0.62: co-op dungeons (coopdg.js): your friend's name over their head */
+#dgworld .dgpal .dgpaln{position:absolute;left:50%;top:-14px;transform:translateX(-50%);white-space:nowrap;font:700 11px/1.2 var(--crisp-ui,system-ui);color:#fff;background:#1d2a3acc;padding:1px 6px;border-radius:6px;pointer-events:none}

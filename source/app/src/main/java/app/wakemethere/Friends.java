@@ -101,6 +101,12 @@ final class Friends {
         throw new IOException("bad op");
     }
 
+    /** v0.62: co-op dungeons watch their room for changes as they happen. Only rooms/ can be watched. */
+    void watch(String path, Fire.Sink sink, java.util.concurrent.atomic.AtomicBoolean stop) throws IOException {
+        if (!path.matches("rooms(/[A-Za-z0-9_:-]+){1,3}")) throw new IOException("bad path");
+        f.stream(path, sink, stop);
+    }
+
     static final JSONObject LEGACY_JOB;
     static { JSONObject m = new JSONObject(); try { m.put("guardian", "warrior").put("cartographer", "archer").put("wayfarer", "warrior").put("stargazer", "mage").put("geomancer", "mage")
         .put("chronomancer", "mage").put("hermit", "cleric").put("pilgrim", "cleric").put("bard", "thief"); } catch (JSONException e) { } LEGACY_JOB = m; }

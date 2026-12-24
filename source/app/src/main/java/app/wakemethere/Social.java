@@ -82,6 +82,29 @@ final class Social {
         }
     }
 
+    private java.util.concurrent.atomic.AtomicBoolean watchStop;
+
+    /** v0.62: watches one room (co-op dungeons) and passes on every change; an empty path stops watching. */
+    synchronized void watch(final String path, final Done done) {
+        if (watchStop != null) watchStop.set(true);
+        watchStop = null;
+        if (path == null || path.isEmpty()) return;
+        final java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean(false);
+        watchStop = stop;
+        Thread t = new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    Friends f = friends();
+                    if (f == null || stop.get()) return;
+                    f.watch(path, new Fire.Sink() { @Override public void event(String json) { if (!stop.get()) done.done(json); } }, stop);
+                } catch (Exception ignored) { // the room is gone, or no friend server
+                }
+            }
+        }, "room-watch");
+        t.setDaemon(true);
+        t.start();
+    }
+
     private synchronized Friends friends() {
         fetchConfig();
         String[] s = server();

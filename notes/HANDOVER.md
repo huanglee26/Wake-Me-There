@@ -759,3 +759,11 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - dungeon.js dgFloor: rooms 8-13 x 6-9 (were 5-9 x 4-6), map DG.W = run.w x 1.55, DG.H = run.h x 1.5, side rooms 6x4.
 - dgroom.js (loaded last): dgaProps wrapper adds a layout per main room >= 8x6 (pillars blocking / rug / 2x2 pool `pool0-3` blocking / braziers blocking + DG.torches light / rubble); new kinds drawn in a dgaDrawProp wrapper. Traps: `e.hid` set after dgFloor, `.dge.trap.hid` opacity 0; revealed when gcall dungeon op=trap fires on that tile, or a thief within 1.8 tiles.
 - game.css: #toast ignores touches while the dungeon is open.
+
+## v0.62: co-op dungeons (Chat A, 24 Dec; owner: 2 players within 150 m, recruits fill, both explore)
+- coopdg.js (loaded last). Room `rooms/<rid>` kind "dungeon": lobby/<uid> {name, unit}, run {theme, rar, lv, seed, mons, bossId}, p/<uid> {x,y,fl,f,at}, fl, m (host monsters [k,fx,fy,chase,flip]), req/<uid> {k,n,fl}, b (battle start: fight, roster, gi), s (battle snapshot 6/s: u[[x/W,y/H,hp,mhp,sp,face,moving,lim,sh,broken]], ev[last 30], over w|r|l), i/<uid> (guest input: sx,sy,a,au,d,sk[id,n],u,f), left/<uid>.
+- Host owns monsters and runs battles (guest hero inserted at B.party[1] in an rtStart wrapper, `CD.gm.steer=false`, steered through an rtAlly wrapper that swaps RT.ctl/stick/atkHold/auto). Guest: `RT.puppet` (rtTick wrapper -> cdPuppetTick: lerp to the snapshot, replay events: floats, act frames, flashes, shots, banners), sends inputs; gets its own server fight token (gcall encounter) so `battleEnd` pays the guest; its own hero is moved to B.party[0] before rtFinish.
+- Same floors on both phones from the seed; monsters keyed `e.k = t+x_y`. Server: `dungeon {op:start, join:{...}}` (Hero.java) makes a coop run with the host's seed/theme/rarity, no key, no god trial.
+- Transport: `Phone.liveWatch(path)` (MainActivity -> Social.watch -> Friends.watch -> Fire.stream: Firebase REST server-sent events) -> `App.liveEvent({ev, d:{path,data}})`; without it (or `window.CD_POLL`) a 200 ms poll. Firebase rules unchanged (members can read/write the room).
+- Entry: lvFriendCard gets "Explore a dungeon together"; lvAsk shows the dungeon invite. Harness: s218 (two pages, kv store, CD_POLL).
+- Not tested on two real phones yet.

@@ -723,3 +723,7 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 
 ## v0.59 (code 65) — Chat B, owner said "Release it"
 - Ships the Voice Studio (recording, voice changer, voice packs, lines with blanks), map talk, the team following you on foot, people off the water and weekly boss spots. Notes: notes/v0.59.md. Next release: 0.60, code 66.
+## Fluid battle motion (Chat A, v0.59 work)
+- motion.js (loaded last): one canvas layer per battle (`.motcv` in #battle and #rtfield, pinned with !important because `#battle>*` is made position:relative), one rAF loop, capped at 140 items. Shapes: motCrescent (blades), motStreak (thrusts, shots), motImpact (rings and rays), motSparks, motDust; motBlow picks by weapon or element (MOT_WCOL weapon colours, MOT_COL elements, weapon element wins). Hooks: hitFx (turn) and rtHit (real time) add trail, sparks and flinch; RT knockback 5 px; hit pause slows rtTick to 6% for 70 ms (110 ms on ultimates) on strong blows; rtAnim lunge sets a squash timer; a 33 ms loop sets per-unit `scale` (breathing for foes, squash on lunge, keeps the flip sign). fxPlay rewritten with Web Animations (steps). New lunge keyframes with wind-up and overshoot.
+- Options > Display > Battle effects (Full or Light), `wmt.motion`; Light by default if the phone asks for reduced motion. Tests: harness s211 (dungeon) and s212 (turn) record video.
+- v0.59 (code 65) was published by the voice chat; the battle motion work ships in v0.60 (notes/v0.60.md). Next release: 0.60, code 66.

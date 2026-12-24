@@ -3074,3 +3074,13 @@ html body .boxfx p.bxcap{margin:0;text-align:center;color:#fff5e0;font:700 15px 
 html body .boxfx .bxbtns button{flex:1;min-height:48px;border-radius:14px;font:800 16px var(--crisp-ui);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px}
 html body .boxfx button.bxsee{background:#fff8ea;color:#2f2218;border:2px solid #c9a03a}
 html body .boxfx button.bxok{background:#a3242a;color:#fff;border:0;box-shadow:0 4px 0 #6b1418}
+/* v0.59: fluid battle motion */
+.motcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#rtfield>.motcv{z-index:1}
+@keyframes lunge{0%{transform:none}18%{transform:translate(-6px,-9px) scale(1.06,.94)}42%{transform:translate(24px,36px) scale(.92,1.1)}62%{transform:translate(17px,26px) scale(1.04,.97)}100%{transform:none}}
+.lunge{animation-timing-function:cubic-bezier(.3,.7,.3,1)!important}
+.rtu.lunge .rtspr{animation:rtlunge .34s cubic-bezier(.3,.7,.3,1)}
+@keyframes rtlunge{0%{translate:0 0}20%{translate:-5px 1px}45%{translate:14px -1px}66%{translate:9px 0}100%{translate:0 0}}
+.rtu.flip.lunge .rtspr{animation:rtlungeL .34s cubic-bezier(.3,.7,.3,1)}
+@keyframes rtlungeL{0%{translate:0 0}20%{translate:5px 1px}45%{translate:-14px -1px}66%{translate:-9px 0}100%{translate:0 0}}
+html body #battle>canvas.motcv,html body #rtfield>canvas.motcv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;margin:0!important}html body #battle>canvas.motcv{z-index:2!important}

@@ -246,7 +246,7 @@ function motSwing(L, x, y, ang, reach, kind, col, opt) {
   opt = opt || {}; var cam = opt.cam, k = String(kind || ""), heavy = MOT_HEAVY.test(k), thrust = MOT_THRUST.test(k);
   var a0 = ang - (heavy ? 1.9 : 1.6), a1 = ang + (heavy ? .9 : 1.1), len = reach * (heavy ? .95 : .85), blade = heavy ? "#cfd6dd" : "#eef4fa";
   motAdd(L, {x: x, y: y, cam: cam, life: opt.life || 260, draw: function (g, p) {
-    if (thrust) { // a spear: pulled back, then driven forward
+    if (thrust) { if (opt.noBlade) return; // a spear: pulled back, then driven forward
       var e = p < .3 ? -.25 * (p / .3) : -.25 + 1.25 * ease.out(Math.min(1, (p - .3) / .35)), a = p < .7 ? 1 : 1 - (p - .7) / .3;
       g.rotate(ang); g.globalAlpha = a; g.fillStyle = "#8a5a2b"; g.fillRect(-len * .3 + e * len * .6, -1.5, len * .8, 3);
       g.fillStyle = blade; g.beginPath(); g.moveTo(len * .5 + e * len * .6, -4); g.lineTo(len * .75 + e * len * .6, 0); g.lineTo(len * .5 + e * len * .6, 4); g.fill(); return;
@@ -258,7 +258,7 @@ function motSwing(L, x, y, ang, reach, kind, col, opt) {
     for (var j = n; j >= 0; j--) { var t2 = tr + (aa - tr) * j / n, rr = len * (1 - .45 * (j / n)); g.lineTo(Math.cos(t2) * rr, Math.sin(t2) * rr); }
     g.closePath(); g.globalAlpha = .55 * fade; g.fillStyle = col; g.fill();
     // the blade itself
-    if (p < .62) { g.globalAlpha = 1; g.save(); g.rotate(aa); g.fillStyle = "#5a3a1a"; g.fillRect(len * .2, -2, len * .18, 4); g.fillStyle = blade; g.beginPath(); g.moveTo(len * .38, heavy ? -5 : -3); g.lineTo(len, 0); g.lineTo(len * .38, heavy ? 5 : 3); g.closePath(); g.fill(); g.restore(); }
+    if (p < .62 && !opt.noBlade) { g.globalAlpha = 1; g.save(); g.rotate(aa); g.fillStyle = "#5a3a1a"; g.fillRect(len * .2, -2, len * .18, 4); g.fillStyle = blade; g.beginPath(); g.moveTo(len * .38, heavy ? -5 : -3); g.lineTo(len, 0); g.lineTo(len * .38, heavy ? 5 : 3); g.closePath(); g.fill(); g.restore(); }
   }});
 }
 (function () {
@@ -314,7 +314,7 @@ function motSwing(L, x, y, ang, reach, kind, col, opt) {
           if (m.range > 100) { // bows, guns and staves: a draw or a charge at the hand
             motImpact(L, m.x + Math.cos(ang) * size * .3, m.y - size * .5 + Math.sin(ang) * size * .3, 14, col, {cam: motRtCam, rays: 4, life: 220});
           } else {
-            motSwing(L, m.x, m.y - size * .45, ang, Math.max(34, size * .9), w, col, {cam: motRtCam});
+            motSwing(L, m.x, m.y - size * .45, ang, Math.max(34, size * .9), w, col, {cam: motRtCam, noBlade: !!(window.actImg && m.cv && m.cv._n && actImg(m.cv._n))}); // drawn weapon frames replace the painted blade
             if (m.side === "hero" && !m.dash) { m.x += Math.cos(ang) * 6; m.y += Math.sin(ang) * 4; } // a step into the blow
           }
         }

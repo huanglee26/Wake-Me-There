@@ -3085,3 +3085,5 @@ html body .boxfx button.bxok{background:#a3242a;color:#fff;border:0;box-shadow:0
 @keyframes rtlungeL{0%{translate:0 0}20%{translate:5px 1px}45%{translate:-14px -1px}66%{translate:-9px 0}100%{translate:0 0}}
 html body #battle>canvas.motcv,html body #rtfield>canvas.motcv{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;margin:0!important}html body #battle>canvas.motcv{z-index:2!important}
 .rtu.flip canvas.srw.rtspr{scale:1 1}
+/* v0.61: drawn action frames (act.js) */
+.rtu canvas.rtact{position:absolute;display:none;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 0 #0007);z-index:1}

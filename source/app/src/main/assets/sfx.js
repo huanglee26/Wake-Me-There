@@ -53,6 +53,14 @@ var SFX_LIB = {
   brk: function (t) { [2093, 2794, 3136].forEach(function (f, i) { sfxTone("sine", f, f * .97, t + i * .02, .45, .07); }); sfxNoise("highpass", 3000, 1500, t, .3, .12, .6, .003); },
   dodge: function (t) { sfxNoise("bandpass", 900, 2600, t, .2, .12, 2, .04); },
   ko: function (t) { sfxTone("sine", 330, 120, t, .3, .14, .01); },
+  card: function (t) { sfxNoise("bandpass", 2600, 1100, t, .09, .12, 1.2, .004); sfxTone("triangle", 230, 170, t + .03, .09, .1, .004); }, // a card laid on the table
+  draw: function (t) { sfxNoise("bandpass", 2200, 4200, t, .13, .07, 1.5, .02); },
+  dice: function (t) { for (var i = 0; i < 6; i++) { var d = i * (.06 + i * .012); sfxTone("triangle", 800 + Math.random() * 700, 600, t + d, .04, .07 - i * .007, .002); } },
+  diceland: function (t) { sfxTone("triangle", 520, 380, t, .08, .1, .003); sfxTone("sine", 180, 120, t, .1, .1, .003); },
+  trap: function (t) { sfxNoise("bandpass", 2600, 1100, t, .09, .1, 1.2, .004); sfxTone("sine", 220, 330, t + .05, .45, .1, .08); sfxTone("sine", 330, 494, t + .12, .45, .07, .08); },
+  shield: function (t) { sfxTone("sine", 1319, 1319, t, .4, .07, .005); sfxTone("sine", 1976, 1976, t + .02, .3, .04, .005); },
+  turn: function (t) { sfxTone("sine", 659, 659, t, .5, .07, .01); sfxTone("sine", 988, 988, t + .11, .6, .07, .01); },
+  sleep: function (t) { sfxTone("sine", 660, 440, t, .5, .07, .05); },
   miss: function (t) { sfxNoise("bandpass", 1400, 900, t, .12, .06, 2, .02); }
 };
 var SFX_ELEM = {fire: "fire", flame: "fire", ice: "ice", frost: "ice", thunder: "thunder", lightning: "thunder", bolt: "thunder", wind: "wind", air: "wind",

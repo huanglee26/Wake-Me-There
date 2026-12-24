@@ -1,4 +1,4 @@
-"""v0.53: turn the owner's Gemini pictures of the cozy creatures (1024 px, plain cream background) into the game's four art sizes:
+"""v0.54: turn the owner's Gemini pictures of the cozy creatures (1024 px, plain cream background) into the game's four art sizes:
 art/hd/<id>.webp 256 (cards, bestiary), art/bust/<id>.webp 192 (battle portraits), art/mon/<id>.png 64 and art/map/<id>.png 32 (pixel sprites).
 Usage: python3 -I cozyart.py <folder of pictures> [--sheet out.png]   (each picture is named by the creature's id)"""
 import os, sys, glob

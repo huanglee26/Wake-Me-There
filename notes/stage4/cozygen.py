@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v0.53: builds the cozy family into the game from cozy_data.py.
+"""v0.54: builds the cozy family into the game from cozy_data.py.
 Writes source/app/src/main/java/app/wakemethere/CatalogCozy.java (monsters, items) and source/app/src/main/assets/cozy-data.js
 (looks, moves, lore, seasons). Run from anywhere: python3 notes/stage4/cozygen.py"""
 import json, os, sys, zlib
@@ -66,7 +66,7 @@ parts = [js[i:i + 140].replace("\\", "\\\\").replace('"', '\\"') for i in range(
 body = "\n".join('            + "' + p + '"' for p in parts)
 open(JAVA, "w").write('''package app.wakemethere;
 
-/** v0.53: the cozy family: 80 friendly creatures from folklore, holidays and rumours around the world (made by notes/stage4/cozygen.py).
+/** v0.54: the cozy family: 80 friendly creatures from folklore, holidays and rumours around the world (made by notes/stage4/cozygen.py).
  *  They roam by day; the older, darker monsters come out at night. "origin" is the land each one comes from (seen more often there, not only
  *  there); "wip" keeps one out of the world until its art arrives; "only" is a holiday window, "boost" a window it is seen more often. */
 final class CatalogCozy {
@@ -77,7 +77,7 @@ final class CatalogCozy {
 }
 ''')
 
-BEGIN, END = "/* v0.53 cozy family (Chat B, made by notes/stage4/cozygen.py): begin */", "/* v0.53 cozy family: end */"
+BEGIN, END = "/* v0.54 cozy family (Chat B, made by notes/stage4/cozygen.py): begin */", "/* v0.54 cozy family: end */"
 def put_block(path, lines):
     """Write the block at the end of the file (COORDINATION.md: one new block at the end, existing lines untouched); a rerun replaces it."""
     src = open(path).read()

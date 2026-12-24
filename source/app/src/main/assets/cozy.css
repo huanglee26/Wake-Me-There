@@ -159,7 +159,7 @@ html body #battle #bauto#bauto{position:absolute;z-index:2;top:10px;right:80px;m
   padding:3px 12px!important;font:800 12px/1.3 var(--cz-ui)!important;letter-spacing:.03em!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 2px 0 var(--cz-wood2)!important;white-space:nowrap}
 html body #battle #bauto#bauto.on{background:var(--cz-gold)!important;color:var(--cz-wood2,#4a3220)!important}
 html body #battle #bauto[hidden]{display:none!important}
-/* v0.53: lures and the Twilight Bell */
+/* v0.54: lures and the Twilight Bell */
 html body #gpop #gpopin#gpopin .lurehead{margin:12px 0 2px!important;color:var(--cz-wood)!important;font:800 15px/1.3 var(--cz-ui)!important;text-align:left!important}
 html body #gpop #gpopin#gpopin small.lurenote{display:block;color:var(--cz-mute)!important;font:600 12.5px/1.35 var(--cz-ui)!important;margin:0 0 6px!important;text-align:left}
 html body #gpop #gpopin#gpopin .lurerow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px}
@@ -167,7 +167,7 @@ html body #gpop #gpopin#gpopin .lurerow .lurebtn{min-height:40px!important;paddi
 html body #belltag{position:fixed;z-index:30;padding:5px 12px;border-radius:99px;background:#4a2e17;color:#fff3d6;border:2px solid #d9a441;font:800 12.5px/1.2 var(--cz-ui);pointer-events:none;box-shadow:0 2px 0 #0003}
 html body #belltag[hidden]{display:none}
 html body #gpop #gpopin#gpopin .gbig + small.lurenote{margin-top:12px!important}
-/* v0.53: lures and bell in landscape: one row of six per lure, smaller buttons, so the card fits a short screen */
+/* v0.54: lures and bell in landscape: one row of six per lure, smaller buttons, so the card fits a short screen */
 @media (orientation:landscape) and (max-height:520px){
   html body #gpop #gpopin#gpopin .lurerow{grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:2px}
   html body #gpop #gpopin#gpopin .lurerow .lurebtn{min-height:34px!important;padding:4px 3px!important;font-size:12px!important}

@@ -23,9 +23,9 @@ final class Passives {
         {"wind2", "2"}, {"glow", "2"}, {"hex", "2"}, {"glass", "2"},
         {"adapt", "3"}, {"dread", "3"}, {"rally", "3"},
         {"undying", "4"}, {"guard", "4"},
-        // v0.53: Traits for day and night. Sunlit, Friendly and Gift Giver only on the cozy family; Moonlit only on the darker monsters
+        // v0.54: Traits for day and night. Sunlit, Friendly and Gift Giver only on the cozy family; Moonlit only on the darker monsters
         {"sunlit", "0", "c"}, {"moonlit", "0", "d"}, {"friendly", "1", "c"}, {"lullaby", "1"}, {"gift", "2", "c"}, {"quick", "3"}};
-    /** v0.53: 'c' for the cozy family, 'd' for the darker monsters, 0 for a monster of either (or unknown). */
+    /** v0.54: 'c' for the cozy family, 'd' for the darker monsters, 0 for a monster of either (or unknown). */
     static char famOf(JSONObject m) { return m == null ? 0 : m.optBoolean("cozy") ? 'c' : 'd'; }
     static boolean famOk(String[] p, char fam) { return p.length < 3 || fam == 0 || p[2].charAt(0) == fam; }
     // chance (%) of each tier for the first passive, by monster tier 1..5; row 6: legendary roamers and roaming bosses
@@ -74,7 +74,7 @@ final class Passives {
     /** v0.53 fix: a monster's real tier. Older monsters keep theirs in Hero.TIER_LIST, not in a "tier" field (that read as tier 1). */
     static int mt(JSONObject m, String id) { return m == null ? 1 : Math.max(1, Math.min(5, Hero.tierOf(id))); }
     /** Every foe of a new fight rolls its passives. */
-    /** v0.53: a foe with Gift Giver leaves a gift when it falls (added to the fight's drops at the start, given on a win). */
+    /** v0.54: a foe with Gift Giver leaves a gift when it falls (added to the fight's drops at the start, given on a win). */
     static final String[] GIFTS = {"i_potion", "i_hipotion", "i_ether", "i_seal", "i_twilure", "i_remedy"};
     static String giftDrop(JSONObject f, Random r) {
         JSONArray pas = f.optJSONArray("pas"); if (pas == null) return null;
@@ -196,7 +196,7 @@ final class Passives {
         int i = can.get(r.nextInt(can.size())); String old = pas.optString(i);
         List<String> have = new ArrayList<>(); for (int k = 0; k < pas.length(); k++) have.add(pas.optString(k));
         int t = tierOf(old) + 1; List<String> pool = new ArrayList<>();
-        char fam = 0; try { fam = famOf(Hero.catalog().getJSONObject("monsters").optJSONObject(cd.optString("id"))); } catch (Exception e) { } // v0.53
+        char fam = 0; try { fam = famOf(Hero.catalog().getJSONObject("monsters").optJSONObject(cd.optString("id"))); } catch (Exception e) { } // v0.54
         for (String[] q : P) if (Integer.parseInt(q[1]) == t && !have.contains(q[0]) && famOk(q, fam)) pool.add(q[0]);
         if (pool.isEmpty()) return null;
         String nu = pool.get(r.nextInt(pool.size())); pas.put(i, nu);

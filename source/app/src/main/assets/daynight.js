@@ -1,4 +1,4 @@
-/* v0.53 (Chat B): daynight.js, the cozy family. By day (5:00 to 19:00) the friendly creatures roam; at night the older, darker monsters come out.
+/* v0.54 (Chat B): daynight.js, the cozy family. By day (5:00 to 19:00) the friendly creatures roam; at night the older, darker monsters come out.
    A Twilight Lure calls three of any kind, a Twilight Bell lets both roam the map for 30 minutes (server: Hero.poolFam, cellFam). */
 var COZY_LAND = {GH: "Ghana", BJ: "Benin", ZA: "South Africa", MG: "Madagascar", ZM: "Zambia", NG: "Nigeria", ZW: "Zimbabwe", CI: "Côte d'Ivoire",
   CG: "the Congo basin", IR: "Persia", TR: "Anatolia", KZ: "the Kazakh steppe", IQ: "Assyria", MN: "Mongolia", IN: "India", NP: "the Himalayas",

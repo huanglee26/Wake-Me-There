@@ -270,3 +270,5 @@ html body #game.m3.m3 .m3up{color:#24622a!important}
 #vstudio .vspitch .vsbtn:disabled{opacity:.45}
 #vstudio .vspitchv{min-width:72px;text-align:center;color:#3b2716;font:800 14px Nunito,sans-serif}
 #vstudio .vsfxnote{margin:0 0 6px}
+.pbubble.owtalk{z-index:900;max-width:240px;font-size:13px}
+.pbubble.owtalk b{color:#6b3a12}

@@ -6,9 +6,11 @@
    Clips stay on this phone (Voices.java: files/voices). "Share a voice pack" saves them as one zip for friends;
    "Add a voice pack" takes such a zip in. The hero has no personality of their own: here you pick one for their lines only
    (no battle Trait). Each character can also get a voice changer (Sprite, Giant, Demon, Golem, Ghost, Dungeon echo, Retro console,
-   RPG beeps, RPG babble) and a pitch; it is applied when a clip plays, so the recording itself is never changed. Wraps personaPick, persSay, personaChat, unitFromHero, battleStart, doAction, hurt, battleEnd, m3Groups. */
+   RPG beeps, RPG babble) and a pitch; it is applied when a clip plays, so the recording itself is never changed.
+   On the map, your team and your hero talk as you walk (new ground, the weather or the hour changing, now and then),
+   in a bubble over your hero, with the clip if it is recorded. Wraps personaPick, persSay, personaChat, unitFromHero, battleStart, doAction, hurt, battleEnd, m3Groups. */
 
-var VS = {meta: {}, on: true, vol: 2, hero: "", fx: {}, mem: {}, audio: null, last: null, lastText: ""};
+var VS = {meta: {}, on: true, vol: 2, hero: "", fx: {}, mapt: 1, mem: {}, audio: null, last: null, lastText: ""};
 var VS_VOLS = [.35, .6, .85, 1];
 var VS_MAX = 20;
 var VS_BATTLE = [["start", "Battle start"], ["skill", "Uses a skill"], ["trait", "Trait shows"], ["low", "Low on HP"], ["ko", "Knocked out"], ["win", "Victory"]];
@@ -18,9 +20,9 @@ var VS_ROAD = {hi: "Greeting", road: "On a road", open: "Open ground", forest: "
   hot: "Hot day", cold: "Cold day", season: "The season", food: "Local food", mission: "Their contract", adv: "Your adventure"};
 
 function vsLoad() {
-  try { var o = JSON.parse(localStorage.getItem("wmt.voices") || "{}"); VS.meta = o.meta || {}; VS.on = o.on !== false; VS.vol = o.vol == null ? 2 : o.vol; VS.hero = o.hero || ""; VS.fx = o.fx || {}; } catch (e) {}
+  try { var o = JSON.parse(localStorage.getItem("wmt.voices") || "{}"); VS.meta = o.meta || {}; VS.on = o.on !== false; VS.vol = o.vol == null ? 2 : o.vol; VS.hero = o.hero || ""; VS.fx = o.fx || {}; VS.mapt = o.mapt == null ? 1 : o.mapt; } catch (e) {}
 }
-function vsSave() { try { localStorage.setItem("wmt.voices", JSON.stringify({meta: VS.meta, on: VS.on, vol: VS.vol, hero: VS.hero, fx: VS.fx})); } catch (e) {} }
+function vsSave() { try { localStorage.setItem("wmt.voices", JSON.stringify({meta: VS.meta, on: VS.on, vol: VS.vol, hero: VS.hero, fx: VS.fx, mapt: VS.mapt})); } catch (e) {} }
 vsLoad();
 
 function vsPersona(id) { return id === "hero" ? VS.hero : personaOf(id); }
@@ -38,27 +40,29 @@ function vsLines(id) {
     if (id === "hero" && k[0] === "trait") return; // the hero's personality is for lines only
     (L[k[0]] || []).forEach(function (t, i) { out.push({group: "In battle", kind: k[0], label: k[1], i: i, text: t, name: vsName(id, p, k[0], i)}); });
   });
-  if (id !== "hero") Object.keys(VS_ROAD).forEach(function (k) {
+  Object.keys(VS_ROAD).forEach(function (k) {
     (L[k] || []).forEach(function (t, i) { if (t.indexOf("{") < 0) out.push({group: "On the road", kind: k, label: VS_ROAD[k], i: i, text: t, name: vsName(id, p, k, i)}); });
   });
   return out;
 }
 
 // ---------- playing a clip ----------
-function vsPlay(n, studio) {
-  if ((!VS.on && !studio) || !vsHas(n)) return;
+function vsPlay(n, studio, then) {
+  if ((!VS.on && !studio) || !vsHas(n)) { if (then) then(); return; }
   var fx = vsFxOf(n.split("__")[0]);
-  if (fx.k !== "none" || fx.p) { vsFxClip(n, fx).then(vsPlayBuf).catch(function () { vsPlainPlay(n); }); return; }
-  vsPlainPlay(n);
+  if (fx.k !== "none" || fx.p) { vsFxClip(n, fx).then(function (b) { vsPlayBuf(b, then); }).catch(function () { vsPlainPlay(n, then); }); return; }
+  vsPlainPlay(n, then);
 }
-function vsPlainPlay(n) {
+/** Several clips one after another (a greeting, then what they say). */
+function vsPlaySeq(names) { var i = 0, next = function () { var n = names[i++]; if (n) vsPlay(n, false, next); }; next(); }
+function vsPlainPlay(n, then) {
   vsStopAll();
   var a = new Audio(vsUrl(n)); a.volume = VS_VOLS[VS.vol] || .85; VS.audio = a;
-  var back = vsDuck();
-  a.onended = back; a.onerror = back;
+  var back = vsDuck(), fin = function () { back(); if (then) { var t = then; then = null; t(); } };
+  a.onended = fin; a.onerror = fin;
   var p = a.play(); if (p && p.catch) p.catch(function () {
     // some WebViews will not stream an intercepted file: fetch it whole and play that
-    fetch(vsUrl(n)).then(function (r) { return r.blob(); }).then(function (b) { a.src = URL.createObjectURL(b); return a.play(); }).catch(back);
+    fetch(vsUrl(n)).then(function (r) { return r.blob(); }).then(function (b) { a.src = URL.createObjectURL(b); return a.play(); }).catch(fin);
   });
 }
 function vsDuck() {
@@ -109,12 +113,12 @@ function vsFxClip(n, fx) {
     return out;
   });
 }
-function vsPlayBuf(buf) {
+function vsPlayBuf(buf, then) {
   var c = vsCtx(); if (!c) return;
   vsStopAll();
   var s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = VS_VOLS[VS.vol] || .85;
   s.connect(g); g.connect(c.destination);
-  var back = vsDuck(); VSX.back = back; s.onended = function () { back(); VSX.src = null; VSX.back = null; };
+  var back = vsDuck(); VSX.back = back; s.onended = function () { back(); VSX.src = null; VSX.back = null; if (then) then(); };
   VSX.src = s; s.start();
 }
 function vsRand(seed) { var x = (seed >>> 0) || 1; return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
@@ -320,18 +324,86 @@ function vsHeroSay(u, kind, chance) {
 // recruits met on the road: play the clip of the line they say (folkCard may ask personaChat a few times; the last one shows)
 (function () {
   if (typeof personaChat !== "function") return;
-  var _pc = personaChat, t = 0;
+  var _pc = personaChat;
   personaChat = function (id) {
     VS.last = null;
     var c = _pc.apply(this, arguments);
     try {
       var p = personaOf(id), w = vsLineOf(p, VS.last, VS.lastText);
-      clearTimeout(t);
-      if (w && w.i >= 0) { var n = vsName(id, p, w.kind, w.i); t = setTimeout(function () { vsPlay(n); }, 80); }
+      clearTimeout(VSP.t);
+      if (w && w.i >= 0) { var n = vsName(id, p, w.kind, w.i); VSP.t = setTimeout(function () { vsPlay(n); }, 80); }
     } catch (e) {}
     return c;
   };
 })();
+
+// meeting a recruit on the map: their greeting, then the line after it, each with its clip
+var VSP = {t: 0};
+/** The recorded lines of one character found in a piece of text, in the order they appear. */
+function vsFound(id, text) {
+  var hits = [];
+  vsLines(id).forEach(function (l) { if (!vsHas(l.name)) return; var at = text.indexOf(l.text); if (at >= 0) hits.push([at, l.name]); });
+  return hits.sort(function (a, b) { return a[0] - b[0]; }).map(function (h) { return h[1]; });
+}
+(function () {
+  if (typeof folkCard !== "function") return;
+  var _fc = folkCard;
+  folkCard = function (q) {
+    var r = _fc.apply(this, arguments);
+    try {
+      clearTimeout(VSP.t);
+      var say = document.querySelector("#gpopin .folksay"); if (q && say) { var ns = vsFound(q.id, say.textContent); if (ns.length) vsPlaySeq(ns); }
+    } catch (e) {}
+    return r;
+  };
+})();
+
+// ---------- talk on the map ----------
+var VS_MAPT = [[0, "Off"], [360, "Sometimes"], [120, "Often"]]; // seconds between lines
+var VSM = {g: "", gc: "", gt: 0, wx: null, per: null, last: 0, at: null};
+function vsMapFree() {
+  var hid = function (id) { var e = $(id); return !e || e.hidden; };
+  return !!(window.WD && WD.on && WD.meCv && WD.meCv.isConnected && hid("battle") && hid("game") && hid("gpop") && !$("vstudio") && document.visibilityState === "visible");
+}
+function vsSpeakers() {
+  var ids = ((G.st && G.st.team) || []).map(function (a) { return a && a.id; }).filter(function (id) { return id && PL[personaOf(id)]; });
+  if (VS.hero && PL[VS.hero]) ids.push("hero");
+  return ids;
+}
+/** One of the team says something about where you are, in a bubble over your hero. */
+function vsMapSay(topic) {
+  var ids = vsSpeakers(), o = worldOrigin(); if (!ids.length || !o) return false;
+  var id = ids[Math.floor(Math.random() * ids.length)], p = vsPersona(id), L = PL[p];
+  var key = {place: personaPlace(o), weather: personaWeather() || "clear", time: typeof todPeriod === "function" ? todPeriod() : "noon", food: "food", season: "season", adv: "adv"}[topic];
+  var arr = L && L[key]; if (!arr || !arr.length) return false;
+  if (key === "adv" && (((G.st && G.st.hero) || {}).wins || 0) < 5) arr = arr.filter(function (x) { return x.indexOf("{wins") < 0; });
+  var rec = arr.filter(function (x) { return x.indexOf("{") < 0 && vsHas(vsName(id, p, key, L[key].indexOf(x))); });
+  var line = rec.length && Math.random() < .7 ? rec[Math.floor(Math.random() * rec.length)] : arr[Math.floor(Math.random() * arr.length)];
+  var text = personaFill(line, id); text = text.charAt(0).toUpperCase() + text.slice(1);
+  var r = WD.meCv.getBoundingClientRect(); if (!r.width) return false;
+  var b = el("div", "pbubble owtalk"); b.append(el("b", "", vsCharName(id).split(" ")[0] + ": "), document.createTextNode(text)); document.body.append(b);
+  var x = Math.max(8, Math.min(innerWidth - b.offsetWidth - 8, r.left + r.width / 2 - b.offsetWidth / 2));
+  b.style.left = x + "px"; b.style.top = Math.max(6, r.top - b.offsetHeight - 8) + "px";
+  var stay = Math.max(3200, text.length * 60);
+  setTimeout(function () { b.classList.add("out"); }, stay); setTimeout(function () { b.remove(); }, stay + 400);
+  if (line.indexOf("{") < 0) vsPlay(vsName(id, p, key, L[key].indexOf(line)));
+  VSM.last = Date.now(); VSM.at = {lat: o.lat, lon: o.lon};
+  return true;
+}
+function vsMapTick() {
+  var gap = (VS_MAPT[VS.mapt] || VS_MAPT[1])[0] * 1000; if (!gap || !vsMapFree() || !vsSpeakers().length) return;
+  var o = worldOrigin(); if (!o) return;
+  var now = Date.now(), g = personaPlace(o), wx = personaWeather(), per = typeof todPeriod === "function" ? todPeriod() : "";
+  if (VSM.wx === null) { VSM.g = g; VSM.wx = wx; VSM.per = per; VSM.last = now - gap + 45000; VSM.at = {lat: o.lat, lon: o.lon}; return; } // a first word about 45 s in
+  if (g !== VSM.gc) { VSM.gc = g; VSM.gt = now; }
+  var topic = "", free = now - VSM.last > gap / 2;
+  if (wx !== VSM.wx) { if (free || wx === "severe") topic = "weather"; VSM.wx = wx; }
+  else if (per !== VSM.per) { if (free) topic = "time"; VSM.per = per; }
+  else if (VSM.gc !== VSM.g && now - VSM.gt > 12000) { if (free) topic = "place"; VSM.g = VSM.gc; } // new ground, once you have been on it a little while
+  else if (now - VSM.last > gap * 1.5 && (!VSM.at || metresApart(o, VSM.at) > 40)) topic = ["place", "time", "weather", "food", "season", "adv"][Math.floor(Math.random() * 6)];
+  if (topic) vsMapSay(topic);
+}
+setInterval(function () { try { vsMapTick(); } catch (e) {} }, 4000);
 
 // ---------- the studio ----------
 function vsPortrait(id) {
@@ -376,7 +448,7 @@ function vsClose() { var o = $("vstudio"); if (o) o.remove(); vsRecStop(true); v
 function vsOpen() {
   vsLoad();
   var b = vsSheet("Voice Studio");
-  b.append(el("p", "vsnote", "Record the lines your hero and companions say. Clips stay on this phone."));
+  b.append(el("p", "vsnote", "Record the lines your hero and companions say in battle and on the map. Clips stay on this phone."));
   var ids = ["hero"].concat(Object.keys((G.st && G.st.recruits) || {}).sort(function (a, c) { return vsCharName(a).localeCompare(vsCharName(c)); }));
   var list = el("div", "vschars");
   ids.forEach(function (id) {
@@ -389,17 +461,18 @@ function vsOpen() {
   });
   b.append(list);
   var opt = el("div", "vsopts");
-  var on = btn("Voices in battle: " + (VS.on ? "On" : "Off"), function () { VS.on = !VS.on; vsSave(); vsOpen(); }, true); on.className = "vsbtn";
+  var on = btn("Play voices: " + (VS.on ? "On" : "Off"), function () { VS.on = !VS.on; vsSave(); vsOpen(); }, true); on.className = "vsbtn";
   var vol = btn("Loudness: " + ["Soft", "Medium", "Loud", "Full"][VS.vol], function () { VS.vol = (VS.vol + 1) % 4; vsSave(); vsOpen(); }, true); vol.className = "vsbtn";
   var ex = btn("Share a voice pack", vsExport, true); ex.className = "vsbtn";
   var im = btn("Add a voice pack", vsImport, true); im.className = "vsbtn";
-  opt.append(on, vol, ex, im); b.append(opt);
+  var mt = btn("Talk on the map: " + (VS_MAPT[VS.mapt] || VS_MAPT[1])[1], function () { VS.mapt = (VS.mapt + 1) % VS_MAPT.length; vsSave(); vsOpen(); }, true); mt.className = "vsbtn";
+  opt.append(on, vol, mt, ex, im); b.append(opt);
 }
 
 function vsChar(id) {
   var b = vsSheet(vsCharName(id), vsOpen);
   if (id === "hero") {
-    b.append(el("p", "vsnote", "Choose your hero's personality. It shapes what they say in battle; it grants no Trait."));
+    b.append(el("p", "vsnote", "Choose your hero's personality. It shapes what they say in battle and on the map; it grants no Trait."));
     var chips = el("div", "vschips");
     Object.keys(PERSONA).forEach(function (k) {
       var c = btn(PERSONA[k].name, function () { VS.hero = k; vsSave(); vsChar("hero"); }, true); c.className = "vschip" + (VS.hero === k ? " on" : "");

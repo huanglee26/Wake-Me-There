@@ -26,10 +26,28 @@ function ftPlace(d) {
   }
 }
 var _rtFloatFT = rtFloat;
-rtFloat = function (m, txt, cls) {
+function ftShow(m, txt, cls) {
   var fx = $("rtfx"), last = fx && fx.lastElementChild;
-  var r = _rtFloatFT.apply(this, arguments);
+  var r = _rtFloatFT.call(this, m, txt, cls);
   var d = fx && fx.lastElementChild;
-  if (d && d !== last && d.classList.contains("rtdmg")) try { ftPlace(d); } catch (e) {}
+  if (d && d !== last && d.classList.contains("rtdmg")) try {
+    ftPlace(d);
+    var W = fx.offsetWidth || (fx.parentElement && fx.parentElement.offsetWidth) || 0, w = d.offsetWidth; // keep it on the field
+    if (W && w) d.style.left = Math.round(Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, parseFloat(d.style.left) || 0))) + "px";
+  } catch (e) {}
   return r;
+}
+// skill names: one at a time per fighter (a burst at the start of a fight showed 20 at once); numbers show at once and stack
+rtFloat = function (m, txt, cls) {
+  if (!m || !/\bskill\b/.test(cls || "")) return ftShow(m, txt, cls);
+  var now = performance.now(), q = m._ftq || (m._ftq = []);
+  if (!q.length && !(m._ftBusy > now)) { m._ftBusy = now + 420; return ftShow(m, txt, cls); }
+  q.push([txt, cls]); if (q.length > 2) q.shift(); // more than two waiting: the oldest is skipped
+  if (!m._ftT) (function next() {
+    m._ftT = setTimeout(function () {
+      m._ftT = 0; var x = q.shift(); if (!x) return;
+      if (window.RT && RT.on) { m._ftBusy = performance.now() + 420; ftShow(m, x[0], x[1]); }
+      if (q.length) next();
+    }, Math.max(60, (m._ftBusy || 0) - performance.now()));
+  })();
 };

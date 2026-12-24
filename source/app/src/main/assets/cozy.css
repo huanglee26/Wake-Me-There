@@ -272,3 +272,10 @@ html body #game.m3.m3 .m3up{color:#24622a!important}
 #vstudio .vsfxnote{margin:0 0 6px}
 .pbubble.owtalk{z-index:900;max-width:240px;font-size:13px}
 .pbubble.owtalk b{color:#6b3a12}
+/* v0.59: your team walking with you on the map, and their hop when they speak */
+.thing.follow canvas{width:44px;height:44px}
+.thing.follow::after{content:"";width:28px;height:7px;margin-top:-4px;border-radius:50%;background:radial-gradient(#0007,transparent 70%)}
+.thing.hop .body{animation:folhop .6s ease-out}
+@keyframes folhop{0%{transform:translateY(0)}12%{transform:translateY(2px) scaleY(.9)}38%{transform:translateY(-18px)}62%{transform:translateY(0) scaleY(.92)}78%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+body.m3calm .thing.hop .body{animation:none}
+@media (prefers-reduced-motion:reduce){.thing.hop .body{animation:none}}

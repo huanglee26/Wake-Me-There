@@ -359,6 +359,7 @@ function vsHeroSay(u, kind, chance) {
     var c = _pc.apply(this, arguments);
     try {
       var p = personaOf(id), w = vsLineOf(p, VS.last, VS.lastText);
+      if (typeof folHop === "function") folHop(id); // the recruit hops as they talk
       clearTimeout(VSP.t); clearTimeout(VSP.ft);
       if (w && w.i >= 0) { var n = vsName(id, p, w.kind, w.i); VSP.t = setTimeout(function () { vsPlay(n); }, 80); }
     } catch (e) {}
@@ -423,21 +424,29 @@ function vsSpeakers() {
   return ids;
 }
 /** One of the team says something about where you are, in a bubble over your hero. */
-function vsMapSay(topic) {
+function vsMapSay(topic, who) {
   var ids = vsSpeakers(), o = worldOrigin(); if (!ids.length || !o) return false;
-  var id = ids[Math.floor(Math.random() * ids.length)], p = vsPersona(id), L = PL[p];
+  var id = who && ids.indexOf(who) >= 0 ? who : ids[Math.floor(Math.random() * ids.length)], p = vsPersona(id), L = PL[p];
   var key = {place: personaPlace(o), weather: personaWeather() || "clear", time: typeof todPeriod === "function" ? todPeriod() : "noon", food: "food", season: "season", adv: "adv"}[topic];
   var arr = L && L[key]; if (!arr || !arr.length) return false;
   if (key === "adv" && (((G.st && G.st.hero) || {}).wins || 0) < 5) arr = arr.filter(function (x) { return x.indexOf("{wins") < 0; });
   var rec = arr.filter(function (x) { return vsHas(vsName(id, p, key, L[key].indexOf(x))); });
   var line = rec.length && Math.random() < .7 ? rec[Math.floor(Math.random() * rec.length)] : arr[Math.floor(Math.random() * arr.length)];
   var text = personaFill(line, id); text = text.charAt(0).toUpperCase() + text.slice(1);
-  var r = WD.meCv.getBoundingClientRect(); if (!r.width) return false;
+  // the bubble sits over whoever speaks: a recruit walking with you (follow.js), else your hero; it moves with them
+  var host = (id !== "hero" && typeof folCanvas === "function" && folCanvas(id)) || WD.meCv;
+  if (!host.getBoundingClientRect().width) return false;
+  document.querySelectorAll(".pbubble.owtalk").forEach(function (x) { x.remove(); });
   var b = el("div", "pbubble owtalk"); b.append(el("b", "", vsCharName(id).split(" ")[0] + ": "), document.createTextNode(text)); document.body.append(b);
-  var x = Math.max(8, Math.min(innerWidth - b.offsetWidth - 8, r.left + r.width / 2 - b.offsetWidth / 2));
-  b.style.left = x + "px"; b.style.top = Math.max(6, r.top - b.offsetHeight - 8) + "px";
+  var place = function () {
+    var r = host.getBoundingClientRect(); if (!r.width) return;
+    b.style.left = Math.max(8, Math.min(innerWidth - b.offsetWidth - 8, r.left + r.width / 2 - b.offsetWidth / 2)) + "px";
+    b.style.top = Math.max(6, r.top - b.offsetHeight - 8) + "px";
+  };
+  place(); var track = setInterval(place, 100);
+  if (id !== "hero" && typeof folHop === "function") folHop(id);
   var stay = Math.max(3200, text.length * 60);
-  setTimeout(function () { b.classList.add("out"); }, stay); setTimeout(function () { b.remove(); }, stay + 400);
+  setTimeout(function () { b.classList.add("out"); }, stay); setTimeout(function () { clearInterval(track); b.remove(); }, stay + 400);
   if (line.indexOf("{") < 0) vsPlay(vsName(id, p, key, L[key].indexOf(line)));
   VSM.last = Date.now(); VSM.at = {lat: o.lat, lon: o.lon};
   return true;

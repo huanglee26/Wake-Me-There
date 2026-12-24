@@ -59,7 +59,7 @@ function vsLines(id) {
 
 // ---------- playing a clip ----------
 function vsPlay(n, studio, then) {
-  if ((!VS.on && !studio) || !vsHas(n)) { if (then) then(); return; }
+  if ((!VS.on && !studio) || !vsHas(n) || (!studio && !vsWhereOk())) { if (then) then(); return; }
   var fx = vsFxOf(n.split("__")[0]);
   if (fx.k !== "none" || fx.p) { vsFxClip(n, fx).then(function (b) { vsPlayBuf(b, then); }).catch(function () { vsPlainPlay(n, then); }); return; }
   vsPlainPlay(n, then);
@@ -76,11 +76,23 @@ function vsPlainPlay(n, then) {
     fetch(vsUrl(n)).then(function (r) { return r.blob(); }).then(function (b) { a.src = URL.createObjectURL(b); return a.play(); }).catch(fin);
   });
 }
+/** While a line plays: music down to 35%, battle sounds down a little (voices sit under the blows, not over them). */
 function vsDuck() {
-  var ducked = false;
+  var ducked = false, sx = null, was = 0;
   try { if (window.MUS && MUS.play && typeof musFade === "function") { musFade(musLevel() * .35, .15); ducked = true; } } catch (e) {}
-  return function () { if (ducked) try { musFade(musLevel(), .6); } catch (e) {} ducked = false; };
+  try {
+    if (window.SFX && SFX.out && SFX.out.context) {
+      sx = SFX.out.gain; was = sx.value; var t = SFX.out.context.currentTime;
+      sx.cancelScheduledValues(t); sx.setValueAtTime(was, t); sx.linearRampToValueAtTime(was * .7, t + .12);
+    }
+  } catch (e) { sx = null; }
+  return function () {
+    if (ducked) try { musFade(musLevel(), .6); } catch (e) {} ducked = false;
+    if (sx) try { var t = SFX.out.context.currentTime; sx.cancelScheduledValues(t); sx.setValueAtTime(sx.value, t); sx.linearRampToValueAtTime(was, t + .5); } catch (e) {} sx = null;
+  };
 }
+/** Voices play only where the music would: the adventure, battles, dungeons, duels. Never on the travel alarm screens. */
+function vsWhereOk() { try { return typeof musWhere !== "function" || musWhere() !== null; } catch (e) { return true; } }
 function vsStopAll() {
   try { if (VS.audio) VS.audio.pause(); } catch (e) {}
   try { if (VSX.src) { VSX.src.onended = null; VSX.src.stop(); if (VSX.back) VSX.back(); } } catch (e) {}
@@ -102,10 +114,16 @@ var VS_FX = [
   ["babble", "RPG babble", 0, "Chirpy gibberish that follows how you said the line."]
 ];
 var VS_FXK = {}; VS_FX.forEach(function (f) { VS_FXK[f[0]] = f; });
-var VSX = {ctx: null, raw: {}, done: {}, order: [], src: null, back: null};
+var VSX = {ctx: null, bus: null, raw: {}, done: {}, order: [], src: null, back: null};
 function vsFxOf(id) { var f = VS.fx[vsKey(id)] || {}; return {k: VS_FXK[f.k] ? f.k : "none", p: Math.max(-12, Math.min(12, +f.p || 0))}; }
+/** The game's one sound context (music.js musCtx, shared with sfx.js), with a bus of the voices' own. */
 function vsCtx() {
-  if (!VSX.ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; VSX.ctx = new AC(); }
+  if (!VSX.ctx) {
+    var c = null; try { if (typeof musCtx === "function") c = musCtx(); } catch (e) {}
+    if (!c) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; c = new AC(); }
+    VSX.ctx = c;
+  }
+  if (!VSX.bus) { VSX.bus = VSX.ctx.createGain(); VSX.bus.gain.value = 1; VSX.bus.connect(VSX.ctx.destination); }
   try { if (VSX.ctx.state === "suspended") VSX.ctx.resume(); } catch (e) {}
   return VSX.ctx;
 }
@@ -128,7 +146,7 @@ function vsPlayBuf(buf, then) {
   var c = vsCtx(); if (!c) return;
   vsStopAll();
   var s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = VS_VOLS[VS.vol] || .85;
-  s.connect(g); g.connect(c.destination);
+  s.connect(g); g.connect(VSX.bus);
   var back = vsDuck(); VSX.back = back; s.onended = function () { back(); VSX.src = null; VSX.back = null; if (then) then(); };
   VSX.src = s; s.start();
 }
@@ -694,7 +712,12 @@ function voiceDone(what, r) {
   m3Groups = function () {
     var g = _g.apply(this, arguments);
     try {
-      if (g.sound) g.sound.rows.push({id: "vstudio", label: "Character voices", help: "Record the lines your hero and companions say in battle, and share them as a voice pack.",
+      if (g.sound) {
+        var at = g.sound.rows.findIndex(function (r) { return r.id === "sfx"; });
+        g.sound.rows.splice(at < 0 ? g.sound.rows.length : at + 1, 0, {id: "voices", label: "Character voices", help: "The voices you record for your hero and companions, in battle and on the map. Never on the travel alarm screens.",
+          kind: "pick", vals: ["Off", "On"], get: function () { return VS.on ? 1 : 0; }, set: function (v) { VS.on = !!v; vsSave(); if (!VS.on) vsStopAll(); }});
+      }
+      if (g.sound) g.sound.rows.push({id: "vstudio", label: "Voice Studio", help: "Record the lines your hero and companions say in battle and on the map, give them a voice, and share them as a voice pack.",
         kind: "go", el: "vstudiobtn", val: Object.keys(VS.meta).length + " recorded"});
     } catch (e) {}
     return g;

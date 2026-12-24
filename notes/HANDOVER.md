@@ -574,3 +574,6 @@ Owner asks (24 Dec): the monsters were all creatures of the dark; add a cozy fam
 
 ## v0.55 (code 61) — Chat A, owner said "Yes" to publish
 - Ships the dungeon overhaul, dungeon battle skills (rtskills.js) and the sealing-scene fix. Notes: notes/v0.55.md. Next release: 0.56, code 62.
+
+## Clouds pinned to the map (Chat A, a2bec65)
+- wxfx.js: cloud shadows use `wxMapOff()` — an anchor lat/lon projected each frame via `map.project`, scale 2^(zoom − z at seeding) clamped 0.6–1.8, re-anchored without a jump when 6000 px away. The field repeats across the screen. Rain, fog and tints stay screen-fixed. Test: harness s188.py.

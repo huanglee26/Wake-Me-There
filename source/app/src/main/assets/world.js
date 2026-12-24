@@ -161,6 +161,8 @@ function worldTick2() {
   (w.duelists || []).forEach(function (q) { if (q.done || !q.lat) return; // v0.49: wandering duelists
     var p = stroll("dl:" + q.id, q);
     list.push({id: "dl:" + q.id, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("duelistm", duelistSprite(q, 40), q.name.split(" ")[0] + " · Lv " + q.lv); }}); });
+  if (typeof chestsAll === "function") chestsAll().forEach(function (q) { // v0.53: treasure chests (realm.js)
+    list.push({id: "chest:" + q.id, lat: q.lat, lon: q.lon, make: function () { return thingEl("chestm" + (q.realm ? " realm" : "") + (q.found ? " found" : ""), chestCanvas(30, q.realm), ""); }}); });
   (w.folk || []).forEach(function (q) { // v0.53: recruitable adventurers roaming the world (personality.js)
     var p = stroll("folk:" + q.key, q), ri = window.RECRUIT && RECRUIT[q.id];
     list.push({id: "folk:" + q.key, lat: p.lat, lon: p.lon, flip: p.flip, make: function () {

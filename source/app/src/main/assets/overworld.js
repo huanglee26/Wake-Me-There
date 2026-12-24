@@ -18,6 +18,8 @@ function zoneLevel(s, zone) {
   if (SPECIAL_IDS[s.id]) lv += 8;
   return lv + (s.v === 2 ? 10 : s.v === 1 ? 5 : 0) + (s.s ? 3 : 0);
 }
+/** v0.53: a realm monster's level, the same sums as the server (Hero.realmLevel). */
+function realmLevel(s) { var t = s.tier || 2; return 60 + (t - 1) * 8 + Math.round((s.lr || 0) * 14) + (s.v === 2 ? 10 : s.v === 1 ? 5 : 0) + (s.s ? 3 : 0); }
 /** How dangerous a monster is for you: green (easy) to purple (deadly). */
 function danger(lv) { var me = (G.st && G.st.level) || 1, d = lv - me; return d <= -3 ? "easy" : d <= 3 ? "even" : d <= 10 ? "hard" : "deadly"; }
 var ZONE_NAME = {rural: "Near town", open: "Open land", wild: "The wilds", water: "Waters"};
@@ -60,6 +62,7 @@ worldTick2 = function () {
   if (!w || !w.spawns) return _worldTick2OW.apply(this, arguments);
   var all = w.spawns;
   w.spawns = all.filter(function (s) {
+    if (s.realm) { s.dlv = realmLevel(s); s.danger = danger(s.dlv); return true; } // v0.53: the Monster Realm has no towns, only the wild
     var z = spawnZone(s);
     if (z === "town") return false; // towns are safe
     if (!s.lured && typeof inSafeZone === "function" && owSafe(s)) return false; // shops are safe too

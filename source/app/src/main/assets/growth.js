@@ -129,6 +129,7 @@ function itemText(it) {
   if (it.buff) return "Grants " + ({atk: "ATK", mag: "MAG", def: "DEF", mdef: "MDEF", spd: "SPD", hp: "HP", sp: "SP"}[it.buff] || STAT_NAME[it.buff]) + " up in battle.";
   if (it.escape) return "Guaranteed escape. No effect on bosses.";
   if (it.lure) return "Lures nearby monsters.";
+  if (it.chestfind) return "Reveals every treasure chest within 30 km.";
   if (it.seal) return "Seals a weakened monster into a card.";
   return "";
 }

@@ -2881,3 +2881,25 @@ body:not(.adventure) #wxcv{display:none!important}
 .folkbtns{display:flex;gap:8px}
 .folkbtns button{flex:1;min-height:44px}
 .ptag{display:block;font-size:12px;opacity:.95}
+
+/* v0.53: the Monster Realm warning and treasure chests */
+.realmwarn{position:fixed;inset:0;z-index:4000;background:rgba(8,12,22,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.rwbox{max-width:420px;width:100%;max-height:90vh;overflow:auto;background:#fff8e8;color:#2b1d0e;border:3px solid #6b4a2b;border-radius:16px;padding:18px 18px 14px;box-shadow:0 10px 30px #0008}
+.rwbox h2{margin:4px 0 0;font-size:24px;color:#2b1d0e}
+.rwkick{display:inline-block;background:#8a1f12;color:#fff;font-weight:800;font-size:12px;letter-spacing:.04em;padding:3px 8px;border-radius:8px}
+.rwsub{display:block;color:#5a3b1c;font-size:14px;margin-bottom:8px}
+.rwlore{font-size:14.5px;line-height:1.45;margin:8px 0;color:#2b1d0e}
+.rwwarn{font-size:14px;line-height:1.4;margin:8px 0 12px;padding:8px 10px;border-radius:10px;background:#f6e2cf;color:#5c1a0c;font-weight:700}
+.rwbtns{display:flex;gap:10px}
+.rwbtns button{flex:1;min-height:46px;font-weight:800}
+.rwbtns .rwgo{background:#8a1f12;color:#fff;border:0;border-radius:12px}
+.thing.chestm .body{filter:drop-shadow(0 2px 2px #0007)}
+.thing.chestm.found .body{animation:chestglow 1.6s ease-in-out infinite}
+@keyframes chestglow{50%{filter:drop-shadow(0 0 6px #ffd76a) drop-shadow(0 2px 2px #0007)}}
+.chestloot{margin:6px 0 10px;padding:8px 10px 8px 26px;border-radius:12px;background:#fff8e8;color:#2b1d0e;font-size:14.5px;line-height:1.5}
+.rwbtns .plain{background:#efe0c6;color:#2b1d0e;border:2px solid #6b4a2b;border-radius:12px}
+.rwbtns{position:sticky;bottom:-14px;margin:0 -18px -14px;padding:10px 18px 14px;background:#fff8e8;border-top:1px solid #e6d3b3;align-items:stretch}
+.rwbtns button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:0 10px;font-size:16px}
+@media (max-height:520px){.rwbox{max-width:720px;padding:12px 16px 12px}.rwbox h2{font-size:20px}.rwlore{font-size:13px;line-height:1.35;margin:4px 0}.rwwarn{font-size:13px;margin:6px 0 8px;padding:6px 8px}.rwsub{margin-bottom:4px}.rwbtns{padding:8px 16px 12px;margin:0 -16px -12px;bottom:-12px}.rwbtns button{min-height:42px}}
+.realmwarn .rwbtns button{height:48px;min-height:48px;max-height:48px;box-sizing:border-box;margin:0;line-height:1}
+@media (max-height:520px){.realmwarn .rwbtns button{height:42px;min-height:42px;max-height:42px}}

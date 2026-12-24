@@ -377,7 +377,7 @@ function itemInfo(id) {
   return it.kind === "weapon" ? it.type + " · ATK " + it.atk + (it.mag ? " · MAG " + it.mag : "") + (it.elem ? " · " + it.elem : "")
     : it.kind === "armor" ? "DEF " + it.def + " · MDEF " + it.mdef
     : it.kind === "tome" ? "Teaches " + gcat().skills[it.spell].name + ". " + skillText(gcat().skills[it.spell])
-    : it.heal ? "Restores " + it.heal + " HP." : it.sp ? "Restores " + it.sp + " SP." : it.lure ? "Lures 3 monsters to you on the map." : "Revives a fallen ally.";
+    : it.heal ? "Restores " + it.heal + " HP." : it.sp ? "Restores " + it.sp + " SP." : it.lure ? "Lures 3 monsters to you on the map." : it.chestfind ? "Reveals every treasure chest within 30 km." : "Revives a fallen ally.";
 }
 function itemIcon(id) {
   var it = gcat().shop[id];

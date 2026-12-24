@@ -104,6 +104,7 @@ final class Hero {
             + "\"i_remedy\":{\"kind\":\"item\",\"name\":\"Remedy\",\"cure\":true,\"price\":12},"
             + "\"t_purify\":{\"kind\":\"tome\",\"spell\":\"purify\",\"name\":\"Tome of Purify\",\"price\":160},"
             + "\"i_lure\":{\"kind\":\"item\",\"name\":\"Monster Lure\",\"lure\":true,\"price\":20},"
+            + "\"i_chestfind\":{\"kind\":\"item\",\"name\":\"Chest Finder\",\"chestfind\":true,\"price\":0,\"nosell\":true},"
             + "\"i_seal\":{\"kind\":\"item\",\"name\":\"Seal Card\",\"seal\":true,\"price\":30}},"
             // monsters: emoji, area, hp, atk, mag, def, spd, weak, shields
             + "\"monsters\":{"
@@ -917,6 +918,8 @@ final class Hero {
         else if (action.equals("encounter")) return encounter(c, h, a);
         else if (action.equals("end")) return end(c, h, a);
         else if (action.equals("spirit")) return spirit(c, a);
+        else if (action.equals("chest")) return chestOpen(c, h, a);       // v0.53: treasure chests on the world grid
+        else if (action.equals("chestfind")) return chestFind(c, h, a);   // v0.53: the Chest Finder
         else if (action.equals("world")) return world(c, h, a);
         else if (action.equals("recruit")) {
             String id = a.optString("id");
@@ -1505,10 +1508,19 @@ final class Hero {
             JSONObject mons = catalog().getJSONObject("monsters");
             JSONArray foes = new JSONArray();
             String zone = a.optString("zone", "open"); if (!zone.matches("rural|open|wild")) zone = "open";
-            int zl = sp.getString("sid").startsWith("L") ? Math.max(1, lvl - 1 + r.nextInt(3)) : zoneLevel(sp.getString("id"), zone, spawnLr(sp.getString("sid")), sp.optInt("v"), sp.optBoolean("s"), lvl);
+            boolean rlm = sp.optBoolean("realm");
+            int zl = sp.getString("sid").startsWith("L") ? Math.max(1, lvl - 1 + r.nextInt(3)) : rlm ? realmLevel(sp.getString("id"), spawnLr(sp.getString("sid")), sp.optInt("v"), sp.optBoolean("s"))
+                    : zoneLevel(sp.getString("id"), zone, spawnLr(sp.getString("sid")), sp.optInt("v"), sp.optBoolean("s"), lvl);
             JSONObject f0 = variant(foe(mons, sp.getString("id"), zl, r), sp.optInt("v"));
             if (sp.optBoolean("s")) f0.put("shiny", true);
+            if (rlm) f0.put("realm", true);
             foes.put(f0);
+            if (rlm) { // the realm's monsters come with kin of their own strength
+                java.util.List<String> rp = realmPool(); int more = 1 + r.nextInt(2);
+                for (int i = 0; i < more; i++) { String fid = rp.get(r.nextInt(rp.size())); for (int k = 0; k < 6 && tierOf(fid) > tierOf(sp.getString("id")); k++) fid = rp.get(r.nextInt(rp.size()));
+                    foes.put(foe(mons, fid, realmLevel(fid, r.nextDouble(), 0, false), r).put("realm", true)); }
+                return start(c, h, foes, mons.getJSONObject(sp.getString("id")).getString("area"), "spawn", sid, r);
+            }
             // it may have friends with it
             String ar = mons.getJSONObject(sp.getString("id")).getString("area");
             java.util.List<String> pool = pool(ar, region(sp.getDouble("lat"), sp.getDouble("lon")));
@@ -1676,14 +1688,22 @@ final class Hero {
             drops.put(spc.equals("loot") ? "i_seal3" : "i_hipotion", drops.optInt(spc.equals("loot") ? "i_seal3" : "i_hipotion") + 1);
             if (r.nextInt(100) < (spc.equals("loot") ? 40 : 15)) drops.put("i_dkey", drops.optInt("i_dkey") + 1);
         }
+        boolean realmFight = false; for (int i = 0; i < foes.length(); i++) if (foes.getJSONObject(i).optBoolean("realm")) realmFight = true;
+        if (realmFight) { // v0.53: the Monster Realm pays for its danger
+            coins *= 3; xp = (int) Math.round(xp * 2.5);
+            String g = loot(h, r, true); if (g != null) drops.put(g, drops.optInt(g) + 1);
+            if (r.nextInt(100) < 35) drops.put("i_dkey", drops.optInt("i_dkey") + 1);
+            if (r.nextInt(100) < 30) drops.put("i_seal2", drops.optInt("i_seal2") + 1);
+            if (r.nextInt(100) < 10) drops.put("i_chestfind", drops.optInt("i_chestfind") + 1);
+        } else if (r.nextInt(1000) < 15) drops.put("i_chestfind", drops.optInt("i_chestfind") + 1); // 1.5%: a Chest Finder
         if (area.equals("boss")) { // the boss pays in full once a week; later wins are for practice
             JSONObject kills = h.optJSONObject("kills");
             if (kills != null && week().equals(kills.optString("week")) && kills.optInt(boss()) > 0) { coins = 5; xp /= 3; drops = new JSONObject(); }
         }
         save(c, h); // new generated gear in the drops is kept with the hero until the battle ends
         JSONObject fight = new JSONObject().put("token", token).put("area", area).put("how", how).put("foes", foes).put("sid", sid == null ? "" : sid)
-                .put("coins", Math.min(cap(how, special), coins)).put("xp", xp).put("drops", drops).put("at", System.currentTimeMillis())
-                .put("fx", fx).put("fc", fc).put("cap", cap(how, special));
+                .put("coins", Math.min(realmFight ? Math.max(600, cap(how, special)) : cap(how, special), coins)).put("xp", xp).put("drops", drops).put("at", System.currentTimeMillis())
+                .put("fx", fx).put("fc", fc).put("cap", realmFight ? Math.max(600, cap(how, special)) : cap(how, special)).put("realm", realmFight);
         s.edit().putString("fight", fight.toString()).commit();
         return state(c).put("fight", fight);
     }
@@ -2081,7 +2101,40 @@ final class Hero {
     }
 
     /** The monsters of one square for one 20-minute slot: the same for everyone, so friends nearby see the same ones. */
+    // ---------- v0.53: Terra Incognita, the Monster Realm (Antarctica, south of 60 S) ----------
+    static final double REALM_LAT = -60;
+    static boolean realm(double lat) { return lat <= REALM_LAT; }
+    /** A realm monster's level: Lv 60 and up by tier, never scaled down to yours. Same sums on the client (overworld). */
+    static int realmLevel(String id, double lr, int v, boolean shiny) {
+        int t = tierOf(id); return 60 + (t - 1) * 8 + (int) Math.round(lr * 14) + (v == 2 ? 10 : v == 1 ? 5 : 0) + (shiny ? 3 : 0);
+    }
+    /** Every land kind of monster, from every region: here all legends were born. */
+    static java.util.List<String> realmPool() throws JSONException {
+        JSONObject mons = catalog().getJSONObject("monsters"); java.util.List<String> out = new java.util.ArrayList<String>();
+        for (Iterator<String> it = mons.keys(); it.hasNext(); ) { String id = it.next(); JSONObject m = mons.getJSONObject(id);
+            if (m.has("special") || m.getString("area").equals("water") || m.getString("area").equals("sea")) continue; out.add(id); }
+        java.util.Collections.sort(out); return out;
+    }
+    static JSONArray realmCell(long cx, long cy, long slot) throws JSONException {
+        JSONObject mons = catalog().getJSONObject("monsters");
+        Random r = new Random(cx * 73856093L ^ cy * 19349663L ^ slot * 83492791L ^ 0x5EA1L);
+        java.util.List<String> all = realmPool(), strong = new java.util.ArrayList<String>();
+        for (String id : all) if (tierOf(id) >= 3) strong.add(id);
+        JSONArray out = new JSONArray(); int n = 3 + r.nextInt(3);
+        for (int i = 0; i < n; i++) {
+            String id = !strong.isEmpty() && r.nextInt(100) < 70 ? strong.get(r.nextInt(strong.size())) : all.get(r.nextInt(all.size()));
+            double la = (cy + r.nextDouble()) * CELL, lo = (cx + r.nextDouble()) * CELL;
+            int vr = r.nextInt(1000), v = vr < 10 ? 2 : vr < 60 ? 1 : 0; // rare and ultra rare kinds are more common here
+            JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + i).put("id", id).put("lat", la).put("lon", lo).put("v", v)
+                    .put("name", mons.getJSONObject(id).getString("name")).put("e", mons.getJSONObject(id).getString("e")).put("realm", true);
+            if (r.nextInt(SHINY) == 0) sp.put("s", true);
+            sp.put("tier", tierOf(id)).put("lr", spawnLr(sp.getString("sid")));
+            out.put(sp);
+        }
+        return out;
+    }
     static JSONArray cell(long cx, long cy, long slot) throws JSONException {
+        if (realm((cy + .5) * CELL)) return realmCell(cx, cy, slot);
         JSONObject mons = catalog().getJSONObject("monsters");
         Random r = new Random(cx * 73856093L ^ cy * 19349663L ^ slot * 83492791L);
         Calendar k = Calendar.getInstance();
@@ -2213,7 +2266,7 @@ final class Hero {
         String md0 = String.valueOf(h.opt("mapDuel")); JSONArray duelists = SupCards.mapDuelists(h, la, lo); // v0.51: wandering duelists on the world grid
         if (!md0.equals(String.valueOf(h.opt("mapDuel")))) save(c, h);
         return state(c).put("world", new JSONObject().put("spawns", spawns).put("lair", lair).put("merchant", merchant).put("slot", slot).put("duelists", duelists)
-            .put("bosses", SupCards.mapBosses(la, lo)).put("lairs", lairs).put("merchants", merchants).put("folk", folk(c, h, la, lo)));
+            .put("bosses", SupCards.mapBosses(la, lo)).put("lairs", lairs).put("merchants", merchants).put("folk", folk(c, h, la, lo)).put("chests", chestsNear(c, h, la, lo, 4000)).put("realm", realm(la)));
     }
 
     // ---------- spirit journey: hunt in other parts of the world ----------
@@ -3650,6 +3703,50 @@ final class Hero {
     }
 
     // ---------- adventurers who join you after a real-life mission ----------
+    // ---------- v0.53: treasure chests, fixed on the world grid for everyone (4 km cells, half of them hold one; seen within 4 km) ----------
+    static final double CHEST_CELL = 4000, CHEST_CHANCE = .5; static final long CHEST_REFILL = 7L * 86400000L;
+    static JSONObject chestsOpened(JSONObject h) throws JSONException { JSONObject o = h.optJSONObject("chests"); if (o == null) h.put("chests", o = new JSONObject()); return o; }
+    static boolean chestReady(JSONObject h, String id) throws JSONException { return System.currentTimeMillis() - chestsOpened(h).optLong(id) >= CHEST_REFILL; }
+    static JSONArray chestsNear(Context c, JSONObject h, double la, double lo, double radius) throws JSONException {
+        JSONArray out = new JSONArray();
+        for (Scatter.Spot p : Scatter.near("chest", "fixed", la, lo, CHEST_CELL, CHEST_CHANCE, radius)) {
+            String id = p.cx + ":" + p.cy; if (!chestReady(h, id)) continue;
+            out.put(new JSONObject().put("id", id).put("lat", p.lat).put("lon", p.lon).put("realm", realm(p.lat)).put("d", Math.round(Scatter.metres(la, lo, p.lat, p.lon))));
+        }
+        return out;
+    }
+    static final String[][] CHEST_LOOT = {{"i_potion", "22"}, {"i_ether", "14"}, {"i_hipotion", "10"}, {"i_seal", "14"}, {"i_seal2", "6"}, {"m_ore", "12"}, {"i_lure", "8"},
+            {"i_remedy", "6"}, {"i_phoenix", "5"}, {"i_wbox", "4"}, {"i_abox", "4"}, {"i_dkey", "4"}, {"i_chestfind", "5"}};
+    private static JSONObject chestOpen(Context c, JSONObject h, JSONObject a) throws JSONException {
+        String id = a.optString("id"); String[] k = id.split(":"); if (k.length != 2) return err("?");
+        long cx, cy; try { cx = Long.parseLong(k[0]); cy = Long.parseLong(k[1]); } catch (NumberFormatException e) { return err("?"); }
+        Scatter.Spot p = Scatter.at("chest", "fixed", cx, cy, CHEST_CELL, CHEST_CHANCE);
+        if (p == null) return err("There is no chest here");
+        if (!chestReady(h, id)) return err("Already opened. It fills again in a week");
+        int gap = far(c, p.lat, p.lon, 110); if (gap > 0) return err("Walk closer: it is " + gap + " m away");
+        Random r = new SecureRandom(); boolean rl = realm(p.lat);
+        JSONObject cat = catalog().getJSONObject("shop"), items = h.getJSONObject("items"), got = new JSONObject();
+        int tot = 0; for (String[] e : CHEST_LOOT) tot += Integer.parseInt(e[1]);
+        int n = rl ? 4 + r.nextInt(3) : 2 + r.nextInt(3);
+        for (int i = 0; i < n; i++) { int x = r.nextInt(tot); for (String[] e : CHEST_LOOT) { x -= Integer.parseInt(e[1]); if (x < 0) { if (cat.has(e[0])) got.put(e[0], got.optInt(e[0]) + (e[0].equals("m_ore") ? 2 + r.nextInt(3) : 1)); break; } } }
+        if (rl || r.nextInt(100) < 20) { String g = loot(h, r, rl); if (g != null) got.put(g, got.optInt(g) + 1); } // now and then a piece of gear; always in the realm
+        for (Iterator<String> it = got.keys(); it.hasNext(); ) { String q = it.next(); items.put(q, items.optInt(q) + got.getInt(q)); }
+        int coins = (40 + r.nextInt(161)) * (rl ? 4 : 1);
+        chestsOpened(h).put(id, System.currentTimeMillis());
+        save(c, h); Wallet.add(c, coins, "Treasure chest");
+        return state(c).put("chest", new JSONObject().put("coins", coins).put("items", got).put("realm", rl));
+    }
+    /** The Chest Finder: every unopened chest within 30 km, nearest first (up to 12). */
+    private static JSONObject chestFind(Context c, JSONObject h, JSONObject a) throws JSONException {
+        double la = a.optDouble("lat"), lo = a.optDouble("lon"); if (Double.isNaN(la) || Double.isNaN(lo)) return err("Where are you?");
+        JSONObject items = h.getJSONObject("items"); if (items.optInt("i_chestfind") <= 0) return err("You need a Chest Finder");
+        JSONArray near = chestsNear(c, h, la, lo, 30000); java.util.List<JSONObject> l = new java.util.ArrayList<JSONObject>();
+        for (int i = 0; i < near.length(); i++) l.add(near.getJSONObject(i));
+        java.util.Collections.sort(l, (x, y) -> Long.compare(x.optLong("d"), y.optLong("d")));
+        JSONArray out = new JSONArray(); for (int i = 0; i < Math.min(12, l.size()); i++) out.put(l.get(i));
+        items.put("i_chestfind", items.optInt("i_chestfind") - 1); save(c, h);
+        return state(c).put("found", out);
+    }
     /** v0.53: recruitable adventurers roam the world for anyone to talk to. They stand on the world grid (Scatter, 1.6 km cells,
      *  45% of cells), the same for every player, and move to new spots every 4 hours. Your active team travels with you, so
      *  they are left out; each adventurer shows once (the nearest of their spots). */

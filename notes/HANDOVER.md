@@ -696,3 +696,6 @@ battlebal.js, rtskills.js, dgplus.js, dungeon.js, dgart.js, gear.js, sfx.js, mus
 - Older backlog: real-time per-turn Traits and items; Grumpy, Gentle and Mischievous Traits in real-time battles; friend PvP; Play Protect; support cards in fights; co-op duels.
 
 **When the gift ends:** `xmasOpen` closes it by itself after 6 Jan 2027. Nothing to remove. If a Christmas 2027 gift is wanted, add a new flag, never reuse `xmas2026`.
+
+## Sprites for Gemini (Chat A, 24 Dec)
+- notes/SPRITES_NEEDED.md lists the 63 items and gear without their own look (6 with no picture, 57 borrowing or tinting another icon), with spec (64x64 PNG, items2/ style), per-item prompts and how to register each in art.js ITEM2. All monsters, support cards and recruits already have art.

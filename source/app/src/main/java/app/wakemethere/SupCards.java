@@ -23,8 +23,8 @@ final class SupCards {
     static final int PACK_PRICE = 1500, PITY = 150;
     static final double[] TIER_CH = {0, .005, .008, .012, .018, .025};
     // rarity odds (Common..Legendary) by the strength of the monster that dropped the card
-    static final double[][] ODDS = {{70, 22, 6.5, 1.3, .2}, {55, 28, 12, 4, 1}, {40, 30, 19, 9, 2}, {0, 0, 60, 32, 8}};
-    static final double[] PACK_ODDS = {60, 28, 9, 2.6, .4};
+    static final double[][] ODDS = {{70, 22, 6.5, 1.3, .2}, {60, 27, 10, 2.5, .5}, {52, 29, 14, 4, 1}, {50, 28, 16, 5, 1}}; // v0.60: about half Common everywhere; bosses no longer guarantee Rare or better (owner, 24 Dec)
+    static final double[] PACK_ODDS = {62, 28, 8, 1.7, .3};
     private static JSONObject cat;
     static synchronized JSONObject cat() { if (cat == null) try { cat = new JSONObject(DATA); } catch (JSONException e) { throw new RuntimeException(e); } return cat; }
     static int rarOf(String id) { JSONArray a = cat().optJSONObject("cards").optJSONArray(id); return a == null ? -1 : a.optInt(0); }
@@ -255,7 +255,7 @@ final class SupCards {
             } else if (!Wallet.spend(c, PACK_PRICE, "Booster pack")) return err("Not enough Lumens");
             Random r = new SecureRandom(); JSONArray got = new JSONArray(); boolean upper = false;
             for (int i = 0; i < 3; i++) {
-                int rar = roll(PACK_ODDS, r); if (i == 2 && !upper && rar == 0) rar = 1 + roll(new double[]{70, 22, 7, 1}, r);
+                int rar = roll(PACK_ODDS, r); if (i == 2 && !upper && rar == 0) rar = 1 + roll(new double[]{80, 17, 2.6, .4}, r);
                 if (rar > 0) upper = true;
                 String g = pick(rar, "", r); give(h, g); got.put(g);
             }

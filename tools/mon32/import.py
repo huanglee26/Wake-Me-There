@@ -18,8 +18,19 @@ def import_sheet(f, nn, only=()):
     for k, (b, mid) in enumerate(zip(boxes, ids)):
         if only and k + 1 not in only: continue
         s, _ = cut.snap(a, mag, b, 0, N)
-        finish.finish(clean.clean(Image.fromarray(s, 'RGBA'), 24), N).save(os.path.join(OUT, mid + '.png')); done.append(mid)
+        im = finish.finish(clean.clean(Image.fromarray(s, 'RGBA'), 24), N); im.save(os.path.join(OUT, mid + '.png')); map_icon(im, mid); done.append(mid)
     return done
+def map_icon(im, mid):
+    """The 32 x 32 copy for the overworld map: each 2 x 2 block becomes one pixel; an outline wins over fill, so edges stay dark."""
+    a = np.array(im.convert('RGBA')); H, W = a.shape[:2]; o = np.zeros((H // 2, W // 2, 4), np.uint8)
+    for y in range(H // 2):
+        for x in range(W // 2):
+            blk = a[y * 2:y * 2 + 2, x * 2:x * 2 + 2].reshape(-1, 4); op = blk[blk[:, 3] > 0]
+            if len(op) < 2: continue
+            lum = op[:, :3].astype(int) @ np.array([30, 59, 11]) // 100
+            pick = op[lum < 60] if (lum < 60).sum() >= 2 else op
+            o[y, x, :3] = pick[:, :3].mean(0); o[y, x, 3] = 255
+    os.makedirs(os.path.join(OUT, 'map'), exist_ok=True); Image.fromarray(o, 'RGBA').save(os.path.join(OUT, 'map', mid + '.png'))
 def write_list():
     have = sorted(x[:-4] for x in os.listdir(OUT) if x.endswith('.png'))
     open(os.path.join(OUT, '../../mon32list.js'), 'w').write('// made by tools/mon32/import.py: monsters with a turn-based battle sprite in art/mon32\nvar MON32_IDS = ' + json.dumps(have) + ';\n')

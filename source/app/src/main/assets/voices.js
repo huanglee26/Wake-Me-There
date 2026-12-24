@@ -5,9 +5,10 @@
    In battle (and when you meet a recruit on the road) the bubble then plays your clip.
    Clips stay on this phone (Voices.java: files/voices). "Share a voice pack" saves them as one zip for friends;
    "Add a voice pack" takes such a zip in. The hero has no personality of their own: here you pick one for their lines only
-   (no battle Trait). Wraps personaPick, persSay, personaChat, unitFromHero, battleStart, doAction, hurt, battleEnd, m3Groups. */
+   (no battle Trait). Each character can also get a voice changer (Sprite, Giant, Demon, Golem, Ghost, Dungeon echo, Retro console,
+   RPG beeps, RPG babble) and a pitch; it is applied when a clip plays, so the recording itself is never changed. Wraps personaPick, persSay, personaChat, unitFromHero, battleStart, doAction, hurt, battleEnd, m3Groups. */
 
-var VS = {meta: {}, on: true, vol: 2, hero: "", mem: {}, audio: null, last: null, lastText: ""};
+var VS = {meta: {}, on: true, vol: 2, hero: "", fx: {}, mem: {}, audio: null, last: null, lastText: ""};
 var VS_VOLS = [.35, .6, .85, 1];
 var VS_MAX = 20;
 var VS_BATTLE = [["start", "Battle start"], ["skill", "Uses a skill"], ["trait", "Trait shows"], ["low", "Low on HP"], ["ko", "Knocked out"], ["win", "Victory"]];
@@ -17,13 +18,14 @@ var VS_ROAD = {hi: "Greeting", road: "On a road", open: "Open ground", forest: "
   hot: "Hot day", cold: "Cold day", season: "The season", food: "Local food", mission: "Their contract", adv: "Your adventure"};
 
 function vsLoad() {
-  try { var o = JSON.parse(localStorage.getItem("wmt.voices") || "{}"); VS.meta = o.meta || {}; VS.on = o.on !== false; VS.vol = o.vol == null ? 2 : o.vol; VS.hero = o.hero || ""; } catch (e) {}
+  try { var o = JSON.parse(localStorage.getItem("wmt.voices") || "{}"); VS.meta = o.meta || {}; VS.on = o.on !== false; VS.vol = o.vol == null ? 2 : o.vol; VS.hero = o.hero || ""; VS.fx = o.fx || {}; } catch (e) {}
 }
-function vsSave() { try { localStorage.setItem("wmt.voices", JSON.stringify({meta: VS.meta, on: VS.on, vol: VS.vol, hero: VS.hero})); } catch (e) {} }
+function vsSave() { try { localStorage.setItem("wmt.voices", JSON.stringify({meta: VS.meta, on: VS.on, vol: VS.vol, hero: VS.hero, fx: VS.fx})); } catch (e) {} }
 vsLoad();
 
 function vsPersona(id) { return id === "hero" ? VS.hero : personaOf(id); }
-function vsName(id, persona, kind, i) { return String(id).toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 40) + "__" + persona + "__" + kind + "__" + i + ".webm"; }
+function vsKey(id) { return String(id).toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 40); }
+function vsName(id, persona, kind, i) { return vsKey(id) + "__" + persona + "__" + kind + "__" + i + ".webm"; }
 function vsHas(n) { return !!VS.meta[n]; }
 function vsNative() { return typeof Phone !== "undefined" && Phone.voiceSave && String(Phone.voiceList()).charAt(0) === "["; }
 function vsUrl(n) { return VS.mem[n] || ("my/voice/" + n + "?t=" + ((VS.meta[n] || {}).t || 0)); }
@@ -43,19 +45,200 @@ function vsLines(id) {
 }
 
 // ---------- playing a clip ----------
-function vsPlay(n) {
-  if (!VS.on || !vsHas(n)) return;
-  try { if (VS.audio) VS.audio.pause(); } catch (e) {}
+function vsPlay(n, studio) {
+  if ((!VS.on && !studio) || !vsHas(n)) return;
+  var fx = vsFxOf(n.split("__")[0]);
+  if (fx.k !== "none" || fx.p) { vsFxClip(n, fx).then(vsPlayBuf).catch(function () { vsPlainPlay(n); }); return; }
+  vsPlainPlay(n);
+}
+function vsPlainPlay(n) {
+  vsStopAll();
   var a = new Audio(vsUrl(n)); a.volume = VS_VOLS[VS.vol] || .85; VS.audio = a;
-  var ducked = false;
-  try { if (window.MUS && MUS.play && typeof musFade === "function") { musFade(musLevel() * .35, .15); ducked = true; } } catch (e) {}
-  var back = function () { if (ducked) try { musFade(musLevel(), .6); } catch (e) {} ducked = false; };
+  var back = vsDuck();
   a.onended = back; a.onerror = back;
   var p = a.play(); if (p && p.catch) p.catch(function () {
     // some WebViews will not stream an intercepted file: fetch it whole and play that
     fetch(vsUrl(n)).then(function (r) { return r.blob(); }).then(function (b) { a.src = URL.createObjectURL(b); return a.play(); }).catch(back);
   });
 }
+function vsDuck() {
+  var ducked = false;
+  try { if (window.MUS && MUS.play && typeof musFade === "function") { musFade(musLevel() * .35, .15); ducked = true; } } catch (e) {}
+  return function () { if (ducked) try { musFade(musLevel(), .6); } catch (e) {} ducked = false; };
+}
+function vsStopAll() {
+  try { if (VS.audio) VS.audio.pause(); } catch (e) {}
+  try { if (VSX.src) { VSX.src.onended = null; VSX.src.stop(); if (VSX.back) VSX.back(); } } catch (e) {}
+  VSX.src = null; VSX.back = null;
+}
+
+// ---------- the voice changer ----------
+// [key, name, base pitch in semitones, what it sounds like]
+var VS_FX = [
+  ["none", "Natural", 0, "Your own voice."],
+  ["sprite", "Sprite", 6, "Higher and bright, for fairies and little folk."],
+  ["giant", "Giant", -6, "Deep and booming."],
+  ["demon", "Demon", -7, "Low, growling and doubled."],
+  ["golem", "Golem", 0, "A metal, robotic voice."],
+  ["ghost", "Ghost", 3, "Thin, wavering and far away."],
+  ["cave", "Dungeon echo", 0, "Echoes off stone walls."],
+  ["retro", "Retro console", 0, "Crunchy, like an old game cartridge."],
+  ["beeps", "RPG beeps", 0, "Text beeps that follow how you said the line, like classic RPGs."],
+  ["babble", "RPG babble", 0, "Chirpy gibberish that follows how you said the line."]
+];
+var VS_FXK = {}; VS_FX.forEach(function (f) { VS_FXK[f[0]] = f; });
+var VSX = {ctx: null, raw: {}, done: {}, order: [], src: null, back: null};
+function vsFxOf(id) { var f = VS.fx[vsKey(id)] || {}; return {k: VS_FXK[f.k] ? f.k : "none", p: Math.max(-12, Math.min(12, +f.p || 0))}; }
+function vsCtx() {
+  if (!VSX.ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; VSX.ctx = new AC(); }
+  try { if (VSX.ctx.state === "suspended") VSX.ctx.resume(); } catch (e) {}
+  return VSX.ctx;
+}
+function vsDecode(ab) {
+  var c = vsCtx(); if (!c) return Promise.reject("no audio");
+  return new Promise(function (ok, no) { var p = c.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); });
+}
+/** A clip with its character's voice, made once and kept for this session. */
+function vsFxClip(n, fx) {
+  var m = VS.meta[n] || {}, rk = n + "|" + (m.t || 0), dk = rk + "|" + fx.k + "|" + fx.p;
+  if (VSX.done[dk]) return Promise.resolve(VSX.done[dk]);
+  var raw = VSX.raw[rk] ? Promise.resolve(VSX.raw[rk]) : fetch(vsUrl(n)).then(function (r) { return r.arrayBuffer(); }).then(vsDecode).then(function (b) { VSX.raw[rk] = b; return b; });
+  return raw.then(function (b) { return vsRender(b, fx); }).then(function (out) {
+    VSX.done[dk] = out; VSX.order.push(dk, rk);
+    while (VSX.order.length > 80) { var k = VSX.order.shift(); delete VSX.done[k]; delete VSX.raw[k]; }
+    return out;
+  });
+}
+function vsPlayBuf(buf) {
+  var c = vsCtx(); if (!c) return;
+  vsStopAll();
+  var s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = VS_VOLS[VS.vol] || .85;
+  s.connect(g); g.connect(c.destination);
+  var back = vsDuck(); VSX.back = back; s.onended = function () { back(); VSX.src = null; VSX.back = null; };
+  VSX.src = s; s.start();
+}
+function vsRand(seed) { var x = (seed >>> 0) || 1; return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
+function vsTap(x, p) { if (p < 0) return 0; var i = Math.floor(p), f = p - i; if (i + 1 >= x.length) return i < x.length ? x[i] : 0; return x[i] + (x[i + 1] - x[i]) * f; }
+/** Pitch shift that keeps the length: two read heads sweep a 50 ms window and cross-fade (the old tape-loop trick). */
+function vsShift(x, sr, st) {
+  if (!st) return x;
+  var r = Math.pow(2, st / 12), W = Math.round(sr * .05), y = new Float32Array(x.length), ph = 0, step = (1 - r) / W;
+  for (var n = 0; n < x.length; n++) {
+    ph += step; ph -= Math.floor(ph);
+    var q = ph + .5; q -= Math.floor(q);
+    var g1 = Math.sin(Math.PI * ph), g2 = Math.sin(Math.PI * q);
+    y[n] = vsTap(x, n - ph * W) * g1 * g1 + vsTap(x, n - q * W) * g2 * g2;
+  }
+  return y;
+}
+/** Loudness every 10 ms, for the beeps and the babble to follow the syllables. */
+function vsEnv(x, sr) {
+  var f = Math.max(1, Math.round(sr * .01)), n = Math.floor(x.length / f), e = new Float32Array(n), m = 0;
+  for (var i = 0; i < n; i++) { var s = 0; for (var j = i * f; j < (i + 1) * f; j++) s += x[j] * x[j]; e[i] = Math.sqrt(s / f); if (e[i] > m) m = e[i]; }
+  return {e: e, f: f, m: m};
+}
+function vsBeeps(x, sr, st) {
+  var E = vsEnv(x, sr), y = new Float32Array(x.length), th = Math.max(E.m * .14, .004), rnd = vsRand(x.length);
+  var base = 587 * Math.pow(2, st / 12), notes = [0, 0, 0, 2, -2, 3], L = Math.round(sr * .045), next = 0, last = 0;
+  for (var i = 0; i < E.e.length; i++) {
+    if (E.e[i] < th || i < next) continue;
+    var semi = notes[Math.floor(rnd() * notes.length)]; if (semi === last && semi) semi = 0; last = semi;
+    var f = base * Math.pow(2, semi / 12), amp = .3 + .45 * Math.min(1, E.e[i] / E.m), s0 = i * E.f;
+    for (var k = 0; k < L && s0 + k < y.length; k++) {
+      var t = k / sr, env = Math.min(1, t / .002) * Math.exp(-t / .028), ph = (t * f) % 1;
+      y[s0 + k] += (ph < .5 ? 1 : -1) * amp * env;
+    }
+    next = i + 7; // a beep every 70 ms while the line is being said
+  }
+  var a = Math.exp(-2 * Math.PI * 3800 / sr), z = 0; // soften the square wave
+  for (var n = 0; n < y.length; n++) { z = y[n] * (1 - a) + z * a; y[n] = z; }
+  return y;
+}
+function vsBabble(x, sr, st) {
+  var E = vsEnv(x, sr), y = new Float32Array(x.length), th = Math.max(E.m * .14, .004), rnd = vsRand(x.length + 7);
+  var gl = Math.round(sr * .085), rate = 1.75 * Math.pow(2, st / 12), next = 0;
+  for (var i = 0; i < E.e.length; i++) {
+    if (E.e[i] < th || i < next) continue;
+    var s0 = i * E.f, r = rate * (1 + (rnd() - .5) * .3);
+    for (var k = 0; k < gl && s0 + k < y.length; k++) { var w = Math.sin(Math.PI * k / gl); y[s0 + k] += vsTap(x, s0 + k * r) * w * w; }
+    next = i + 11; // one chirp per 110 ms of speech
+  }
+  return y;
+}
+function vsCrush(x, sr) {
+  var hold = Math.max(1, Math.round(sr / 7000)), y = new Float32Array(x.length), v = 0;
+  for (var n = 0; n < x.length; n++) { if (n % hold === 0) v = Math.round(x[n] * 12) / 12; y[n] = v; }
+  return y;
+}
+function vsImpulse(c, sec) {
+  var len = Math.round(c.sampleRate * sec), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0), rnd = vsRand(len);
+  for (var i = 0; i < len; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / len, 3);
+  return b;
+}
+/** Filters, echoes and the rest, run once offline. */
+function vsGraph(k, y, sr, extra) {
+  var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  var tail = {sprite: .6, demon: 1, ghost: 1.8, cave: 2}[k] || .05;
+  if (!OAC || !{sprite: 1, giant: 1, demon: 1, golem: 1, ghost: 1, cave: 1, retro: 1}[k]) return Promise.resolve(y);
+  var c = new OAC(1, y.length + Math.round(tail * sr), sr);
+  var buf = function (d) { var b = c.createBuffer(1, d.length, sr); b.getChannelData(0).set(d); var s = c.createBufferSource(); s.buffer = b; return s; };
+  var f = function (type, fr, q, g) { var n = c.createBiquadFilter(); n.type = type; n.frequency.value = fr; if (q != null) n.Q.value = q; if (g != null) n.gain.value = g; return n; };
+  var gain = function (v) { var g = c.createGain(); g.gain.value = v; return g; };
+  var link = function () { for (var i = 0; i < arguments.length - 1; i++) arguments[i].connect(arguments[i + 1]); return arguments[arguments.length - 1]; };
+  var verb = function (from, sec, wet) { var cv = c.createConvolver(); cv.normalize = true; cv.buffer = vsImpulse(c, sec); link(from, cv, gain(wet), c.destination); };
+  var s = buf(y), out = gain(1); out.connect(c.destination); var srcs = [s];
+  if (k === "sprite") { var a = link(s, f("highpass", 260), f("highshelf", 4000, null, 5)); a.connect(out); verb(a, .6, .22); }
+  else if (k === "giant") link(s, f("lowshelf", 180, null, 7), f("lowpass", 3200), out);
+  else if (k === "demon") {
+    var low = buf(extra); srcs.push(low); var mix = gain(1); s.connect(mix); link(low, gain(.8), mix);
+    var ws = c.createWaveShaper(), cu = new Float32Array(1024); for (var i = 0; i < 1024; i++) { var v = i / 511.5 - 1; cu[i] = 7 * v / (1 + 6 * Math.abs(v)); }
+    ws.curve = cu; var d = link(mix, gain(.7), ws, f("lowpass", 2600), gain(.75)); d.connect(out); verb(d, 1, .3);
+  } else if (k === "golem") {
+    var ring = gain(0), osc = c.createOscillator(); osc.frequency.value = 62; osc.connect(ring.gain); srcs.push(osc);
+    var dl = c.createDelay(.05); dl.delayTime.value = .006; var fb = gain(.55);
+    link(s, ring, dl); link(dl, fb, dl); var bp = f("bandpass", 1300, .6); ring.connect(bp); dl.connect(bp); link(bp, gain(1.6), out); link(s, gain(.25), out);
+  } else if (k === "ghost") {
+    var hp = link(s, f("highpass", 380)), ch = c.createDelay(.06); ch.delayTime.value = .02;
+    var lfo = c.createOscillator(), dep = gain(.006); lfo.frequency.value = .35; link(lfo, dep, ch.delayTime); srcs.push(lfo);
+    link(hp, gain(.7), out); link(hp, ch, gain(.6), out); verb(hp, 2, .55);
+  } else if (k === "cave") {
+    s.connect(out); var e = c.createDelay(1); e.delayTime.value = .27; var eb = gain(.33), el2 = f("lowpass", 2000);
+    link(s, e, el2, eb, e); link(el2, gain(.55), out); verb(s, 2, .4);
+  } else if (k === "retro") link(s, f("highpass", 450), f("lowpass", 3400), gain(1.2), out);
+  srcs.forEach(function (n) { n.start(0); });
+  return new Promise(function (ok, no) {
+    c.oncomplete = function (ev) { ok(ev.renderedBuffer.getChannelData(0)); };
+    var p = c.startRendering(); if (p && p.then) p.then(function (b) { ok(b.getChannelData(0)); }, no);
+  });
+}
+/** One recording in, the character's voice out. */
+function vsRender(b, fx) {
+  var sr = b.sampleRate, x = new Float32Array(b.length);
+  for (var ch = 0; ch < b.numberOfChannels; ch++) { var d = b.getChannelData(ch); for (var i = 0; i < x.length; i++) x[i] += d[i] / b.numberOfChannels; }
+  var k = fx.k, st = (VS_FXK[k] ? VS_FXK[k][2] : 0) + fx.p, y, extra = null;
+  if (k === "beeps") y = vsBeeps(x, sr, fx.p);
+  else if (k === "babble") y = vsBabble(x, sr, fx.p);
+  else { y = vsShift(x, sr, st); if (k === "retro") y = vsCrush(y, sr); if (k === "demon") extra = vsShift(x, sr, -12 + fx.p); }
+  return vsGraph(k, y, sr, extra).then(function (z) {
+    var peak = 0, end = 0, i;
+    for (i = 0; i < z.length; i++) { var a = Math.abs(z[i]); if (a > peak) peak = a; if (a > .002) end = i; }
+    var len = Math.max(1, Math.min(z.length, end + Math.round(sr * .05))), g = peak > 0 ? .85 / peak : 1;
+    var c = vsCtx(), out = c.createBuffer(1, len, sr), o = out.getChannelData(0);
+    for (i = 0; i < len; i++) o[i] = z[i] * g;
+    return out;
+  });
+}
+/** Warm up a party's clips at the start of a battle, so the first line has no pause. */
+function vsWarm(ids) {
+  var q = [];
+  ids.forEach(function (id) {
+    var fx = vsFxOf(id); if (fx.k === "none" && !fx.p) return;
+    Object.keys(VS.meta).forEach(function (n) { if (n.indexOf(vsKey(id) + "__") === 0 && VS_BATTLE.some(function (b) { return n.split("__")[2] === b[0]; })) q.push([n, fx]); });
+  });
+  var go = function () { var j = q.shift(); if (!j) return; vsFxClip(j[0], j[1]).catch(function () {}).then(function () { setTimeout(go, 60); }); };
+  if (q.length) setTimeout(go, 400);
+}
+
 // which line a bubble showed: personality.js picks every line with personaPick
 (function () {
   var _pp = personaPick;
@@ -105,7 +288,11 @@ function vsHeroSay(u, kind, chance) {
   var _bs = battleStart;
   battleStart = function () {
     var r = _bs.apply(this, arguments);
-    try { VSH.said = {}; if (VS.hero) setTimeout(function () { var h = hero(); if (h) persSay(h, "start", .45); }, 1500); } catch (e) {}
+    try {
+      VSH.said = {};
+      vsWarm((window.B && B.party || []).map(function (u) { return u.rid || (u.vhero ? "hero" : ""); }).filter(Boolean));
+    } catch (e) {}
+    try { if (VS.hero) setTimeout(function () { var h = hero(); if (h) persSay(h, "start", .45); }, 1500); } catch (e) {}
     return r;
   };
   var _da = doAction;
@@ -184,7 +371,7 @@ function vsSheet(title, back) {
   top.append(b, el("h1", "", title)); o.append(top);
   var body = el("div", "vsbody"); o.append(body); return body;
 }
-function vsClose() { var o = $("vstudio"); if (o) o.remove(); vsRecStop(true); try { if (VS.audio) VS.audio.pause(); } catch (e) {} }
+function vsClose() { var o = $("vstudio"); if (o) o.remove(); vsRecStop(true); vsStopAll(); }
 
 function vsOpen() {
   vsLoad();
@@ -223,12 +410,13 @@ function vsChar(id) {
   } else {
     var P = PERSONA[personaOf(id)]; if (P) b.append(el("p", "vsnote", P.name + " · " + P.trait));
   }
+  vsVoicePick(b, id);
   var group = "";
   vsLines(id).forEach(function (l) {
     if (l.group !== group) { group = l.group; b.append(el("h2", "vsgroup", group)); }
     var m = VS.meta[l.name], row = el("div", "vsline" + (m ? " done" : ""));
     var face = el("button", "vsplay"); face.append(vsPortrait(id), el("i", "vsdot", "")); face.setAttribute("aria-label", (m ? "Play: " : "Record: ") + l.text);
-    face.onclick = function () { if (m) vsPlay(l.name); else vsRecorder(id, l); };
+    face.onclick = function () { if (m) vsPlay(l.name, true); else vsRecorder(id, l); };
     var mid = el("div", "vsmid");
     mid.append(el("small", "vstrig", l.label), el("q", "vstext", l.text));
     var foot = el("div", "vsfoot");
@@ -238,6 +426,34 @@ function vsChar(id) {
     var go = btn(m ? "Redo" : "Record", function () { vsRecorder(id, l); }, true); go.className = "vsrec" + (m ? " redo" : "");
     row.append(face, mid, go); b.append(row);
   });
+}
+
+/** The voice changer row on a character's page: pick a voice, nudge the pitch, hear it on a recorded line. */
+function vsVoicePick(b, id) {
+  var fx = vsFxOf(id), key = vsKey(id), first = vsLines(id).filter(function (l) { return vsHas(l.name); })[0];
+  var set = function (k, p) { VS.fx[key] = {k: k, p: p}; if (k === "none" && !p) delete VS.fx[key]; vsSave(); vsChar(id); if (first) vsPlay(first.name, true); };
+  b.append(el("h2", "vsgroup", "Voice"));
+  var chips = el("div", "vschips");
+  VS_FX.forEach(function (f) {
+    var c = btn(f[1], function () { set(f[0], fx.p); }, true); c.className = "vschip" + (fx.k === f[0] ? " on" : "");
+    c.setAttribute("aria-pressed", fx.k === f[0] ? "true" : "false"); chips.append(c);
+  });
+  b.append(chips, el("p", "vsnote vsfxnote", VS_FXK[fx.k][3] + (fx.k === "none" ? "" : " Your recordings are kept as they are; the voice is added when a line plays.")));
+  var row = el("div", "vspitch");
+  var lo = btn("Lower", function () { set(fx.k, Math.max(-12, fx.p - 1)); }, true); lo.className = "vsbtn"; lo.disabled = fx.p <= -12;
+  var hi = btn("Higher", function () { set(fx.k, Math.min(12, fx.p + 1)); }, true); hi.className = "vsbtn"; hi.disabled = fx.p >= 12;
+  row.append(lo, el("b", "vspitchv", "Pitch " + (fx.p > 0 ? "+" : "") + fx.p), hi);
+  if (first) { var hear = btn("Hear it", function () { vsPlay(first.name, true); }, true); hear.className = "vsbtn keep"; row.append(hear); }
+  b.append(row);
+  if (!first) b.append(el("p", "vsnote", "Record a line to hear this voice."));
+}
+/** The recorder's Play: the take as it will sound, with the character's voice. */
+function vsPlayTake(id) {
+  if (!VR.blob) return;
+  var fx = vsFxOf(id);
+  var plain = function () { var a = new Audio(VR.url); a.volume = VS_VOLS[VS.vol] || .85; vsStopAll(); VS.audio = a; a.play().catch(function () {}); };
+  if (fx.k === "none" && !fx.p) { plain(); return; }
+  VR.blob.arrayBuffer().then(vsDecode).then(function (b) { return vsRender(b, fx); }).then(vsPlayBuf).catch(plain);
 }
 
 // ---------- recording one line ----------
@@ -261,7 +477,7 @@ function vsRecorder(id, l) {
   var recL = el("span", "vsreclabel", "Rec");
   var row = el("div", "vsrecrow"); row.append(recB, recL);
   var after = el("div", "vsafter"); after.hidden = true;
-  var play = btn("Play", function () { if (VR.url) { var a = new Audio(VR.url); a.volume = VS_VOLS[VS.vol] || .85; a.play().catch(function () {}); } }, true); play.className = "vsbtn";
+  var play = btn("Play", function () { vsPlayTake(id); }, true); play.className = "vsbtn";
   var keep = btn("Keep", function () { vsKeep(id, l); }, true); keep.className = "vsbtn keep";
   var redo = btn("Redo", function () { vsRecorder(id, l); }, true); redo.className = "vsbtn";
   after.append(play, keep, redo);
@@ -282,7 +498,7 @@ function vsStart(wave, time, recB, recL, after, msg) {
   navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}).then(function (s) {
     VR.stream = s; VR.chunks = []; VR.peaks = []; after.hidden = true;
     try { if (window.MUS && MUS.play && typeof musFade === "function") { musFade(0, .2); VR.ducked = true; } } catch (e) {}
-    try { if (VS.audio) VS.audio.pause(); } catch (e) {}
+    vsStopAll();
     var type = MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
     VR.rec = type ? new MediaRecorder(s, {mimeType: type, audioBitsPerSecond: 48000}) : new MediaRecorder(s);
     VR.rec.ondataavailable = function (e) { if (e.data && e.data.size) VR.chunks.push(e.data); };
@@ -333,6 +549,7 @@ function vsExport() {
   names.forEach(function (n) {
     var m = VS.meta[n], parts = n.replace(/\.webm$/, "").split("__");
     chars[parts[0]] = chars[parts[0]] || {name: vsCharName(parts[0]), persona: parts[1]};
+    if (VS.fx[parts[0]]) chars[parts[0]].fx = VS.fx[parts[0]];
     clips[n] = {id: parts[0], persona: parts[1], kind: parts[2], i: +parts[3], text: m.text || "", dur: m.dur, peaks: m.peaks};
   });
   var who = (G.st && G.st.hero && G.st.hero.name) || "my";
@@ -352,6 +569,8 @@ function voiceDone(what, r) {
     if (!have[n]) return; var c = clips[n];
     VS.meta[n] = {dur: +c.dur || 0, peaks: (c.peaks || []).slice(0, 60), t: Date.now(), id: c.id, text: c.text || ""};
   });
+  // a pack brings each character's voice, where yours has none set
+  try { var ch = (o.manifest && o.manifest.chars) || {}; Object.keys(ch).forEach(function (k) { var f = ch[k] && ch[k].fx; if (f && VS_FXK[f.k] && !VS.fx[vsKey(k)]) VS.fx[vsKey(k)] = {k: f.k, p: Math.max(-12, Math.min(12, +f.p || 0))}; }); } catch (e) {}
   // a pack for the hero brings its personality, if yours has none yet
   try { var hp = Object.keys(clips).map(function (n) { return clips[n]; }).filter(function (c) { return c.id === "hero"; })[0]; if (hp && !VS.hero && PERSONA[hp.persona]) VS.hero = hp.persona; } catch (e) {}
   vsSave();

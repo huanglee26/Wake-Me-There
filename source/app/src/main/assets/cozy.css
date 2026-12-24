@@ -265,3 +265,8 @@ html body #game.m3.m3 .m3up{color:#24622a!important}
   #vstudio .vsreccard .vsnote{grid-area:note;margin:0}
   #vstudio .vsreccard .vsdel{grid-area:del;justify-self:center;margin:0}
 }
+#vstudio .vspitch{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 6px}
+#vstudio .vspitch .vsbtn{min-width:84px}
+#vstudio .vspitch .vsbtn:disabled{opacity:.45}
+#vstudio .vspitchv{min-width:72px;text-align:center;color:#3b2716;font:800 14px Nunito,sans-serif}
+#vstudio .vsfxnote{margin:0 0 6px}

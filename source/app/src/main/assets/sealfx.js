@@ -57,7 +57,7 @@ function ripLine(side) {
 /** Bits of torn card. */
 function scraps(L, x, y, T, n) {
   for (var i = 0; i < n; i++) {
-    var a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 60, s = sfx(L, "scrap", x, y);
+    var a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 60, s = sealSfx(L, "scrap", x, y);
     s.style.background = i % 2 ? T.a : "#f4ead2"; s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + 30 + "px");
     s.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg"); s.style.animationDuration = 700 / FF + "ms";
   }
@@ -65,11 +65,12 @@ function scraps(L, x, y, T, n) {
 function sealLayer() { var L = el("div", "sealfx"); document.body.append(L); return L; }
 function biggestIn(n) { var best = null, ba = 0; [].forEach.call(n.querySelectorAll("canvas,img"), function (c) { var r = c.getBoundingClientRect(), a = r.width * r.height; if (a > ba) { ba = a; best = c; } }); return best || n; }
 function centreOf(node) { var r = node.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height}; }
-function sfx(L, cls, x, y, css) { var d = el("div", "sfx " + cls); d.style.left = x + "px"; d.style.top = y + "px"; if (css) d.style.cssText += css; L.append(d); return d; }
+/** v0.54 fix: renamed from sfx, which sfx.js (the sound effects, loaded later) also declares, so every seal lost its scene. */
+function sealSfx(L, cls, x, y, css) { var d = el("div", "sfx " + cls); d.style.left = x + "px"; d.style.top = y + "px"; if (css) d.style.cssText += css; L.append(d); return d; }
 function sparkTrail(L, x, y, col, n, spread, ms) {
   for (var i = 0; i < n; i++) {
     var a = Math.random() * Math.PI * 2, d = spread * (.3 + Math.random() * .7);
-    sfx(L, "spark", x, y, "--dx:" + Math.cos(a) * d + "px;--dy:" + Math.sin(a) * d + "px;background:" + col + ";animation-duration:" + (ms || 700) / FF + "ms;animation-delay:" + Math.random() * 120 / FF + "ms");
+    sealSfx(L, "spark", x, y, "--dx:" + Math.cos(a) * d + "px;--dy:" + Math.sin(a) * d + "px;background:" + col + ";animation-duration:" + (ms || 700) / FF + "ms;animation-delay:" + Math.random() * 120 / FF + "ms");
   }
 }
 
@@ -97,20 +98,20 @@ sealTry = function (f) {
   // 1. the card arrives, a rune circle opens and light pillars rise
   at(600, function () {
     sparkTrail(L, to.x, cardY, T.glow, 14, 60, 600);
-    var ring = sfx(L, "sealring", to.x, to.y + to.h * .35); ring.style.setProperty("--c", T.glow); ring.style.animationDuration = 1600 / FF + "ms";
-    var ring2 = sfx(L, "sealring inner", to.x, to.y + to.h * .35); ring2.style.setProperty("--c", T.b); ring2.style.animationDuration = 1600 / FF + "ms";
-    for (var k = -1; k <= 1; k++) { var p = sfx(L, "sealpillar", to.x + k * to.w * .32, to.y + to.h * .4); p.style.setProperty("--c", T.glow); p.style.animationDelay = (Math.abs(k) * 90) / FF + "ms"; p.style.animationDuration = 1300 / FF + "ms"; }
+    var ring = sealSfx(L, "sealring", to.x, to.y + to.h * .35); ring.style.setProperty("--c", T.glow); ring.style.animationDuration = 1600 / FF + "ms";
+    var ring2 = sealSfx(L, "sealring inner", to.x, to.y + to.h * .35); ring2.style.setProperty("--c", T.b); ring2.style.animationDuration = 1600 / FF + "ms";
+    for (var k = -1; k <= 1; k++) { var p = sealSfx(L, "sealpillar", to.x + k * to.w * .32, to.y + to.h * .4); p.style.setProperty("--c", T.glow); p.style.animationDelay = (Math.abs(k) * 90) / FF + "ms"; p.style.animationDuration = 1300 / FF + "ms"; }
     card.classList.add("hover");
     $("battle").classList.add("sealdim");
   });
   // 2. the monster turns to light and is drawn into the card
   at(1100, function () {
-    var vx = sfx(L, "vortex", to.x, cardY); vx.style.setProperty("--c", T.glow); vx.style.animationDuration = 900 / FF + "ms";
-    var vx2 = sfx(L, "vortex two", to.x, cardY); vx2.style.setProperty("--c", T.b); vx2.style.animationDuration = 900 / FF + "ms";
+    var vx = sealSfx(L, "vortex", to.x, cardY); vx.style.setProperty("--c", T.glow); vx.style.animationDuration = 900 / FF + "ms";
+    var vx2 = sealSfx(L, "vortex two", to.x, cardY); vx2.style.setProperty("--c", T.b); vx2.style.animationDuration = 900 / FF + "ms";
     foe.style.setProperty("--px", "0px");
     foe.classList.add("sealpull"); foe.style.setProperty("--py", (cardY - to.y) + "px"); foe.style.animationDuration = 760 / FF + "ms";
     for (var i = 0; i < 18; i++) {
-      var s = sfx(L, "stream", to.x + (Math.random() - .5) * to.w * .7, to.y + (Math.random() - .3) * to.h * .6);
+      var s = sealSfx(L, "stream", to.x + (Math.random() - .5) * to.w * .7, to.y + (Math.random() - .3) * to.h * .6);
       s.style.setProperty("--tx", "0px"); s.style.background = i % 3 ? T.glow : "#fff";
       s.style.setProperty("--ty", (cardY - parseFloat(s.style.top)) + "px"); s.style.setProperty("--tx", (to.x - parseFloat(s.style.left)) + "px");
       s.style.animationDelay = (i * 25) / FF + "ms"; s.style.animationDuration = 620 / FF + "ms"; s.classList.add(i % 2 ? "cw" : "ccw");
@@ -137,11 +138,11 @@ sealTry = function (f) {
     if (ok) {
       // 4a. sealed: a white flash, a shockwave, rays, and the card turns to show the monster
       var flash = el("div", "sealflash"); flash.style.animationDuration = 700 / FF + "ms"; L.append(flash);
-      var wave = sfx(L, "sealwave", to.x, cardY); wave.style.setProperty("--c", T.glow); wave.style.animationDuration = 800 / FF + "ms";
-      var rays = sfx(L, "sealrays" + (f.v || f.shiny || T.rainbow ? " gold" : ""), to.x, cardY); rays.style.animationDuration = 1600 / FF + "ms";
+      var wave = sealSfx(L, "sealwave", to.x, cardY); wave.style.setProperty("--c", T.glow); wave.style.animationDuration = 800 / FF + "ms";
+      var rays = sealSfx(L, "sealrays" + (f.v || f.shiny || T.rainbow ? " gold" : ""), to.x, cardY); rays.style.animationDuration = 1600 / FF + "ms";
       sparkTrail(L, to.x, cardY, "#fff", 26, 140, 900); sparkTrail(L, to.x, cardY, T.glow, 20, 110, 900);
       card.replaceChildren(typeof tcgCard === "function" ? tcgCard({id: f.id, lv: f.lv, v: f.v, s: f.shiny, sd: sid, dz: (G.st && G.st.design) || "classic"}, .42) : sealCardArt(sid, f.id, f.v)); card.classList.remove("closed", "wobble"); card.classList.add("sealed");
-      var tag = sfx(L, "sealtag", to.x, cardY + 70); tag.textContent = f.shiny ? "SHINY SEALED!" : f.v === 2 ? "ULTRA SEALED!" : f.v === 1 ? "RARE SEALED!" : "SEALED!";
+      var tag = sealSfx(L, "sealtag", to.x, cardY + 70); tag.textContent = f.shiny ? "SHINY SEALED!" : f.v === 2 ? "ULTRA SEALED!" : f.v === 1 ? "RARE SEALED!" : "SEALED!";
       tag.style.animationDuration = 1500 / FF + "ms";
       $("battle").classList.add("shake"); setTimeout(function () { $("battle").classList.remove("shake"); }, 320);
       try { navigator.vibrate && navigator.vibrate([40, 40, 90]); } catch (e) {}
@@ -160,7 +161,7 @@ sealTry = function (f) {
         card.remove(); scraps(L, c0.x, c0.y, T, 12);
         emEl.style.visibility = ""; foe.classList.remove("sealpull", "sealing"); foe.classList.add("sealpop"); foe.style.animationDuration = 450 / FF + "ms";
         setTimeout(function () { foe.classList.remove("sealpop"); }, 500);
-        var tag = sfx(L, "sealtag fail", to.x, to.y - to.h * .6); tag.textContent = "BROKE FREE!"; tag.style.animationDuration = 1300 / FF + "ms";
+        var tag = sealSfx(L, "sealtag fail", to.x, to.y - to.h * .6); tag.textContent = "BROKE FREE!"; tag.style.animationDuration = 1300 / FF + "ms";
         $("battle").classList.add("shake"); setTimeout(function () { $("battle").classList.remove("shake"); }, 320);
       }, 260);
     }

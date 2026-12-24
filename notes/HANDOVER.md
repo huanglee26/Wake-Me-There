@@ -666,3 +666,33 @@ battlebal.js, rtskills.js, dgplus.js, dungeon.js, dgart.js, gear.js, sfx.js, mus
 
 ## v0.58 (code 64) — Chat A, owner said "Push it"
 - Ships the Christmas gift (until 6 Jan), Trinket Box, gear box animation, victory box scroll fix. Notes: notes/v0.58.md. Next release: 0.59, code 65.
+
+## STATE OF PLAY — 24 Dec 2026, evening (Chat A). Read this first.
+**Live:** v0.58 (code 64), published 24 Dec 19:53 Manila. Main at 5e071aa. **Next release: 0.59, code 65.** Publish only on the owner's explicit go ("Publish", "Push it", "Yes" to a publish question).
+
+**Releases today (24 Dec):**
+- v0.54 (Chat B): cozy creatures, day and night cycle, landscape fixes.
+- v0.55: dungeon overhaul (themed looks, 3-floor runs, room kinds, vaults, traps, power-ups, weekly bosses) and dungeon battle skills (loadout, SP floor, ultimates and duo techs, Weak tags, orders, combo windows).
+- v0.56: random dungeons (24 themes, hidden rarity Common to Legendary that sets size, floors, monsters and loot; Dungeon Lens), free daily card pack plus a 5-pack welcome gift, clouds pinned to the map.
+- v0.57: upbeat battle music ("Brave Little Steps"), cozy recorded battle sounds (CC0, hits land on flesh), refined stats shown everywhere, messages above cards, more drops and a loot preview on the win screen, stronger monsters, SP from basic attacks, crisp text (pixel fonts replaced) and centred labels.
+- v0.58: Christmas gift (once per player, phone date 24 Dec to 6 Jan), Trinket Box, gear box animation, victory box scroll on short screens.
+
+**Owner decisions to keep:**
+- Battle sounds are real recordings, softened to cozy. Hits sound like flesh, never metal. Gentle sounds (heal, cards, coins) stay synth.
+- Monsters should matter: healing is needed again. If players report battles too hard, tune `BAL.foe` in battlebal.js (now 1.6).
+- The Christmas gift has no Mythical gear and 20,000 Lumens. Its full item stacks were approved on purpose.
+- The difficulty choice is gone. Dungeon rarity sets the challenge.
+- Every text must be crisp, centred where it should be and at least 4.5:1 contrast (3:1 large). Check before every test build without being asked.
+
+**Before every test build (harness at /home/claude/harness):**
+- s160 (dungeon/battle layout), s166 (contrast) and s203 + audit2.js (sweep of every tab, sub-view, card, sheet, map card, battle and victory).
+- Run them at 360×740 and 892×412, and look at the screenshots yourself.
+- Known harmless flags (filtered in the sweep): skill tree lock badges ("spills sideways"), recruit list "text under a button", content scrolling under the bottom bar.
+- Recompile the harness server whenever Java changes (the command is in the earlier notes; CatalogCozy.java is included). Feature tests from today: s186–s206.
+
+**Open items, not started:**
+- Voicelines: the other chat is on them. See "For the voicelines work" above for where the lines live and the sound rules.
+- Dungeon battle portraits cut recruit names short at 360 px (the order tag takes the space). Small polish.
+- Older backlog: real-time per-turn Traits and items; Grumpy, Gentle and Mischievous Traits in real-time battles; friend PvP; Play Protect; support cards in fights; co-op duels.
+
+**When the gift ends:** `xmasOpen` closes it by itself after 6 Jan 2027. Nothing to remove. If a Christmas 2027 gift is wanted, add a new flag, never reuse `xmas2026`.

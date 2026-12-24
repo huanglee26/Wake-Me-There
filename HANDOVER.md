@@ -40,3 +40,12 @@
 ## Chat B · map places never overlap (v0.64)
 - From the user's screenshot: a Shrine sat on top of an Unknown Dungeon. Both are made from the same landmark (life.js shrines, dungeon.js duns).
 - follow.js map.things wrapper: a new spaceThings step after landThings. Fixed places, in the order dun > lair > bd > shop > shrine > chest, get boxes on screen (measured from the marker, or about 120×84). A later place that would overlap an earlier one moves by one marker size: down, then right, left, up, then diagonals. The move is made in screen pixels, so places stay apart at any zoom. Monsters, people and followers are not moved.
+
+## Chat B · Bag, organized (v0.64)
+- The user asked for better bag organization (182 items in one rarity-sorted grid).
+- New bag2.js (last script) replaces menu3's bagTab the same way menu3 replaced the old one. BAG gains q (search text) and fold (folded sections).
+  - Chips show only the kinds you hold: All, Healing, Battle, Spirit, Weapons, Armor, Trinkets, Tomes, Reagents, Other. The old "gear" value maps to All.
+  - All is split into sections with a header and count: Equipped first, then the kinds in that order. Tap a header to fold it.
+  - Weapons your class can't use sit at the end of their section, under "Other classes · N" (fade lightened from .42 to .62).
+  - Copies of the same gear id stack as ×N. The count row reads "189 items · 51 kinds".
+  - New sort: Newest first. A search box (shown at more than 15 kinds) filters in place, including folded sections.

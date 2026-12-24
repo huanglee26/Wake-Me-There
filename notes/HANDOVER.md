@@ -537,3 +537,6 @@ and credit @JDSherbert if it is used. The TCG prototype uses its own CSS-built d
 
 ## Parallel work (24 Dec, Chat A)
 - Another chat (Chat B) is adding cozy creatures and a day and night cycle for creatures. Rules for both sides are in notes/COORDINATION.md (pull/rebase, who owns which files, wrap-only hooks, the existing time-of-day clocks, checks, append-only notes). Monster fields: notes/MONSTER_SPEC.md. Draft player notes for the next release: notes/v0.53.md (v0.53, code 59; not published, waiting for the owner).
+
+## v0.53 released (24 Dec 2026)
+- Version 0.53, code 59. Build run 51515578504, published by run 51515805357 with notes/v0.53.md. The next release is 0.54, code 60.

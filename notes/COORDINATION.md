@@ -13,7 +13,7 @@ Follow these rules on both sides.
 3. Push: `git -c push.negotiate=true push`. If it is rejected, run `git pull --rebase`, fix any conflict, run the checks again (section 6), then push.
 4. Commit as `git -c user.name="huanglee26" -c user.email="huanglee26@users.noreply.github.com" commit ...`.
 5. Never commit `signing.jks` or any key. Licensed art goes only in `private-art.enc` (see HANDOVER).
-6. **Do not publish a release.** Only the owner says when, and only one chat runs the publish workflow. The next release is **v0.53, code 59**. Leave `VERSION` (MainActivity.java) and `versionCode` / `versionName` (build.gradle) alone unless the owner asks you to release.
+6. **Do not publish a release.** Only the owner says when, and only one chat runs the publish workflow. v0.53 (code 59) was released on 24 Dec. The next release is **v0.54, code 60**. Leave `VERSION` (MainActivity.java) and `versionCode` / `versionName` (build.gradle) alone unless the owner asks you to release.
 
 ## 2. Who owns what
 

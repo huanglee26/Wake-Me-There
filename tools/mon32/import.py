@@ -12,6 +12,7 @@ OUT = os.path.join(here, '../../source/app/src/main/assets/art/mon32'); N = 64
 def import_sheet(f, nn, only=()):
     ids = json.load(open(os.path.join(here, 'batches.json')))['%02d' % int(nn)]
     a = np.array(Image.open(f).convert('RGB')); boxes, mag = cut.boxes(a)
+    boxes = [b for b in boxes if mag[b[1]:b[3], b[0]:b[2]].mean() > .2]  # a short last row leaves empty black cells
     if len(boxes) != len(ids): raise SystemExit('%s: found %d boxes, batch %s has %d monsters' % (f, len(boxes), nn, len(ids)))
     done = []
     for k, (b, mid) in enumerate(zip(boxes, ids)):

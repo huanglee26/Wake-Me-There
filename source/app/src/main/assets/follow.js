@@ -93,6 +93,32 @@ function landThings(list) {
   });
 }
 
+/** v0.64: places that stand still (dungeons, shrines, lairs, boss duelists, shops, chests) never sit on top of one another.
+    Dungeons and shrines are often made from the same landmark. The later one in this order steps aside by a marker's size on screen. */
+var SPACE_RANK = [/^dun:/, /^lair:/, /^bd:/, /^shop:/, /^shrine:/, /^chest:/];
+function spaceRank(id) { for (var i = 0; i < SPACE_RANK.length; i++) if (SPACE_RANK[i].test(id)) return i; return -1; }
+function spaceThings(list) {
+  if (!map || !map.project) return list;
+  var fixed = list.filter(function (t) { return t.lat != null && spaceRank(String(t.id)) >= 0; });
+  if (fixed.length < 2) return list;
+  fixed.sort(function (a, b) { return spaceRank(String(a.id)) - spaceRank(String(b.id)); });
+  var boxes = [];
+  fixed.forEach(function (t) {
+    var p = map.project(t.lat, t.lon); if (!p) return;
+    var e = document.querySelector('.thing[data-sid="' + String(t.id).replace(/"/g, "") + '"]');
+    var w = e && e.offsetWidth ? e.offsetWidth + 8 : 120, h = e && e.offsetHeight ? e.offsetHeight + 4 : 84;
+    var hit = function (dx, dy) { var x = p.x + dx - w / 2, y = p.y + dy - h; return boxes.some(function (b) { return x < b.x + b.w && x + w > b.x && y < b.y + b.h && y + h > b.y; }); };
+    var moves = [[0, 0], [0, h], [w, 0], [-w, 0], [0, -h], [w, h], [-w, h], [w, -h], [-w, -h], [0, 2 * h]], dx = 0, dy = 0;
+    for (var i = 0; i < moves.length; i++) if (!hit(moves[i][0], moves[i][1])) { dx = moves[i][0]; dy = moves[i][1]; break; }
+    if (dx || dy) { // turn the step on screen back into latitude and longitude
+      var q = map.project(t.lat + .001, t.lon + .001);
+      if (q && q.x !== p.x && q.y !== p.y) { t.lat += dy * .001 / (q.y - p.y); t.lon += dx * .001 / (q.x - p.x); }
+    }
+    boxes.push({x: p.x + dx - w / 2, y: p.y + dy - h, w: w, h: h});
+  });
+  return list;
+}
+
 /** A follower's sprite on screen, if they are walking with you now. */
 function folCanvas(id) { var c = FOL.on && FOL.cv[id]; return c && c.isConnected && c.getBoundingClientRect().width ? c : null; }
 /** A little jump: a follower walking with you, or that recruit roaming the map. */
@@ -112,6 +138,7 @@ setInterval(function () {
   var orig = map.things, w = function (list, tap) {
     try { if (window.WD && WD.on && list) list = folThings(list.slice()); } catch (e) {}
     try { if (window.WD && WD.on && list) list = landThings(list); } catch (e) {}
+    try { if (window.WD && WD.on && list) list = spaceThings(list); } catch (e) {}
     return orig.call(map, list, tap);
   };
   Object.keys(orig).forEach(function (k) { w[k] = orig[k]; });

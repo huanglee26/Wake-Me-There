@@ -36,3 +36,7 @@
 - Dungeon top bar: "Abyssal Trench · Lv 57 · F…" hid the floor number. #dgtop b now wraps to 2 lines (cozy.css).
 - For Chat A, not changed: coopdg.js rtFloat/rtHit/rtShot wrappers call idx(m) (RT.units.indexOf) before rec() checks RT.on, so any rtFloat while RT.units is unset throws.
 - Seen in the video, left to Chat A (battle movement): five allies bunch onto the same spot around a foe, so their sprites and HP bars overlap.
+
+## Chat B · map places never overlap (v0.64)
+- From the user's screenshot: a Shrine sat on top of an Unknown Dungeon. Both are made from the same landmark (life.js shrines, dungeon.js duns).
+- follow.js map.things wrapper: a new spaceThings step after landThings. Fixed places, in the order dun > lair > bd > shop > shrine > chest, get boxes on screen (measured from the marker, or about 120×84). A later place that would overlap an earlier one moves by one marker size: down, then right, left, up, then diagonals. The move is made in screen pixels, so places stay apart at any zoom. Monsters, people and followers are not moved.

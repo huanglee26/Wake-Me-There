@@ -1,7 +1,7 @@
 {
-  "version": "0.64",
-  "code": 70,
-  "apk": "builds/WakeMeThere-v0.64.apk",
-  "sha256": "3231404b4fe243c45401eb8ed7cdc8d7fe79bdbcb654051dc7775dcce2303d9c",
-  "notes": "A new RPG look for every battle and the map, readable battle text, an organized bag, pictures for every trinket, pack and chest opening shows, and working Voice Studio recording."
+  "version": "0.65",
+  "code": 71,
+  "apk": "builds/WakeMeThere-v0.65.apk",
+  "sha256": "3c73ea0ba1d69b0ce75980c5027c30ef13769cd33d797a0aa3613d3b7a696c7b",
+  "notes": "The Journal, habit talents from real life, friendship with every adventurer (stories and Bonded duo techs), a market board with friends, and shop bounties."
 }

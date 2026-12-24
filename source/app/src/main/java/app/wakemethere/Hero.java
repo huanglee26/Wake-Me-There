@@ -1602,7 +1602,7 @@ final class Hero {
         JSONObject o = new JSONObject();
         if (l == null) l = new JSONObject();
         for (String k : new String[]{"skin", "hair", "hc", "oc"}) o.put(k, Math.max(0, Math.min(9, l.optInt(k))));
-        o.put("srw", Math.max(0, Math.min(32, l.optInt("srw")))); // v0.13: the top-down character (Super Retro World), 0 = by job
+        o.put("srw", Math.max(0, Math.min(92, l.optInt("srw")))); // v0.13: the top-down character (Super Retro World), 0 = by job; v0.60: 33-92 are the new looks (chars.js)
         return o;
     }
 

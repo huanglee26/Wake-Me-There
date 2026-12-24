@@ -12,7 +12,7 @@ var FOL = {trail: [], at: {}, cv: {}, on: false};
 function folTeam() {
   try {
     if (!G.st || !(G.st.team || []).length) return [];
-    return G.st.team.map(function (a) { return a && a.id; }).filter(function (id) { return id && window.RECRUIT && RECRUIT[id]; }).slice(0, 4);
+    return G.st.team.map(function (a) { return a && a.id; }).filter(function (id) { return id && ((window.RECRUIT && RECRUIT[id]) || (window.CH_REC && CH_REC[id])); }).slice(0, 4);
   } catch (e) { return []; }
 }
 /** Whether the team walks with you now: on foot, not a spirit, and close enough in to see them. */
@@ -59,7 +59,7 @@ function folThings(list) {
     var cv = FOL.cv[id];
     if (cv && mv.d > gap * .04) { cv._d = Math.abs(mv.dx) > Math.abs(mv.dy) ? (mv.dx > 0 ? 2 : 1) : (mv.dy > 0 ? 3 : 0); srwWalk(cv, 450); srwDraw(cv); }
     list.push({id: "follow:" + id, lat: nx.lat, lon: nx.lon, make: function () {
-      var c = srwCanvas(RECRUIT[id].srw, "down", 40, true); FOL.cv[id] = c; return thingEl("follow", c);
+      var c = srwCanvas(typeof chSrw === "function" ? chSrw(id) : RECRUIT[id].srw, "down", 40, true); FOL.cv[id] = c; return thingEl("follow", c);
     }});
   });
   return list;

@@ -662,3 +662,4 @@ battlebal.js, rtskills.js, dgplus.js, dungeon.js, dgart.js, gear.js, sfx.js, mus
 - Hero.java action `xmas` (once, `xmas2026` flag, phone date 24 Dec 2026 to 6 Jan 2027, `xmasOpen(h)`; state has `xmasGift`): 20,000 Lumens, 10 packs via starterPacks, item stacks. Owner cut it from the first draft: no Mythical gear. xmas.js shows the card (snow canvas, present, reveal).
 - Trinket Box `i_tbox` (box "trinket"): openBox gives an unowned accessory, rarity 1 to 3. boxfx.js wraps openBoxShow with a queued animation (shake, rarity glow, rays, sparks, item rises; See it / Next box).
 - Victory box scrolls on short screens. Tests: harness s205 (gift), s206 (boxes).
+- Christmas gift final (owner): 20,000 Lumens, no Mythical gear, the full first-draft stacks kept (50 packs, 99 Hi-Potions, 99 Ethers, 30 Elixirs, 200 ore, 25 Ultra Seals, 25 keys, 25 lenses, 10 each of the seals and boxes incl. Trinket Box, 50 lures, Chest Finder).

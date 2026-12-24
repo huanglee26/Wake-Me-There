@@ -921,14 +921,14 @@ final class Hero {
             if (!xmasOpen(h)) return err("Your Christmas gift is already open");
             Random r = new SecureRandom();
             JSONObject items = h.getJSONObject("items"), got = new JSONObject();
-            String[][] G = {{"i_elixir", "5"}, {"i_hipotion", "20"}, {"i_ether", "20"}, {"m_ore", "30"}, {"i_seal3", "5"}, {"i_dkey", "5"}, {"i_dlens", "5"},
-                            {"i_smithseal", "2"}, {"i_appseal", "2"}, {"i_wbox", "2"}, {"i_abox", "2"}, {"i_tbox", "2"}, {"i_lure", "10"}, {"i_chestfind", "1"}};
+            String[][] G = {{"i_elixir", "30"}, {"i_hipotion", "99"}, {"i_ether", "99"}, {"m_ore", "200"}, {"i_seal3", "25"}, {"i_dkey", "25"}, {"i_dlens", "25"},
+                            {"i_smithseal", "10"}, {"i_appseal", "10"}, {"i_wbox", "10"}, {"i_abox", "10"}, {"i_tbox", "10"}, {"i_lure", "50"}, {"i_chestfind", "1"}};
             JSONObject shopX = catalog().getJSONObject("shop");
             for (String[] g : G) { if (!shopX.has(g[0])) continue; int n = Integer.parseInt(g[1]); if (g[0].equals("i_chestfind") && items.optInt(g[0]) > 0) continue; items.put(g[0], items.optInt(g[0]) + n); got.put(g[0], n); }
-            SupCards.starter(h); h.put("starterPacks", h.optInt("starterPacks") + 10); // 10 free booster packs
+            SupCards.starter(h); h.put("starterPacks", h.optInt("starterPacks") + 50); // 50 free booster packs
             h.put("xmas2026", true); save(c, h);
             Wallet.add(c, 20000, "Christmas gift");
-            return state(c).put("xmas", new JSONObject().put("items", got).put("coins", 20000).put("packs", 10));
+            return state(c).put("xmas", new JSONObject().put("items", got).put("coins", 20000).put("packs", 50));
         } else if (action.equals("welcomeseen")) { h.remove("welcomeNew"); save(c, h);
         } else if (action.equals("deals")) { // what a shop charges you this week: its deals and your prices
             JSONObject shopAt = a.optJSONObject("shop");

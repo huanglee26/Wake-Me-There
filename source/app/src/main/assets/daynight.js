@@ -50,7 +50,7 @@ setInterval(function () {
   if (!show) { if (tag) tag.hidden = true; return; }
   if (!tag) { tag = el("div"); tag.id = "belltag"; document.body.append(tag); }
   var r = (g && g.getClientRects().length ? g : h).getBoundingClientRect(); tag.style.top = Math.round(r.bottom + 6) + "px"; tag.style.left = Math.round(r.left) + "px";
-  tag.textContent = "Twilight Bell · " + left + " min · day and night roam"; tag.hidden = false;
+  tag.style.maxWidth = Math.round(r.width) + "px"; tag.textContent = "Twilight Bell · " + left + " min left"; tag.title = "Creatures of day and night both roam"; tag.hidden = false;
 }, 1000);
 function cozyLureGo(area, twi) {
   var o = worldOrigin(); if (!o) return toast("Finding where you are…");

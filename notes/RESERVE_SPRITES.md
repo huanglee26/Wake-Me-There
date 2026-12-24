@@ -1,6 +1,6 @@
 # Reserve character sprites: task for Gemini
 
-Wake Me There, 24 Dec 2026. 20 spare characters (numbers 45 to 64), drawn now in the same style as the other 44, so future companions, rivals and townsfolk can take a ready sprite. Same layout, rules and prompt as `New recruit sprites`: 3 walking frames x 4 directions (down, left, right, up), 16 x 20 pixels each, enlarged 8x.
+Wake Me There, 24 Dec 2026. 20 spare characters (numbers 45 to 64), drawn now in the style of the game's own townsfolk, so future companions, rivals and townsfolk can take a ready sprite. Same layout, rules and prompt as `New recruit sprites`: 3 walking frames x 4 directions (down, left, right, up), 16 x 20 pixels each, enlarged 8x.
 
 They only need the walking sheet for now. Action frames are made later, when a character is given one.
 
@@ -35,7 +35,7 @@ Attach `style_refs/char_NN_type_style.png` (image 1) and `templates/char_NN_type
 
 ```
 You are a pixel artist making a new character for a tiny top-down RPG.
-Image 1 shows two existing characters from the game, enlarged 8x. Copy their art style exactly: the pixel size (one pixel = one 8x8 square), the chibi proportions (big head, small body, about 18-20 pixels tall), the dark 1-pixel outline, the simple shading and the limited colours. Do not copy their faces or clothes.
+Image 1 shows two townsfolk from my own game, enlarged 8x. Copy their art style exactly: the pixel size (one pixel = one 8x8 square), the chibi proportions (big head, small body, about 18-20 pixels tall), the dark 1-pixel outline, the simple shading and the limited colours. Do not copy their faces or clothes.
 Image 2 is an empty sprite sheet to fill, enlarged 8x: 3 columns x 4 rows of 16x20 pixel frames.
 Rows from the top: facing down (toward the viewer), facing left, facing right, facing up (back view).
 Columns: a walk cycle: left foot forward, standing, right foot forward.

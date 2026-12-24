@@ -1,11 +1,11 @@
 # New recruit sprites: task for Gemini
 
-Wake Me There, 24 Dec 2026. 12 companions have no sprite of their own yet: in dungeons they borrow their class's starting look, so some look exactly like other heroes. This asks Gemini to draw each one a new walking sprite in the same style as the other 32 characters. They become characters 33 to 44.
+Wake Me There, 24 Dec 2026. 12 companions have no sprite of their own yet: in dungeons they borrow their class's starting look, so some look exactly like other heroes. This asks Gemini to draw each one a new walking sprite in the style of the game's own townsfolk. They become characters 33 to 44.
 
 ## Files
 
 - `templates/char_NN_id_template.png`: the empty sheet to fill (3 frames across, 4 rows down), enlarged 8×.
-- `style_refs/char_NN_id_style.png`: two existing characters of the same kind, to copy the style, size and proportions from (not their faces or clothes).
+- `style_refs/char_NN_id_style.png`: two of the game's own townsfolk (drawn for Wake Me There, no outside art), to copy the style, size and proportions from (not their faces or clothes).
 
 ## The sheet (same layout as every existing character)
 
@@ -40,7 +40,7 @@ Attach `style_refs/char_NN_id_style.png` (image 1) and `templates/char_NN_id_tem
 
 ```
 You are a pixel artist making a new character for a tiny top-down RPG.
-Image 1 shows two existing characters from the game, enlarged 8x. Copy their art style exactly: the pixel size (one pixel = one 8x8 square), the chibi proportions (big head, small body, about 18-20 pixels tall), the dark 1-pixel outline, the simple shading and the limited colours. Do not copy their faces or clothes.
+Image 1 shows two townsfolk from my own game, enlarged 8x. Copy their art style exactly: the pixel size (one pixel = one 8x8 square), the chibi proportions (big head, small body, about 18-20 pixels tall), the dark 1-pixel outline, the simple shading and the limited colours. Do not copy their faces or clothes.
 Image 2 is an empty sprite sheet to fill, enlarged 8x: 3 columns x 4 rows of 16x20 pixel frames.
 Rows from the top: facing down (toward the viewer), facing left, facing right, facing up (back view).
 Columns: a walk cycle: left foot forward, standing, right foot forward.

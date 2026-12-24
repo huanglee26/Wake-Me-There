@@ -73,6 +73,8 @@ final class SupCards {
         Random r = new SecureRandom();
         JSONArray fs = fight.getJSONArray("foes"); JSONObject mons = Hero.catalog().getJSONObject("monsters");
         boolean bossFight = fight.optString("how").equals("boss");
+        // v0.60: the overworld is for monster cards, dungeons for support cards. Outside dungeons cards drop a quarter as often and lean Common.
+        boolean dun = fight.optString("how").equals("dungeon"); double where = dun ? 1.5 : .25;
         int best = -1, bestBand = 0; String got = null;
         for (int i = 0; i < fs.length(); i++) {
             if (gone != null && i < gone.length && gone[i]) continue;
@@ -89,7 +91,9 @@ final class SupCards {
                 if (el == 1) ch *= 2; else if (el >= 2) ch *= 3;
                 if (f.optBoolean("shiny")) ch *= 3;
             }
+            ch *= where;
             int band = roamer || boss ? 3 : tier >= 4 ? 2 : tier == 3 ? 1 : 0;
+            if (!dun) band = Math.min(band, 1);
             if (band > bestBand || best < 0) { best = i; bestBand = band; }
             if (got == null && r.nextDouble() < ch) got = pick(roll(ODDS[band], r), hereRegion(c), r);
         }

@@ -208,7 +208,7 @@ function motRtCam() { return [(window.RT && RT.camX) || 0, (window.RT && RT.camY
     var now = performance.now();
     RT.units.forEach(function (m, i) {
       var cv = m.cv || (m.el && m.el.querySelector(".rtspr")); if (!cv || m.u.hp <= 0) return;
-      var flip = m.el && m.el.classList.contains("flip") ? -1 : 1, sx = 1, sy = 1;
+      var flip = m.el && m.el.classList.contains("flip") && !cv.classList.contains("srw") ? -1 : 1, sx = 1, sy = 1; // drawn characters turn, they are never mirrored
       if (MOT.on) {
         if (m.side === "foe") { var b = Math.sin(now / 420 + i * 1.7); sx = 1 + .025 * b; sy = 1 - .025 * b; }
         var q = m.sqT ? (now - m.sqT) / 300 : 9;
@@ -229,4 +229,97 @@ function motRtCam() { return [(window.RT && RT.camX) || 0, (window.RT && RT.camY
       get: function () { return MOT.on ? 1 : 0; }, set: function (v) { MOT.on = !!v; try { localStorage.setItem("wmt.motion", MOT.on ? "full" : "light"); } catch (e) {} if (!MOT.on) MOT.items = []; }});
     return g;
   };
+})();
+
+// ---------- v0.60b: facing, a real dodge, and a full attack swing (dungeon battles) ----------
+/** A fading copy of a sprite (dodge after-images). */
+function motGhost(L, cv, x, y, w, h, opt) {
+  opt = opt || {}; var cam = opt.cam, img = document.createElement("canvas"); img.width = cv.width; img.height = cv.height;
+  try { img.getContext("2d").drawImage(cv, 0, 0); } catch (e) { return; }
+  motAdd(L, {x: x, y: y, cam: cam, life: opt.life || 260, draw: function (g, p) {
+    g.globalAlpha = .55 * (1 - p); g.imageSmoothingEnabled = false;
+    g.filter = "brightness(1.6) sepia(1) hue-rotate(170deg) saturate(2.2)"; g.drawImage(img, -w / 2, -h, w, h); g.filter = "none";
+  }});
+}
+/** A weapon swing at the attacker: the blade sweeps round from behind to the front, leaving a trail. */
+function motSwing(L, x, y, ang, reach, kind, col, opt) {
+  opt = opt || {}; var cam = opt.cam, k = String(kind || ""), heavy = MOT_HEAVY.test(k), thrust = MOT_THRUST.test(k);
+  var a0 = ang - (heavy ? 1.9 : 1.6), a1 = ang + (heavy ? .9 : 1.1), len = reach * (heavy ? .95 : .85), blade = heavy ? "#cfd6dd" : "#eef4fa";
+  motAdd(L, {x: x, y: y, cam: cam, life: opt.life || 260, draw: function (g, p) {
+    if (thrust) { // a spear: pulled back, then driven forward
+      var e = p < .3 ? -.25 * (p / .3) : -.25 + 1.25 * ease.out(Math.min(1, (p - .3) / .35)), a = p < .7 ? 1 : 1 - (p - .7) / .3;
+      g.rotate(ang); g.globalAlpha = a; g.fillStyle = "#8a5a2b"; g.fillRect(-len * .3 + e * len * .6, -1.5, len * .8, 3);
+      g.fillStyle = blade; g.beginPath(); g.moveTo(len * .5 + e * len * .6, -4); g.lineTo(len * .75 + e * len * .6, 0); g.lineTo(len * .5 + e * len * .6, 4); g.fill(); return;
+    }
+    var sw = ease.inout(Math.min(1, p / .55)), aa = a0 + (a1 - a0) * sw, fade = p < .55 ? 1 : 1 - (p - .55) / .45;
+    // the trail behind the blade
+    var tr = Math.max(a0, aa - 1.4), n = 14; g.beginPath();
+    for (var i = 0; i <= n; i++) { var t = tr + (aa - tr) * i / n; g.lineTo(Math.cos(t) * len, Math.sin(t) * len); }
+    for (var j = n; j >= 0; j--) { var t2 = tr + (aa - tr) * j / n, rr = len * (1 - .45 * (j / n)); g.lineTo(Math.cos(t2) * rr, Math.sin(t2) * rr); }
+    g.closePath(); g.globalAlpha = .55 * fade; g.fillStyle = col; g.fill();
+    // the blade itself
+    if (p < .62) { g.globalAlpha = 1; g.save(); g.rotate(aa); g.fillStyle = "#5a3a1a"; g.fillRect(len * .2, -2, len * .18, 4); g.fillStyle = blade; g.beginPath(); g.moveTo(len * .38, heavy ? -5 : -3); g.lineTo(len, 0); g.lineTo(len * .38, heavy ? 5 : 3); g.closePath(); g.fill(); g.restore(); }
+  }});
+}
+(function () {
+  // facing: characters with drawn directions (the hero and recruits) turn to face where they move or strike, in four directions, never mirrored
+  if (typeof srwDraw === "function") { var _sd = srwDraw; srwDraw = function (cv) { if (cv && cv._d4 != null) cv._d = cv._d4; return _sd.apply(this, arguments); }; }
+  function face4(dx, dy) { return Math.abs(dx) > Math.abs(dy) * .8 ? (dx > 0 ? 2 : 1) : (dy > 0 ? 0 : 3); }
+  setInterval(function () {
+    if (!window.RT || !RT.on || !RT.units) return;
+    RT.units.forEach(function (m) {
+      var cv = m.cv; if (!cv || !cv.classList.contains("srw") || m.u.hp <= 0) return;
+      var dx = m.x - (m._px == null ? m.x : m._px), dy = m.y - (m._py == null ? m.y : m._py); m._px = m.x; m._py = m.y;
+      var d = cv._d4 == null ? 2 : cv._d4, tg = m.focus && m.focus.u.hp > 0 ? m.focus : null;
+      if (m.sqT && performance.now() - m.sqT < 350 && (m._atkTg || tg)) { var t = m._atkTg || tg; d = face4(t.x - m.x, t.y - m.y); }
+      else if (Math.hypot(dx, dy) > 1.2) d = face4(dx, dy);
+      if (d !== cv._d4) { cv._d4 = d; srwDraw(cv); }
+    });
+  }, 50);
+  // a real dodge: faster and longer, eased, with after-images and dust
+  if (typeof rtDodge === "function") {
+    var _dg = rtDodge;
+    rtDodge = function () {
+      var m = RT.ctl, before = m && m.dodgeCd;
+      var r = _dg.apply(this, arguments);
+      try {
+        if (m && m.dodgeCd !== before && m.dash) {
+          var l = Math.hypot(m.dash.vx, m.dash.vy) || 1, sp = 640; m.dash.vx = m.dash.vx / l * sp; m.dash.vy = m.dash.vy / l * sp; m.dash.until = RT.t + .24; m.inv = RT.t + .5;
+          if (MOT.on && $("rtfield")) {
+            var L = motLayer($("rtfield"), "rt"), size = m.size || 48; motDust(L, m.x, m.y - 2, {cam: motRtCam}); motImpact(L, m.x, m.y - 4, 22, "#bfe8ff", {cam: motRtCam, rays: 0, life: 260});
+            var n = 0, ghost = setInterval(function () { if (!RT.on || n++ > 5) return clearInterval(ghost); if (m.cv) motGhost(L, m.cv, m.x, m.y, size, size * (m.cv.height / m.cv.width || 1.25), {cam: motRtCam}); }, 40);
+          }
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
+  // the dash slows at the end instead of stopping dead
+  if (typeof rtTick === "function") {
+    var _tk = rtTick;
+    rtTick = function (dt) {
+      try { (RT.units || []).forEach(function (m) { if (m.dash && RT.t < m.dash.until) { var left = (m.dash.until - RT.t) / .24; if (left < .45) { m.dash.vx *= .86; m.dash.vy *= .86; } } }); } catch (e) {}
+      return _tk.apply(this, arguments);
+    };
+  }
+  // a full attack: the hero turns to the target, steps in, and the weapon swings round
+  if (typeof rtBasic === "function") {
+    var _bs = rtBasic;
+    rtBasic = function (m, tg, dt) {
+      var r = _bs.apply(this, arguments);
+      try {
+        if (r && MOT.on && m && tg && !m.u.mon && $("rtfield")) {
+          m._atkTg = tg; var L = motLayer($("rtfield"), "rt"), size = m.size || 48, ang = Math.atan2(tg.y - m.y, tg.x - m.x), w = String(m.u.wtype || "").split(",")[0];
+          var col = m.u.welem && MOT_COL[m.u.welem] ? MOT_COL[m.u.welem] : (MOT_WCOL[Object.keys(MOT_WCOL).filter(function (k) { return w.indexOf(k) >= 0; })[0]] || "#bfe6ff");
+          if (m.range > 100) { // bows, guns and staves: a draw or a charge at the hand
+            motImpact(L, m.x + Math.cos(ang) * size * .3, m.y - size * .5 + Math.sin(ang) * size * .3, 14, col, {cam: motRtCam, rays: 4, life: 220});
+          } else {
+            motSwing(L, m.x, m.y - size * .45, ang, Math.max(34, size * .9), w, col, {cam: motRtCam});
+            if (m.side === "hero" && !m.dash) { m.x += Math.cos(ang) * 6; m.y += Math.sin(ang) * 4; } // a step into the blow
+          }
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
 })();

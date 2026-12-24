@@ -728,3 +728,8 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - Options > Display > Battle effects (Full or Light), `wmt.motion`; Light by default if the phone asks for reduced motion. Tests: harness s211 (dungeon) and s212 (turn) record video.
 - v0.59 (code 65) was published by the voice chat; the battle motion work ships in v0.60 (notes/v0.60.md). Next release: 0.60, code 66.
 - Support card odds lowered (owner): SupCards ODDS bands {70,22,6.5,1.3,.2} {60,27,10,2.5,.5} {52,29,14,4,1} {50,28,16,5,1} (bosses and roamers no longer Rare+ only); PACK_ODDS {62,28,8,1.7,.3}, third-slot upgrade {80,17,2.6,.4}, packs come out ~54% Common. Christmas gift packs 50 → 10 (players who already opened it keep theirs).
+
+## v0.60b (Chat A, 24 Dec): facing, dodge, attack swing, farming split
+- motion.js (end): RT srw units keep a 4-way row in `cv._d4` (srwDraw wrapper honours it; srw sprites are no longer mirrored by `.flip`). Facing comes from movement, or the target while attacking (`m._atkTg`, `m.sqT`).
+- rtDodge wrapped: speed 640, 0.24 s with ease-out in rtTick, inv 0.5 s, ghost after-images (motGhost) + dust. rtBasic wrapped: motSwing arc (thrust for spears), 6 px step-in.
+- Drops: SupCards.battleDrop: chance x1.5 in `how=dungeon`, x0.25 elsewhere, overworld band capped at 1. Hero.roll: `Hero.OW` flag set for non-dungeon battles; Legendary/Mythical chance x0.25 (`OW_CUT`). Dungeon chests unchanged.

@@ -1841,7 +1841,7 @@ final class Hero {
         }
         for (int i = 0; i < foes.length(); i++) {
             JSONObject f = foes.getJSONObject(i);
-            roll(h, f, area, r, drops);
+            OW = !how.equals("dungeon"); try { roll(h, f, area, r, drops); } finally { OW = false; } // v0.60: legendary gear is mainly a dungeon find
             { String rn = Passives.mimicDrop(f, monsAll, r); if (rn != null) drops.put(rn, drops.optInt(rn) + 1); } // v0.48: Runes from Mimics
             { String gf = Passives.giftDrop(f, r); if (gf != null) drops.put(gf, drops.optInt(gf) + 1); } // v0.54: Gift Giver
             String spc = f.optString("special");
@@ -1948,6 +1948,9 @@ final class Hero {
 
     // chance of a drop of each rarity, per monster: uncommon, rare, epic, legendary, mythical
     static final double[] RARE_CHANCE = {.15, .05, .015, .004, .0008};
+    /** v0.60: set while rolling an overworld battle's drops. Legendary and Mythical gear is 4x rarer there, so dungeons are the place to hunt it. */
+    static boolean OW = false;
+    static final double[] OW_CUT = {1, 1, 1, .25, .25};
 
     /** What one monster drops: often a material of its land, sometimes something rarer. Rare monsters and bosses are luckier. */
     private static void roll(JSONObject h, JSONObject f, String area, Random r, JSONObject drops) throws JSONException {
@@ -1957,7 +1960,7 @@ final class Hero {
         double luck = 1.6 * (1 + 1.5 * f.optInt("v")) * (f.optBoolean("boss") ? 4 : 1) * (f.optBoolean("shiny") ? 2 : 1) * (h.optString("job").equals("merchant") ? 1.3 : 1);
         int rar = 0;
         double x = r.nextDouble();
-        for (int k = RARE_CHANCE.length - 1; k >= 0; k--) if (x < RARE_CHANCE[k] * luck) { rar = k + 1; break; }
+        for (int k = RARE_CHANCE.length - 1; k >= 0; k--) if (x < RARE_CHANCE[k] * luck * (OW ? OW_CUT[k] : 1)) { rar = k + 1; break; }
         if (rar == 0) return;
         java.util.List<String> pool = new java.util.ArrayList<String>();
         for (Iterator<String> i = shop.keys(); i.hasNext(); ) {

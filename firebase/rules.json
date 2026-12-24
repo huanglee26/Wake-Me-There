@@ -317,6 +317,55 @@
           }
         }
       }
+    },
+    "market": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('friends').child($uid).child(auth.uid).exists())",
+        "$lid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['id', 'n', 'price', 'kind', 'name', 'at']) && $lid.matches(/^[a-f0-9]{1,16}$/)",
+          "id": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "n": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
+          },
+          "price": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000"
+          },
+          "kind": {
+            ".validate": "newData.val() === 'item' || newData.val() === 'gear'"
+          },
+          "rar": {
+            ".validate": "newData.isNumber()"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "buy": {
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && auth.uid !== $uid && root.child('friends').child($uid).child(auth.uid).exists() && root.child('market').child($uid).child($lid).exists()) || (data.exists() && !newData.exists() && (auth.uid === $uid || data.child('uid').val() === auth.uid)))",
+            ".validate": "newData.hasChildren(['uid', 'name', 'at'])",
+            "uid": {
+              ".validate": "newData.isString()"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 30"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

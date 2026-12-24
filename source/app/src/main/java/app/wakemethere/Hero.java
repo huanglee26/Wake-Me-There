@@ -1131,6 +1131,8 @@ final class Hero {
         else if (action.equals("friendtalk")) return friendTalk(c, h, a.optString("id")); // v0.63
         else if (action.equals("dungeon")) return dungeon(c, h, a);
         else if (action.equals("trade")) return trade(c, h, a);
+        else if (action.equals("market")) return market(c, h, a);   // v0.65: the friends' market board (Chat B)
+        else if (action.equals("bounty")) return bounty(c, h, a);   // v0.65: bounties posted at shops (Chat B)
         else if (action.equals("daily")) return daily(c, h);
         else if (action.equals("roam")) return roam(c, a);
         return state(c);
@@ -1741,6 +1743,7 @@ final class Hero {
             return start(c, h, foes, ar, "dungeon", null, r);
         }
         JSONObject lairAt = null; // v0.54: the lair you stand at (its boss depends on the place and hour)
+        if (how.equals("bounty")) return bountyFight(c, h, a, lvl, r); // v0.65: a shop's bounty, fought at its real place
         if (how.equals("move")) {
             int n = ready(c);
             if (n <= 0) return err("Walk or travel a little more for the next encounter");
@@ -2056,6 +2059,7 @@ final class Hero {
             h.put("seals", h.optInt("seals") + sealed.length());
         }
         Passives.reveal(h, a.optJSONObject("pasReveal")); // v0.48: passives your monster cards showed in this fight
+        if (a.optBoolean("won") && fight.optString("how").equals("bounty")) out.put("bounty", bountyWin(h, fight, a.optJSONArray("fled")));
         if (a.optBoolean("won") && !fight.optString("sid").isEmpty()) {
             JSONObject b = beaten(c);
             b.put(fight.getString("sid"), System.currentTimeMillis());
@@ -4355,5 +4359,206 @@ final class Hero {
                 .put("week", week()).put("kills", kills != null && week().equals(kills.optString("week")) ? kills.optInt("all") : 0)
                 .put("boss", kills != null && week().equals(kills.optString("week")) && kills.optInt(boss()) > 0)
                 .put("title", h.optString("title")).put("tower", h.optJSONObject("tower") != null && week().equals(h.getJSONObject("tower").optString("week")) ? h.getJSONObject("tower").optInt("best") : 0);
+    }
+
+    // ===================== v0.65 (Chat B): the friends' market board and shop bounties =====================
+    /** What an item is worth: its shop price, or by rarity for finds that are never sold in shops (the market's base price). */
+    static final int[] RAR_VALUE = {40, 120, 300, 800, 2000, 5000, 20000};
+    static int valueOf(JSONObject it) {
+        if (it == null) return 0;
+        int p = it.optInt("price");
+        return p > 0 ? p : RAR_VALUE[Math.max(0, Math.min(RAR_VALUE.length - 1, it.optInt("rar")))];
+    }
+    /** A listing's goods leave your bag while it is up (held in h.mkEsc), come back if you take it down, and turn into Lumens once a friend buys it. */
+    private static JSONObject market(Context c, JSONObject h, JSONObject a) throws JSONException {
+        String op = a.optString("op");
+        JSONObject shop = catalog().getJSONObject("shop"), esc = h.optJSONObject("mkEsc");
+        if (esc == null) h.put("mkEsc", esc = new JSONObject());
+        JSONObject items = h.getJSONObject("items");
+        JSONArray owned = h.getJSONArray("owned");
+        if (op.equals("list")) {
+            if (esc.length() >= 12) return err("You have 12 things on the board already");
+            String id = a.optString("id"), kind = a.optString("kind");
+            JSONObject it = shop.optJSONObject(id);
+            if (it == null || Passives.noTrade(id)) return err("That cannot be sold on the board");
+            if (it.optInt("rar") >= 6) return err("A god weapon chose you. It cannot be sold");
+            int n = Math.max(1, Math.min(99, a.optInt("n", 1))), price = a.optInt("price"), base = valueOf(it);
+            if (price < 1 || price > base * 10) return err("Pick a price from 1 to " + (base * 10) + " Lumens each");
+            if (kind.equals("gear")) {
+                n = 1;
+                if (!has(owned, id)) return err("You no longer have that");
+                if (id.equals(h.optString("weapon")) || id.equals(h.optString("armor")) || id.equals(h.optString("acc")) || id.equals(h.optString("acc2"))) return err("Take it off before you sell it");
+                removeOne(owned, id);
+                if (h.optJSONObject("pot") != null) h.getJSONObject("pot").remove(id);
+                if (h.optJSONObject("ref") != null) h.getJSONObject("ref").remove(id);
+            } else {
+                kind = "item";
+                if (it.getString("kind").matches("weapon|armor|accessory|tome")) return err("That cannot be sold on the board");
+                if (items.optInt(id) < n) return err("You have only " + items.optInt(id));
+                items.put(id, items.optInt(id) - n);
+            }
+            String lid = Long.toHexString(new SecureRandom().nextLong() & 0xffffffffffffL);
+            esc.put(lid, new JSONObject().put("id", id).put("n", n).put("kind", kind).put("price", price).put("at", System.currentTimeMillis()));
+            save(c, h);
+            return state(c).put("lid", lid).put("listing", esc.getJSONObject(lid));
+        }
+        if (op.equals("unlist")) { // taken down, or never reached the board: the goods come back
+            JSONObject e = esc.optJSONObject(a.optString("lid"));
+            if (e == null) return err("That listing is gone");
+            mkGive(h, e.getString("id"), e.optInt("n", 1), e.optString("kind"));
+            esc.remove(a.optString("lid"));
+            save(c, h);
+            return state(c).put("back", true);
+        }
+        if (op.equals("paid")) { // a friend bought it: the price, once
+            JSONObject e = esc.optJSONObject(a.optString("lid"));
+            if (e == null) return state(c).put("paid", 0);
+            int total = e.optInt("price") * e.optInt("n", 1);
+            esc.remove(a.optString("lid"));
+            JSONObject log = h.optJSONObject("mkLog"); if (log == null) h.put("mkLog", log = new JSONObject());
+            log.put("sold", log.optInt("sold") + 1).put("earned", log.optInt("earned") + total);
+            save(c, h);
+            Wallet.add(c, total, "Market sale");
+            return state(c).put("paid", total);
+        }
+        if (op.equals("buy")) { // after the claim on the board went through
+            String id = a.optString("id"), kind = a.optString("kind");
+            JSONObject it = shop.optJSONObject(id);
+            if (it == null || Passives.noTrade(id) || it.optInt("rar") >= 6) return err("That cannot be bought");
+            int n = kind.equals("gear") ? 1 : Math.max(1, Math.min(99, a.optInt("n", 1))), price = a.optInt("price"), base = valueOf(it);
+            if (price < 1 || price > base * 10) return err("That price is off the board");
+            if (kind.equals("gear") && has(owned, id)) return err("You have that already");
+            if (!Wallet.spend(c, price * n, "Market: " + it.getString("name"))) return err("Not enough Lumens");
+            mkGive(h, id, n, kind);
+            JSONObject log = h.optJSONObject("mkLog"); if (log == null) h.put("mkLog", log = new JSONObject());
+            log.put("bought", log.optInt("bought") + 1);
+            save(c, h);
+            return state(c).put("bought", true);
+        }
+        return err("?");
+    }
+    private static void mkGive(JSONObject h, String id, int n, String kind) throws JSONException {
+        if (kind.equals("gear")) { if (!has(h.getJSONArray("owned"), id)) h.getJSONArray("owned").put(id); }
+        else h.getJSONObject("items").put(id, h.getJSONObject("items").optInt(id) + n);
+    }
+
+    /** Shop bounties change every 3 days. */
+    static long bountyPeriod(long t) { return (t + 8 * 3600000L) / (3 * 86400000L); }
+    static String bountyArea(String sells) { return sells.matches("tomes|church") ? "spirit" : sells.equals("items") ? "town" : "wild"; }
+    /** The bounty a shop posts this period: the same for everyone at that shop. */
+    static JSONObject bountyFor(String sells, double lat, double lon, long period, int lvl) throws JSONException {
+        long seed = (sells + ":" + Math.round(lat * 1e4) + ":" + Math.round(lon * 1e4) + ":" + period).hashCode();
+        Random r = new Random(seed);
+        java.util.List<String> pool = poolFam(bountyArea(sells), "", FAM_ALL, System.currentTimeMillis(), lat);
+        if (pool.isEmpty()) pool = poolFam("wild", "", FAM_ALL, System.currentTimeMillis(), lat);
+        JSONObject mons = catalog().getJSONObject("monsters");
+        java.util.List<String> fair = new java.util.ArrayList<String>();
+        for (String id : pool) if (!mons.getJSONObject(id).optBoolean("rare") && !mons.getJSONObject(id).optBoolean("boss")) fair.add(id);
+        if (fair.isEmpty()) fair = pool;
+        java.util.Collections.sort(fair);
+        String mon = fair.get(r.nextInt(fair.size()));
+        int need = 3 + r.nextInt(3);
+        String[] gifts = {"i_hipotion", "i_ether", "i_seal2", "i_hipotion", "i_chestfind", "i_seal2", "i_dkey"};
+        String gift = gifts[r.nextInt(gifts.length)];
+        JSONObject shop = catalog().getJSONObject("shop");
+        if (shop.optJSONObject(gift) == null) gift = "i_hipotion";
+        int coins = Math.min(3000, need * (40 + Math.max(1, lvl) * 6));
+        String bid = "b" + period + "_" + Long.toHexString(seed & 0xffffffL);
+        return new JSONObject().put("bid", bid).put("mon", mon).put("name", mons.getJSONObject(mon).optString("name", mon)).put("need", need)
+                .put("coins", coins).put("item", gift).put("until", (period + 1) * 3 * 86400000L - 8 * 3600000L).put("bearing", r.nextInt(360));
+    }
+    private static JSONObject bounty(Context c, JSONObject h, JSONObject a) throws JSONException {
+        String op = a.optString("op");
+        long now = System.currentTimeMillis();
+        JSONObject list = h.optJSONObject("bounties"), done = h.optJSONObject("bountyDone");
+        if (list == null) h.put("bounties", list = new JSONObject());
+        if (done == null) h.put("bountyDone", done = new JSONObject());
+        for (Iterator<String> i = list.keys(); i.hasNext(); ) if (list.getJSONObject(i.next()).optLong("until") < now) i.remove(); // past their days
+        for (Iterator<String> i = done.keys(); i.hasNext(); ) if (done.optLong(i.next()) < now - 7 * 86400000L) i.remove();
+        int lvl = level(h.optInt("xp"));
+        JSONObject sh = a.optJSONObject("shop");
+        if (op.equals("see")) {
+            if (sh == null) return err("?");
+            JSONObject b = bountyFor(sh.optString("sells"), sh.optDouble("lat"), sh.optDouble("lon"), bountyPeriod(now), lvl);
+            String bid = b.getString("bid");
+            save(c, h);
+            return state(c).put("bounty", b).put("taken", list.optJSONObject(bid) == null ? JSONObject.NULL : list.optJSONObject(bid)).put("done", done.has(bid)).put("far", far(c, sh.optDouble("lat"), sh.optDouble("lon"), 150));
+        }
+        if (op.equals("take")) {
+            if (sh == null) return err("?");
+            JSONObject b = bountyFor(sh.optString("sells"), sh.optDouble("lat"), sh.optDouble("lon"), bountyPeriod(now), lvl);
+            String bid = b.getString("bid");
+            if (done.has(bid)) return err("You finished this bounty already. A new one is posted in a few days");
+            if (list.has(bid)) return err("You took this bounty already");
+            if (list.length() >= 3) return err("You can hold 3 bounties at a time");
+            int gap = far(c, sh.optDouble("lat"), sh.optDouble("lon"), 150);
+            if (gap > 0) return err("Walk to the shop to take its bounty: it is " + gap + " m away");
+            JSONObject pl = a.optJSONObject("place");
+            if (pl == null || pl.optString("name").isEmpty()) return err("No place for this bounty");
+            float[] d = new float[1];
+            Location.distanceBetween(sh.optDouble("lat"), sh.optDouble("lon"), pl.optDouble("lat"), pl.optDouble("lon"), d);
+            if (d[0] > 2000) return err("That place is too far from the shop");
+            b.put("place", new JSONObject().put("name", cut(pl.optString("name"), 40)).put("lat", pl.optDouble("lat")).put("lon", pl.optDouble("lon")))
+             .put("shop", new JSONObject().put("sells", sh.optString("sells")).put("lat", sh.optDouble("lat")).put("lon", sh.optDouble("lon")).put("title", cut(sh.optString("title", "Shop"), 30)))
+             .put("got", 0).put("at", now);
+            b.remove("bearing");
+            list.put(bid, b);
+            save(c, h);
+            return state(c).put("taken", b);
+        }
+        if (op.equals("drop")) { list.remove(a.optString("bid")); save(c, h); return state(c); }
+        if (op.equals("claim")) {
+            JSONObject b = list.optJSONObject(a.optString("bid"));
+            if (b == null) return err("That bounty is gone");
+            if (b.optInt("got") < b.optInt("need")) return err("Defeat " + (b.optInt("need") - b.optInt("got")) + " more first");
+            JSONObject bs = b.getJSONObject("shop");
+            int gap = far(c, bs.optDouble("lat"), bs.optDouble("lon"), 150);
+            if (gap > 0) return err("Bring word back to the " + bs.optString("title") + ": it is " + gap + " m away");
+            list.remove(a.optString("bid"));
+            done.put(a.optString("bid"), now);
+            String gift = b.optString("item");
+            if (catalog().getJSONObject("shop").optJSONObject(gift) != null) h.getJSONObject("items").put(gift, h.getJSONObject("items").optInt(gift) + 1);
+            h.put("bountiesDone", h.optInt("bountiesDone") + 1);
+            save(c, h);
+            Wallet.add(c, b.optInt("coins"), "Bounty");
+            return state(c).put("claimed", b);
+        }
+        return err("?");
+    }
+    private static JSONObject bountyFight(Context c, JSONObject h, JSONObject a, int lvl, Random r) throws JSONException {
+        JSONObject list = h.optJSONObject("bounties"), b = list == null ? null : list.optJSONObject(a.optString("bid"));
+        if (b == null || b.optLong("until") < System.currentTimeMillis()) return err("That bounty is over");
+        if (b.optInt("got") >= b.optInt("need")) return err("The bounty is done. Bring word back to the shop");
+        JSONObject pl = b.getJSONObject("place");
+        int gap = far(c, pl.optDouble("lat"), pl.optDouble("lon"), 150);
+        if (gap > 0) return err("Walk to " + pl.optString("name") + ": it is " + gap + " m away");
+        JSONObject mons = catalog().getJSONObject("monsters");
+        String mon = b.getString("mon");
+        if (!mons.has(mon)) return err("That bounty is over");
+        JSONArray foes = new JSONArray();
+        int left = b.optInt("need") - b.optInt("got"), n = Math.min(left, 1 + r.nextInt(2));
+        for (int i = 0; i < n; i++) foes.put(foe(mons, mon, Math.max(1, lvl + r.nextInt(3)), r).put("bounty", true));
+        if (r.nextInt(100) < 50) { // a hanger-on of the same kind of place, never stronger
+            java.util.List<String> pool = poolFam(mons.getJSONObject(mon).getString("area"), "", FAM_ALL, System.currentTimeMillis(), pl.optDouble("lat"));
+            if (!pool.isEmpty()) { String fid = pick(pool, r); for (int k = 0; k < 6 && tierOf(fid) > tierOf(mon); k++) fid = pick(pool, r); foes.put(foe(mons, fid, Math.max(1, lvl - 1 + r.nextInt(2)), r)); }
+        }
+        JSONObject out = start(c, h, foes, mons.getJSONObject(mon).getString("area"), "bounty", null, r);
+        SharedPreferences s = p(c);
+        JSONObject fight = new JSONObject(s.getString("fight", "{}")).put("bid", a.optString("bid")).put("bmon", mon);
+        s.edit().putString("fight", fight.toString()).commit();
+        if (out.optJSONObject("fight") != null) out.getJSONObject("fight").put("bid", a.optString("bid")).put("bmon", mon);
+        return out;
+    }
+    private static JSONObject bountyWin(JSONObject h, JSONObject fight, JSONArray fled) throws JSONException {
+        JSONObject list = h.optJSONObject("bounties"), b = list == null ? null : list.optJSONObject(fight.optString("bid"));
+        if (b == null) return new JSONObject();
+        JSONArray foes = fight.optJSONArray("foes");
+        int k = 0;
+        if (foes != null) for (int i = 0; i < foes.length(); i++) {
+            boolean gone = false; if (fled != null) for (int j = 0; j < fled.length(); j++) if (fled.optInt(j, -1) == i) gone = true;
+            if (!gone && foes.getJSONObject(i).optString("id").equals(b.optString("mon"))) k++;
+        }
+        b.put("got", Math.min(b.optInt("need"), b.optInt("got") + k));
+        return new JSONObject().put("bid", fight.optString("bid")).put("name", b.optString("name")).put("got", b.optInt("got")).put("need", b.optInt("need"));
     }
 }

@@ -856,3 +856,20 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - journal.js + journal.css + friendstory.js (FR_STORY: 3 chapters per adventurer, opened at Lv 3/6/9). Journal button beside Class tree; folkCard shows friendship, the daily chat on Talk, and story chapters. Bonded duo techs (both Lv 10): rtxUnleash and useDuo +25% pow.
 - Styled in the RPG look from 415f58a (blue windows with gold frames, crimson plaques); pack/chest buttons too.
 - Note: gcall() stores every answer as G.st, so any new action must return state(c) with its data attached.
+
+
+## Chat B · World and economy: market board and shop bounties (v0.65, 25 Dec)
+- The owner asked Chat B for these two parts of item 10 (Chat A is on item 9, character depth). Status: market board [DONE], shop bounties [DONE]. The guild hall, housing and coin sinks are still [NOT STARTED].
+- **Market board** (market.js, the Guild's new "Market" view; menu3.js m3Guild has a 5th view, ["Market", /^Market board/]):
+  - Hero.java "market": op list holds the goods in h.mkEsc and returns a lid (12 hex digits). op unlist gives them back. op paid pays price×n once and removes the escrow. op buy takes the buyer's Lumens and gives the goods. Prices must be 1 to 10× valueOf(item), where valueOf is the shop price, or by rarity for drops (RAR_VALUE). Gear must be unequipped; god weapons and runes can't be sold. h.mkLog counts sales.
+  - Friends' server: market/<seller>/<lid> = {id, n, price, kind, rar, name, at}, readable by the seller's friends. A buyer writes market/<seller>/<lid>/buy = {uid, name, at}; the rules allow that once, only for a friend, and only while the listing exists. Friends.live accepts market/ paths.
+  - **firebase/rules.json has a new "market" block: the server's rules must be republished, or the board shows "needs the market rules".**
+  - Order of a sale: buyer claims buy → Hero buy (if that fails, the claim is deleted). The seller's phone (Market view, or every 2 minutes while it holds listings) sees the buy, calls Hero paid, deletes the listing, and toasts.
+  - Price guide mkGuide: valueOf × clamp(1 + .12·sales seen in 7 days − .06·units listed, .5, 2).
+- **Shop bounties** (bounty.js):
+  - Hero.java "bounty": op see / take / drop / claim, plus encounter how "bounty" (bountyFight) and bounty progress in end() (bountyWin, result.bounty).
+  - bountyFor(sells, lat, lon, 3-day period, level) is fixed per shop and period: a monster from the shop's area pool, 3–5 kills, coins need×(40+lvl×6) capped at 3000, and an item.
+  - Take it within 150 m of the shop. The page sends the landmark: the named map place nearest a point about 700 m off in the bounty's own direction, 200–1600 m from the shop; the server accepts it if it is within 2 km of the shop. Fight within 150 m of the place; claim within 150 m of the shop. At most 3 held; h.bountyDone keeps finished ones for 7 days.
+  - Page: a "Bounty board" panel in shopTab; map marks bounty:<bid> (a map.things wrapper with flag _bty) at the place, or at the shop once done; a worldTap card with Hunt / Enter the shop; "Shop bounties" in the Guild's Bounties view; a toast after each bounty fight (gcall wrapper on "end").
+- Lab: gamelab TripService stub reads /tmp/lab_loc.txt ("lat,lon") so far() can be tested. Tests: btytest.py (see, take, hunt ×3, claim far and near, done) and mktest.py (stand-in friends' server: browse, buy, list, sold and paid, take down).
+- Also: .stamp small is 10.5px.

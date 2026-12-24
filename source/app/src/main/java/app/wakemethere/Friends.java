@@ -93,7 +93,7 @@ final class Friends {
     /** Live battles and chat: the page reads and writes only rooms/, invites/, chats/ and pings/, and the server's rules decide who may. */
     Object live(String op, String path, Object data) throws IOException, JSONException {
         if (op.equals("me")) return f.uid();
-        if (!path.matches("(rooms|invites|chats|pings)(/[A-Za-z0-9_:-]+){1,4}")) throw new IOException("bad path");
+        if (!path.matches("(rooms|invites|chats|pings|market)(/[A-Za-z0-9_:-]+){1,4}")) throw new IOException("bad path"); // v0.65: market/ is the friends' market board
         if (op.equals("get")) return f.get(path);
         if (op.equals("put")) { f.put(path, data); return true; }
         if (op.equals("update") && data instanceof JSONObject) { f.update(path, (JSONObject) data); return true; }

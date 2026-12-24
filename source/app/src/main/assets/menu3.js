@@ -214,7 +214,7 @@ function m3Craft(b, st) {
 
 // ---------- Guild ----------
 function m3Guild(b, st) {
-  m3Views(b, "guild", [["Season", null], ["Bounties", /^(Guild board|Friends this week)/], ["Tower", /^Endless tower/], ["Records", /^(Your roads|Bestiary|Tavern rumors|Titles|Passport)/]]);
+  m3Views(b, "guild", [["Season", null], ["Bounties", /^(Guild board|Shop bounties|Friends this week)/], ["Market", /^Market board/], ["Tower", /^Endless tower/], ["Records", /^(Your roads|Bestiary|Tavern rumors|Titles|Passport)/]]);
 }
 
 // ---------- Bag: icons only, details in a sheet ----------

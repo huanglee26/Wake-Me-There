@@ -593,3 +593,4 @@ Owner asks (24 Dec): the monsters were all creatures of the dark; add a cozy fam
 - turns.js: the recruit special button now needs `B.menu === "main"` (it showed while `B.menu` was null during an action).
 - sfx.js v0.57b: recorded CC0 clips in assets/sfx (credits in sfx/CREDITS.txt) play through `SFX_REC` (name → file base, take count), preloaded on first sound, random take, ±6% pitch; the synth recipes are only a stand-in until clips load. Monster blows use `maul`. Build script kept outside the repo; harness s196 checks loading.
 - v0.57c: the clips in assets/sfx are softened (lowpass, gentle compression, slight pitch-up, shorter, quieter); hall send .07; combat sounds stay silent until their clip loads.
+- v0.57d: hits land on flesh, not metal: blades = swoosh + knife slice + punch; bow, gun, Break and knockout end on body hits; every elemental spell clip ends on a soft body hit.

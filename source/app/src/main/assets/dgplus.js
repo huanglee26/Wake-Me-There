@@ -17,18 +17,16 @@ var DGP_DIFF = {normal: {name: "Normal", lv: 0, mult: 1}, hard: {name: "Hard", l
 function dgBoons() { return (DG.run && DG.run.boons) || []; }
 function dgHas(b) { return dgBoons().indexOf(b) >= 0; }
 
-// ---------- the entrance: choose the difficulty ----------
+// ---------- the entrance: an unknown dungeon (v0.56: theme and rarity are hidden; a Dungeon Lens shows the rarity) ----------
 (function () {
   var _start = dungeonStart;
   dungeonStart = function (opt) {
     opt = opt || {};
-    if (opt.diff) return _start.call(this, opt);
-    var me = (G.st && G.st.level) || 1, ov = el("div", "dgsheet"), box = el("div", "dgsbox");
-    box.append(el("h2", "", (DG_NAME[opt.theme] || "Dungeon")), el("p", "dgsub", "Three floors and a boss. Choose the danger."));
-    Object.keys(DGP_DIFF).forEach(function (k) {
-      var d = DGP_DIFF[k], b = btn("", function () { ov.remove(); _start.call(null, Object.assign({}, opt, {diff: k})); });
-      b.className = "dgdiff " + k; b.append(el("b", "", d.name), el("small", "", "Monsters Lv " + (me + (opt.key ? 1 : 0) + d.lv) + " · Rewards ×" + d.mult)); box.append(b);
-    });
+    if (opt.go) return _start.call(this, opt);
+    var ov = el("div", "dgsheet"), box = el("div", "dgsbox"), known = opt.rar != null && opt.rar >= 0;
+    box.append(el("h2", "", "Unknown Dungeon"), el("p", "dgsub", opt.key ? "Your key opens a way down. Where it leads, no one knows." : "Its depths and dangers are hidden. Rarer dungeons run deeper, with stronger monsters and richer treasure."));
+    box.append(el("p", "dgrar " + (known ? DG_RAR_CLS[opt.rar] : "unknown"), known ? "Rarity: " + opt.rarName : "Rarity: unknown"));
+    var go = btn("Enter", function () { ov.remove(); _start.call(null, Object.assign({}, opt, {go: true})); }); go.className = "dgdiff normal"; box.append(go);
     var c = btn("Not now", function () { ov.remove(); }); c.className = "plain"; box.append(c);
     ov.append(box); document.body.append(ov);
   };
@@ -241,7 +239,7 @@ function rtDmgMul(m, t, x) {
   var _foe = rtFoe;
   rtFoe = function (m, dt, team) {
     // the deepest floor's boss is the theme's boss (the battle copy of the foe does not carry the server's tag)
-    if (m === RT.boss && m.u && !m.u.mech && window.DG && DG.on && DG.run && DG.floor >= DG_FLOORS) m.u.mech = DG.run.theme;
+    if (m === RT.boss && m.u && !m.u.mech && window.DG && DG.on && DG.run && DG.floor >= DG_FLOORS) m.u.mech = DG.run.base || DG.run.theme;
     var mech = m === RT.boss && m.u && m.u.mech;
     if (mech && !m.aoe && !m.trick && m.special != null && m.special - dt <= 0 && team.length) {
       if (mech === "cave") { // falling rocks: three circles at once

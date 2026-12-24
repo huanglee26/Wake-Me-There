@@ -17,6 +17,7 @@ function dgaRnd(x, y, k) { var n = (x * 73856093) ^ (y * 19349663) ^ ((DG.run ? 
 
 // ---------- painting the floor and walls ----------
 function dgaFloorTile(g, x, y, P, A, th) {
+  th = A.pat || th;
   var r = dgaRnd(x, y, 1), px = x * P, py = y * P;
   g.fillStyle = A.floor[Math.floor(r * 3)]; g.fillRect(px, py, P, P);
   if (th === "crypt") { // slate slabs: two per tile, with seams and the odd crack
@@ -35,6 +36,7 @@ function dgaFloorTile(g, x, y, P, A, th) {
   }
 }
 function dgaWallFace(g, x, y, P, A, th) {
+  th = A.pat || th;
   var px = x * P, py = y * P, r = dgaRnd(x, y, 4);
   g.fillStyle = A.wallA; g.fillRect(px, py, P, P);
   if (A.wall === "rock") { // rough rock with cracks and moss
@@ -61,6 +63,42 @@ var DGA_PROPS = {
   ruins: [["pillar", 1, 2], ["statue", 1, 1], ["shelf", 1, 1], ["rubble", 0, 3], ["pot", 0, 2], ["vine", 0, 2]],
   sea: [["coral", 0, 3], ["shell", 0, 3], ["kelp", 0, 2], ["barrel", 1, 2], ["puddle", 0, 2]]};
 var DGA_SHEET = {grave: 65, coffin: 54, shelf: 63, urn: 64}; // sheet tiles with clear backgrounds; the rest is drawn here
+// v0.56: twenty more dungeons, each painted on one of the four base patterns (pat) with its own colours and air
+(function () {
+  var T = function (pat, floor, fleck, hi, rock, rim, edge, wall, wallA, wallB, wallLine, accent, parts, cold) { return {pat: pat, floor: floor, fleck: fleck, hi: hi, rock: rock, rim: rim, edge: edge, wall: wall, wallA: wallA, wallB: wallB, wallLine: wallLine, accent: accent, parts: parts, cold: !!cold}; };
+  Object.assign(DGA, {
+    forge: T("cave", ["#4a2a22", "#44261e", "#522e24"], "#2e1712", "#7a3a22", "#120806", "#c2541e", "#0a0403", "rock", "#3e2620", "#2e1b16", "#1a0d0a", "#ff6a1e", "ember"),
+    tomb: T("ruins", ["#d9b877", "#d0ae6c", "#e2c283"], "#b3904f", "#efd59c", "#3e2c18", "#d9c08e", "#24190d", "block", "#c4a46e", "#a88a58", "#6a5232", "#3a8fb0", "mote"),
+    frost: T("cave", ["#a9c4d6", "#a0bccf", "#b3cde0"], "#7f9fb6", "#d6e8f4", "#1c2a38", "#e4f2fc", "#0f1822", "rock", "#8aa8bf", "#7392aa", "#3e5568", "#ffffff", "snow", true),
+    jungle: T("ruins", ["#7a8a52", "#72824c", "#82925a"], "#5a6a3a", "#9aaa6a", "#1e2a12", "#a4b07a", "#121a0a", "block", "#8a8a5e", "#74744c", "#3e3e26", "#3f9a3a", "leaf"),
+    bog: T("cave", ["#4a5236", "#444c30", "#50583c"], "#33391f", "#66704a", "#141a0c", "#7a8a52", "#0c1006", "rock", "#3e4630", "#2f3622", "#1a1e10", "#8ab83a", "spore"),
+    crystal: T("cave", ["#3e3a5e", "#383458", "#444064"], "#2a2744", "#5e58a0", "#110f20", "#9ae6ff", "#08071a", "rock", "#4a4672", "#3a3760", "#1c1a34", "#7af0ff", "star", true),
+    fungal: T("cave", ["#4e3e52", "#48384c", "#544458"], "#36293a", "#6e5874", "#160f18", "#c07ad8", "#0e0810", "rock", "#4a3a4e", "#3a2c3e", "#1e1420", "#d86ab0", "spore"),
+    clock: T("crypt", ["#5a524a", "#544c44", "#605850"], "#3e3832", "#7a7066", "#18140f", "#d8a64a", "#0e0b08", "brick", "#6a5e50", "#564c40", "#2a241e", "#e0b04a", "mote"),
+    manor: T("crypt", ["#5a3a3a", "#543434", "#604040"], "#3e2424", "#7a5050", "#140a0c", "#b89aa0", "#0c0608", "brick", "#5e4448", "#4a3438", "#24181a", "#d8c0c8", "wisp", true),
+    bones: T("crypt", ["#5e584e", "#585248", "#645e54"], "#403a32", "#7e776a", "#15120e", "#e0d6c0", "#0c0a07", "brick", "#6a6254", "#565044", "#2a2620", "#f0e8d2", "wisp", true),
+    sky: T("ruins", ["#d6dce6", "#ccd4e0", "#e0e6ee"], "#a8b2c2", "#f2f6fa", "#3a5a8a", "#ffffff", "#24406a", "block", "#c2cad8", "#a8b2c4", "#6a7690", "#ffd23f", "star"),
+    abyss: T("sea", ["#1e2e46", "#1a2a40", "#22344c"], "#121e30", "#2e4a6e", "#03060e", "#3a7ab8", "#010308", "brick", "#24385a", "#1c2c48", "#0c1424", "#6af0d8", "bubble", true),
+    coral: T("sea", ["#4a8a96", "#44828e", "#52929e"], "#33707a", "#6ab0bc", "#0a2a36", "#9ae0e8", "#061a22", "brick", "#5a9aa6", "#488a96", "#22545e", "#ff8a7a", "bubble", true),
+    wreck: T("ruins", ["#6a5038", "#624a32", "#72583e"], "#4a3622", "#8a6a4a", "#140e08", "#a88a62", "#0a0704", "block", "#5e4630", "#4a3624", "#2a1e12", "#4aa0a8", "bubble", true),
+    shadow: T("crypt", ["#2a2236", "#261e32", "#2e263a"], "#1a1424", "#40345a", "#08050e", "#8a6ad8", "#040208", "brick", "#342a46", "#282036", "#120c1c", "#b08aff", "wisp", true),
+    fey: T("ruins", ["#7aa86a", "#72a062", "#82b072"], "#5a8a4a", "#9ac88a", "#1a3a1e", "#f0c0e8", "#0e2412", "block", "#8ab07a", "#749a64", "#3e5a36", "#ff9ae0", "star"),
+    warren: T("cave", ["#5e4a2e", "#58442a", "#645034"], "#42321c", "#7e6642", "#1a120a", "#9a7a4a", "#100a05", "rock", "#54422c", "#423220", "#221810", "#8aa03a", "drip"),
+    lair: T("cave", ["#523a2a", "#4c3426", "#58402e"], "#36241a", "#76523a", "#140a06", "#e0a03a", "#0a0503", "rock", "#4a3426", "#38261c", "#1e140e", "#ffc23a", "ember"),
+    sanctum: T("ruins", ["#e6dcc0", "#ded4b6", "#eee4ca"], "#c2b48e", "#fff6dc", "#5a4a2a", "#ffe08a", "#3a2e16", "block", "#d8ccaa", "#c2b48e", "#86764e", "#ffd23f", "star"),
+    sewer: T("crypt", ["#4a4e40", "#44483a", "#505446"], "#30342a", "#666a58", "#101208", "#7a8a5a", "#080a04", "brick", "#4e5244", "#3e4236", "#1e2018", "#9ac03a", "drip")});
+  DGA_PROPS.forge = [["rubble", 0, 3], ["stalag", 1, 2], ["barrel", 1, 1]]; DGA_PROPS.tomb = [["pillar", 1, 2], ["statue", 1, 1], ["urn", 1, 2], ["pot", 0, 3]];
+  DGA_PROPS.frost = [["stalag", 1, 3], ["rubble", 0, 2], ["puddle", 0, 2]]; DGA_PROPS.jungle = [["vine", 0, 4], ["pillar", 1, 2], ["moss", 0, 3], ["statue", 1, 1]];
+  DGA_PROPS.bog = [["mush", 0, 3], ["moss", 0, 3], ["puddle", 0, 3], ["bones", 0, 1]]; DGA_PROPS.crystal = [["stalag", 1, 3], ["rubble", 0, 2]];
+  DGA_PROPS.fungal = [["mush", 0, 5], ["moss", 0, 2], ["stalag", 1, 1]]; DGA_PROPS.clock = [["shelf", 1, 2], ["barrel", 1, 2], ["rubble", 0, 2], ["urn", 1, 1]];
+  DGA_PROPS.manor = [["shelf", 1, 2], ["candles", 0, 3], ["coffin", 1, 1], ["urn", 1, 1]]; DGA_PROPS.bones = [["bones", 0, 4], ["grave", 1, 2], ["coffin", 1, 2], ["candles", 0, 2]];
+  DGA_PROPS.sky = [["pillar", 1, 3], ["statue", 1, 1], ["pot", 0, 2]]; DGA_PROPS.abyss = [["kelp", 0, 3], ["shell", 0, 2], ["coral", 0, 2]];
+  DGA_PROPS.coral = [["coral", 0, 4], ["shell", 0, 3], ["kelp", 0, 2]]; DGA_PROPS.wreck = [["barrel", 1, 3], ["shell", 0, 2], ["kelp", 0, 2], ["rubble", 0, 2]];
+  DGA_PROPS.shadow = [["candles", 0, 2], ["grave", 1, 2], ["bones", 0, 2], ["urn", 1, 1]]; DGA_PROPS.fey = [["vine", 0, 3], ["mush", 0, 3], ["moss", 0, 3], ["statue", 1, 1]];
+  DGA_PROPS.warren = [["rubble", 0, 3], ["barrel", 1, 2], ["bones", 0, 2], ["pot", 0, 2]]; DGA_PROPS.lair = [["bones", 0, 3], ["rubble", 0, 3], ["stalag", 1, 2]];
+  DGA_PROPS.sanctum = [["pillar", 1, 3], ["statue", 1, 2], ["candles", 0, 2], ["pot", 0, 1]]; DGA_PROPS.sewer = [["puddle", 0, 4], ["barrel", 1, 2], ["rubble", 0, 2], ["bones", 0, 1]];
+})();
+
 /** Props for this floor, placed after the rooms and things. Tall props (second value 1) stand by the walls and block the way. */
 function dgaProps() {
   var th = DG.run.theme, list = DGA_PROPS[th] || DGA_PROPS.cave, out = [], taken = {};
@@ -108,7 +146,7 @@ function dgaDrawProp(g, p, P, sh) {
 
 /** A wall torch: an iron bracket and a flame (cold blue in the crypt and the grotto). */
 function dgaTorch(g, px, py, th) {
-  var cold = th === "crypt" || th === "sea", f1 = cold ? "#8ec8ff" : "#ffb02e", f2 = cold ? "#e6f4ff" : "#fff1a0", f0 = cold ? "#3d6ad8" : "#e0501c";
+  var cold = th === "crypt" || th === "sea" || (DGA[th] && DGA[th].cold), f1 = cold ? "#8ec8ff" : "#ffb02e", f2 = cold ? "#e6f4ff" : "#fff1a0", f0 = cold ? "#3d6ad8" : "#e0501c";
   g.fillStyle = "#1a1410"; g.fillRect(px + 6, py + 9, 4, 6); g.fillRect(px + 4, py + 8, 8, 2);
   g.fillStyle = "#6b5a48"; g.fillRect(px + 7, py + 10, 2, 4);
   g.fillStyle = f0; g.fillRect(px + 5, py + 4, 6, 4); g.fillStyle = f1; g.fillRect(px + 6, py + 2, 4, 5); g.fillStyle = f2; g.fillRect(px + 7, py + 4, 2, 3);
@@ -162,6 +200,11 @@ var DGA_DARK = {cave: "rgba(10,6,4,.9)", crypt: "rgba(6,5,14,.93)", ruins: "rgba
       if (A.parts === "drip") { p.y += 160 * p.v * dt; if (p.y > H) { p.y = -10; p.x = Math.random() * W; } g.fillStyle = "rgba(150,190,220,.5)"; g.fillRect(p.x, p.y, 1.5, 5); }
       else if (A.parts === "bubble") { p.y -= 30 * p.v * dt; p.x += Math.sin(now / 600 + p.ph) * .3; if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; } g.strokeStyle = "rgba(180,230,255,.45)"; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, 1.5 + p.v * 2, 0, 7); g.stroke(); }
       else if (A.parts === "wisp") { p.x += Math.sin(now / 1400 + p.ph) * .4; p.y -= 6 * p.v * dt; if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; } var a = .18 + .14 * Math.sin(now / 700 + p.ph); g.fillStyle = "rgba(170,160,255," + a.toFixed(3) + ")"; g.beginPath(); g.arc(p.x, p.y, 2 + p.v * 2, 0, 7); g.fill(); }
+      else if (A.parts === "ember") { p.y -= 40 * p.v * dt; p.x += Math.sin(now / 500 + p.ph) * .4; if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; } var e = .45 + .3 * Math.sin(now / 300 + p.ph); g.fillStyle = "rgba(255," + (120 + Math.round(p.v * 80)) + ",40," + e.toFixed(3) + ")"; g.fillRect(p.x, p.y, 2, 2); }
+      else if (A.parts === "snow") { p.y += 26 * p.v * dt; p.x += Math.sin(now / 900 + p.ph) * .35; if (p.y > H + 4) { p.y = -4; p.x = Math.random() * W; } g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.arc(p.x, p.y, 1 + p.v * 1.2, 0, 7); g.fill(); }
+      else if (A.parts === "spore") { p.y -= 9 * p.v * dt; p.x += Math.sin(now / 1100 + p.ph) * .3; if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; } var sp = .25 + .2 * Math.sin(now / 800 + p.ph); g.fillStyle = "rgba(" + (A.accent === "#d86ab0" ? "230,140,220," : "170,230,90,") + sp.toFixed(3) + ")"; g.beginPath(); g.arc(p.x, p.y, 1.6, 0, 7); g.fill(); }
+      else if (A.parts === "leaf") { p.y += 18 * p.v * dt; p.x += Math.sin(now / 700 + p.ph) * .7; if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; } g.fillStyle = "rgba(90,160,60,.6)"; g.fillRect(p.x, p.y, 3, 2); }
+      else if (A.parts === "star") { var tw = Math.max(0, Math.sin(now / 600 + p.ph * 3)); if (tw > .2) { g.fillStyle = "rgba(255,250,210," + (tw * .7).toFixed(3) + ")"; g.fillRect(p.x - 1, p.y, 3, 1); g.fillRect(p.x, p.y - 1, 1, 3); } p.y -= 3 * p.v * dt; if (p.y < -4) { p.y = H + 4; p.x = Math.random() * W; } }
       else { p.x += Math.sin(now / 1800 + p.ph) * .3 + 4 * p.v * dt; p.y += Math.cos(now / 2100 + p.ph) * .2; if (p.x > W + 4) p.x = -4; var b = .2 + .15 * Math.sin(now / 900 + p.ph); g.fillStyle = "rgba(255,220,150," + b.toFixed(3) + ")"; g.fillRect(p.x, p.y, 2, 2); }
     });
     g.restore();

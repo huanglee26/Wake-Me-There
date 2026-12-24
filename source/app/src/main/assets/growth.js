@@ -139,9 +139,7 @@ function bagCard(x, eq) {
   if (!x.gear) inner.append(el("p", "", "You have " + x.n));
   var use = function (label, fn) { var u = btn(label, fn); u.className = "gbig"; inner.append(u); };
   if (it.dkey && typeof dungeonStart === "function") use("Open a dungeon", function () {
-    box.remove(); var pick = el("div", "dexcard"), inner = el("div", "gcard"); inner.append(el("h3", "", "Which dungeon?"));
-    ["cave", "crypt", "ruins", "sea"].forEach(function (t) { var b = btn(DG_NAME[t], function () { pick.remove(); dungeonStart({theme: t, key: true}); }); b.className = "gbig"; inner.append(b); });
-    var c = btn("Back", function () { pick.remove(); }); c.className = "plain"; inner.append(c); pick.append(inner); document.body.append(pick);
+    box.remove(); dungeonStart({key: true}); // v0.56: a key opens an unknown dungeon
   });
   if (it.kind === "item" && (it.heal || it.sp)) use("Use", function () { var r = gcall("use", {id: x.id}); box.remove(); if (!r.error) { toast(it.name + " used"); gameDraw(); } });
   if (x.gear && !eq) use("Equip", function () { var r = gcall("equip", {id: x.id}); box.remove(); if (!r.error) gameDraw(); });

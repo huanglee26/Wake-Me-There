@@ -242,10 +242,17 @@ final class SupCards {
         Hero.saveHero(c, h); return Hero.state(c);
     }
 
+    /** v0.56: the welcome gift, five free booster packs, given once. */
+    static boolean starter(JSONObject h) throws JSONException { if (h.has("starterPacks")) return false; h.put("starterPacks", 5); return true; }
     static JSONObject act(Context c, JSONObject h, String action, JSONObject a) throws JSONException {
         String id = a.optString("id");
         if (action.equals("suppack")) {
-            if (!Wallet.spend(c, PACK_PRICE, "Booster pack")) return err("Not enough Lumens");
+            starter(h);
+            if (a.optBoolean("free")) { // v0.56: one free pack a day, and the five of the welcome gift
+                if (!Hero.day().equals(h.optString("freePack"))) h.put("freePack", Hero.day());
+                else if (h.optInt("starterPacks") > 0) h.put("starterPacks", h.optInt("starterPacks") - 1);
+                else return err("Your free pack returns tomorrow");
+            } else if (!Wallet.spend(c, PACK_PRICE, "Booster pack")) return err("Not enough Lumens");
             Random r = new SecureRandom(); JSONArray got = new JSONArray(); boolean upper = false;
             for (int i = 0; i < 3; i++) {
                 int rar = roll(PACK_ODDS, r); if (i == 2 && !upper && rar == 0) rar = 1 + roll(new double[]{70, 22, 7, 1}, r);
@@ -290,9 +297,10 @@ final class SupCards {
         if (action.equals("supduel")) return duelEnd(c, h, a);
         if (action.equals("suppick")) return duelPick(c, h, a);
         if (action.equals("supseen")) { h.remove("supNew"); Hero.saveHero(c, h); return Hero.state(c); }
+        if (action.equals("supinfo")) { if (starter(h)) Hero.saveHero(c, h); }
         if (action.equals("supinfo")) return Hero.state(c).put("parlour", new JSONObject().put("stock", stock(h)).put("prices", new JSONArray(PRICE)).put("pack", PACK_PRICE)
                 .put("dustGet", new JSONArray(DUST_GET)).put("dustMake", new JSONArray(DUST_MAKE)).put("bought", h.optJSONObject("parlour") != null && Hero.day().equals(h.getJSONObject("parlour").optString("day")) ? h.getJSONObject("parlour").optJSONArray("bought") : new JSONArray())
-                .put("pity", h.optInt("supPity")).put("pityAt", PITY).put("here", hereRegion(c)));
+                .put("pity", h.optInt("supPity")).put("pityAt", PITY).put("here", hereRegion(c)).put("free", (Hero.day().equals(h.optString("freePack")) ? 0 : 1) + h.optInt("starterPacks")));
         return err("Unknown action");
     }
 }

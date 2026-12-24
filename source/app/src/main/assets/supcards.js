@@ -113,7 +113,16 @@ function supParlour(host) {
     var res = gcall("suppack"); if (res.error) return;
     box.remove(); supReveal(res.pack, function () { if (host) supBinder(host); supParlour(host); });
   });
-  bp.className = "gbig"; bp.disabled = (r.coins || 0) < P.pack; pack.lastChild.append(bp);
+  bp.className = "gbig"; bp.disabled = (r.coins || 0) < P.pack;
+  if (P.free) { // v0.56: one free pack a day
+    var fb = btn(P.free > 1 ? "Open a free pack (" + P.free + " left)" : "Open your free pack", function () {
+      var res = gcall("suppack", {free: true}); if (res.error) return toast(res.error);
+      box.remove(); supReveal(res.pack, function () { if (host) supBinder(host); supParlour(host); });
+    });
+    fb.className = "gbig freepack"; pack.lastChild.append(fb);
+  } else pack.lastChild.append(el("p", "sub", "Free daily pack: back tomorrow."));
+  try { localStorage.setItem("wmt.giftseen", "1"); } catch (e) {}
+  pack.lastChild.append(bp);
   inner.append(pack);
   // today's three cards
   inner.append(el("p", "parhead", "Today's cards (new ones tomorrow)"));
@@ -178,3 +187,6 @@ if (typeof idleCard === "function") {
     return r;
   };
 }
+
+// v0.56: tell new and returning players about the welcome gift once
+setTimeout(function () { try { if (!localStorage.getItem("wmt.giftseen") && typeof toast === "function") { localStorage.setItem("wmt.giftseen", "1"); toast("Welcome gift: 5 free card packs, plus 1 free each day. Open them in Cards › Support cards › Card Parlour."); } } catch (e) {} }, 6000);

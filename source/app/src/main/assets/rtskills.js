@@ -46,7 +46,7 @@ function rtLoadoutSheet(onDone) {
   var _start = dungeonStart;
   dungeonStart = function (opt) {
     var r = _start.apply(this, arguments);
-    if (!(opt && opt.diff)) setTimeout(function () {
+    if (!(opt && opt.go)) setTimeout(function () {
       var box = document.querySelector(".dgsheet .dgsbox"); if (!box || box.querySelector(".rtlopen")) return;
       var b = btn("", function () { rtLoadoutSheet(); }); b.className = "rtlopen"; b.append(el("b", "", "Battle skills"), el("small", "", "Choose each hero's skills"));
       var last = box.querySelector(".plain"); box.insertBefore(b, last);

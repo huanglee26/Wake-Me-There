@@ -105,6 +105,7 @@ final class Hero {
             + "\"t_purify\":{\"kind\":\"tome\",\"spell\":\"purify\",\"name\":\"Tome of Purify\",\"price\":160},"
             + "\"i_lure\":{\"kind\":\"item\",\"name\":\"Monster Lure\",\"lure\":true,\"price\":20},"
             + "\"i_chestfind\":{\"kind\":\"item\",\"name\":\"Chest Finder\",\"chestfind\":true,\"price\":0,\"nosell\":true},"
+            + "\"i_dlens\":{\"kind\":\"item\",\"cat\":\"battle\",\"name\":\"Dungeon Lens\",\"price\":60,\"rar\":1,\"dlens\":true,\"d\":\"Reveals the rarity of a dungeon entrance on the map\"},"
             + "\"i_seal\":{\"kind\":\"item\",\"name\":\"Seal Card\",\"seal\":true,\"price\":30}},"
             // monsters: emoji, area, hp, atk, mag, def, spd, weak, shields
             + "\"monsters\":{"
@@ -458,7 +459,7 @@ final class Hero {
             + "ist\",\"name\":\"Brass Knuckles\",\"atk\":9,\"price\":120,\"rar\":0,\"cat\":\"gear\"},\"w_goldfist\":{\"kind\":\"weapon\",\"type\":\"fist\",\"name\":\"Golden Gauntlets\",\"atk\":22,"
             + "\"price\":520,\"rar\":1,\"cat\":\"gear\",\"elem\":\"light\"},\"w_fang\":{\"kind\":\"weapon\",\"type\":\"dagger\",\"name\":\"Blood Fang\",\"atk\":20,\"price\":460,\"rar\":1,\"cat\":\"gea"
             + "r\",\"elem\":\"dark\"},\"w_crossbow\":{\"kind\":\"weapon\",\"type\":\"bow\",\"name\":\"Crossbow\",\"atk\":20,\"price\":420,\"rar\":1,\"cat\":\"gear\"},\"i_dkey\":{\"kind\":\"item\",\"cat"
-            + "\":\"battle\",\"name\":\"Dungeon Key\",\"price\":80,\"rar\":1,\"dkey\":true,\"d\":\"Opens a dungeon right where you are: rooms of monsters, chests, traps and a boss\"}"
+            + "\":\"battle\",\"name\":\"Dungeon Key\",\"price\":80,\"rar\":1,\"dkey\":true,\"d\":\"Opens an unknown dungeon right where you are\"}"
             + ",\"w_hammer\":{\"kind\":\"weapon\",\"type\":\"hammer\",\"name\":\"Smith's Hammer\",\"atk\":9,\"price\":0,\"rar\":0,\"cat\":\"gear\"},\"g_kusanagi\":{\"kind\":\"weapon\",\"type\":\"swo"
             + "rd\",\"name\":\"Kusanagi\",\"atk\":8,\"price\":0,\"rar\":6,\"cat\":\"gear\",\"god\":\"asia\",\"gname\":\"Kusanagi, Blade of the Heavens\",\"elem\":\"wind\"},\"g_mjolnir\":{\"kind\":"
             + "\"weapon\",\"type\":\"axe\",\"name\":\"Mjolnir\",\"atk\":8,\"price\":0,\"rar\":6,\"cat\":\"gear\",\"god\":\"europe\",\"gname\":\"Mjolnir, Hammer of Storms\",\"elem\":\"thunder\"},\"g_"
@@ -1126,7 +1127,48 @@ final class Hero {
         put("cave", new String[]{"cragtroll", "crystalgolem", "minotaur", "basilisk"}); put("crypt", new String[]{"lich", "wraithlord", "gashadokuro", "draugr"});
         put("ruins", new String[]{"ironsentinel", "golemprague", "sphinx", "manticore"}); put("sea", new String[]{"tidewyrm", "coralwyrm", "sirenqueen", "hydra"}); }};
     static final java.util.Map<String, String> DUN_TITLE = new java.util.HashMap<String, String>() {{ put("cave", "Deep Tyrant"); put("crypt", "Barrow Lord"); put("ruins", "Ruin Warden"); put("sea", "Tide Terror"); }};
+    /** v0.56: 24 dungeon themes. id, name, base look (cave|crypt|ruins|sea: god trials and boss tricks), area, monsters, bosses, boss title. */
+    static final String[][] DUN_THEMES = {
+        {"cave", "Cave", "cave", "wild", "", "", ""}, {"crypt", "Crypt", "crypt", "spirit", "", "", ""}, {"ruins", "Ruins", "ruins", "town", "", "", ""}, {"sea", "Sunken Grotto", "sea", "sea", "", "", ""},
+        {"forge", "Molten Forge", "cave", "dry", "lavagolem,magmasalamander,emberimp,ashwraith,lavapup,emberfox,obsidiandrake", "ifrit,obsidiandrake,lavagolem,bennu", "Forge Tyrant"},
+        {"tomb", "Sand Tomb", "ruins", "dry", "sanddjinn,dunescorpion,mirageserpent,deathworm,glassgolem,duneskink,sandreaper,scarabswarm,mummy", "sphinx,ammit,deathworm,sanddjinn", "Sand Pharaoh"},
+        {"frost", "Frost Hollow", "cave", "wild", "icewolf,frostfang,yeti,yukionna,snowguard,frostjelly,wendigo", "yeti,fenrirwhelp,jackfrost,wendigo", "Frost King"},
+        {"jungle", "Overgrown Temple", "ruins", "wild", "spider,webqueen,venomwasp,thornbriar,curupira,boitata,kinnari,orangpendek", "amaru,mapinguari,grootslang,webqueen", "Vine Sovereign"},
+        {"bog", "Bog Mire", "crypt", "spirit", "bogwitch,rotwood,sigbin,elcoco,ghoul,lamia,tokoloshe", "rotwood,bogwitch,babayaga,nuckelavee", "Bog Queen"},
+        {"crystal", "Crystal Caverns", "cave", "wild", "crystalgolem,golem,gleam,ironbeetle,beetle,tsuchinoko,kodama", "crystalgolem,golemprague,basilisk,qilin", "Prism Colossus"},
+        {"fungal", "Fungal Depths", "cave", "wild", "mushroom,slime,mossling,sprite,spider,beetle,thornhog,mirebeast", "rotwood,webqueen,mirebeast,leshy", "Spore Mother"},
+        {"clock", "Clockwork Vault", "ruins", "town", "armor,scrapgolem,golemite,ironsentinel,bomb,mimic,gargoyle", "ironsentinel,golemprague,bulgasari,lamassu", "Gear Engine"},
+        {"manor", "Haunted Manor", "crypt", "spirit", "ghost,mirror,candlewraith,lantern,bakeneko,banshee,jackolantern", "wraithlord,koschei,erlking,nightmare", "Lord of the Manor"},
+        {"bones", "Bone Catacombs", "crypt", "spirit", "skeleton,boneknight,bonehound,ghoul,wight,necro,gravewarden", "gashadokuro,draugr,lich,gravewarden", "Bone King"},
+        {"sky", "Sky Citadel", "ruins", "wild", "hawk,harpy,windkite,stormhawk,tengu,sarimanok,kongamato", "skyroc,garuda,minokawa,simurgh", "Storm Lord"},
+        {"abyss", "Abyssal Trench", "sea", "water", "abyssangler,deepeel,isonade,maelstrom,umibozu,inkling,grindylow", "leviathan,umibozu,maelstrom,abyssangler", "Abyss Lord"},
+        {"coral", "Coral Palace", "sea", "water", "reefcrab,coralgolem,reefserpent,merknight,sirenwing,pearlclam,selkie", "coralwyrm,sirenqueen,tidewyrm,merknight", "Reef Monarch"},
+        {"wreck", "Ghost Ship", "sea", "water", "drownedsailor,ghostcaptain,barracuda,hammershark,deepeel,vodnik", "ghostcaptain,kraken,nuckelavee,umibozu", "Dread Captain"},
+        {"shadow", "Shadow Realm", "crypt", "spirit", "nightmare,wraith,duskstag,blackshuck,mothman,nachtkrapp,duskmoth", "koschei,ammit,wraithlord,nightmare", "Shadow Sovereign"},
+        {"fey", "Feywild Grove", "ruins", "spirit", "peri,aziza,bunian,vila,diwata,baku,bulgae", "erlking,diwata,vila,baku", "Fey Monarch"},
+        {"warren", "Goblin Warren", "cave", "town", "goblin,kobold,redcap,bandit,ogre,rat,ratking,streetbrute", "bandking,cyclops,ogre,ratking", "Warlord"},
+        {"lair", "Dragon's Lair", "cave", "wild", "wyvern,basilisk,cockatrice,tatzelwurm,cuelebre,lavapup", "dragon,wyvern,basilisk,tarasque", "Dragon Lord"},
+        {"sanctum", "Celestial Sanctum", "ruins", "wild", "sunbird,bennu,qilin,huma,tulpar,unicorn,sunlion", "simurgh,firebird,qilin,pegasus", "Seraph"},
+        {"sewer", "Sunless Sewer", "crypt", "town", "rat,ratking,gutterhound,alleycat,goblin,kobold,bomb", "ratking,bazyliszek,ogre,streetbrute", "Rat Emperor"}};
+    /** v0.56: rarity. name, floors, width, height, rooms, level bonus, reward multiplier, weight (out of 100). */
+    static final Object[][] DUN_RAR = {
+        {"Common", 2, 32, 24, 6, 0, 1.0, 50}, {"Uncommon", 3, 38, 28, 8, 3, 1.4, 27}, {"Rare", 3, 44, 32, 10, 7, 2.0, 14},
+        {"Epic", 4, 50, 36, 12, 12, 2.8, 7}, {"Legendary", 5, 56, 40, 14, 18, 4.0, 2}};
+    static String[] dunTheme(String id) { for (String[] t : DUN_THEMES) if (t[0].equals(id)) return t; return DUN_THEMES[0]; }
+    static int dunRarRoll(int roll) { int acc = 0; for (int i = 0; i < DUN_RAR.length; i++) { acc += (Integer) DUN_RAR[i][7]; if (roll % 100 < acc) return i; } return 0; }
+    /** A dungeon on the map keeps its theme and rarity all week. */
+    static int dunHash(String place, String salt) { return (week() + ":" + place + ":" + salt).hashCode() & 0x7fffffff; }
+    static java.util.List<String> dunPool(JSONObject run) throws JSONException {
+        JSONObject mons = catalog().getJSONObject("monsters"); String[] t = dunTheme(run.optString("theme"));
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        for (String id : t[4].split(",")) if (!id.isEmpty() && mons.has(id)) out.add(id);
+        if (out.size() < 3) { java.util.List<String> p = pool(t[3], run.optString("region")); for (String id : p) if (!out.contains(id)) out.add(id); }
+        return out;
+    }
     static String dunBoss(String theme, JSONObject mons) {
+        String[] tt = dunTheme(theme);
+        if (!tt[5].isEmpty()) { java.util.List<String> ok = new java.util.ArrayList<String>(); for (String id : tt[5].split(",")) if (mons.has(id)) ok.add(id);
+            if (!ok.isEmpty()) return ok.get(Math.abs(week().hashCode()) % ok.size()); }
         String[] l = DUN_BOSSES.get(theme); if (l == null) return null;
         java.util.List<String> ok = new java.util.ArrayList<String>(); for (String id : l) if (mons.has(id)) ok.add(id);
         if (ok.isEmpty()) return null;
@@ -1140,27 +1182,51 @@ final class Hero {
         String op = a.optString("op");
         SharedPreferences s = p(c);
         JSONObject run = dungeonRun(c);
-        if (op.equals("start")) { // at a dungeon on the map (walk there), or anywhere with a Dungeon Key
-            String theme = a.optString("theme");
-            if (!theme.matches("cave|crypt|ruins|sea")) return err("?");
+        if (op.equals("inspect")) { // v0.56: a Dungeon Lens shows a map dungeon's rarity (remembered for the week)
+            String place = a.optString("place"); if (place.isEmpty()) return err("?");
+            String seen = s.getString("dunSeen", ""), tag = week() + ":" + place + ";";
+            int rr = dunRarRoll(dunHash(place, "r"));
+            if (!seen.contains(tag)) {
+                JSONObject items = h.getJSONObject("items");
+                if (items.optInt("i_dlens") <= 0) return err("You need a Dungeon Lens");
+                items.put("i_dlens", items.optInt("i_dlens") - 1); save(c, h);
+                s.edit().putString("dunSeen", (seen.length() > 3000 ? "" : seen) + tag).commit();
+            }
+            return state(c).put("rarity", rr).put("rarName", (String) DUN_RAR[rr][0]);
+        }
+        if (op.equals("seen")) { // the rarities you have already revealed this week
+            String place = a.optString("place");
+            if (!s.getString("dunSeen", "").contains(week() + ":" + place + ";")) return state(c).put("rarity", -1);
+            int rr = dunRarRoll(dunHash(place, "r")); return state(c).put("rarity", rr).put("rarName", (String) DUN_RAR[rr][0]);
+        }
+        if (op.equals("start")) { // at a dungeon on the map (walk there), or anywhere with a Dungeon Key. Its theme and rarity are hidden until you go in.
             boolean key = a.optBoolean("key");
+            String place = a.optString("place");
             if (key) {
                 JSONObject items = h.getJSONObject("items");
                 if (items.optInt("i_dkey") <= 0) return err("You need a Dungeon Key");
                 items.put("i_dkey", items.optInt("i_dkey") - 1); save(c, h);
             } else {
+                if (place.isEmpty()) return err("?");
                 if (far(c, a.optDouble("lat"), a.optDouble("lon"), 150) > 0) return err("Walk to the dungeon first");
                 String done = s.getString("dunDone", "");
-                if (done.contains(week() + ":" + a.optString("place") + ";")) return err("You cleared this dungeon this week. It changes on Monday");
+                if (done.contains(week() + ":" + place + ";")) return err("You cleared this dungeon this week. It changes on Monday");
             }
-            String area = theme.equals("cave") ? "wild" : theme.equals("crypt") ? "spirit" : theme.equals("sea") ? "sea" : "town";
-            String diff = a.optString("diff", "normal"); if (!diff.matches("normal|hard|nightmare")) diff = "normal"; // v0.54: the difficulty you choose at the entrance
-            int lv = level(h.optInt("xp")) + (key ? 1 : 0) + (diff.equals("hard") ? 5 : diff.equals("nightmare") ? 12 : 0);
-            double mult = diff.equals("hard") ? 1.6 : diff.equals("nightmare") ? 2.5 : 1;
-            run = new JSONObject().put("id", Long.toHexString(new SecureRandom().nextLong())).put("theme", theme).put("area", area).put("lv", lv).put("diff", diff).put("mult", mult).put("boons", new JSONArray()).put("fount", new JSONArray())
-                    .put("seed", new SecureRandom().nextInt(1 << 30)).put("place", a.optString("place")).put("key", key).put("chests", new JSONArray())
+            Random sr = new SecureRandom();
+            String[] tt = key ? DUN_THEMES[sr.nextInt(DUN_THEMES.length)] : DUN_THEMES[dunHash(place, "t") % DUN_THEMES.length];
+            int ri = key ? dunRarRoll(sr.nextInt(100)) : dunRarRoll(dunHash(place, "r"));
+            Object[] R = DUN_RAR[ri];
+            String theme = tt[0], area = tt[3];
+            int lv = level(h.optInt("xp")) + (key ? 1 : 0) + (Integer) R[5];
+            double mult = (Double) R[6];
+            boolean known = !key && s.getString("dunSeen", "").contains(week() + ":" + place + ";");
+            run = new JSONObject().put("id", Long.toHexString(new SecureRandom().nextLong())).put("theme", theme).put("tname", tt[1]).put("base", tt[2]).put("area", area).put("lv", lv)
+                    .put("rar", ri).put("rarName", (String) R[0]).put("known", known).put("floors", (Integer) R[1]).put("w", (Integer) R[2]).put("h", (Integer) R[3]).put("rooms", (Integer) R[4])
+                    .put("mult", mult).put("boons", new JSONArray()).put("fount", new JSONArray())
+                    .put("seed", new SecureRandom().nextInt(1 << 30)).put("place", place).put("key", key).put("chests", new JSONArray())
                     .put("region", region(a.optDouble("lat", 0), a.optDouble("lon", 0))).put("at", System.currentTimeMillis());
-            String god = godFor(c, h, theme, a.optDouble("lat", 0), a.optDouble("lon", 0), spiritNow(c) != null);
+            run.put("mons", new JSONArray(dunPool(run))); String bid = dunBoss(theme, catalog().getJSONObject("monsters")); if (bid != null) run.put("bossId", bid); // what the map shows
+            String god = godFor(c, h, tt[2], a.optDouble("lat", 0), a.optDouble("lon", 0), spiritNow(c) != null);
             if (!god.isEmpty()) run.put("god", god); // a hidden room on floor 2: the god weapon's trial
             s.edit().putString("dun", run.toString()).commit();
             return state(c).put("dungeon", run);
@@ -1177,6 +1243,7 @@ final class Hero {
             JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", rich ? 2 : 1).put("boss", false);
             roll(h, fake, run.getString("area"), r, drops);
             if (rich || has(run.optJSONArray("boons") == null ? new JSONArray() : run.getJSONArray("boons"), "lucky")) roll(h, fake, run.getString("area"), r, drops);
+            if (r.nextInt(100) < run.optInt("rar", 0) * 15) roll(h, fake, run.getString("area"), r, drops); // v0.56: rarer dungeons, fuller chests
             if (rich && r.nextInt(100) < 35) { String g = loot(h, r, false); if (g != null) drops.put(g, drops.optInt(g) + 1); }
             if (drops.length() == 0) drops.put(r.nextInt(3) == 0 ? "i_hipotion" : "i_potion", 1);
             int coins = (int) Math.round((5 + r.nextInt(10 + run.getInt("lv"))) * (rich ? 3 : 1) * mult);
@@ -1245,9 +1312,11 @@ final class Hero {
             Random r = new SecureRandom();
             JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", 2).put("boss", true);
             roll(h, fake, "boss", r, drops); roll(h, fake, run.getString("area"), r, drops);
-            String df = run.optString("diff", "normal"); // v0.54: harder runs pay more
-            if (!df.equals("normal")) { roll(h, fake, "boss", r, drops); String g = loot(h, r, true); if (g != null) drops.put(g, drops.optInt(g) + 1); }
-            if (df.equals("nightmare")) { roll(h, fake, "boss", r, drops); drops.put("i_dkey", drops.optInt("i_dkey") + 1); }
+            int ri = run.optInt("rar", 0); // v0.56: rarer dungeons pay more
+            for (int k = 0; k < ri; k++) roll(h, fake, k % 2 == 0 ? "boss" : run.getString("area"), r, drops);
+            if (ri >= 1) { String g = loot(h, r, true); if (g != null) drops.put(g, drops.optInt(g) + 1); }
+            if (ri >= 3) { String g = loot(h, r, true); if (g != null) drops.put(g, drops.optInt(g) + 1); drops.put("i_dkey", drops.optInt("i_dkey") + 1); }
+            if (ri >= 4) { roll(h, fake, "boss", r, drops); drops.put("i_dlens", drops.optInt("i_dlens") + 2); }
             JSONObject items = h.getJSONObject("items");
             for (Iterator<String> k = drops.keys(); k.hasNext(); ) {
                 String id = k.next(); JSONObject it = catalog().getJSONObject("shop").getJSONObject(id);
@@ -1257,7 +1326,7 @@ final class Hero {
             save(c, h);
             int coins = (int) Math.round((60 + run.getInt("lv") * 6) * run.optDouble("mult", 1));
             Wallet.add(c, coins, "Dungeon cleared");
-            return state(c).put("loot", new JSONObject().put("drops", drops).put("coins", coins));
+            return state(c).put("loot", new JSONObject().put("drops", drops).put("coins", coins).put("rar", ri).put("rarName", (String) DUN_RAR[ri][0]));
         }
         if (op.equals("leave")) { s.edit().remove("dun").commit(); return state(c); }
         return err("?");
@@ -1609,8 +1678,8 @@ final class Hero {
             if (run == null) return err("You are not in a dungeon");
             JSONObject mons = catalog().getJSONObject("monsters");
             String ar = run.getString("area");
-            java.util.List<String> pool = pool(ar, run.optString("region"));
-            int dl = run.getInt("lv");
+            java.util.List<String> pool = dunPool(run); // v0.56: the theme's own monsters
+            int dl = run.getInt("lv"), dr = run.optInt("rar", 0);
             JSONArray foes = new JSONArray();
             if (a.optBoolean("trial")) { // the guardian of a god weapon: only the worthy win
                 if (run.optString("god").isEmpty()) return err("There is nothing here");
@@ -1629,11 +1698,11 @@ final class Hero {
                 if (best == null) { best = pool.get(0); for (String id : pool) if (mons.getJSONObject(id).getInt("hp") > mons.getJSONObject(best).getInt("hp")) best = id; }
                 JSONObject b = foe(mons, best, dl + 2, r);
                 b.put("hp", b.getInt("hp") * 3).put("atk", (int) (b.getInt("atk") * 1.3)).put("mag", (int) (b.getInt("mag") * 1.3)).put("sh", b.getInt("sh") + 2).put("dboss", true)
-                        .put("name", b.getString("name") + ", " + DUN_TITLE.getOrDefault(th, "Elder")).put("mech", th);
+                        .put("name", b.getString("name") + ", " + (dunTheme(th)[6].isEmpty() ? DUN_TITLE.getOrDefault(th, "Elder") : dunTheme(th)[6])).put("mech", dunTheme(th)[2]);
                 if (a.optBoolean("rt")) for (int i = 0; i < 2; i++) foes.put(foe(mons, pick(pool, r), Math.max(1, dl - 1 + r.nextInt(2)), r)); // v0.52: its guards come first (real-time waves)
                 foes.put(b);
             } else {
-                int n = a.optBoolean("pack") ? 5 + r.nextInt(2) : a.optBoolean("rt") ? 3 + r.nextInt(3) : 1 + r.nextInt(3); // v0.52: waves of up to three; v0.54: a pack brings more
+                int n = a.optBoolean("pack") ? 5 + r.nextInt(2) + (dr + 1) / 2 : a.optBoolean("rt") ? 3 + r.nextInt(3) + dr / 2 : 1 + r.nextInt(3); // v0.56: rarer dungeons send more // v0.52: waves of up to three; v0.54: a pack brings more
                 for (int i = 0; i < n; i++) foes.put(variant(foe(mons, pick(pool, r), Math.max(1, dl - 1 + r.nextInt(3)), r), r.nextInt(100) < 4 ? 1 : 0));
             }
             return start(c, h, foes, ar, "dungeon", null, r);

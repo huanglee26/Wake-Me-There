@@ -577,3 +577,10 @@ Owner asks (24 Dec): the monsters were all creatures of the dark; add a cozy fam
 
 ## Clouds pinned to the map (Chat A, a2bec65)
 - wxfx.js: cloud shadows use `wxMapOff()` — an anchor lat/lon projected each frame via `map.project`, scale 2^(zoom − z at seeding) clamped 0.6–1.8, re-anchored without a jump when 6000 px away. The field repeats across the screen. Rain, fog and tints stay screen-fixed. Test: harness s188.py.
+
+## Random dungeons, 24 themes, rarity; free card packs (Chat A)
+- Server Hero.java: `DUN_THEMES` (id, name, base cave|crypt|ruins|sea, area, monsters, bosses, title), `DUN_RAR` (floors, w, h, rooms, +lv, mult, weight 50/27/14/7/2). Map dungeons roll theme and rarity from week + place (`dunHash`); keys roll at random. The run carries theme, tname, base, rar, rarName, floors, w, h, rooms, mons, bossId. Ops `inspect` (uses i_dlens, remembered in prefs `dunSeen`) and `seen`. The difficulty choice is gone (`diff` is ignored).
+- Item `i_dlens` Dungeon Lens (60 Lumens). Legendary clears drop 2 lenses; Epic and up drop a Dungeon Key.
+- Client: dgFloor sizes, floors, rooms and monsters from the run; dgart has 20 palettes on 4 base patterns (`A.pat`) plus ember, snow, spore, leaf and star particles. The entrance sheet (dgplus) is now "Unknown Dungeon"; start with `{go: true}` to skip it. Boss tricks use `DG.run.base`.
+- SupCards: `suppack {free:true}` uses the daily pack (`freePack` day), then `starterPacks` (5, given once). supinfo `free` = packs available.
+- Tests: harness s190 (random, rarity, lens, sizes, packs), s191 (map card, parlour), s193 (dungeon top bar contrast across themes).

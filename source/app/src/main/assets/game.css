@@ -2966,3 +2966,15 @@ html body #rtb .rtsk.combo.ready{box-shadow:0 0 0 2px #ff8a3d,0 0 14px #ff8a3dcc
 #rtfield.ultflash{animation:ultflash .5s}
 @keyframes ultflash{0%{filter:brightness(1)}30%{filter:brightness(1.8) saturate(1.4)}100%{filter:none}}
 .rtduo[hidden]{display:none!important}
+html body .parlour .freepack,.freepack{background:#1f6b3a!important;color:#fff!important;border-color:#ffd23f!important;box-shadow:0 0 0 2px #ffd23f,0 0 12px #ffd23f99}
+/* v0.56 dungeon rarity */
+html body .dgrar{font:900 15px Nunito,sans-serif;margin:6px 0;padding:4px 10px;border-radius:10px;display:inline-block;color:#fff!important}
+.dgrar.unknown{background:#4a4038}.dgrar.common{background:#5d6168}.dgrar.uncommon{background:#2e7d3a}.dgrar.rare{background:#2563b0}
+.dgrar.epic{background:#7a3aa8}.dgrar.legendary{background:#a8620a;box-shadow:0 0 10px #ffb34799}
+.dglens{display:block;width:100%;margin:6px 0;padding:8px;border-radius:12px;border:2px solid #2a4a6b;background:#e3f1ff;color:#14304a;font:800 14px Nunito,sans-serif}
+.dglens:disabled{background:#e4ddd0;color:#4f3d2b;border-color:#8a7258}
+html body .parlour p.sub{color:#5a4632!important}
+html body #gpop #gpopin#gpopin p.dgrar{color:#fff!important;font:900 14px Nunito,sans-serif!important;display:inline-block!important;padding:3px 10px!important;border-radius:10px!important;margin:6px 0!important}
+html body .dexcard .gcard button.freepack,html body .dexcard .gcard .gbig.freepack{background:#1f6b3a!important;color:#fff!important;box-shadow:0 0 0 2px #ffd23f,0 0 12px #ffd23f99!important}
+#dgtop{background-color:#f1dfb8;background-clip:padding-box} /* under the parchment, for any dungeon behind it */
+#dgexit{background-color:#6b3f1c!important;background-clip:padding-box!important}

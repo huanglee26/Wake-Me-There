@@ -168,7 +168,7 @@ function worldTick2() {
     list.push({id: "folk:" + q.key, lat: p.lat, lon: p.lon, flip: p.flip, make: function () {
       return thingEl("folkm", srwCanvas(ri ? ri.srw : srwOf(q.look, q.job), "down", 42, true), q.name.split(" ")[0]); }}); });
   WD.shops.forEach(function (s) { list.push({id: s.id, lat: s.lat, lon: s.lon, make: function () { return thingEl("shopm " + s.sells, shopCanvas(s.sells), s.title); }}); });
-  (WD.duns || []).forEach(function (g) { list.push({id: g.id, lat: g.lat, lon: g.lon, make: function () { return thingEl("dunm " + g.theme, dungeonIcon(g.theme), DG_NAME[g.theme]); }}); });
+  (WD.duns || []).forEach(function (g) { list.push({id: g.id, lat: g.lat, lon: g.lon, make: function () { return thingEl("dunm", dungeonIcon(g.theme), "Unknown Dungeon"); }}); });
   map.things(list, worldTap);
 }
 /** Friends on the adventure map: where they explore (seen in the last 3 minutes), else where they share their location from (the last 30 minutes). */

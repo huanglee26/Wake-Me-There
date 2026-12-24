@@ -600,3 +600,57 @@ Owner asks (24 Dec): the monsters were all creatures of the dark; add a cozy fam
 - battlebal.js (loaded last): foe blows in turn battles use a DEF x2 divisor (via hurt), x1.6; basic attacks restore 8% max SP (min 3) + 4% per spregen trinket; RT foes x1.4, RT basic hits same SP. Harness s201 measures hit %.
 - Crisp text: game.css KMini declarations now use `--crisp-ui` (system font, 700); menu3 KPixel/Pixelify replaced; text-shadow removed inside panels; folk card buttons centred; rarity label, parlour sub lines, class browser heading, bestiary unseen tiles, option arrows fixed.
 - New sweep: harness s203.py + audit2.js (pixel fonts, doubled shadows, labels hugging a boxed edge or off-centre) over every tab, sub-view, item card, parlour, options, map HUD, folk and dungeon cards, battle and victory. Run it with s160/s166 before every test build.
+
+## For the voicelines work (Chat A → the chat doing voicelines, 24 Dec 2026)
+State of main: c8b920f. v0.56 (code 62) is the last release. v0.57 is NOT published yet (notes/v0.57.md is ready). The next release is 0.57, code 63. Publish only on the owner's go. If you release first, take 0.57/63, merge your lines into notes/v0.57.md, and say so here.
+
+### Where the voicelines live today (text only, no audio yet)
+- personality.js
+  - `PERSONA`: 10 personalities (brave, cheerful, stoic, grumpy, shy, cocky, wise, mischievous, gentle, hothead), each with a name and a Trait.
+  - `PERSONA_OF`: 27 recruit ids mapped to a personality; `personaOf(id)` falls back for unlisted ids.
+  - `PL[personality]`: about 620 lines in 31 categories:
+    - places: hi, road, open, forest, water, town, dungeon;
+    - time of day: dawn, morning, noon, golden, night;
+    - weather: clear, cloudy, rain, storm, snow, fog, hot, cold, severe;
+    - adventure: food, season, adv, mission;
+    - battle: start, trait, skill, low, ko, win.
+  - Placeholders, filled by `personaFill(s, id)`: {food} (regional dishes from `personaFoods`, Bicol and Simbang Gabi included), {lv}, {wins}, {wins2}, {temp}, {season}, {storm}, {mission}.
+  - Map chat: `personaChat(id, topic)` picks a topic (severe weather first, for safety), and `folkCard(q)` shows it on a roaming recruit's card (Talk button, `PCHAT.last` avoids repeats).
+  - Battle bubbles: `persSay(u, kind, chance)` draws a `.pbubble` above the unit for about 2 s, one per unit at a time (`PB.said`). It is called from:
+    - hurt: low and ko;
+    - persHit: trait;
+    - doAction: skill (18%) and gentle heals;
+    - battleStart: start;
+    - battleEnd: win.
+  - Dungeon (real-time) battles have no voice bubbles yet.
+- The hero has no personality or lines. Summoned cards have none.
+
+### Sound you will share
+- sfx.js plays all sound through Web Audio on the music context (`musCtx()`):
+  - `SFX.out` is the combat bus, with a small hall send of .07;
+  - `SFX.dry` is for UI sounds;
+  - a limiter sits on the master.
+  - Recorded clips are in assets/sfx/*.ogg (CC0, credits in assets/sfx/CREDITS.txt). They load once on first use, through `SFX_REC` (name → [file base, take count]), and play at a random take and pitch. Combat sounds stay silent until loaded.
+  - For voice clips, copy that pattern into your own file: own map, own bus. Don't rename or repurpose SFX names.
+  - Keep voices under the blows: duck SFX or music a little while a line plays, then restore.
+- music.js: `MUS.out` is the music level. `musFade(level, seconds)` exists. The battle tune is now "Brave Little Steps" (upbeat).
+- Options > Sound has Music and Sound effects. Add a "Voices" switch beside them (wrap `m3Groups` as sfx.js does). Save it to its own localStorage key, e.g. `wmt.voice`.
+- The phone's real alarm always wins: never play voices on the travel alarm screens (music.js already stays silent there; follow its `musPlace()` check).
+
+### House rules that apply to voice work
+- Player text: crisp classic RPG style, standard verbs, no tutorial filler. Monster passives are "Traits". Hide god weapons and god classes in the UI and in release notes.
+- Recruits keep their personalities. Lines must fit them and where they are (place, food, weather, adventure).
+- Assets must be licence-clean. Use CC0 or your own. Licence-restricted art or audio goes only in `source/app/private-art.enc` (key: the ART_KEY secret). Never commit signing.jks or keys.
+- COORDINATION.md:
+  - wrap functions, never redeclare them;
+  - add new scripts at the END of index.html (today's last are dgplus.js, rtskills.js, battlebal.js; load after them);
+  - append to this file; never rewrite it.
+- Before every test build, run the harness checks:
+  - s160 (dungeon/battle layout), s166 (contrast) and s203 + audit2.js (every screen);
+  - run them at 360×740 and 892×412.
+  - They must flag nothing: no blurry pixel fonts, doubled text shadows, off-centre labels, overlaps or contrast under 4.5:1 (3:1 for large text).
+  - Speech bubbles must stay on screen and above the battle HUD, and must not cover buttons.
+- Commit as huanglee26 (`git -c user.name="huanglee26" -c user.email="huanglee26@users.noreply.github.com"`). Push with `git -c push.negotiate=true push`; on reject, `git pull --rebase` first.
+
+### Files Chat A is likely to touch next (avoid editing these in place; wrap instead)
+battlebal.js, rtskills.js, dgplus.js, dungeon.js, dgart.js, gear.js, sfx.js, music.js (battle section), game.css (end of file only).

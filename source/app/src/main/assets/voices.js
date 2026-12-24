@@ -19,6 +19,13 @@ var VS_ROAD = {hi: "Greeting", road: "On a road", open: "Open ground", forest: "
   clear: "Clear sky", cloudy: "Cloudy", rain: "Rain", snow: "Snow", fog: "Fog", storm: "Thunderstorm", severe: "Severe weather",
   hot: "Hot day", cold: "Cold day", season: "The season", food: "Local food", mission: "Their contract", adv: "Your adventure"};
 
+// ---------- lines with a blank, as players record them ----------
+// personality.js fills {food}, {temp}, {season}, {lv}, {wins}, {storm}, {mission} as it goes, so those lines cannot be voiced as written.
+// Each has a version here without the blank, in the same personality. Once a character's version is recorded, their bubble shows it
+// (a contract line still names the task), so the words match the voice. Indexes match PL[persona][kind].
+var VS_PLAIN = {"brave": {"hot": ["Hot as a forge today. Drink water, hero."],"cold": ["Cold wind, warm heart!"],"severe": ["A storm! Brave isn't foolish. Get indoors, friend.","Even I wait out a storm. Stay safe inside."],"food": ["After a fight, nothing beats a hot meal.","I'd cross a dragon's den for a good plate of food."],"season": ["This season suits a hero.","Every season brings new quests."],"adv": ["Look at you! You've grown strong.","So many battles won. Songs will be sung!"],"mission": ["Prove yourself and I'll fight beside you. Finish my contract.","Show me your mettle: finish my contract."]},"cheerful": {"hot": ["It's so hot! I'm melting like ice cream!"],"cold": ["So cold! Brrr! Hug for warmth?"],"severe": ["A storm? Let's stay in and play cards!","Indoors, please! A storm is no fun at all."],"food": ["Have you tried the food here? So good!","I could eat this every single day!"],"season": ["This season's my favourite! They're all my favourite!","Ooh, I love this time of year!"],"adv": ["Look how strong you've got! You're amazing!","All those wins! Let's celebrate!"],"mission": ["Wanna team up? Finish my contract, then we're besties!","Oh! If you finish my contract, I'll join you!"]},"stoic": {"hot": ["Heat. Endure."],"cold": ["Cold. Tolerable."],"severe": ["A storm. Even stone seeks shelter. Go indoors.","Wait out the storm. Patience is strength."],"food": ["The food. Adequate.","...The food here is acceptable. Very acceptable."],"season": ["Seasons pass. I remain.","Another season. Nothing more."],"adv": ["You progress.","Many victories. Do not grow proud."],"mission": ["Earn my blade. Fulfil my contract.","Words mean little. Fulfil my contract."]},"grumpy": {"hot": ["This heat. Ridiculous."],"cold": ["This cold. My joints hate it."],"severe": ["A storm. Inside. Now. Don't argue.","I'm not going out in a storm, and neither are you."],"food": ["The food here? ...Fine, it's good. Don't tell anyone.","Only thing worth this trip is the food."],"season": ["Same season. Every year, same thing.","Don't like this season. Don't like any season."],"adv": ["Hmph. You've grown. Not bad.","All those wins. Still sloppy footwork."],"mission": ["Want my help? Do my contract. Then we'll talk.","Do my contract. No shortcuts."]},"shy": {"hot": ["It's so hot... I'm wilting."],"cold": ["It's cold... I should've brought a scarf."],"severe": ["A storm... please stay somewhere safe.","Um... the storm is scary. Let's both go inside."],"food": ["I-I found a food stall... want some?","This is my comfort food... is that silly?"],"season": ["This season... it feels gentle.","I like this season. Quietly."],"adv": ["You've grown... you're really strong.","So many wins... I'm proud of you. Um. Sorry."],"mission": ["If... if you finish my contract... maybe I could join you?","Um, if you finish my contract... I'd like to come along."]},"cocky": {"hot": ["It's hot. Like me."],"cold": ["It's cold. I'm cool, so I fit right in."],"severe": ["A storm. Even I take a break. Inside, quickly.","A storm? Stay in. Wait for me there."],"food": ["The food here is almost as good as me.","I only eat the finest food. Obviously."],"season": ["This season? My season. They all are.","Every season needs a star. Hello."],"adv": ["Levelling up? Not bad. Not me, but not bad.","All those wins. I'd have doubled it."],"mission": ["Want me on your team? Earn it. Finish my contract.","Finish my contract and I'm yours. You're welcome."]},"wise": {"hot": ["This heat. Fire spells burn fiercer today."],"cold": ["This cold. Ice magic thrives. Keep warm."],"severe": ["A storm brings real danger. The wise stay indoors.","Shelter from the storm. Knowledge waits; lives do not."],"food": ["The food here tells the story of its people.","A wise traveller always tries the local food."],"season": ["The seasons turn, and so must we.","Each season has its own lessons."],"adv": ["Strength grows with every step.","So many victories. And how many lessons?"],"mission": ["A test of character: fulfil my contract.","Show me wisdom in action. Fulfil my contract."]},"mischievous": {"hot": ["Too hot to run. Too hot to sneak."],"cold": ["Brr. Cold fingers are clumsy fingers."],"severe": ["A storm? Even I'm staying in. Go on, inside!","No pranks in a storm. Stay safe, okay?"],"food": ["I may have borrowed some snacks. Want a bite?","Best food in town? I know a back door."],"season": ["New season! New pockets, new tricks.","This season is great for sneaking. Every season is."],"adv": ["Levelled up? Strong enough to catch me yet?","All those wins? I counted. Twice."],"mission": ["I'll join you, for a price: finish my contract.","Hehe. Finish my contract, and I'm all yours."]},"gentle": {"hot": ["It's so hot. Please drink some water."],"cold": ["It's cold out. Are you warm enough?"],"severe": ["A storm! Please go inside, dear. I'll worry otherwise.","Stay sheltered until the storm passes. Promise me."],"food": ["Have something to eat. You look hungry.","Warm food heals the heart."],"season": ["Every season is a blessing in its own way.","I hope you're enjoying this season."],"adv": ["You've grown so much. You've worked so hard.","So many battles... are you hurt anywhere?"],"mission": ["I'd gladly help you. Only finish my contract first.","If you finish my contract, I'll come and look after you."]},"hothead": {"hot": ["This heat! Now we're talking!"],"cold": ["Cold?! I'll warm us up. With fire."],"severe": ["A storm?! Can't punch weather. Get inside!","Fine! I'll wait out the storm. Inside. You too!"],"food": ["Food! Extra spicy!","Fighting makes me starving. Where's the food?"],"season": ["Hot season or not, I'm burning!","Who cares about the season? Let's fight!"],"adv": ["Levelled up? Spar with me!","All those wins? I'd have made it double!"],"mission": ["Want me in your party? Finish my contract! Go, go!","Finish my contract! What are you waiting for?!"]}};
+function vsPlainOf(p, kind, i) { var o = VS_PLAIN[p] && VS_PLAIN[p][kind]; return o && o[i] || ""; }
+
 function vsLoad() {
   try { var o = JSON.parse(localStorage.getItem("wmt.voices") || "{}"); VS.meta = o.meta || {}; VS.on = o.on !== false; VS.vol = o.vol == null ? 2 : o.vol; VS.hero = o.hero || ""; VS.fx = o.fx || {}; VS.mapt = o.mapt == null ? 1 : o.mapt; } catch (e) {}
 }
@@ -41,7 +48,11 @@ function vsLines(id) {
     (L[k[0]] || []).forEach(function (t, i) { out.push({group: "In battle", kind: k[0], label: k[1], i: i, text: t, name: vsName(id, p, k[0], i)}); });
   });
   Object.keys(VS_ROAD).forEach(function (k) {
-    (L[k] || []).forEach(function (t, i) { if (t.indexOf("{") < 0) out.push({group: "On the road", kind: k, label: VS_ROAD[k], i: i, text: t, name: vsName(id, p, k, i)}); });
+    if (id === "hero" && k === "mission") return; // the hero has no contract to offer
+    (L[k] || []).forEach(function (t, i) {
+      var blank = t.indexOf("{") >= 0; if (blank) t = vsPlainOf(p, k, i); // a line with a blank is recorded in its plain version
+      if (t) out.push({group: "On the road", kind: k, label: VS_ROAD[k], i: i, text: t, blank: blank, name: vsName(id, p, k, i)});
+    });
   });
   return out;
 }
@@ -330,15 +341,38 @@ function vsHeroSay(u, kind, chance) {
     var c = _pc.apply(this, arguments);
     try {
       var p = personaOf(id), w = vsLineOf(p, VS.last, VS.lastText);
-      clearTimeout(VSP.t);
+      clearTimeout(VSP.t); clearTimeout(VSP.ft);
       if (w && w.i >= 0) { var n = vsName(id, p, w.kind, w.i); VSP.t = setTimeout(function () { vsPlay(n); }, 80); }
     } catch (e) {}
     return c;
   };
 })();
 
+// a line with a blank that this character has recorded: show the version they said, and play it
+(function () {
+  if (typeof personaFill !== "function") return;
+  var _pf = personaFill;
+  personaFill = function (s, id) {
+    var r = _pf.apply(this, arguments);
+    try {
+      if (id && s && s.indexOf("{") >= 0) {
+        var p = vsPersona(id), L = PL[p] || {};
+        for (var k in L) {
+          var i = L[k].indexOf(s); if (i < 0) continue;
+          var pl = vsPlainOf(p, k, i), n = vsName(id, p, k, i);
+          if (!pl || !vsHas(n)) break;
+          if (k === "mission") { var m = String(_pf("{mission}", id)); pl += " Task: " + m.charAt(0).toUpperCase() + m.slice(1) + "."; }
+          clearTimeout(VSP.ft); VSP.ft = setTimeout(function () { vsPlay(n); }, 90);
+          return pl;
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+})();
+
 // meeting a recruit on the map: their greeting, then the line after it, each with its clip
-var VSP = {t: 0};
+var VSP = {t: 0, ft: 0};
 /** The recorded lines of one character found in a piece of text, in the order they appear. */
 function vsFound(id, text) {
   var hits = [];
@@ -351,7 +385,7 @@ function vsFound(id, text) {
   folkCard = function (q) {
     var r = _fc.apply(this, arguments);
     try {
-      clearTimeout(VSP.t);
+      clearTimeout(VSP.t); clearTimeout(VSP.ft);
       var say = document.querySelector("#gpopin .folksay"); if (q && say) { var ns = vsFound(q.id, say.textContent); if (ns.length) vsPlaySeq(ns); }
     } catch (e) {}
     return r;
@@ -377,7 +411,7 @@ function vsMapSay(topic) {
   var key = {place: personaPlace(o), weather: personaWeather() || "clear", time: typeof todPeriod === "function" ? todPeriod() : "noon", food: "food", season: "season", adv: "adv"}[topic];
   var arr = L && L[key]; if (!arr || !arr.length) return false;
   if (key === "adv" && (((G.st && G.st.hero) || {}).wins || 0) < 5) arr = arr.filter(function (x) { return x.indexOf("{wins") < 0; });
-  var rec = arr.filter(function (x) { return x.indexOf("{") < 0 && vsHas(vsName(id, p, key, L[key].indexOf(x))); });
+  var rec = arr.filter(function (x) { return vsHas(vsName(id, p, key, L[key].indexOf(x))); });
   var line = rec.length && Math.random() < .7 ? rec[Math.floor(Math.random() * rec.length)] : arr[Math.floor(Math.random() * arr.length)];
   var text = personaFill(line, id); text = text.charAt(0).toUpperCase() + text.slice(1);
   var r = WD.meCv.getBoundingClientRect(); if (!r.width) return false;

@@ -2,7 +2,7 @@
 /* Dungeons you walk through: rooms of monsters, chests and traps over two floors, and a boss at the end.
    Found at real places on the adventure map (caves at parks, crypts at churches and cemeteries, ruins at old sites, grottos by the sea),
    or opened anywhere with a Dungeon Key. The phone (Hero.java "dungeon") keeps the run, pays chests and the treasure room. */
-var DG = {on: false, run: null, grid: null, W: 30, H: 22, x: 0, y: 0, floor: 1, ents: [], fighting: null, hold: 0, busy: false, seenTrap: {}};
+var DG = {on: false, run: null, grid: null, W: 44, H: 32, x: 0, y: 0, floor: 1, ents: [], fighting: null, hold: 0, busy: false, seenTrap: {}};
 var DG_TILE = {
   floor: {cave: 0, crypt: 24, ruins: 48, sea: 49}, wall: {cave: 40, crypt: 14, ruins: 57, sea: 58},
   stairs: 18, chest: 89, open: 91, spikes: 41, portal: 32, torch: 29, door: 45};
@@ -24,26 +24,38 @@ function dgOpen() {
   var box = $("dungeon");
   if (!box) {
     box = el("div"); box.id = "dungeon";
-    box.innerHTML = '<div id="dgview"><div id="dgworld"><canvas id="dgmap"></canvas></div></div>' +
+    // v0.52: you walk freely with a stick (like the adventure map); light and darkness on top of the floor
+    box.innerHTML = '<div id="dgview"><div id="dgworld"><canvas id="dgmap"></canvas></div><canvas id="dglight"></canvas></div><canvas id="dgmini" width="132" height="96"></canvas>' +
       '<div id="dgtop"><b id="dgtitle"></b><span id="dghp"></span><button id="dgexit">Leave</button></div>' +
-      '<div id="dgpad"><button data-d="0,-1" aria-label="Up">▲</button><button data-d="-1,0" aria-label="Left">◀</button><button data-d="1,0" aria-label="Right">▶</button><button data-d="0,1" aria-label="Down">▼</button></div>' +
+      '<div id="dgjoy"><div class="jbase"><div class="jknob"></div></div></div><button id="dgdash" aria-label="Dash"><span>Dash</span></button>' +
       '<p id="dgmsg"></p>';
     document.body.append(box);
-    [].forEach.call(box.querySelectorAll("#dgpad button"), function (b) {
-      var d = b.dataset.d.split(",").map(Number);
-      var go = function (e) { e.preventDefault(); dgStep(d[0], d[1]); clearInterval(DG.hold); DG.hold = setInterval(function () { dgStep(d[0], d[1]); }, 170); };
-      var stop = function () { clearInterval(DG.hold); };
-      b.addEventListener("pointerdown", go); b.addEventListener("pointerup", stop); b.addEventListener("pointerleave", stop); b.addEventListener("pointercancel", stop);
-    });
+    var base = box.querySelector("#dgjoy .jbase"), knob = base.firstChild, pid = null;
+    var at = function (e) {
+      var r = base.getBoundingClientRect(), R = r.width / 2, x = e.clientX - r.left - R, y = e.clientY - r.top - R, d = Math.hypot(x, y);
+      if (d > R) { x = x / d * R; y = y / d * R; }
+      knob.style.transform = "translate(" + x + "px," + y + "px)"; DG.stick = {x: x / R, y: y / R};
+    };
+    var end = function () { pid = null; DG.stick = null; knob.style.transform = ""; };
+    base.addEventListener("pointerdown", function (e) { e.preventDefault(); pid = e.pointerId; try { base.setPointerCapture(pid); } catch (x) {} at(e); });
+    base.addEventListener("pointermove", function (e) { if (pid === e.pointerId) at(e); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) { base.addEventListener(ev, end); });
+    var dash = box.querySelector("#dgdash");
+    dash.addEventListener("pointerdown", function (e) { e.preventDefault(); DG.dash = true; dash.classList.add("on"); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { dash.addEventListener(ev, function () { DG.dash = false; dash.classList.remove("on"); }); });
     $("dgexit").onclick = function () {
-      if (!this.dataset.sure) { this.dataset.sure = 1; this.textContent = "Tap again: leave (no treasure)"; return; }
+      if (!this.dataset.sure) { this.dataset.sure = 1; this.textContent = "Leave?"; dgMsg("Tap again to leave. Treasure is lost"); var b0 = this; setTimeout(function () { if (b0.dataset.sure) { b0.dataset.sure = ""; b0.textContent = "Leave"; } }, 4000); return; }
       dgLeave();
     };
-    document.addEventListener("keydown", function (e) { if (!DG.on) return; var k = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]}[e.key]; if (k) { e.preventDefault(); dgStep(k[0], k[1]); } });
+    var keys = {};
+    var kv = function () { var x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); DG.keys = x || y ? {x: x, y: y} : null; };
+    document.addEventListener("keydown", function (e) { if (!DG.on || !/^Arrow/.test(e.key)) return; e.preventDefault(); keys[e.key] = 1; kv(); });
+    document.addEventListener("keyup", function (e) { if (/^Arrow/.test(e.key)) { delete keys[e.key]; kv(); } });
   }
   $("dgexit").dataset.sure = ""; $("dgexit").textContent = "Leave";
   box.hidden = false; box.className = DG.run.theme;
   try { Phone.fullscreen(true); } catch (e) {}
+  dgLoop();
 }
 function dgLeave() {
   gcall("dungeon", {op: "leave"});
@@ -58,15 +70,15 @@ function dgFloor(n) {
   DG.floor = n;
   var rnd = dgRand(DG.run.seed + n * 7919), W = DG.W, H = DG.H, g = [], rooms = [];
   for (var y = 0; y < H; y++) { g.push([]); for (var x = 0; x < W; x++) g[y].push(1); } // 1 wall, 0 floor
-  for (var t = 0; t < 60 && rooms.length < 7; t++) {
-    var w = 4 + Math.floor(rnd() * 4), h = 4 + Math.floor(rnd() * 3), rx = 1 + Math.floor(rnd() * (W - w - 2)), ry = 1 + Math.floor(rnd() * (H - h - 2));
+  for (var t = 0; t < 160 && rooms.length < 11; t++) { // v0.52: larger floors: up to 11 rooms (was 7), roomier rooms
+    var w = 5 + Math.floor(rnd() * 5), h = 4 + Math.floor(rnd() * 4), rx = 1 + Math.floor(rnd() * (W - w - 2)), ry = 2 + Math.floor(rnd() * (H - h - 3));
     if (rooms.some(function (q) { return rx < q.x + q.w + 1 && rx + w + 1 > q.x && ry < q.y + q.h + 1 && ry + h + 1 > q.y; })) continue;
     rooms.push({x: rx, y: ry, w: w, h: h, cx: rx + (w >> 1), cy: ry + (h >> 1)});
   }
   rooms.sort(function (a, b) { return a.cx - b.cx; }); // left to right, so the last room is far from the first
   rooms.forEach(function (q) { for (var y = q.y; y < q.y + q.h; y++) for (var x = q.x; x < q.x + q.w; x++) g[y][x] = 0; });
-  for (var i = 1; i < rooms.length; i++) { // an L-shaped corridor to the room before
-    var a = rooms[i - 1], b = rooms[i], x0 = a.cx, y0 = a.cy;
+  for (var i = 1; i < rooms.length + Math.floor(rooms.length / 3); i++) { // an L-shaped corridor to the room before (and a few loops on bigger floors)
+    var a = i < rooms.length ? rooms[i - 1] : rooms[Math.floor(rnd() * (rooms.length - 2))], b = i < rooms.length ? rooms[i] : rooms[Math.min(rooms.length - 1, rooms.indexOf(a) + 2)], x0 = a.cx, y0 = a.cy;
     while (x0 !== b.cx) { g[y0][x0] = 0; x0 += b.cx > x0 ? 1 : -1; }
     while (y0 !== b.cy) { g[y0][x0] = 0; y0 += b.cy > y0 ? 1 : -1; }
   }
@@ -82,9 +94,18 @@ function dgFloor(n) {
   });
   if (n === 1) DG.ents.push({t: "stairs", x: last.cx, y: last.cy});
   else DG.ents.push({t: "boss", x: last.cx, y: last.cy, id: dgPickMon(rnd, true)});
+  // v0.52: you and the monsters stand anywhere (tile + fraction); monsters roam their room and give chase when they see you
+  DG.fx = DG.x + .5; DG.fy = DG.y + .5; DG.seen = {}; DG.seenT = {}; DG.lastTile = DG.x + "," + DG.y;
+  DG.ents.forEach(function (e) {
+    e.fx = e.x + .5; e.fy = e.y + .5;
+    if (e.t === "mon" || e.t === "boss") { var q = rooms.filter(function (r) { return e.x >= r.x && e.x < r.x + r.w && e.y >= r.y && e.y < r.y + r.h; })[0]; e.room = q; e.wx = e.fx; e.wy = e.fy; e.calm = 0; }
+  });
+  // torches on the wall faces of each room
+  DG.torches = [];
+  rooms.forEach(function (q) { for (var x = q.x + 1; x < q.x + q.w - 1; x += 3) if (q.y > 0 && g[q.y - 1][x] === 1) DG.torches.push({x: x + .5, y: q.y - .15, k: rnd() * 6}); });
   var cv = $("dgmap"); cv.width = W * DG_PX; cv.height = H * DG_PX; cv.style.width = W * DG_PX * DG_S + "px"; cv.style.height = H * DG_PX * DG_S + "px";
   whenArt(function () { dgPaint(); dgDraw(); });
-  dgMsg(n === 1 ? DG_NAME[DG.run.theme] + " · floor 1. Find the stairs down" : "Floor 2. The boss waits in the far room");
+  dgMsg(n === 1 ? DG_NAME[DG.run.theme] + " · Floor 1 · Seek the stairs down" : "Floor 2 · The boss awaits in the deepest room");
 }
 function dgPickMon(rnd, boss) {
   var area = {cave: "wild", crypt: "spirit", ruins: "town", sea: "sea"}[DG.run.theme], ms = gcat().monsters;
@@ -151,26 +172,176 @@ function dgPaint() {
 function dgDraw() {
   var w = $("dgworld"); if (!w) return;
   [].forEach.call(w.querySelectorAll(".dge"), function (e) { e.remove(); });
-  var z = DG_PX * DG_S, put = function (node, x, y, cls) { var d = el("div", "dge " + (cls || "")); d.style.left = x * z + "px"; d.style.top = y * z + "px"; d.style.width = d.style.height = z + "px"; d.append(node); w.append(d); return d; };
+  var z = DG_PX * DG_S, put = function (node, e, cls) { var d = el("div", "dge " + (cls || "")); d._e = e; d.style.width = d.style.height = z + "px"; d.append(node); w.append(d); dgPlace(d); return d; };
   var tileCv = function (i) { var c = dgTileCv(i, 0); c.style.width = c.style.height = "100%"; return c; };
   DG.ents.forEach(function (e) {
     if (e.gone) return;
-    if (e.t === "mon" || e.t === "boss") { var mc = monsterCanvas(e.id, e.t === "boss" ? 2 : 0); mc.style.cssText = "width:100%;height:100%;image-rendering:pixelated"; put(mc, e.x, e.y, e.t === "boss" ? "boss" : "mon"); }
-    else if (e.t === "chest") put(tileCv(e.open ? DG_TILE.open : DG_TILE.chest), e.x, e.y);
-    else if (e.t === "stairs") put(tileCv(DG_TILE.stairs), e.x, e.y, "stairs");
-    else if (e.t === "portal") put(tileCv(DG_TILE.portal), e.x, e.y, "portal");
-    else if (e.t === "trap" && e.seen) put(tileCv(DG_TILE.spikes), e.x, e.y);
+    if (e.t === "mon" || e.t === "boss") {
+      var mc = (window.pixCanvas && window.MON_PIX && MON_PIX[e.id]) ? mapSprite(e.id, e.t === "boss" ? 2 : 0) : monsterCanvas(e.id, e.t === "boss" ? 2 : 0);
+      mc.style.cssText = "width:100%;height:100%;image-rendering:pixelated"; var d = put(mc, e, e.t === "boss" ? "boss" : "mon"); d.append(el("i", "dgalert", "!"));
+    }
+    else if (e.t === "chest") put(tileCv(e.open ? DG_TILE.open : DG_TILE.chest), e);
+    else if (e.t === "stairs") put(tileCv(DG_TILE.stairs), e, "stairs");
+    else if (e.t === "portal") put(tileCv(DG_TILE.portal), e, "portal");
+    else if (e.t === "trap" && e.seen) put(tileCv(DG_TILE.spikes), e);
   });
-  var me = srwCanvas(srwOf(G.st.hero.look, G.st.hero.job), DG.face || "down", z, true); DG.meCv = me;
-  me.style.width = z + "px"; me.style.height = "auto"; put(me, DG.x, DG.y, "dgme");
-  // the view follows you
-  var v = $("dgview"), vw = v.clientWidth || innerWidth, vh = v.clientHeight || innerHeight;
-  w.style.transform = "translate(" + Math.round(vw / 2 - (DG.x + .5) * z) + "px," + Math.round(vh / 2 - (DG.y + .5) * z) + "px)";
+  var me = srwCanvas(srwOf(G.st.hero.look, G.st.hero.job), DG.face || "down", z * 1.15, true); DG.meCv = me;
+  me.style.width = Math.round(z * .92) + "px"; me.style.height = Math.round(z * 1.15) + "px";
+  var md = put(me, {me: true}, "dgme");
+  dgCam();
   var cu = G.st.cur || {}, s = G.st.stats || {};
-  $("dgtitle").textContent = DG_NAME[DG.run.theme] + " · Lv " + DG.run.lv + " · floor " + DG.floor;
+  $("dgtitle").textContent = DG_NAME[DG.run.theme] + " · Lv " + DG.run.lv + " · Floor " + DG.floor;
   $("dghp").textContent = "HP " + (cu.hp != null ? cu.hp : s.hp) + "/" + s.hp;
 }
+/** v0.52: where a thing stands on screen (entities and you can be between tiles). */
+function dgPlace(d) {
+  var e = d._e, z = DG_PX * DG_S; if (!e) return;
+  var fx = e.me ? DG.fx : e.fx != null ? e.fx : e.x + .5, fy = e.me ? DG.fy : e.fy != null ? e.fy : e.y + .5;
+  d.style.transform = "translate(" + Math.round((fx - .5) * z) + "px," + Math.round((fy - .5) * z - (e.me ? z * .15 : 0)) + "px)";
+  d.style.zIndex = Math.round(fy * 10);
+}
+function dgCam() {
+  var w = $("dgworld"), v = $("dgview"); if (!w || !v) return;
+  var z = DG_PX * DG_S, vw = v.clientWidth || innerWidth, vh = v.clientHeight || innerHeight;
+  DG.camX = Math.round(vw / 2 - DG.fx * z); DG.camY = Math.round(vh / 2 - DG.fy * z);
+  w.style.transform = "translate(" + DG.camX + "px," + DG.camY + "px)";
+}
 function dgMsg(s) { var m = $("dgmsg"); m.textContent = s; m.classList.remove("show"); void m.offsetWidth; m.classList.add("show"); }
+
+// ---------- v0.52: walking freely, monsters that roam and chase, torchlight ----------
+function dgLoop() {
+  if (DG.loopOn) return; DG.loopOn = true; var last = performance.now();
+  var tick = function (now) {
+    if (!DG.on) { DG.loopOn = false; return; }
+    var dt = Math.min(.05, (now - last) / 1000); last = now;
+    try { dgTick(dt, now); } catch (e) { console.error("dungeon", e); }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function dgFree(x, y) { var tx = Math.floor(x), ty = Math.floor(y); return tx >= 0 && ty >= 0 && tx < DG.W && ty < DG.H && DG.grid[ty][tx] === 0; }
+function dgFreeR(x, y, r) { return dgFree(x - r, y - r) && dgFree(x + r, y - r) && dgFree(x - r, y + r) && dgFree(x + r, y + r); }
+function dgPaused() { return !!(DG.busy || DG.fighting || (window.B && $("battle") && !$("battle").hidden) || ($("rtb") && !$("rtb").hidden) || document.querySelector(".dexcard")); }
+function dgSight(e) { var n = Math.ceil(Math.hypot(DG.fx - e.fx, DG.fy - e.fy) / .3); for (var k = 1; k < n; k++) if (!dgFree(e.fx + (DG.fx - e.fx) * k / n, e.fy + (DG.fy - e.fy) * k / n)) return false; return true; }
+/** Crossing into a new tile runs the tile rules (chests, traps, stairs, the guardian, monsters standing there). */
+function dgTiles() {
+  var tx = Math.floor(DG.fx), ty = Math.floor(DG.fy);
+  if (tx === DG.x && ty === DG.y) return;
+  var dx = Math.sign(tx - DG.x), dy = Math.sign(ty - DG.y), g0 = DG.grid;
+  if (dx) dgStep(dx, 0);
+  if (dy && DG.grid === g0 && DG.x === tx && !dgPaused()) dgStep(0, dy);
+  if (DG.grid === g0) { DG.x = tx; DG.y = ty; } // never left behind the free position, even when a rule stopped the step (a new floor sets its own)
+}
+function dgTick(dt, now) {
+  if (!DG.grid) return;
+  var paused = dgPaused(), v = DG.stick || DG.keys;
+  if (!paused && v) {
+    var len = Math.hypot(v.x, v.y);
+    if (len > .15) {
+      if (len > 1) { v = {x: v.x / len, y: v.y / len}; }
+      var sp = (DG.dash ? 5.6 : 3.4) * dt, r = .27, nx = DG.fx + v.x * sp, ny = DG.fy + v.y * sp;
+      if (dgFreeR(nx, DG.fy, r)) DG.fx = nx;
+      if (dgFreeR(DG.fx, ny, r)) DG.fy = ny;
+      var f = Math.abs(v.x) > Math.abs(v.y) ? (v.x > 0 ? "right" : "left") : (v.y > 0 ? "down" : "up");
+      if (DG.meCv) { if (f !== DG.face) { DG.face = f; DG.meCv._d = SRW_DIR[f]; srwDraw(DG.meCv); } srwWalk(DG.meCv, 160); }
+      dgTiles();
+    }
+  }
+  (DG.rooms || []).forEach(function (q, i) { if (DG.fx >= q.x - .5 && DG.fx < q.x + q.w + .5 && DG.fy >= q.y - .5 && DG.fy < q.y + q.h + .5) DG.seen[i] = 1; });
+  // the monsters
+  DG.ents.forEach(function (e) {
+    if (e.gone || (e.t !== "mon" && e.t !== "boss") || paused) return;
+    var d = Math.hypot(e.fx - DG.fx, e.fy - DG.fy);
+    e.chase = now > (e.calm || 0) && d < (e.t === "boss" ? 3 : 3.8) && dgSight(e);
+    var tx, ty, spd;
+    if (e.chase) { tx = DG.fx; ty = DG.fy; spd = e.t === "boss" ? 1.5 : 2.2; }
+    else if (e.t === "boss") { tx = e.wx; ty = e.wy; spd = .6; }
+    else {
+      if (!e.wt || now > e.wt || Math.hypot(e.wx - e.fx, e.wy - e.fy) < .1) {
+        var q = e.room; if (q) { e.wx = q.x + .5 + Math.random() * Math.max(0, q.w - 1); e.wy = q.y + .5 + Math.random() * Math.max(0, q.h - 1); }
+        e.wt = now + 2200 + Math.random() * 2600;
+      }
+      tx = e.wx; ty = e.wy; spd = .75;
+    }
+    var dx = tx - e.fx, dy = ty - e.fy, l = Math.hypot(dx, dy);
+    if (l > .05) {
+      var m = Math.min(l, spd * dt), mx = e.fx + dx / l * m, my = e.fy + dy / l * m;
+      if (dgFreeR(mx, e.fy, .3)) e.fx = mx;
+      if (dgFreeR(e.fx, my, .3)) e.fy = my;
+      if (Math.abs(dx) > .02) e.flip = dx < 0;
+    }
+    e.x = Math.floor(e.fx); e.y = Math.floor(e.fy);
+    if (d < .78 && now > (e.calm || 0)) { e.chase = false; dgFight(e); paused = true; }
+  });
+  [].forEach.call(document.querySelectorAll("#dgworld .dge"), function (d) {
+    dgPlace(d);
+    var e = d._e; if (e && (e.t === "mon" || e.t === "boss")) { d.classList.toggle("chase", !!e.chase); d.classList.toggle("flip", !!e.flip); }
+  });
+  dgCam(); dgLight(now);
+  if (!DG.miniAt || now - DG.miniAt > 200) { DG.miniAt = now; dgMini(); }
+}
+/** v0.52: the corner map: the ground you have seen, you, and the stairs or portal once found. */
+function dgMini() {
+  var cv = $("dgmini"); if (!cv || !DG.grid) return;
+  var g = cv.getContext("2d"), k = 3, px = Math.floor(DG.fx), py = Math.floor(DG.fy);
+  for (var y = py - 3; y <= py + 3; y++) for (var x = px - 3; x <= px + 3; x++) DG.seenT[x + "," + y] = 1;
+  (DG.rooms || []).forEach(function (q, i) { if (DG.seen[i]) for (var yy = q.y - 1; yy <= q.y + q.h; yy++) for (var xx = q.x - 1; xx <= q.x + q.w; xx++) DG.seenT[xx + "," + yy] = 1; });
+  cv.width = DG.W * k; cv.height = DG.H * k;
+  g.fillStyle = "rgba(20,12,8,.72)"; g.fillRect(0, 0, cv.width, cv.height);
+  for (var y2 = 0; y2 < DG.H; y2++) for (var x2 = 0; x2 < DG.W; x2++) if (DG.grid[y2][x2] === 0 && DG.seenT[x2 + "," + y2]) { g.fillStyle = "#d9c39a"; g.fillRect(x2 * k, y2 * k, k, k); }
+  DG.ents.forEach(function (e) {
+    if (e.gone || !DG.seenT[e.x + "," + e.y]) return;
+    var c = {stairs: "#ffd23f", portal: "#8ec8ff", chest: e.open ? null : "#e08a2a", boss: "#ff4a3a", godaltar: "#8ec8ff", guardian: "#ff4a3a"}[e.t]; if (!c) return;
+    g.fillStyle = c; g.fillRect(e.x * k - 1, e.y * k - 1, k + 2, k + 2);
+  });
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(DG.fx * k, DG.fy * k, 3, 0, 7); g.fill(); g.strokeStyle = "#2f2218"; g.lineWidth = 1; g.stroke();
+}
+var DG_DARK = {cave: "rgba(10,6,4,.93)", crypt: "rgba(6,6,16,.95)", ruins: "rgba(10,8,6,.9)", sea: "rgba(2,10,20,.92)"};
+var DG_GLOW = {cave: "255,150,70", crypt: "150,170,255", ruins: "255,170,90", sea: "120,210,255"};
+function dgLight(now) {
+  var cv = $("dglight"), v = $("dgview"); if (!cv || !v || !DG.run) return;
+  var W = v.clientWidth || innerWidth, H = v.clientHeight || innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; }
+  var g = cv.getContext("2d"), z = DG_PX * DG_S, th = DG.run.theme, cx = DG.camX, cy = DG.camY;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, W, H);
+  g.fillStyle = DG_DARK[th] || DG_DARK.cave; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = "destination-out";
+  var hole = function (x, y, r, a) { var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(0,0,0," + a + ")"); gr.addColorStop(.5, "rgba(0,0,0," + a * .8 + ")"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  // rooms you have been in stay dimly lit
+  (DG.rooms || []).forEach(function (q, i) { if (!DG.seen[i]) return; g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(cx + (q.x - .6) * z, cy + (q.y - 1.6) * z, (q.w + 1.2) * z, (q.h + 2.2) * z); });
+  var fl = 1 + Math.sin(now / 170) * .03 + Math.sin(now / 53) * .015;
+  hole(cx + DG.fx * z, cy + DG.fy * z, z * 4.4 * fl, 1);
+  var lit = (DG.torches || []).filter(function (t) { var x = cx + t.x * z, y = cy + t.y * z; return x > -z * 4 && x < W + z * 4 && y > -z * 4 && y < H + z * 4; });
+  lit.forEach(function (t) { hole(cx + t.x * z, cy + (t.y + .6) * z, z * 2.6 * (1 + Math.sin(now / 110 + t.k) * .05), .9); });
+  (DG.ents || []).forEach(function (e) { if (!e.gone && (e.t === "portal" || e.t === "stairs" || e.t === "godaltar")) hole(cx + (e.fx || e.x + .5) * z, cy + (e.fy || e.y + .5) * z, z * 1.8, .8); });
+  // warm (or cold) glow of the flames
+  g.globalCompositeOperation = "source-over";
+  var col = DG_GLOW[th] || DG_GLOW.cave;
+  lit.forEach(function (t) {
+    var x = cx + t.x * z, y = cy + (t.y + .4) * z, r = z * 2.2 * (1 + Math.sin(now / 90 + t.k) * .06), gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, "rgba(" + col + ",.22)"); gr.addColorStop(1, "rgba(" + col + ",0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  });
+}
+/** v0.52: a richer floor: worn stones that differ a little, soft shadows where floor meets wall, torches on the walls. */
+var _dgPaint0 = dgPaint;
+dgPaint = function () {
+  _dgPaint0();
+  var cv = $("dgmap"), g = cv && cv.getContext("2d"), sh = ART.sheets.dungeon; if (!g || !DG.grid) return;
+  var P = DG_PX, W = DG.W, H = DG.H, floor = function (x, y) { return x >= 0 && y >= 0 && x < W && y < H && DG.grid[y][x] === 0; };
+  var sd = function (x, y) { var n = (x * 73856093) ^ (y * 19349663) ^ DG.run.seed ^ (DG.floor * 83492791); return ((n >>> 0) % 1000) / 1000; };
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+    if (!floor(x, y)) continue;
+    var k = sd(x, y);
+    g.fillStyle = k < .5 ? "rgba(0,0,0," + (k * .16).toFixed(3) + ")" : "rgba(255,240,220," + ((k - .5) * .08).toFixed(3) + ")"; g.fillRect(x * P, y * P, P, P);
+    g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(x * P, y * P + P - 1, P, 1); g.fillRect(x * P + P - 1, y * P, 1, P); // stone seams
+    if (k > .93) { g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x * P + 4, y * P + 6, 5, 1); g.fillRect(x * P + 8, y * P + 7, 1, 3); } // a crack
+    // shadows along walls
+    var sh2 = function (cond, fx, fy, fw, fh, a) { if (cond) { g.fillStyle = "rgba(0,0,0," + a + ")"; g.fillRect(fx, fy, fw, fh); } };
+    sh2(!floor(x - 1, y), x * P, y * P, 4, P, .22); sh2(!floor(x + 1, y), x * P + P - 3, y * P, 3, P, .16);
+    sh2(!floor(x, y - 1), x * P, y * P, P, 5, .18); sh2(!floor(x, y + 1), x * P, y * P + P - 2, P, 2, .2);
+  }
+  if (sh) (DG.torches || []).forEach(function (t) { var tx = Math.floor(t.x), ty = Math.floor(t.y); if (!floor(tx, ty) && floor(tx, ty + 1)) g.drawImage(sh.canvas, (DG_TILE.torch % 12) * 16, Math.floor(DG_TILE.torch / 12) * 16, 16, 16, tx * P, ty * P, P, P); });
+};
 
 // ---------- moving and what you bump into ----------
 function dgStep(dx, dy) {
@@ -183,10 +354,10 @@ function dgStep(dx, dy) {
   DG.x = nx; DG.y = ny;
   if (e && e.t === "chest" && !e.open) {
     var r = gcall("dungeon", {op: "chest", i: e.i}); e.open = true;
-    if (!r.error) { G.st = r; var l = r.loot || {}; dgMsg("Chest: " + dgLoot(l)); if (typeof hudDraw === "function") hudDraw(); }
+    if (!r.error) { G.st = r; var l = r.loot || {}; dgMsg("Found " + dgLoot(l) + "!"); if (typeof hudDraw === "function") hudDraw(); }
   } else if (e && e.t === "trap" && !e.seen) {
     e.seen = true; var t = gcall("dungeon", {op: "trap"});
-    if (!t.error) { G.st = t; dgMsg("Spikes! −" + (t.hurt || 0) + " HP"); var dv = $("dungeon"); dv.classList.add("hurt"); setTimeout(function () { dv.classList.remove("hurt"); }, 300); }
+    if (!t.error) { G.st = t; dgMsg("A spike trap! −" + (t.hurt || 0) + " HP"); var dv = $("dungeon"); dv.classList.add("hurt"); setTimeout(function () { dv.classList.remove("hurt"); }, 300); }
   } else if (e && e.t === "stairs") { clearInterval(DG.hold); dgFloor(2); return; }
   else if (e && e.t === "portal") { clearInterval(DG.hold); return dgClear(); }
   dgDraw();
@@ -196,7 +367,8 @@ function dgLoot(l) {
   return (l.coins ? l.coins + " Lumens" : "") + (d.length ? (l.coins ? ", " : "") + d.join(", ") : "");
 }
 function dgFight(e) {
-  var r = gcall("encounter", {how: "dungeon", boss: e.t === "boss"});
+  if (DG.fighting) return;
+  var r = gcall("encounter", {how: "dungeon", boss: e.t === "boss", rt: true}); // v0.52: more monsters, in waves, for the real-time battle
   if (r.error) return toast(r.error);
   DG.fighting = e; G.st = r;
   battleStart(r.fight);
@@ -209,8 +381,9 @@ battleEnd = function (won, ran) {
   var e = DG.fighting; DG.fighting = null;
   if (won) {
     e.gone = true;
-    if (e.t === "boss") { DG.ents.push({t: "portal", x: e.x, y: e.y}); dgMsg("The boss falls! Step into the portal for the treasure"); }
-  } else if (!ran) { setTimeout(function () { toast("You were carried out of the dungeon"); dgLeave(); }, 400); return; }
+    if (e.t === "boss") { DG.ents.push({t: "portal", x: e.x, y: e.y}); dgMsg("The boss is vanquished! Enter the portal to claim the treasure"); }
+  } else if (!ran) { setTimeout(function () { toast("Your party was carried out of the dungeon"); dgLeave(); }, 400); return; }
+  else { e.calm = performance.now() + 4500; var dx = e.fx - DG.fx, dy = e.fy - DG.fy, l = Math.hypot(dx, dy) || 1; [1.6, 1.2, .8].some(function (k) { var nx = e.fx + dx / l * k, ny = e.fy + dy / l * k; if (dgFreeR(nx, ny, .3)) { e.fx = nx; e.fy = ny; return true; } }); } // v0.52: fled from: it backs off a little
   setTimeout(dgDraw, 50);
 };
 function dgClear() {

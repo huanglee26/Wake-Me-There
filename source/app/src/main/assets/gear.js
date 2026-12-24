@@ -193,10 +193,10 @@ dgDraw = function () {
   if (!w) return;
   DG.ents.forEach(function (e) {
     if (e.gone || (e.t !== "secret" && e.t !== "guardian" && e.t !== "godaltar")) return;
-    var d = el("div", "dge " + e.t); d.style.left = e.x * z + "px"; d.style.top = e.y * z + "px"; d.style.width = d.style.height = z + "px";
+    var d = el("div", "dge " + e.t); d._e = e; d.style.width = d.style.height = z + "px"; // v0.52: placed like every dungeon thing (dgPlace)
     if (e.t === "guardian") { var mc = monsterCanvas(e.id, 2); mc.style.cssText = "width:100%;height:100%;image-rendering:pixelated"; d.append(mc); }
     else d.append(dgTileCv(e.t === "secret" ? DG_TILE.wall[DG.run.theme] : DG_TILE.portal, 0)), d.firstChild.style.width = d.firstChild.style.height = "100%";
-    w.append(d);
+    w.append(d); if (typeof dgPlace === "function") dgPlace(d);
   });
 };
 var _dgStepGear = dgStep;
@@ -239,15 +239,15 @@ setInterval(function () {
   var h = G.st && G.st.hero;
   if (!h || !h.packNew || document.querySelector(".dexcard.pack") || (window.B && B && !$("battle").hidden)) return;
   var box = el("div", "dexcard pack"), inner = el("div", "gcard"), g = el("div", "drew");
-  inner.append(el("h3", "", "Starter pack"), el("p", "", "A gift to start your adventure. The boxes open into new gear: find them in the Bag."));
-  [["i_potion", "potion", "5 Potions"], ["i_ether", "ether", "2 Ethers"], ["i_seal", "seal", "5 Seal Cards"], ["i_seal2", "seal", "1 Great Seal Card"],
-    ["m_ore", "potion", "6 Iron Ore"], ["i_wbox", "sword2", "Weapon Box"], ["i_abox", "shield", "Armor Box"]].forEach(function (x) {
+  inner.append(el("h3", "", "Starter pack"), el("p", "", "Supplies for your journey. Boxes hold new gear; the Dungeon Key opens a dungeon anywhere."));
+  [["i_potion", "potion", "10 Potions"], ["i_hipotion", "potion", "3 Hi-Potions"], ["i_ether", "ether", "5 Ethers"], ["i_seal", "seal", "10 Seal Cards"], ["i_seal2", "seal", "3 Great Seal Cards"],
+    ["m_ore", "potion", "12 Iron Ore"], ["i_wbox", "sword2", "2 Weapon Boxes"], ["i_abox", "shield", "2 Armor Boxes"], ["i_dkey", "chest", "Dungeon Key"]].concat(h.packCoins ? [["coin", "coin", h.packCoins + " Lumens"]] : []).forEach(function (x) {
     var d = el("div"); d.append(gearIco(x[0], x[1], 32), el("span", "", x[2])); g.append(d);
   });
   inner.append(g);
   var ok = btn("Open the boxes now", function () {
     box.remove(); gcall("packseen");
-    ["i_wbox", "i_abox"].forEach(function (b) { if ((G.st.hero.items || {})[b]) openBoxShow(b); });
+    ["i_wbox", "i_abox"].forEach(function (b) { var n = (G.st.hero.items || {})[b] || 0; for (var k = 0; k < Math.min(n, 2); k++) openBoxShow(b); }); // v0.52: two of each
   }); ok.className = "gbig"; inner.append(ok);
   var later = btn("Later", function () { box.remove(); gcall("packseen"); }); later.className = "plain"; inner.append(later);
   box.append(inner); document.body.append(box);

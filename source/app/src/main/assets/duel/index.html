@@ -787,7 +787,7 @@ function relicFx(P, k) { return P.relics.reduce((s, id) => s + ((SUP[id].relic |
 // no pinch zoom anywhere on the duel screen (sheets like the grave included)
 ["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
 document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
-const HAND_MAX = 8; window.DUELT = () => ({G, finish, DATA});
+const HAND_MAX = 8; window.DUELT = () => ({G, finish, DATA, useMove: (...a) => useMove(...a), playCard: (...a) => playCard(...a), canActNow: () => canActNow()});
 function applyMat(mat, table) {
   const r = document.documentElement.style;
   r.setProperty("--mat-l", `url(../art/duel/mat/${mat}.webp)`); r.setProperty("--mat-p", `url(../art/duel/mat/${mat}_p.webp)`); r.setProperty("--table", table === "guild" ? "none" : `url(../art/duel/table/${table}.webp)`); document.body.classList.toggle("framed", table === "guild");
@@ -1609,7 +1609,7 @@ function render() {
     return `<div class="hc ${ui.sel === i ? "sel" : ""} ${can ? "" : "no"}" data-h="${i}" data-kind="${h.k === "mon" ? "T" + c.tier : esc(c.type)}" style="transform:translateY(${dy}px) rotate(${rot}deg)" data-n="${n}">${h.k === "mon" ? monFace(c) : supFace(c)}<span class="hk">${costOf(h)}⚡</span>${h.k === "mon" && h.tr && h.tr.length ? `<span class="hx t${Math.max(...h.tr.map(k => TRAITS[k].t))}">✦${h.tr.length}</span>` : ""}</div>`;
   }).join("");
   $("endbtn").disabled = G.cur !== "you" || G.over;
-  $("endbtn").classList.toggle("ready", G.cur === "you" && !G.over && !Y.hand.some(h => costOf(h) <= Y.energy) && !units(Y).some(u => !u.acted && u.c.moves.some(mv => moveCost(u, mv) <= Y.energy)));
+  $("endbtn").classList.toggle("ready", G.cur === "you" && !G.over && !canActNow());
   if (G.cur === "ai") $("ticker").textContent = $("ticker").textContent || G.foeName + " is thinking";
   markTargets();
   fitCards();
@@ -1836,6 +1836,32 @@ const graveSheet = P => {
 $("ygravebtn").onclick = () => G && graveSheet(G.you); $("fgravebtn").onclick = () => G && graveSheet(G.ai);
 
 
+// v0.52: can you still do anything this turn? A card counts only if it is affordable and has somewhere to go;
+// a monster only if it has not acted, can act (not asleep, frozen, stunned, charmed or Broken) and can pay for a move. Swaps are optional.
+function cardHasUse(i) {
+  const pl = playPlan(i); if (!pl || pl.err) return false;
+  if (!pl.valid) return true;
+  return ["you", "ai"].some(sd => { const Q = sd === "you" ? G.you : G.ai; return ["active", "bench"].some(z => (Q[z] || []).some((_, j) => { try { return pl.valid(sd, z, j); } catch (e) { return false; } })); });
+}
+function canActNow() {
+  if (!G || G.cur !== "you" || G.over) return true;
+  const Y = G.you;
+  if (Y.hand.some((h, i) => costOf(h) <= Y.energy && cardHasUse(i))) return true;
+  return units(Y).some(u => !u.acted && !u.skip && !SKIP.includes(u.ail) && u.c.moves.some(mv => canUse(u, mv) && moveCost(u, mv) <= Y.energy));
+}
+// when nothing is left to do, the turn ends by itself after 5 seconds (counted down on the glowing button)
+const STUCK_MS = 5000; let stuckAt = 0, stuckTurn = -1;
+setInterval(() => {
+  if (!G || G.over || G.cur !== "you" || $("start").style.display !== "none" || $("rollov").style.display === "flex") { stuckAt = 0; return; }
+  if (stuckTurn !== G.turn) { stuckTurn = G.turn; stuckAt = 0; }
+  const busy = G.picking || G.swap || (ui && ui.mode) || rolling || VFX.length;
+  if (busy || canActNow()) { stuckAt = 0; return; }
+  if (!stuckAt) stuckAt = Date.now();
+  const left = Math.ceil((STUCK_MS - (Date.now() - stuckAt)) / 1000);
+  if (left > 0) { $("endbtn").textContent = "End turn (" + left + ")"; return; }
+  stuckAt = 0; G.afk = 0; closeSheet(); say("No moves left: turn ended."); nextTurn();
+}, 250);
+
 // ---- auto end turn: if you do nothing for 15 seconds on your turn, the turn ends (last 5 s count down on the button) ----
 let idleAt = Date.now(), idleTurn = -1;
 ["pointerdown", "keydown", "pointermove"].forEach(ev => addEventListener(ev, () => { idleAt = Date.now(); }, {passive: true}));
@@ -1844,7 +1870,7 @@ setInterval(() => {
   if (!G || G.over || G.cur !== "you" || !G.rules.idle || $("start").style.display !== "none") { btn.textContent = "End turn"; return; }
   if (idleTurn !== G.turn) { idleTurn = G.turn; idleAt = Date.now(); }
   const left = Math.ceil((G.rules.idle * 1000 - (Date.now() - idleAt)) / 1000);
-  btn.textContent = left <= 5 && left > 0 ? "End turn (" + left + ")" : "End turn";
+  if (!stuckAt) btn.textContent = left <= 5 && left > 0 ? "End turn (" + left + ")" : "End turn";
   if (G.picking) { idleAt = Date.now(); return; }
   if (left <= 0 && G.swap) { G.swap = false; closeSheet(); const ids = shuffle(G.you.hand.map((_, i) => i)).slice(0, 2); swapTwo(G.you, ids); say("Time ran out: 2 random cards went to the bottom of your deck."); }
   if (left <= 0) {
@@ -1932,6 +1958,23 @@ if (SETUP) {
    and sends its moves. They meet in rooms/<rid> on the friend server (the parent game's lvNet):
    rooms/<rid>/state = {v, g (the duel, from the host's side), pops, log}; rooms/<rid>/acts/<seq> = a guest move.
    On the guest the duel is shown flipped (the guest is "you"), so the same screen and controls work. */
+// v0.52: sound effects. The app's soft synth sounds (sfx.js in the main page), timed with the card effects.
+const SND = (n, d) => { try { if (parent !== window && parent.sfx) parent.sfx(n, d); } catch (e) {} };
+const SND_ST = {burn: "fire", poison: "poison", sleep: "sleep", freeze: "ice", stun: "thunder", blind: "dark", slow: "debuff", silence: "debuff", charm: "magic",
+  soaked: "water", exposed: "debuff", heal: "heal", cleanse: "light", revive: "revive", buff: "buff"};
+{
+  const _fh = fxHit; fxHit = function (f) { SND(f.el ? f.el : f.kind === "drain" ? "dark" : f.kind === "magic" ? "magic" : f.crit ? "thump" : "swish"); if (f.crit || f.weak) SND("thump", .04); return _fh.apply(this, arguments); };
+  const _fk = fxKO; fxKO = function () { SND("ko"); return _fk.apply(this, arguments); };
+  const _fs = fxShield; fxShield = function (f) { SND(f.broke ? "brk" : "shield"); return _fs.apply(this, arguments); };
+  const _ft = fxStatus; fxStatus = function (f) { SND(SND_ST[f.st] || "magic"); return _ft.apply(this, arguments); };
+  const _tf = trapFlip; trapFlip = function () { SND("trap"); return _tf.apply(this, arguments); };
+  const _pc = playCard; playCard = function () { const r = _pc.apply(this, arguments); if (r !== false) SND("card"); return r; };
+  const _dr = draw; draw = function (P) { if (G && P === G.you) SND("draw"); return _dr.apply(this, arguments); };
+  const _sw = swap; swap = function () { SND("dodge"); return _sw.apply(this, arguments); };
+  const _st = startTurn; startTurn = function (P) { if (G && P === G.you && !G.over) SND("turn", .15); return _st.apply(this, arguments); };
+  const _md = makeDie; makeDie = function () { const d = _md.apply(this, arguments), _r = d.roll; d.roll = function (num, ms) { SND("dice"); SND("diceland", Math.max(.3, (ms || 800) / 1000 - .05)); return _r.apply(this, arguments); }; return d; };
+}
+
 const PVP = (() => {
   const S = (typeof SETUP !== "undefined" && SETUP && SETUP.pvp) || null;
   if (!S) return null;

@@ -700,9 +700,9 @@ body #game .tile.hasdeal{position:relative}
 #dungeon.hurt{animation:dghurt .3s}
 @keyframes dghurt{30%{background:#5a0f0f}}
 #dgview{position:absolute;inset:0;overflow:hidden}
-#dgworld{position:absolute;left:0;top:0;transition:transform .14s linear;will-change:transform}
+#dgworld{position:absolute;left:0;top:0;will-change:transform}
 #dgmap{display:block;image-rendering:pixelated}
-.dge{position:absolute;display:grid;place-items:center;pointer-events:none}
+.dge{position:absolute;left:0;top:0;display:grid;place-items:center;pointer-events:none;will-change:transform}
 .dge.dgme canvas{filter:drop-shadow(0 3px 0 #0008)}
 .dge.mon canvas{animation:dgbob 1.2s ease-in-out infinite}
 .dge.boss canvas{transform:scale(1.5);filter:drop-shadow(0 0 8px #ff4a3a)}
@@ -2680,3 +2680,186 @@ html body #battle #foes .foe .wk > .wkhide{display:none!important}
 /* v0.44: monsters fade in on the map instead of popping in */
 .thing.mon{animation:owfadein .7s ease-out}
 @keyframes owfadein{from{opacity:0}to{opacity:1}}
+
+/* v0.52: dungeons you walk through freely: torchlight, a stick and a Dash button like the adventure map */
+#dglight{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+#dungeon #dgview{box-shadow:none!important}
+.dge.mon.flip canvas,.dge.boss.flip canvas{scale:-1 1}
+.dge canvas{filter:drop-shadow(0 4px 2px #0009)}
+.dge .dgalert{position:absolute;top:-34%;left:50%;translate:-50% 0;display:none;font:900 22px/1 Nunito,system-ui,sans-serif;font-style:normal;color:#ffd23f;text-shadow:0 2px 0 #7a1d1d,0 0 6px #000}
+.dge.chase .dgalert{display:block;animation:dgalert .5s ease-out}
+@keyframes dgalert{0%{transform:translateY(8px) scale(.4)}60%{transform:translateY(-4px) scale(1.2)}}
+#dgjoy{position:absolute;left:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:3;touch-action:none}
+#dgjoy .jbase{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fffaf0d9,#ead6b0d9);border:3px solid #6b4a2b;box-shadow:0 3px 0 #4a3220,0 6px 14px #0006}
+#dgjoy .jknob{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#e8b04a 70%);border:3px solid #6b4a2b;box-shadow:0 2px 0 #4a3220;pointer-events:none}
+#dgdash{position:absolute;right:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);z-index:3;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#fffaf0,#ead6b0);border:3px solid #6b4a2b;box-shadow:0 3px 0 #4a3220,0 6px 14px #0006;
+  font:800 15px Nunito,system-ui,sans-serif;color:#4a3220;padding:0}
+#dgdash.on{transform:translateY(2px);box-shadow:0 1px 0 #4a3220;background:radial-gradient(circle,#fff2c8,#e8c56a)}
+#dgmsg{left:16px!important;right:16px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 196px)!important;text-align:center;font:800 15px Nunito,system-ui,sans-serif!important}
+
+/* v0.52: the real-time battle screen of dungeons */
+#rtb{position:fixed;inset:0;z-index:5600;background:#120c0a;display:flex;flex-direction:column;touch-action:none;user-select:none;color:#fff;font-family:Nunito,system-ui,sans-serif}
+#rtb[hidden]{display:none}
+#rtfield{position:relative;flex:1;overflow:hidden;margin-top:calc(env(safe-area-inset-top,0px) + 58px)}
+#rtfield.shake{animation:rtshake .35s}
+@keyframes rtshake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+#rtfloor{position:absolute;inset:0;background-color:#3a2a22;image-rendering:pixelated;background-repeat:repeat}
+#rtfloor::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 35%,#000a 100%),linear-gradient(#0006,transparent 22%)}
+#rtb.crypt #rtfloor::after{background:radial-gradient(ellipse at 50% 55%,#4a5aa012 20%,#000c 100%),linear-gradient(#000a,transparent 22%)}
+#rtb.sea #rtfloor::after{background:radial-gradient(ellipse at 50% 55%,#2a8ac015 20%,#001a2ac0 100%),linear-gradient(#0008,transparent 22%)}
+#rtunits,#rtfx{position:absolute;inset:0;pointer-events:none}
+#rtunits .rtu{pointer-events:auto}
+.rtu{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;will-change:transform}
+.rtu .rtspr{image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0007);transition:filter .1s}
+.rtu.flip .rtspr{scale:-1 1}
+.rtu .rtshadow{position:absolute;bottom:-4px;width:70%;height:12px;border-radius:50%;background:#0008;filter:blur(2px)}
+.rtu .rthp{position:absolute;top:-10px;width:56px;height:6px;border-radius:3px;background:#0009;border:1px solid #0008;overflow:hidden}
+.rtu .rthp i{display:block;height:100%;background:linear-gradient(#7ee08a,#3fa64e)}
+.rtu.foe .rthp i{background:linear-gradient(#ff8a6b,#c8372a)}
+.rtu.rtbig .rthp{display:none}
+.rtu .rtsh{position:absolute;top:-24px;font-size:11px;color:#8fd0ff;text-shadow:0 1px 0 #000;letter-spacing:1px}
+.rtu.ctl::before{content:"";position:absolute;bottom:-8px;width:78%;height:16px;border-radius:50%;border:2px solid #ffd23f;box-shadow:0 0 10px #ffd23f99}
+.rtu .rtmark{position:absolute;top:-30px;display:none;color:#ffd23f;font-size:16px}
+.rtu.focus .rtmark{display:block}.rtu.focus .rtmark::before{content:"▼"}
+.rtu.hitflash .rtspr{animation:rthit .22s}
+@keyframes rthit{30%{filter:brightness(3) drop-shadow(0 0 4px #fff)}}
+.rtu.lunge .rtspr{animation:rtlunge .3s}
+@keyframes rtlunge{40%{translate:10px 0}}
+.rtu.flip.lunge .rtspr{animation-name:rtlungeL}@keyframes rtlungeL{40%{translate:-10px 0}}
+.rtu.cast .rtspr{animation:rtcast .45s}@keyframes rtcast{40%{filter:brightness(1.8) drop-shadow(0 0 10px #ffe9a0)}}
+.rtu.windup .rtspr{filter:drop-shadow(0 0 8px #ff3b30) brightness(1.3)}
+.rtu.windup::after{content:"!";position:absolute;top:-40px;font:900 22px/1 Nunito,sans-serif;color:#ff5a4a;text-shadow:0 2px 0 #000}
+.rtu.stun .rtspr{filter:grayscale(.6) brightness(.8)}
+.rtu.broken .rtspr{filter:drop-shadow(0 0 10px #8fd0ff) saturate(.6)}
+.rtu.dead{opacity:.35;filter:grayscale(1);transition:opacity .5s}
+.rtu.foe.dead{opacity:0;transform-origin:bottom}
+.rtu.rtbig .rtspr{filter:drop-shadow(0 0 10px #ff4a3a88) drop-shadow(0 4px 0 #0008)}
+.rtaoe{position:absolute;border-radius:50%;border:3px solid #ff4a3a;background:radial-gradient(circle,#ff4a3a55,#ff4a3a22 60%,transparent 70%);animation:rtaoe 1.25s linear forwards}
+@keyframes rtaoe{from{transform:scale(.3);opacity:.4}to{transform:scale(1);opacity:1}}
+.rtfxs{position:absolute;image-rendering:pixelated;pointer-events:none;background-repeat:no-repeat}
+.rtdmg{position:absolute;translate:-50% 0;font:900 18px/1 Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 4px #000;animation:rtdmg 1s ease-out forwards;white-space:nowrap;z-index:9999}
+.rtdmg.weak{color:#ffd23f;font-size:22px}.rtdmg.hurt{color:#ff8a7a}.rtdmg.heal{color:#7dffa0}.rtdmg.miss{color:#cfcfcf;font-size:14px}
+.rtdmg.skill{color:#ffe9b0;font-size:14px}.rtdmg.ail{color:#d9a8ff;font-size:14px}.rtdmg.dot{color:#c9a0ff;font-size:14px}
+.rtdmg.break{color:#8fd0ff;font-size:28px;letter-spacing:1px}
+@keyframes rtdmg{0%{transform:translateY(6px) scale(.6);opacity:0}15%{transform:translateY(-6px) scale(1.15);opacity:1}100%{transform:translateY(-34px);opacity:0}}
+#rttop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 6px;display:flex;align-items:center;gap:8px;z-index:3;background:linear-gradient(#000c,#0000)}
+#rtwave{font:800 14px Nunito,sans-serif;background:#fffaf0;color:#2f2218;border-radius:12px;padding:6px 10px;border:2px solid #6b4a2b}
+#rtboss{flex:1;min-width:0}
+#rtboss b{display:block;font:800 13px Nunito,sans-serif;text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rtboss .rtbhp{height:10px;border-radius:5px;background:#000a;border:1px solid #000;overflow:hidden;margin:2px 0}
+#rtboss .rtbhp i{display:block;height:100%;background:linear-gradient(#ff8a6b,#b8291c);transition:width .2s}
+#rtboss.broken .rtbhp i{background:linear-gradient(#bfe6ff,#4a9ad8)}
+#rtboss .rtbsh{font-size:11px;color:#bfe6ff;text-shadow:0 1px 0 #000}
+#rttop button{min-height:38px;padding:0 12px;border-radius:12px;border:2px solid #6b4a2b;background:#fffaf0;color:#2f2218;font:800 13px Nunito,sans-serif}
+#rttop button.on{background:#ffd23f}
+#rttop #rtwave+#rtboss[hidden]+button{margin-left:auto}
+#rtbanner{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 34px/1 Nunito,sans-serif;color:#ffe9b0;text-shadow:0 3px 0 #6b2a12,0 0 14px #000;opacity:0;z-index:4;pointer-events:none}
+#rtbanner.show{animation:rtban 1.3s ease-out forwards}
+@keyframes rtban{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.08)}25%,75%{opacity:1;transform:none}100%{opacity:0}}
+#rtbottom{display:flex;align-items:flex-end;gap:10px;padding:8px 10px 6px;background:linear-gradient(#0000,#000c 40%);position:relative;z-index:3}
+#rtjoy{flex:none;touch-action:none}
+#rtjoy .jbase{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fffaf0d9,#ead6b0d9);border:3px solid #6b4a2b;box-shadow:0 3px 0 #4a3220,0 6px 14px #0006}
+#rtjoy .jknob{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#e8b04a 70%);border:3px solid #6b4a2b;box-shadow:0 2px 0 #4a3220;pointer-events:none}
+#rtskills{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rtsk{position:relative;overflow:hidden;min-height:56px;border-radius:14px;border:2px solid #6b4a2b;background:#fffaf0;color:#2f2218;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:.75}
+.rtsk.ready{opacity:1;box-shadow:0 0 0 2px #ffd23f,0 0 12px #ffd23f88}
+.rtsk b{font:800 13px/1.15 Nunito,sans-serif;position:relative;z-index:1}
+.rtsk small{font:700 11px Nunito,sans-serif;color:#6f5a44;position:relative;z-index:1}
+.rtsk.nosp small{color:#c0392b}
+.rtsk .rtcd{position:absolute;left:0;right:0;bottom:0;background:#2f221866}
+.rtnone{grid-column:1/-1;margin:0;font:700 13px Nunito,sans-serif;color:#ead6b0;text-align:center}
+#rtparty{display:flex;gap:6px;padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 10px);background:#000c;position:relative;z-index:3}
+.rtpc{flex:1;min-width:0;display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;border:2px solid #6b4a2b;background:#fffaf0;color:#2f2218}
+.rtpc canvas{flex:none;image-rendering:pixelated}
+.rtpc.on{background:#ffe9a8;box-shadow:0 0 0 2px #ffd23f}
+.rtpc.down{opacity:.45;filter:grayscale(1)}
+.rtpc.helper{background:#efe4cf}
+.rtpt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.rtpt b{font:800 11px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtpb{height:5px;border-radius:3px;background:#0002;overflow:hidden}.rtpb i{display:block;height:100%}
+.rtpb.hp i{background:#3fa64e}.rtpb.sp i{background:#4a8fd8}
+#rtb.done{z-index:5100}#rtb.done #rtbottom,#rtb.done #rtparty,#rtb.done #rttop button{visibility:hidden}
+#battle.rtend{background:transparent!important}#battle.rtend>*:not(#bresult){visibility:hidden}
+/* v0.52 layout fixes: Dash label centred; landscape keeps the message off the hero and gives battles side columns */
+html body #dgdash{display:grid!important;place-items:center!important;text-align:center!important;padding:0!important}
+html body #dgdash span{display:block;width:100%;text-align:center;font:800 15px Nunito,system-ui,sans-serif}
+@media (orientation:landscape) and (max-height:600px){
+  #dgmsg{bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important;left:190px!important;right:140px!important}
+  #rtb{display:grid;grid-template-columns:150px minmax(0,1fr) 220px;grid-template-rows:minmax(0,1fr)}
+  #rtfield{grid-column:2;grid-row:1;margin-top:calc(env(safe-area-inset-top,0px) + 52px)}
+  #rtbottom{display:contents}
+  #rtjoy{grid-column:1;grid-row:1;align-self:end;justify-self:center;margin-bottom:12px;position:relative;z-index:3}
+  #rtjoy .jbase{width:112px;height:112px}#rtjoy .jknob{width:46px;height:46px}
+  #rtskills{grid-column:3;grid-row:1;align-self:end;margin:0 8px 12px 0;position:relative;z-index:3}
+  .rtsk{min-height:50px}
+  #rtparty{grid-column:1;grid-row:1;flex-direction:column;align-self:start;margin-top:calc(env(safe-area-inset-top,0px) + 58px);background:none;padding:0 6px;gap:4px}
+  .rtpc{flex:none;padding:3px}
+  #rtbanner{top:40%}
+}
+/* v0.52: the corner map in dungeons */
+#dgmini{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 78px);z-index:2;width:132px;height:auto;border:2px solid #6b4a2b;border-radius:8px;image-rendering:pixelated;box-shadow:0 3px 8px #0008;pointer-events:none}
+@media (orientation:landscape) and (max-height:600px){#dgmini{top:calc(env(safe-area-inset-top,0px) + 74px);width:120px}}
+/* v0.52: the larger starter pack: readable names, compact rows, never taller than the screen */
+html body .dexcard.pack>.gcard{max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box}
+html body .dexcard.pack .drew{gap:6px 10px;margin:8px 0}
+html body .dexcard.pack .drew div{font:700 13px/1.2 Nunito,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:normal!important;justify-content:flex-start;text-align:left}
+html body .dexcard.pack .drew canvas,html body .dexcard.pack .drew svg,html body .dexcard.pack .drew img{width:28px!important;height:28px!important;flex:none}
+@media (orientation:landscape) and (max-height:600px){
+  html body .dexcard.pack>.gcard{max-width:min(92vw,720px)!important;width:min(92vw,720px)!important;padding-top:10px!important;padding-bottom:10px!important}
+  html body .dexcard.pack .drew{grid-template-columns:repeat(4,1fr)!important}
+  html body .dexcard.pack h3{margin:0!important}
+  html body .dexcard.pack>.gcard>p{margin:4px 0!important}
+  html body .dexcard.pack button{min-height:42px!important;margin-top:6px!important}
+  html body .dexcard.pack>.gcard{display:flex;flex-direction:column}
+}
+html body .dexcard.pack .drew div>span{flex:1;text-align:left!important;margin:0!important}
+/* v0.52: the Attack button, and shots that fly */
+.rtatk{grid-column:1/-1;min-height:52px;border-radius:14px;border:2px solid #6b4a2b;background:radial-gradient(circle at 50% 30%,#ffe9a8,#e8b04a);color:#2f2218;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #4a3220;touch-action:none}
+.rtatk b{font:900 16px/1.1 Nunito,sans-serif}.rtatk small{font:700 11px Nunito,sans-serif;color:#5a4028}
+.rtatk.on{transform:translateY(2px);box-shadow:0 1px 0 #4a3220;background:radial-gradient(circle at 50% 30%,#fff2c8,#f0c25a)}
+.rtshot{position:absolute;left:0;top:0;pointer-events:none;z-index:9000}
+.rtshot.arrow{width:26px;height:3px;margin:-1px 0 0 -13px;background:linear-gradient(90deg,#8a6a42 0 75%,#e8e8e8 75%);border-radius:2px;box-shadow:0 0 2px #000}
+.rtshot.arrow::after{content:"";position:absolute;right:-5px;top:-3px;border-left:7px solid #e8e8e8;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.rtshot.bullet{width:14px;height:4px;margin:-2px 0 0 -7px;border-radius:2px;background:linear-gradient(90deg,#ffb03a00,#ffe08a);box-shadow:0 0 6px #ffd23f}
+.rtshot.orb{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle,#fff,#a8d8ff 45%,#4a8fd8aa 70%,transparent);box-shadow:0 0 10px #8fd0ff}
+.rtshot.orb.foe{background:radial-gradient(circle,#fff,#ff9ad8 45%,#a83ad8aa 70%,transparent);box-shadow:0 0 10px #d080ff}
+html body #rtb .rtatk{opacity:1!important;filter:none!important}
+html body #rtb .rtatk.on{background:radial-gradient(circle at 50% 30%,#fff6d0,#ffc93a)!important;box-shadow:0 0 0 2px #ffd23f,0 0 16px #ffd23fbb!important;transform:translateY(2px)}
+#dgexit{white-space:nowrap;flex:none}#dgtop b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dgtop span{white-space:nowrap;flex:none}
+/* v0.52: a battlefield larger than the screen */
+#rtworld{position:absolute;left:0;top:0;will-change:transform}
+#rtworld #rtfloor{position:absolute;inset:0}
+#rtedges{position:absolute;inset:0;pointer-events:none;z-index:2}
+.rtedge{position:absolute;left:0;top:0;width:0;height:0;margin:-9px 0 0 -7px;border-left:16px solid #ff5a4a;border-top:9px solid transparent;border-bottom:9px solid transparent;filter:drop-shadow(0 0 3px #000);transform-origin:7px 9px}
+.rtedge.boss{border-left-color:#ffd23f}
+.rtedge[hidden]{display:none}
+/* v0.52: Attack and Dodge share a row */
+html body #rtb .rtatk{grid-column:auto!important}
+.rtdodge{position:relative;overflow:hidden;min-height:52px;border-radius:14px;border:2px solid #2a4a6b;background:radial-gradient(circle at 50% 30%,#d8f0ff,#7ab8e8);color:#14304a;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #1d3550;touch-action:none}
+.rtdodge b{font:900 16px/1.1 Nunito,sans-serif;position:relative;z-index:1}.rtdodge small{font:700 11px Nunito,sans-serif;color:#2a4a6b;position:relative;z-index:1}
+.rtdodge .rtcd{position:absolute;left:0;right:0;bottom:0;background:#14304a55}
+.rtdodge:active{transform:translateY(2px);box-shadow:0 1px 0 #1d3550}
+.rtu.dodge .rtspr{animation:rtdodge .45s}
+@keyframes rtdodge{0%{opacity:.45;filter:drop-shadow(-14px 0 0 #8fd0ff88) drop-shadow(-26px 0 0 #8fd0ff44)}100%{opacity:1}}
+/* v0.52: your own tracks */
+html body .dexcard.musown .muslist{display:flex;flex-direction:column;gap:6px;margin:10px 0;text-align:left}
+html body .dexcard.musown .musrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#f3e6cc}
+html body .dexcard.musown .muslab{flex:1;min-width:0;display:flex;flex-direction:column}
+html body .dexcard.musown .muslab b{font:800 14px Nunito,system-ui,sans-serif;color:#2f2218;text-transform:none;letter-spacing:normal}
+html body .dexcard.musown .muslab small{font:600 12px Nunito,system-ui,sans-serif;color:#6f5a44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .dexcard.musown .muspick,html body .dexcard.musown .musreset{flex:none;min-height:36px;padding:0 12px;border-radius:10px;font:800 13px Nunito,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:normal!important}
+html body .dexcard.musown>.gcard{max-height:calc(100vh - 24px);overflow:auto}
+html body .dexcard.musown .muspick,html body .dexcard.musown .musreset{background:#fffaf0!important;color:#2f2218!important;border:2px solid #6b4a2b!important;box-shadow:0 2px 0 #4a3220!important;text-shadow:none!important;opacity:1!important}
+html body .dexcard.musown .musreset{background:#f0dcc0!important;color:#7a3a1d!important}
+html body .dexcard.musown .muslab,html body .dexcard.musown .muslab b,html body .dexcard.musown .muslab small{text-align:left!important;align-items:flex-start;margin:0!important;padding:0!important}
+html body .dexcard.musown .muslab small{display:block;max-width:100%;box-sizing:border-box}html body .dexcard.musown .muslab b{max-width:100%}
+/* v0.52: the overworld by the hour: a colour filter and a sky glow over the map (on top of the usual vignette) */
+body.adventure.tod-dawn #map{filter:url(#wmtdawn)}
+body.adventure.tod-morning #map{filter:url(#wmtmorning)}
+body.adventure.tod-noon #map{filter:saturate(1.06) contrast(1.02)}
+body.adventure.tod-golden #map{filter:url(#wmtgolden)}
+body.adventure.tod-dawn #map::after{background:linear-gradient(180deg,rgba(255,160,200,.26),rgba(200,175,255,.1) 45%,transparent 72%),radial-gradient(ellipse at 50% 52%,transparent 56%,rgba(60,30,70,.3) 100%)}
+body.adventure.tod-morning #map::after{background:linear-gradient(180deg,rgba(255,250,215,.16),transparent 50%),radial-gradient(ellipse at 50% 52%,transparent 58%,rgba(6,10,18,.3) 100%)}
+body.adventure.tod-noon #map::after{background:linear-gradient(180deg,rgba(255,244,205,.08),transparent 40%),radial-gradient(ellipse at 50% 52%,transparent 58%,rgba(6,10,18,.32) 100%)}
+body.adventure.tod-golden #map::after{background:radial-gradient(ellipse at 12% -5%,rgba(255,170,80,.3),transparent 60%),linear-gradient(0deg,rgba(255,130,70,.1),transparent 40%),radial-gradient(ellipse at 50% 52%,transparent 54%,rgba(50,22,8,.36) 100%)}
+body.adventure.tod-night #map::after{background:linear-gradient(180deg,rgba(40,60,150,.2),transparent 55%),radial-gradient(ellipse at 50% 52%,transparent 50%,rgba(6,10,18,.5) 100%)}

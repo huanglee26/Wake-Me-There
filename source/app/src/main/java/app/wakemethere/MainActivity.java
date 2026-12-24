@@ -39,7 +39,7 @@ import org.json.JSONObject;
 
 /** The map screen. The page itself is in assets/index.html; this class gives it the phone's abilities. */
 public class MainActivity extends Activity implements LocationListener {
-    static final String VERSION = "0.51";
+    static final String VERSION = "0.52";
     private static final int ASK_ALL = 1, PICK_SOUND = 2, ASK_CAMERA = 3;
     private android.webkit.PermissionRequest camAsk;
     private android.webkit.ValueCallback<Uri[]> pick;
@@ -86,7 +86,8 @@ public class MainActivity extends Activity implements LocationListener {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
-        s.setDomStorageEnabled(true); // v0.50: localStorage for the page (saved decks, binder order, table choices, boss duelist spots)
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false); // v0.52: the adventure's music (and your own tracks) can start as you walk into a place // v0.50: localStorage for the page (saved decks, binder order, table choices, boss duelist spots)
         web.setWebViewClient(new Pages());
         web.setWebChromeClient(new android.webkit.WebChromeClient() {
             /** The camera for AR mode: only for our own page, and only after Android's own question. */
@@ -95,7 +96,9 @@ public class MainActivity extends Activity implements LocationListener {
                 if (pick != null) pick.onReceiveValue(null);
                 pick = cb;
                 try {
-                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), PICK_IMAGE);
+                    String want = "image/*"; // v0.52: or a song, for your own music tracks
+                    if (p != null && p.getAcceptTypes() != null) for (String t : p.getAcceptTypes()) if (t != null && t.startsWith("audio")) want = "audio/*";
+                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType(want).addCategory(Intent.CATEGORY_OPENABLE), PICK_IMAGE);
                 } catch (RuntimeException e) {
                     pick = null;
                     return false;

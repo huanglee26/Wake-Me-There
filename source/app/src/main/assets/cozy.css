@@ -330,3 +330,5 @@ html body .accsec .acctile{width:100%;min-width:0;min-height:44px;box-sizing:bor
 html body .accsec .acctile .ico{flex:none}
 html body .accsec .acctile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body .accsec .acctile.r1{box-shadow:0 0 0 2px #5aa45a}
+/* v0.64 the dungeon title wraps onto a second line instead of hiding the floor number */
+html body #dgtop b{white-space:normal!important;text-overflow:clip!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2;font-size:13px}

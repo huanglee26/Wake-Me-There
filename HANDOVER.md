@@ -29,3 +29,10 @@
 - New art/trinkets.png: one row of 30 cells, 32 px each. 29 come from the Raven Fantasy sheet (private), plus a hand-drawn Sand Hourglass. It is sealed as app/private-art-trinkets.enc/.key; the plain file is gitignored.
 - New trinkets.js (last script) has TRK_IX and trkIco, and wraps accIco and gearIco, so the Hero trinket slots, the list, the bag, loot, trade and boxes all show it. A future trinket with no picture shows a star instead of nothing. New trinkets: add a cell to trinkets.png, re-seal it, and add the id to TRK_IX.
 - cozy.css: the unequipped trinket list is now an even grid of framed tiles (it was ragged, and Normal/Uncommon tiles had no frame). Uncommon tiles get a green ring.
+
+## Chat B · from the user's dungeon gameplay video (v0.64)
+- Battle floats were piling up: skill names, heals and damage covered one another ("Blood Moon" over "+31", "Taunt" over "Tempest").
+  New floats.js (last script) wraps rtFloat. A new float that would cover one still showing (under 900 ms old) moves up above it, by up to 64 px; after that it moves to the side. Test: 7 floats on two nearby units, 0 overlaps. It runs after coopdg's wrapper, so the guest's replayed floats are spaced the same way.
+- Dungeon top bar: "Abyssal Trench · Lv 57 · F…" hid the floor number. #dgtop b now wraps to 2 lines (cozy.css).
+- For Chat A, not changed: coopdg.js rtFloat/rtHit/rtShot wrappers call idx(m) (RT.units.indexOf) before rec() checks RT.on, so any rtFloat while RT.units is unset throws.
+- Seen in the video, left to Chat A (battle movement): five allies bunch onto the same spot around a foe, so their sprites and HP bars overlap.

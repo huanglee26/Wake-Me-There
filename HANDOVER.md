@@ -56,3 +56,9 @@
   - Long skill names shrink to fit (never under 10.5 px). Skill buttons are .rtsk:nth-of-type(3..6), because .rtatk and .rtdodge are the first two buttons.
   - Joysticks (#rtjoy, #dgjoy, #joy): dark stone ring with a gold rim and a gold knob. Dash buttons (#dgdash, #dashbtn) use the same blue medallion as Dodge.
 - Checked at 360×740 and 892×412: contrast and text sweep clean, no page errors.
+
+## Chat B · Voice Studio recording fix (v0.64)
+- The user's report: recording said "The microphone is off for this app" even with the microphone allowed.
+  - Most likely cause: the Android WebView only hands the page the microphone (getUserMedia) if the app also declares MODIFY_AUDIO_SETTINGS. It was missing; it's added to AndroidManifest (a normal permission, so no prompt).
+  - Also, any error after the stream opened (MediaRecorder settings, start) fell into the same "microphone is off" catch. Now: MediaRecorder falls back to the phone's own settings, start() errors say so, and getUserMedia errors are told apart (not allowed / not found / in use by another app / other, with the error's name).
+- Music is 0 for as long as the recorder sheet is open, not just while recording: vsRecMute, plus a musLevel wrapper that returns 0 while muted, so nothing turns it back up. It comes back on Back (vsChar) or on closing the studio (vsClose). Test with a fake microphone: level .24 → 0 on opening the recorder, 0 through recording and the take, .24 after Back.

@@ -598,10 +598,21 @@ function vsRecStop(drop) {
   try { if (VR.stream) VR.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
   try { if (VR.ctx) VR.ctx.close(); } catch (e) {}
   VR.stream = null; VR.ctx = null; VR.an = null;
-  try { if (VR.ducked && typeof musFade === "function") musFade(musLevel(), .6); } catch (e) {} VR.ducked = false;
 }
+// v0.64: music is silent for as long as the recorder is open (not only while recording), and comes back on leaving it
+function vsRecMute(on) {
+  if (!!VR.mute === !!on) return;
+  VR.mute = !!on;
+  try { if (typeof musFade === "function") musFade(on ? 0 : musLevel(), on ? .25 : .6); } catch (e) {}
+}
+(function () {
+  if (typeof musLevel === "function") { var _ml = musLevel; musLevel = function () { return VR.mute ? 0 : _ml.apply(this, arguments); }; }
+  var _vc = vsChar; vsChar = function () { vsRecMute(false); return _vc.apply(this, arguments); };
+  var _cl = vsClose; vsClose = function () { vsRecMute(false); return _cl.apply(this, arguments); };
+})();
 function vsRecorder(id, l) {
   vsRecStop(true); VR.blob = null; VR.peaks = []; VR.dur = 0;
+  vsRecMute(true);
   var b = vsSheet("Record a line", function () { vsRecStop(true); vsChar(id); });
   var card = el("div", "vsreccard");
   card.append(el("small", "vstrig", vsCharName(id) + " · " + l.label), el("q", "vsbig", l.text));
@@ -631,10 +642,11 @@ function vsStart(wave, time, recB, recL, after, msg) {
   msg.textContent = "Allow the microphone when asked.";
   navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}).then(function (s) {
     VR.stream = s; VR.chunks = []; VR.peaks = []; after.hidden = true;
-    try { if (window.MUS && MUS.play && typeof musFade === "function") { musFade(0, .2); VR.ducked = true; } } catch (e) {}
-    vsStopAll();
+    vsRecMute(true);
+    try { vsStopAll(); } catch (e) {}
     var type = MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
-    VR.rec = type ? new MediaRecorder(s, {mimeType: type, audioBitsPerSecond: 48000}) : new MediaRecorder(s);
+    try { VR.rec = type ? new MediaRecorder(s, {mimeType: type, audioBitsPerSecond: 48000}) : new MediaRecorder(s); }
+    catch (e) { VR.rec = new MediaRecorder(s); } // some phones refuse the settings: take their own
     VR.rec.ondataavailable = function (e) { if (e.data && e.data.size) VR.chunks.push(e.data); };
     VR.rec.onstop = function () {
       VR.blob = new Blob(VR.chunks, {type: "audio/webm"}); VR.dur = Math.min(VS_MAX, (Date.now() - VR.t0) / 1000);
@@ -646,7 +658,8 @@ function vsStart(wave, time, recB, recL, after, msg) {
       var src = VR.ctx.createMediaStreamSource(s); VR.an = VR.ctx.createAnalyser(); VR.an.fftSize = 512; src.connect(VR.an);
     } catch (e) { VR.an = null; }
     var buf = new Uint8Array(512);
-    VR.t0 = Date.now(); VR.rec.start(250);
+    VR.t0 = Date.now();
+    try { VR.rec.start(250); } catch (e) { vsRecStop(true); msg.textContent = "The recorder could not start (" + (e.name || "error") + "). Try again."; return; }
     recB.classList.add("on"); recL.textContent = "Stop"; msg.textContent = "Recording…";
     VR.timer = setInterval(function () {
       var t = (Date.now() - VR.t0) / 1000;
@@ -656,7 +669,12 @@ function vsStart(wave, time, recB, recL, after, msg) {
       VR.peaks.push(Math.min(1, v * 1.6)); vsDrawWave(wave, VR.peaks, true);
       if (t >= VS_MAX) vsRecStop(false);
     }, 50);
-  }).catch(function () { msg.textContent = "The microphone is off for this app. Allow it in the phone's settings to record."; });
+  }).catch(function (e) {
+    var n = (e && e.name) || "";
+    msg.textContent = /NotAllowed|Security|Permission/.test(n) ? "The microphone is off for this app. Allow it in the phone's settings to record."
+      : /NotFound|Overconstrained/.test(n) ? "No microphone was found." : /NotReadable|Abort/.test(n) ? "Another app is using the microphone. Close it and try again."
+      : "The microphone could not start" + (n ? " (" + n + ")" : "") + ". Try again.";
+  });
 }
 function vsKeep(id, l) {
   if (!VR.blob) return;

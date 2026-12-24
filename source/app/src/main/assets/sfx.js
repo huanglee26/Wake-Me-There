@@ -17,7 +17,7 @@ function sfxCtx() {
     var air = c.createBiquadFilter(); air.type = "lowpass"; air.frequency.value = 14000; SFX.out.connect(air); air.connect(master);
     var hall = c.createConvolver(), len = Math.floor(c.sampleRate * 1.6), ir = c.createBuffer(2, len, c.sampleRate);
     for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
-    hall.buffer = ir; var send = c.createGain(); send.gain.value = .32; SFX.out.connect(send); send.connect(hall); hall.connect(master);
+    hall.buffer = ir; var send = c.createGain(); send.gain.value = .16; SFX.out.connect(send); send.connect(hall); hall.connect(master);
     SFX.drive = c.createWaveShaper(); var cv = new Float32Array(1024); for (var k = 0; k < 1024; k++) { var x = k / 511.5 - 1; cv[k] = Math.tanh(x * 3.2) / Math.tanh(3.2); }
     SFX.drive.curve = cv; SFX.drive.oversample = "2x"; SFX.drive.connect(SFX.out);
   }
@@ -208,4 +208,50 @@ function sfxFor(x, weapon) {
     dodge: function (t) { sfxNoise("bandpass", 600, 3600, t, .22, .4, 2.5, .03); },
     miss: function (t) { sfxNoise("bandpass", 2600, 700, t, .18, .3, 2.5, .01); }
   });
+})();
+
+// ---------- v0.57b: real recorded combat sounds (CC0 recordings in assets/sfx, see sfx/CREDITS.txt) ----------
+// Each name plays one of a few takes at a slightly varied pitch, so repeated hits never sound the same. Until a take has
+// loaded, the synth version above stands in.
+var SFX_REC = {swish: ["blade", 3], thump: ["blunt", 4], maul: ["maul", 3], twang: ["bow", 2], pop: ["gun", 3], fire: ["fire", 2], ice: ["ice", 4],
+  thunder: ["thunder", 2], wind: ["wind", 2], earth: ["earth", 2], water: ["water", 3], light: ["light", 2], dark: ["dark", 3], poison: ["poison", 2],
+  magic: ["magic", 5], brk: ["brk", 2], ko: ["ko", 1], dodge: ["whoosh", 4], miss: ["whoosh", 4]};
+var SFX_BUF = {}, SFX_LOADING = false;
+function sfxLoadAll(c) {
+  if (SFX_LOADING || !c || typeof fetch !== "function") return; SFX_LOADING = true;
+  var seen = {};
+  Object.keys(SFX_REC).forEach(function (k) {
+    var base = SFX_REC[k][0], n = SFX_REC[k][1]; if (seen[base]) return; seen[base] = 1;
+    for (var i = 1; i <= n; i++) (function (url) {
+      fetch(url).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (ab) {
+        if (!ab) return; c.decodeAudioData(ab, function (buf) { (SFX_BUF[base] = SFX_BUF[base] || []).push(buf); }, function () {});
+      }).catch(function () {});
+    })("sfx/" + base + "_" + i + ".ogg");
+  });
+}
+SFX_LIB.maul = SFX_LIB.thump; // a monster's blow (the synth stand-in)
+(function () {
+  var _ctx = sfxCtx;
+  sfxCtx = function () { var c = _ctx.apply(this, arguments); if (c) sfxLoadAll(c); return c; };
+  var _sfx = sfx;
+  sfx = function (name, delay, vol) {
+    var rec = SFX_REC[name], bufs = rec && SFX_BUF[rec[0]];
+    if (!bufs || !bufs.length) return _sfx.apply(this, arguments);
+    var c = sfxCtx(); if (!c) return;
+    var now = c.currentTime + (delay || 0);
+    if (SFX.last[name] && now - SFX.last[name] < .05) return; SFX.last[name] = now;
+    try {
+      var src = c.createBufferSource(), g = c.createGain();
+      src.buffer = bufs[Math.floor(Math.random() * bufs.length)];
+      src.playbackRate.value = .94 + Math.random() * .12;
+      g.gain.value = (vol || 1) * (SFX_REC_VOL[name] || 1);
+      src.connect(g); g.connect(SFX.out); src.start(now);
+    } catch (e) {}
+  };
+})();
+var SFX_REC_VOL = {dodge: .6, miss: .45, ko: .8, light: .9};
+// a monster's blow sounds different from yours
+(function () {
+  if (typeof rtHit === "function") { var _h = rtHit; rtHit = function (m) { var keep = SFX_LIB.thump, k2 = sfx; if (m && m.side === "foe") { var s0 = sfx; sfx = function (n, d, v) { return s0(n === "thump" ? "maul" : n, d, v); }; try { return _h.apply(this, arguments); } finally { sfx = s0; } } return _h.apply(this, arguments); }; }
+  if (typeof monsterMove === "function") { var _mm = monsterMove; monsterMove = function () { var s0 = sfx; sfx = function (n, d, v) { return s0(n === "thump" ? "maul" : n, d, v); }; try { return _mm.apply(this, arguments); } finally { sfx = s0; } }; }
 })();

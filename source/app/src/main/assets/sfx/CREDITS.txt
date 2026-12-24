@@ -1,0 +1,5 @@
+Battle sound effects (v0.57). All are CC0 1.0 (public domain); cut, layered and levelled for Wake Me There.
+- Meta Open Sound, Oculus Audio Pack (CC0): swords, punches, kicks, swooshes, glass breaks, magic spell, creepy impacts. github.com/facebookincubator/Meta-open-sound
+- OpenGameArt CC0 packs via github.com/ChrisWu132/game-sfx: arrows, gunshots, magic, ice, thunder, electric, splashes, ground slams, whooshes, wind, campfire, squish.
+- Kenney Sci-Fi Sounds (CC0) via the same collection: explosion crunch, low-frequency explosion, thruster fire, slime.
+- SFX Kit (CC0) via github.com/mascari4615/cc0-game-sfx: cinematic thunder, metal and slam hits, booms, shimmers.

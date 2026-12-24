@@ -591,3 +591,4 @@ Owner asks (24 Dec): the monsters were all creatures of the dark; add a cozy fam
 ## Epic combat sounds, stray special button (Chat A)
 - sfx.js: new output chain (hall reverb send, drive bus via `sfxGrit`, limiter, dry bus for UI sounds listed in `SFX_DRY`); combat recipes in SFX_LIB rewritten (swish, thump, twang, pop, elements, magic, brk, ko, dodge, miss). Gentle sounds (heal, buff, cards, coins) are unchanged. Test: harness s194 renders all sounds offline.
 - turns.js: the recruit special button now needs `B.menu === "main"` (it showed while `B.menu` was null during an action).
+- sfx.js v0.57b: recorded CC0 clips in assets/sfx (credits in sfx/CREDITS.txt) play through `SFX_REC` (name → file base, take count), preloaded on first sound, random take, ±6% pitch; the synth recipes are only a stand-in until clips load. Monster blows use `maul`. Build script kept outside the repo; harness s196 checks loading.

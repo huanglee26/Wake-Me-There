@@ -175,3 +175,30 @@ html body #gpop #gpopin#gpopin .gbig + small.lurenote{margin-top:12px!important}
   html body #gpop #gpopin#gpopin small.lurenote{margin:0 0 4px!important;font-size:12px!important}
   html body #gpop #gpopin#gpopin .gbig + small.lurenote{margin-top:6px!important}
 }
+/* v0.54: the map HUD hugs its contents instead of stretching across a wide screen; the status strip and the bell tag follow it */
+html body #ghud#ghud{right:auto!important;width:max-content!important;max-width:min(560px,calc(100vw - 110px))!important}
+html body #hudstrip#hudstrip{right:auto!important;width:max-content!important;max-width:min(560px,calc(100vw - 110px))!important;box-sizing:border-box}
+/* the spawn preview: art beside its name, not pushed to the middle */
+html body #gpop #gpopin#gpopin .mprev .monframe{margin:0!important}
+/* v0.54: landscape battle: smaller monsters (landfit.js lowers them into the middle of the field) */
+@media(min-aspect-ratio:1/1) and (max-height:600px){
+  html body.dqb #battle #foes.arc>.foe .em canvas{width:66px!important;height:66px!important}
+  /* a special art's name and its "Special" tag share a narrow button: the tag goes on its own line */
+  html body #battle #cmds button.recsp .icot{flex-wrap:wrap!important;justify-content:center!important;row-gap:0!important}
+  html body #battle #cmds button.recsp .icot .spc{flex-basis:100%!important;text-align:center!important;font-size:11px!important;margin:0!important;line-height:1.1!important}
+  html body #battle #torder .tnow{max-width:50%!important}
+}
+/* v0.54: landscape, four or five foes: narrower name tags on the outer two, so they can stand beside the party */
+@media(min-aspect-ratio:1/1) and (max-height:600px){
+  html body.dqb #battle #foes.arc>.foe:first-child:nth-last-child(n+4),html body.dqb #battle #foes.arc>.foe:last-child:nth-child(n+4){width:104px!important}
+}
+/* v0.54: landscape bag: eight smaller tiles a row instead of five big ones; darker upgrade arrow for contrast */
+@media(min-aspect-ratio:1/1) and (max-height:600px){
+  html body #game.m3.m3 .m3grid{grid-template-columns:repeat(8,1fr)!important}
+}
+html body #game.m3.m3 .m3up{color:#24622a!important}
+/* v0.54: landscape card binder: the pockets grew with the screen's width while the cards stayed card-sized, so each card sat
+   small at the bottom of a tall empty pocket. Keep the binder about card-width and centred instead. */
+@media(min-aspect-ratio:1/1) and (max-height:600px){
+  html body #game .binder{max-width:400px!important;margin-left:auto!important;margin-right:auto!important}
+}

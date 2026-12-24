@@ -1,7 +1,7 @@
 {
-  "version": "0.60",
-  "code": 66,
-  "apk": "builds/WakeMeThere-v0.60.apk",
-  "sha256": "e71e9ea9a16ce120b86175291236a72fd5fd9300cf75d5acd5754bd78efa6cbf",
-  "notes": "Fluid battle motion, 4-way facing, a real dodge roll and full weapon swings in dungeon battles. Support cards now come mainly from dungeons, monster cards from the overworld. Lower support card odds."
+  "version": "0.61",
+  "code": 67,
+  "apk": "builds/WakeMeThere-v0.61.apk",
+  "sha256": "2410be6d6c64c3d675e69607fef147e89638e593b10b9c622574644e12481a07",
+  "notes": "Dungeon battles: drawn attack animations for every weapon type, skill power-ups, Ultimate leaps, dodge rolls, hit flinches, knockouts and victory poses. New icons for 63 items."
 }

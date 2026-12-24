@@ -716,6 +716,13 @@ final class Hero {
                         it.put("cat", k.equals("item") ? (it.has("heal") || it.has("sp") || it.has("revive") || it.has("cure") ? "heal" : "battle") : k.equals("mat") ? "mat" : "gear");
                     }
                 }
+                { // v0.53 fix: every monster carries its real tier. Older ones kept it only in TIER_LIST, so code reading the "tier"
+                  // field (support card drops, shields, the card duel) treated them as tier 1. Unlisted monsters count as tier 2, as tierOf does.
+                    JSONObject ms = c.getJSONObject("monsters");
+                    for (Iterator<String> i = ms.keys(); i.hasNext(); ) { String k = i.next(); JSONObject m = ms.getJSONObject(k); if (m.has("tier")) continue;
+                        int t = 2; for (String row : TIER_LIST) if ((" " + row.substring(2) + " ").contains(" " + k + " ")) { t = row.charAt(0) - '0'; break; }
+                        m.put("tier", t); }
+                }
                 cat = c;
             }
         } catch (JSONException e) {

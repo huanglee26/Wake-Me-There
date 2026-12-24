@@ -141,7 +141,7 @@ function duelDeckProblem(d) {
   d.sup.forEach(function (id) { var sc = supById(id); if (sc && rc[sc.rarity] != null) rc[sc.rarity]++; });
   if (n < L.min) return "A " + L.name + " deck needs at least " + L.min + " cards.";
   if (n > L.max) return "A " + L.name + " deck holds at most " + L.max + " cards.";
-  if (duelPoints(d) > L.pts) return "Over " + L.pts + " deck points.";
+  if (duelPoints(d) > L.pts) return "Deck points: " + duelPoints(d) + " of " + L.pts + ". Remove cards to fit.";
   if (rc.Legendary > L.leg) return "At most " + L.leg + " Legendary support card" + (L.leg > 1 ? "s" : "") + " in a " + L.name + " deck.";
   if (rc.Epic > L.epic) return "At most " + L.epic + " Epic support cards in a deck.";
   return "";

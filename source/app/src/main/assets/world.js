@@ -156,7 +156,7 @@ function worldTick2() {
     list.push({id: id, lat: p.lat, lon: p.lon, flip: p.flip, make: function () {
       return thingEl("merchant", srwCanvas(28, "down", 40, false), "Merchant"); }}); });
   bossSpots().forEach(function (q) { // v0.51: every boss duelist home in sight, fixed on the world grid
-    var p = stroll("bd:" + q.key, q);
+    var p = {lat: q.lat, lon: q.lon, flip: false}; // v0.59: a boss stands at its spot for the week (owner); it does not stroll
     list.push({id: "bd:" + q.key, lat: p.lat, lon: p.lon, flip: p.flip, make: function () { return thingEl("duelistm boss", npcCanvas("boss_" + q.id, "down", 46, true), q.name); }}); });
   (w.duelists || []).forEach(function (q) { if (q.done || !q.lat) return; // v0.49: wandering duelists
     var p = stroll("dl:" + q.id, q);

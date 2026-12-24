@@ -2334,7 +2334,7 @@ final class Hero {
             if (!rg.isEmpty() && rg.equals(m.optString("origin"))) local.add(id);
         }
         if (all.isEmpty()) return boss();
-        long day = t / 86_400_000L;
+        long day = week().hashCode(); // v0.59: the same cozy boss at a lair all week (it was a new one each day)
         int hsh = (int) ((Math.round(la * 300) * 73856093L ^ Math.round(lo * 300) * 19349663L ^ day * 83492791L) & 0x7fffffff);
         if (!holi.isEmpty() && hsh % 100 < 50) return holi.get((hsh / 100) % holi.size());
         if (!local.isEmpty() && hsh % 100 < 80) return local.get((hsh / 100) % local.size());
@@ -2557,11 +2557,12 @@ final class Hero {
             s.edit().putString("lured", lured.toString()).commit();
             for (int i = 0; i < lured.length(); i++) spawns.put(lured.getJSONObject(i));
         }
-        // v0.51: the boss lair and the merchant stand on the world grid (Scatter), the same squares for everyone, new spots each day.
+        // v0.51: the boss lair and the merchant stand on the world grid (Scatter), the same squares for everyone.
+        // v0.59 (owner): a boss lair keeps its exact spot (and its boss) for the whole week, then moves; merchants still move each day.
         // The map shows the nearest of each; it is saved so the lair fight can check you walked there.
-        String today = day();
+        String today = day(), wk = week();
         JSONArray lairs = new JSONArray(), merchants = new JSONArray();
-        for (Scatter.Spot p : Scatter.near("lair", today, la, lo, 3000, 1, 3000)) lairs.put(new JSONObject().put("day", today).put("lat", p.lat).put("lon", p.lon));
+        for (Scatter.Spot p : Scatter.near("lair", wk, la, lo, 3000, 1, 3000)) lairs.put(new JSONObject().put("week", wk).put("lat", p.lat).put("lon", p.lon));
         for (Scatter.Spot p : Scatter.near("merchant", today, la, lo, 2000, 0.6, 2500)) merchants.put(new JSONObject().put("day", today).put("lat", p.lat).put("lon", p.lon));
         JSONObject lair = nearestOf(lairs, la, lo), merchant = nearestOf(merchants, la, lo);
         s.edit().putString("lairs", lairs.toString()).putString("lair", lair.toString()).putString("merchant", merchant.toString()).commit();

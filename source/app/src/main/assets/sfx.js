@@ -17,7 +17,7 @@ function sfxCtx() {
     var air = c.createBiquadFilter(); air.type = "lowpass"; air.frequency.value = 14000; SFX.out.connect(air); air.connect(master);
     var hall = c.createConvolver(), len = Math.floor(c.sampleRate * 1.6), ir = c.createBuffer(2, len, c.sampleRate);
     for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
-    hall.buffer = ir; var send = c.createGain(); send.gain.value = .16; SFX.out.connect(send); send.connect(hall); hall.connect(master);
+    hall.buffer = ir; var send = c.createGain(); send.gain.value = .07; // just a touch of room SFX.out.connect(send); send.connect(hall); hall.connect(master);
     SFX.drive = c.createWaveShaper(); var cv = new Float32Array(1024); for (var k = 0; k < 1024; k++) { var x = k / 511.5 - 1; cv[k] = Math.tanh(x * 3.2) / Math.tanh(3.2); }
     SFX.drive.curve = cv; SFX.drive.oversample = "2x"; SFX.drive.connect(SFX.out);
   }
@@ -125,7 +125,7 @@ function sfxFor(x, weapon) {
   m3Groups = function () {
     var g = _g.apply(this, arguments);
     if (g.sound) { var at = g.sound.rows.findIndex(function (r) { return r.id === "musown"; }); g.sound.rows.splice(at < 0 ? 3 : at + 1, 0,
-      {id: "sfx", label: "Sound effects", help: "Sounds for skills, hits, healing and Breaks in battle.", kind: "pick", vals: ["Off", "On"],
+      {id: "sfx", label: "Sound effects", help: "Soft sounds for skills, hits, healing and Breaks in battle.", kind: "pick", vals: ["Off", "On"],
         get: function () { return SFX.on ? 1 : 0; }, set: function (v) { SFX.on = !!v; sfxSave(); if (SFX.on) sfx("buff"); }}); }
     return g;
   };
@@ -210,7 +210,7 @@ function sfxFor(x, weapon) {
   });
 })();
 
-// ---------- v0.57b: real recorded combat sounds (CC0 recordings in assets/sfx, see sfx/CREDITS.txt) ----------
+// ---------- v0.57b: real recorded combat sounds, softened to the game's cozy feel (rounded highs, tamed hits, warm and quiet) (CC0 recordings in assets/sfx, see sfx/CREDITS.txt) ----------
 // Each name plays one of a few takes at a slightly varied pitch, so repeated hits never sound the same. Until a take has
 // loaded, the synth version above stands in.
 var SFX_REC = {swish: ["blade", 3], thump: ["blunt", 4], maul: ["maul", 3], twang: ["bow", 2], pop: ["gun", 3], fire: ["fire", 2], ice: ["ice", 4],
@@ -236,6 +236,7 @@ SFX_LIB.maul = SFX_LIB.thump; // a monster's blow (the synth stand-in)
   var _sfx = sfx;
   sfx = function (name, delay, vol) {
     var rec = SFX_REC[name], bufs = rec && SFX_BUF[rec[0]];
+    if (rec && (!bufs || !bufs.length)) return; // a combat sound before its recording has loaded: stay quiet
     if (!bufs || !bufs.length) return _sfx.apply(this, arguments);
     var c = sfxCtx(); if (!c) return;
     var now = c.currentTime + (delay || 0);
@@ -243,7 +244,7 @@ SFX_LIB.maul = SFX_LIB.thump; // a monster's blow (the synth stand-in)
     try {
       var src = c.createBufferSource(), g = c.createGain();
       src.buffer = bufs[Math.floor(Math.random() * bufs.length)];
-      src.playbackRate.value = .94 + Math.random() * .12;
+      src.playbackRate.value = .96 + Math.random() * .08;
       g.gain.value = (vol || 1) * (SFX_REC_VOL[name] || 1);
       src.connect(g); g.connect(SFX.out); src.start(now);
     } catch (e) {}

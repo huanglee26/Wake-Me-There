@@ -323,3 +323,10 @@ html body .suprevstage{width:266px;height:388px}
   html body .suprev>p{grid-column:2}
   html body .suprev>.suprevtop{grid-row:2}html body .suprev>.suprevname{grid-row:3}html body .suprev>.suprevsub{grid-row:4}html body .suprev>.suprevtap{grid-row:5}
 }
+/* v0.64 trinket list: an even grid of framed tiles, so every trinket lines up (trinkets.js adds the icons) */
+html body .accsec .accrest{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-top:8px}
+html body .accsec .acctile{width:100%;min-width:0;min-height:44px;box-sizing:border-box;justify-content:flex-start;text-align:left;padding:4px 8px 4px 6px;
+  background:var(--cz-card,#fffaf0);border:1px solid var(--cz-line,#d8b98a);border-radius:8px;color:var(--cz-ink,#3b2a1c);font-size:13px}
+html body .accsec .acctile .ico{flex:none}
+html body .accsec .acctile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .accsec .acctile.r1{box-shadow:0 0 0 2px #5aa45a}

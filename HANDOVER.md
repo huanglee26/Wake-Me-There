@@ -23,3 +23,9 @@
 
 ## Chat B · published v0.63 (code 69)
 - On the user's "Push it": v0.63 is the readable-card-text work (notes/v0.63.md). Next release is v0.64, code 70.
+
+## Chat B · trinket icons (v0.64)
+- 30 trinkets added after art/acc.png (Silver Ring … Cintamani Stone) had no picture: accIco drew ACC_IX[id] = undefined.
+- New art/trinkets.png: one row of 30 cells, 32 px each. 29 come from the Raven Fantasy sheet (private), plus a hand-drawn Sand Hourglass. It is sealed as app/private-art-trinkets.enc/.key; the plain file is gitignored.
+- New trinkets.js (last script) has TRK_IX and trkIco, and wraps accIco and gearIco, so the Hero trinket slots, the list, the bag, loot, trade and boxes all show it. A future trinket with no picture shows a star instead of nothing. New trinkets: add a cell to trinkets.png, re-seal it, and add the id to TRK_IX.
+- cozy.css: the unequipped trinket list is now an even grid of framed tiles (it was ragged, and Normal/Uncommon tiles had no frame). Uncommon tiles get a green ring.

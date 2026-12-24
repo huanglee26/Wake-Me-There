@@ -1,7 +1,7 @@
 {
-  "version": "0.52",
-  "code": 58,
-  "apk": "builds/WakeMeThere-v0.52.apk",
-  "sha256": "15faddd399732b149b94c61c9b17a1bebf2f8504bb8c7493062ae5ec6c8be4a9",
-  "notes": "Remade dungeons with free movement and real-time party battles, Auto for turn battles, time-of-day music and map colours, sound effects, a smarter End Turn in card duels, a bigger starter pack and clearer text."
+  "version": "0.53",
+  "code": 59,
+  "apk": "builds/WakeMeThere-v0.53.apk",
+  "sha256": "1a702e3c775c828a558f9acf5bdaf82247d1969c339fce7db987cfd2e13b9066",
+  "notes": "The Monster Realm in Antarctica, treasure chests and the Chest Finder, live weather with typhoons and severe storms, clouds and seasons, recruit personalities and roaming recruits, new mountains and volcanoes with lighting, and fixes."
 }

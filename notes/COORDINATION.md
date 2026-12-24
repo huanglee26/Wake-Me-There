@@ -62,4 +62,4 @@ Follow `notes/MONSTER_SPEC.md`. Most important: **always set `"tier"`** on every
 ## 7. Notes
 
 - `notes/HANDOVER.md`: **only append** a new section at the end, headed with your chat and date. Don't rewrite or reorder other sections (that is where most merge conflicts come from).
-- Release notes for players go in `notes/v0.53.md` (drafted by Chat A). Add a bullet there for the new creatures when they land.
+- Release notes for players go in `notes/v0.54.md` (start it if it does not exist yet). v0.53 is already published with notes/v0.53.md, so add the new creatures and the day and night cycle to v0.54.

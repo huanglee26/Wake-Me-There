@@ -20,3 +20,6 @@
   - the pack reveal stage sized for the 1.3 card, with words beside the card on a landscape phone;
   - the battle "?" weakness dot set to 12px.
 - Checked: all 340 monster and 111 support cards at sizes 1, 1.15, 1.2, 1.3, 1.45 and 0.46 have no on-screen print under 10.5px. The card popups, gallery, reveal and tab popups pass contrast at 360×740 and 892×412. In landscape, the opened card is taller than the popup, so the popup scrolls.
+
+## Chat B · published v0.63 (code 69)
+- On the user's "Push it": v0.63 is the readable-card-text work (notes/v0.63.md). Next release is v0.64, code 70.

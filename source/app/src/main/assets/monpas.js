@@ -18,8 +18,17 @@ var PAS = {
   dread: {t: 3, n: "Dread Aura", d: "At battle start, inflicts Slow on all foes.", dd: "When placed, inflicts Slow on all foes."},
   rally: {t: 3, n: "Rallying Cry", d: "When it falls, Allies ATK +15% for the battle.", dd: "When it falls, Allies ATK +10 for the duel."},
   undying: {t: 4, n: "Undying", d: "Once, endures a fatal blow with 1 HP.", dd: "Once, endures a fatal blow with 1 HP."},
-  guard: {t: 4, n: "Guardian Spirit", d: "Allies take 10% less damage.", dd: "Allies take 10% less damage."}
+  guard: {t: 4, n: "Guardian Spirit", d: "Allies take 10% less damage.", dd: "Allies take 10% less damage."},
+  // v0.54: Traits for day and night (f: "c" only on the cozy family, "d" only on the darker monsters; Passives.java has the same)
+  sunlit: {t: 0, f: "c", n: "Sunlit", d: "By day (5:00 to 19:00): ATK and MAG +10%.", dd: "By day (5:00 to 19:00): ATK and MAG +3."},
+  moonlit: {t: 0, f: "d", n: "Moonlit", d: "At night (19:00 to 5:00): ATK and MAG +10%.", dd: "At night (19:00 to 5:00): ATK and MAG +3."},
+  friendly: {t: 1, f: "c", n: "Friendly", d: "Other Allies DEF +5%. As a foe: easier to seal.", dd: "Other Allies DEF +2."},
+  lullaby: {t: 1, n: "Lullaby", d: "At battle start, 30% chance to inflict Sleep on a random foe.", dd: "When placed, 30% chance to inflict Sleep on a random foe."},
+  gift: {t: 2, f: "c", n: "Gift Giver", d: "As a foe: leaves a gift when it falls. As an Ally: when it falls, Restores 15% HP to all Allies.", dd: "When it falls, its owner draws a card."},
+  quick: {t: 3, n: "Quickstep", d: "25% chance to act twice in a round.", dd: "20% chance to act again after its move, once a turn."}
 };
+function pasFam(id) { var m = window.gcat && gcat().monsters && gcat().monsters[id]; return !m ? null : m.cozy ? "c" : "d"; }
+function pasIsDay() { var h = new Date().getHours(); return h >= 5 && h < 19; }
 var PAS_TIER = ["Basic", "Uncommon", "Rare", "Epic", "Legendary"], PAS_COL = ["#9a8f80", "#4fae5a", "#4a8fe0", "#a05ad8", "#e0a020"];
 function pasOf(cd) { return ((cd && cd.pas) || []).filter(function (k) { return PAS[k]; }); }
 function pasBest(list, n) { return list.slice().sort(function (a, b) { return PAS[b].t - PAS[a].t; }).slice(0, n); }
@@ -27,11 +36,11 @@ function pasSeen(cd) { var all = pasOf(cd); return (cd && (cd.lv || 1) >= 10) ? 
 function pasRpg(cd) { var all = pasOf(cd); return cd && cd.pon ? cd.pon.filter(function (k) { return all.indexOf(k) >= 0; }).slice(0, 3) : pasBest(all, 3); }
 function pasDuel(cd) { var all = pasOf(cd); return cd && cd.pdu ? cd.pdu.filter(function (k) { return all.indexOf(k) >= 0; }).slice(0, 2) : pasBest(all, 2); }
 /** The same roll as the server (for duelists' monsters): tier odds by monster tier, extra slots one tier lower. */
-function pasRoll(mtier, roamer, up, rnd) {
+function pasRoll(mtier, roamer, up, rnd, fam) {
   var ODDS = [[85, 13, 1.8, .2, 0], [78, 18, 3.5, .5, 0], [68, 24, 6.5, 1.3, .2], [58, 28, 10, 3.4, .6], [45, 32, 15, 6.5, 1.5], [.5, 1, 63.5, 30, 5]];
   var row = roamer ? ODDS[5] : ODDS[Math.max(1, Math.min(5, mtier || 1)) - 1], have = [];
   var tierRoll = function () { var x = rnd() * 100; for (var i = 0; i < 5; i++) { x -= row[i]; if (x < 0) return i; } return 0; };
-  var pick = function (t) { for (var u = t; u >= 0; u--) { var pool = Object.keys(PAS).filter(function (k) { return PAS[k].t === u && have.indexOf(k) < 0; }); if (pool.length) return pool[Math.floor(rnd() * pool.length)]; } return null; };
+  var pick = function (t) { for (var u = t; u >= 0; u--) { var pool = Object.keys(PAS).filter(function (k) { return PAS[k].t === u && have.indexOf(k) < 0 && (!PAS[k].f || PAS[k].f === fam); }); if (pool.length) return pool[Math.floor(rnd() * pool.length)]; } return null; };
   var t = tierRoll(); if (up && rnd() < .25) t = Math.min(4, t + 1);
   var f = pick(t); if (f) have.push(f);
   [25, 30, 20, 10].some(function (ch) { if (rnd() * 100 >= ch) return true; var tt = tierRoll(); if (!roamer) tt = Math.max(0, tt - 1); var k = pick(tt); if (k) have.push(k); return false; });
@@ -132,6 +141,7 @@ function pasStatic(u) {
   if (hasPas(u, "berserk")) { mul("atk", 1.2); mul("def", .88); }
   if (hasPas(u, "glass")) { mul("atk", 1.15); mul("mag", 1.15); }
   if (hasPas(u, "shell")) { if (u.side === "foe") { u.sh = (u.sh || 0) + 1; u.msh = (u.msh || 0) + 1; } else { mul("def", 1.12); mul("mdef", 1.12); } }
+  if ((hasPas(u, "sunlit") && pasIsDay()) || (hasPas(u, "moonlit") && !pasIsDay())) { mul("atk", 1.1); mul("mag", 1.1); u.pasTod = 1; } // v0.54
 }
 var _battleStartPas = battleStart;
 battleStart = function (fight) {
@@ -142,6 +152,7 @@ battleStart = function (fight) {
   var all = B.party.concat(B.foes);
   all.forEach(function (u) { if (u.mpas && u.mpas.length) pasStatic(u); });
   all.forEach(function (u) { if (hasPas(u, "pack")) pasSide(u).forEach(function (a) { if (a !== u && a.atk) a.atk = Math.round(a.atk * 1.05); }); });
+  all.forEach(function (u) { if (hasPas(u, "friendly")) pasSide(u).forEach(function (a) { if (a !== u && a.def) { a.def = Math.round(a.def * 1.05); if (a.mdef) a.mdef = Math.round(a.mdef * 1.05); } }); }); // v0.54
   // passives that act as the fight begins
   setTimeout(function () {
     if (!B || B.over) return;
@@ -150,12 +161,16 @@ battleStart = function (fight) {
       var foes = pasFoes(u).filter(function (x) { return x.hp > 0; });
       if (hasPas(u, "rain") && foes.length) { var t = foes[Math.floor(Math.random() * foes.length)]; stOf(t).soaked = 3; pasShow(u, "rain"); try { floatTxt(t, "Soaked", "#6ab8ff"); } catch (e) {} }
       if (hasPas(u, "dread") && foes.length) { foes.forEach(function (x) { addSt(x, "slow", 1); }); pasShow(u, "dread"); }
+      if (hasPas(u, "lullaby") && foes.length && Math.random() < .3) { var sl = foes[Math.floor(Math.random() * foes.length)]; if (addSt(sl, "sleep", 1)) pasShow(u, "lullaby"); } // v0.54
+      if (u.pasTod) pasShow(u, hasPas(u, "sunlit") ? "sunlit" : "moonlit");
+      if (hasPas(u, "friendly") && pasSide(u).length > 1) pasShow(u, "friendly");
     });
     bdraw();
   }, 500);
 };
 var _nextRoundPas = nextRound;
 nextRound = function () {
+  var _r0 = B && B.round;
   if (B && !B.over && B.round > 0) B.party.concat(B.foes).forEach(function (g) {
     if (g.hp > 0 && hasPas(g, "glow")) {
       var any = false;
@@ -163,7 +178,15 @@ nextRound = function () {
       if (any) pasShow(g, "glow");
     }
   });
-  return _nextRoundPas.apply(this, arguments);
+  var out = _nextRoundPas.apply(this, arguments);
+  // v0.54: Quickstep: 25% chance of a second turn this round, later in the round (no more than two)
+  if (B && !B.over && B.queue && B.round !== _r0) B.party.concat(B.foes).forEach(function (g) {
+    if (g.hp <= 0 || !hasPas(g, "quick") || Math.random() >= .25) return;
+    var n = B.queue.filter(function (q) { return q === g; }).length; if (n !== 1) return;
+    var i0 = B.queue.indexOf(g), lo = Math.min(B.queue.length, Math.max(i0 + 2, Math.ceil(B.queue.length / 2)));
+    B.queue.splice(lo + Math.floor(Math.random() * (B.queue.length - lo + 1)), 0, g); g.pasQuick = B.round;
+  });
+  return out;
 };
 var _hurtPas = hurt;
 hurt = function (src, t, d, o) {
@@ -185,6 +208,11 @@ var _onDeathPas = onDeath;
 onDeath = function (t, types, src) {
   if (B && hasPas(t, "undying") && !t.pasUndying) { t.pasUndying = 1; t.hp = 1; pasShow(t, "undying"); blog(t.name + " refuses to fall!"); return; }
   var r = _onDeathPas.apply(this, arguments);
+  if (B && t.hp <= 0 && hasPas(t, "gift")) { // v0.54
+    pasShow(t, "gift");
+    if (t.side === "foe") blog(t.name + " leaves a gift behind!");
+    else { pasSide(t).forEach(function (a) { if (a !== t && a.hp > 0) { var n = Math.round(a.mhp * .15); a.hp = Math.min(a.mhp, a.hp + n); try { floatNum(a, n, "heal"); } catch (e) {} } }); blog(t.name + "'s Gift Giver restores its Allies."); }
+  }
   if (B && t.hp <= 0 && hasPas(t, "rally")) {
     pasSide(t).forEach(function (a) { if (a !== t && a.hp > 0) { a.atk = Math.round(a.atk * 1.15); } });
     pasShow(t, "rally"); blog(t.name + "'s Rallying Cry spurs its Allies on!");

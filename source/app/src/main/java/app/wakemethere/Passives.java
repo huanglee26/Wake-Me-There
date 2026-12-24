@@ -22,7 +22,12 @@ final class Passives {
         {"pack", "1"}, {"rain", "1"}, {"shell", "1"}, {"berserk", "1"},
         {"wind2", "2"}, {"glow", "2"}, {"hex", "2"}, {"glass", "2"},
         {"adapt", "3"}, {"dread", "3"}, {"rally", "3"},
-        {"undying", "4"}, {"guard", "4"}};
+        {"undying", "4"}, {"guard", "4"},
+        // v0.54: Traits for day and night. Sunlit, Friendly and Gift Giver only on the cozy family; Moonlit only on the darker monsters
+        {"sunlit", "0", "c"}, {"moonlit", "0", "d"}, {"friendly", "1", "c"}, {"lullaby", "1"}, {"gift", "2", "c"}, {"quick", "3"}};
+    /** v0.54: 'c' for the cozy family, 'd' for the darker monsters, 0 for a monster of either (or unknown). */
+    static char famOf(JSONObject m) { return m == null ? 0 : m.optBoolean("cozy") ? 'c' : 'd'; }
+    static boolean famOk(String[] p, char fam) { return p.length < 3 || fam == 0 || p[2].charAt(0) == fam; }
     // chance (%) of each tier for the first passive, by monster tier 1..5; row 6: legendary roamers and roaming bosses
     static final double[][] ODDS = {
         {85, 13, 1.8, .2, 0}, {78, 18, 3.5, .5, 0}, {68, 24, 6.5, 1.3, .2}, {58, 28, 10, 3.4, .6}, {45, 32, 15, 6.5, 1.5},
@@ -39,27 +44,29 @@ final class Passives {
         return 0;
     }
     /** A passive of this tier not yet on the card; falls to lower tiers when a tier is used up. */
-    static String pick(int tier, List<String> have, Random r) {
+    static String pick(int tier, List<String> have, Random r) { return pick(tier, have, r, (char) 0); }
+    static String pick(int tier, List<String> have, Random r, char fam) {
         for (int t = tier; t >= 0; t--) {
             List<String> pool = new ArrayList<>();
-            for (String[] p : P) if (Integer.parseInt(p[1]) == t && !have.contains(p[0])) pool.add(p[0]);
+            for (String[] p : P) if (Integer.parseInt(p[1]) == t && !have.contains(p[0]) && famOk(p, fam)) pool.add(p[0]);
             if (!pool.isEmpty()) return pool.get(r.nextInt(pool.size()));
         }
         return null;
     }
     /** Roll a monster's passives. mtier = the monster's tier (1..5); roamer = legendary roamer or roaming boss;
      *  up = shiny or elite (25% chance of one tier step up). Extra slots roll one tier lower (roamers exempt). */
-    static JSONArray roll(int mtier, boolean roamer, boolean up, Random r) {
+    static JSONArray roll(int mtier, boolean roamer, boolean up, Random r) { return roll(mtier, roamer, up, r, (char) 0); }
+    static JSONArray roll(int mtier, boolean roamer, boolean up, Random r, char fam) {
         double[] row = roamer ? ODDS[5] : ODDS[Math.max(1, Math.min(5, mtier)) - 1];
         List<String> have = new ArrayList<>();
         int t = rollTier(row, r);
         if (up && r.nextInt(100) < 25) t = Math.min(4, t + 1);
-        String first = pick(t, have, r); if (first != null) have.add(first);
+        String first = pick(t, have, r, fam); if (first != null) have.add(first);
         for (int ch : EXTRA) {
             if (r.nextInt(100) >= ch) break;
             int tt = rollTier(row, r); if (!roamer) tt = Math.max(0, tt - 1);
             if (up && r.nextInt(100) < 25) tt = Math.min(4, tt + 1);
-            String k = pick(tt, have, r); if (k != null) have.add(k);
+            String k = pick(tt, have, r, fam); if (k != null) have.add(k);
         }
         return new JSONArray(have);
     }
@@ -67,11 +74,18 @@ final class Passives {
     /** v0.53 fix: a monster's real tier. Older monsters keep theirs in Hero.TIER_LIST, not in a "tier" field (that read as tier 1). */
     static int mt(JSONObject m, String id) { return m == null ? 1 : Math.max(1, Math.min(5, Hero.tierOf(id))); }
     /** Every foe of a new fight rolls its passives. */
+    /** v0.54: a foe with Gift Giver leaves a gift when it falls (added to the fight's drops at the start, given on a win). */
+    static final String[] GIFTS = {"i_potion", "i_hipotion", "i_ether", "i_seal", "i_twilure", "i_remedy"};
+    static String giftDrop(JSONObject f, Random r) {
+        JSONArray pas = f.optJSONArray("pas"); if (pas == null) return null;
+        for (int i = 0; i < pas.length(); i++) if ("gift".equals(pas.optString(i))) return GIFTS[r.nextInt(GIFTS.length)];
+        return null;
+    }
     static void forFoes(JSONArray foes, JSONObject mons, Random r) throws JSONException {
         for (int i = 0; i < foes.length(); i++) {
             JSONObject f = foes.getJSONObject(i), m = mons.optJSONObject(f.getString("id"));
             if (f.has("pas")) continue;
-            f.put("pas", roll(mt(m, f.getString("id")), roamer(f, m), f.optBoolean("shiny") || f.optInt("elite") > 0, r));
+            f.put("pas", roll(mt(m, f.getString("id")), roamer(f, m), f.optBoolean("shiny") || f.optInt("elite") > 0, r, famOf(m)));
         }
     }
     /** The best n passives by tier: the default active set. */
@@ -90,7 +104,7 @@ final class Passives {
             if (cd.has("pas")) continue;
             JSONObject m = mons.optJSONObject(cd.optString("id"));
             Random r = new Random(cd.optLong("at") * 31 + cd.optString("id").hashCode() + i);
-            cd.put("pas", roll(mt(m, cd.optString("id")), m != null && !m.optString("region").isEmpty() && mt(m, cd.optString("id")) >= 4, cd.optBoolean("s") || cd.optInt("v") > 0, r));
+            cd.put("pas", roll(mt(m, cd.optString("id")), m != null && !m.optString("region").isEmpty() && mt(m, cd.optString("id")) >= 4, cd.optBoolean("s") || cd.optInt("v") > 0, r, famOf(m)));
             ch = true;
         }
         return ch;
@@ -167,12 +181,12 @@ final class Passives {
         int mt = mt(m, cd.optString("id"));
         boolean roam = m != null && !m.optString("region").isEmpty() && mt >= 4, up = cd.optBoolean("s") || cd.optInt("v") > 0;
         for (int tries = 0; tries < 100000; tries++) {
-            JSONArray p = roll(mt, roam, up, r);
+            JSONArray p = roll(mt, roam, up, r, famOf(m));
             if (!destiny) return p;
             boolean leg = false; for (int i = 0; i < p.length(); i++) if (tierOf(p.optString(i)) == 4) leg = true;
             if (p.length() >= 3 || leg) return p;
         }
-        JSONArray p = roll(mt, roam, up, r); p.put("undying"); return p;
+        JSONArray p = roll(mt, roam, up, r, famOf(m)); p.put("undying"); return p;
     }
     /** Evolving: 5% chance that one passive rises a tier. Returns the new passive's id, or null. */
     static String evolveUp(JSONObject cd, Random r) throws JSONException {
@@ -182,7 +196,8 @@ final class Passives {
         int i = can.get(r.nextInt(can.size())); String old = pas.optString(i);
         List<String> have = new ArrayList<>(); for (int k = 0; k < pas.length(); k++) have.add(pas.optString(k));
         int t = tierOf(old) + 1; List<String> pool = new ArrayList<>();
-        for (String[] q : P) if (Integer.parseInt(q[1]) == t && !have.contains(q[0])) pool.add(q[0]);
+        char fam = 0; try { fam = famOf(Hero.catalog().getJSONObject("monsters").optJSONObject(cd.optString("id"))); } catch (Exception e) { } // v0.54
+        for (String[] q : P) if (Integer.parseInt(q[1]) == t && !have.contains(q[0]) && famOk(q, fam)) pool.add(q[0]);
         if (pool.isEmpty()) return null;
         String nu = pool.get(r.nextInt(pool.size())); pas.put(i, nu);
         for (String f : new String[]{"pon", "pdu"}) { JSONArray a = cd.optJSONArray(f); if (a != null) for (int k = 0; k < a.length(); k++) if (old.equals(a.optString(k))) a.put(k, nu); }

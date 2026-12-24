@@ -339,7 +339,7 @@ function duelStart(o, d) {
   var byKey = {}; duelOwnedMon().forEach(function (c) { byKey[duelCardKey(c)] = c; });
   var data = {monsters: {}, support: {}, decks: {you: {name: "Your deck", mon: [], sup: d.sup.slice()}, foe: {name: o.name, mon: [], sup: o.sup.slice()}}};
   d.mon.forEach(function (k, i) { var c = byKey[k]; if (!c) return; var key = "y" + i + "_" + c.id, m = duelMon(c.id, c.lv || 1, key, c.roll, c); if (m) { if (window.pasDuel) { m.tr = pasDuel(c); m.seen = pasSeen(c).filter(function (k) { return m.tr.indexOf(k) >= 0; }); m.at = c.at; } data.monsters[key] = m; data.decks.you.mon.push(key); } });
-  o.mon.forEach(function (id, i) { var key = "f" + i + "_" + id, m = duelMon(id, o.lv, key); if (m) { if (window.pasRoll) { var R = pasRng(o.id + ":" + i + ":" + id); m.tr = pasBest(pasRoll(m.tier, false, false, R), 2); m.seen = []; } data.monsters[key] = m; data.decks.foe.mon.push(key); } });
+  o.mon.forEach(function (id, i) { var key = "f" + i + "_" + id, m = duelMon(id, o.lv, key); if (m) { if (window.pasRoll) { var R = pasRng(o.id + ":" + i + ":" + id); m.tr = pasBest(pasRoll(m.tier, false, false, R, pasFam(id)), 2); m.seen = []; } data.monsters[key] = m; data.decks.foe.mon.push(key); } });
   d.sup.concat(o.sup).forEach(function (id) { var sc = supById(id); if (sc) data.support[id] = sc; });
   var mat = "guildhall", table = "guild"; try { mat = localStorage.getItem("tcg.mat") || o.mat; table = localStorage.getItem("tcg.table") || "guild"; } catch (e) {}
   window.DUEL_SETUP = {data: data, foeName: o.name, opp: o.id, backY: G.st.hero.design || "classic", backF: o.back, mat: o.mat || mat, table: table,

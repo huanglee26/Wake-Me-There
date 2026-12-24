@@ -690,6 +690,13 @@ final class Hero {
                     JSONObject m6 = new JSONObject(Catalog6.JSON).getJSONObject("monsters"), mTo = c.getJSONObject("monsters");
                     for (Iterator<String> i = m6.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, m6.get(k)); }
                 }
+                { // v0.54: the cozy family (CatalogCozy): 80 friendly creatures for the daytime, two Twilight items, and older friendly monsters joining them
+                    JSONObject cz = new JSONObject(CatalogCozy.json()), mc = cz.getJSONObject("monsters"), mTo = c.getJSONObject("monsters"), it = cz.getJSONObject("items"), shTo = c.getJSONObject("shop");
+                    for (Iterator<String> i = mc.keys(); i.hasNext(); ) { String k = i.next(); mTo.put(k, mc.get(k)); }
+                    for (Iterator<String> i = it.keys(); i.hasNext(); ) { String k = i.next(); shTo.put(k, it.get(k)); }
+                    JSONArray old = cz.getJSONArray("oldCozy");
+                    for (int i = 0; i < old.length(); i++) { JSONObject m = mTo.optJSONObject(old.getString(i)); if (m != null) m.put("cozy", true); }
+                }
                 // v0.19: passive skills at the end of every path of every tree, and a gift for every ascended class
                 JSONObject tp = c4.optJSONObject("treeplus"), trees = c.getJSONObject("trees");
                 if (tp != null) for (Iterator<String> i = tp.keys(); i.hasNext(); ) {
@@ -928,6 +935,14 @@ final class Hero {
         else if (action.equals("chest")) return chestOpen(c, h, a);       // v0.53: treasure chests on the world grid
         else if (action.equals("chestfind")) return chestFind(c, h, a);   // v0.53: the Chest Finder
         else if (action.equals("world")) return world(c, h, a);
+        else if (action.equals("bell")) { // v0.54: ring a Twilight Bell: day and night creatures both roam for 30 minutes
+            JSONObject items = h.getJSONObject("items");
+            if (items.optInt("i_bell") <= 0) return err("You have no Twilight Bell. Apothecaries and the merchant sell them");
+            items.put("i_bell", items.optInt("i_bell") - 1); save(c, h);
+            long now = System.currentTimeMillis(), until = Math.max(now, p(c).getLong("bellUntil", 0)) + 30 * 60_000L;
+            p(c).edit().putLong("bellUntil", until).commit();
+            return state(c).put("bellUntil", until);
+        }
         else if (action.equals("recruit")) {
             String id = a.optString("id");
             JSONObject rc = recruitsState(c, h).optJSONObject(id);
@@ -1358,7 +1373,7 @@ final class Hero {
     }
 
     /** v0.29: what a shop has on its shelves this week: a fresh random pick each week, different in every shop. Staples are always there. */
-    static final String[] STAPLES = {"i_potion", "i_ether", "i_seal", "i_remedy", "i_lure"};
+    static final String[] STAPLES = {"i_potion", "i_ether", "i_seal", "i_remedy", "i_lure", "i_twilure", "i_bell"}; // v0.54: the Twilight items
     static java.util.List<String> stock(String sells, double lat, double lon) throws JSONException {
         if (sells.equals("church")) { java.util.List<String> ch = new java.util.ArrayList<String>(); for (String[] r : CHURCH) ch.add(r[0]); return ch; }
         JSONObject shop = catalog().getJSONObject("shop");
@@ -1530,7 +1545,8 @@ final class Hero {
             }
             // it may have friends with it
             String ar = mons.getJSONObject(sp.getString("id")).getString("area");
-            java.util.List<String> pool = pool(ar, region(sp.getDouble("lat"), sp.getDouble("lon")));
+            JSONObject spm = mons.optJSONObject(sp.getString("id")); // v0.54: its friends are of its own family
+            java.util.List<String> pool = poolFam(ar, region(sp.getDouble("lat"), sp.getDouble("lon")), spm != null && spm.optBoolean("cozy") ? FAM_DAY : sp.getString("sid").endsWith(":T") ? FAM_ALL : FAM_NIGHT, System.currentTimeMillis(), sp.getDouble("lat"));
             int more = r.nextInt(lvl >= 4 ? 3 : 2);
             for (int i = 0; i < more; i++) { String fid = pick(pool, r); int t0 = tierOf(sp.getString("id")); for (int k = 0; k < 6 && tierOf(fid) > t0; k++) fid = pick(pool, r); // friends are never stronger kinds
                 foes.put(foe(mons, fid, Math.max(1, zoneLevel(fid, zone, r.nextDouble(), 0, false, lvl)), r)); }
@@ -1569,6 +1585,7 @@ final class Hero {
             }
             return start(c, h, foes, ar, "dungeon", null, r);
         }
+        JSONObject lairAt = null; // v0.54: the lair you stand at (its boss depends on the place and hour)
         if (how.equals("move")) {
             int n = ready(c);
             if (n <= 0) return err("Walk or travel a little more for the next encounter");
@@ -1613,17 +1630,20 @@ final class Hero {
             JSONArray lairs = new JSONArray(s.getString("lairs", "[]")); // v0.51: any lair in sight on the world grid
             if (lairs.length() == 0) return err("Find a boss lair on the map first");
             int gap = 99999;
-            for (int i = 0; i < lairs.length(); i++) gap = Math.min(gap, far(c, lairs.getJSONObject(i).getDouble("lat"), lairs.getJSONObject(i).getDouble("lon"), 120));
+            for (int i = 0; i < lairs.length(); i++) {
+                int g = far(c, lairs.getJSONObject(i).getDouble("lat"), lairs.getJSONObject(i).getDouble("lon"), 120);
+                if (g < gap) { gap = g; lairAt = lairs.getJSONObject(i); }
+            }
             if (gap > 0) return err("Walk to the lair: it is " + gap + " m away");
             area = "boss";
         } else return err("?");
         JSONObject mons = catalog().getJSONObject("monsters");
         JSONArray foes = new JSONArray();
         if (area.equals("boss")) {
-            String id = boss();
+            String id = lairAt != null ? lairBoss(lairAt.getDouble("lat"), lairAt.getDouble("lon"), System.currentTimeMillis()) : boss(); // v0.54
             foes.put(foe(mons, id, Math.max(lvl + 2, 5), r));
         } else {
-            java.util.List<String> pool = pool(area, "");
+            java.util.List<String> pool = poolFam(area, "", famNow(c), System.currentTimeMillis(), 20); // v0.54: cozy by day, dark at night
             int n = 1 + r.nextInt(lvl >= 4 ? 3 : 2);
             if (how.equals("place")) n = Math.min(3, n + 1);
             for (int i = 0; i < n; i++) foes.put(foe(mons, pick(pool, r), Math.max(1, lvl - 1 + r.nextInt(3)), r));
@@ -1688,6 +1708,7 @@ final class Hero {
             JSONObject f = foes.getJSONObject(i);
             roll(h, f, area, r, drops);
             { String rn = Passives.mimicDrop(f, monsAll, r); if (rn != null) drops.put(rn, drops.optInt(rn) + 1); } // v0.48: Runes from Mimics
+            { String gf = Passives.giftDrop(f, r); if (gf != null) drops.put(gf, drops.optInt(gf) + 1); } // v0.54: Gift Giver
             String spc = f.optString("special");
             if (spc.isEmpty()) continue;
             int n = spc.equals("loot") ? 3 : 1; // a special always drops treasure; the Gilded Mimic drops a pile
@@ -2026,6 +2047,15 @@ final class Hero {
 
     /** Rough country boxes, the small ones first, for the legends of each land. */
     static final Object[][] REGIONS = {
+            // v0.54: lands of the cozy family (small ones first; a box only needs to be roughly right)
+            {"SG", 1.15, 103.6, 1.48, 104.1}, {"TT", 10.0, -61.95, 11.4, -60.5}, {"BT", 26.7, 88.7, 28.4, 92.1}, {"LK", 5.9, 79.5, 9.9, 81.9},
+            {"HI", 18.9, -160.3, 22.3, -154.8}, {"FJ", -19.2, 176.8, -16.0, 180.0}, {"CU", 19.8, -85.0, 23.3, -74.1}, {"DK", 54.5, 8.0, 57.8, 12.7},
+            {"NL", 50.7, 3.3, 53.6, 7.2}, {"CZ", 48.5, 12.1, 51.1, 18.9}, {"HU", 45.7, 16.1, 48.6, 22.9}, {"RS", 42.2, 18.8, 46.2, 23.0},
+            {"BJ", 6.2, 0.8, 12.4, 3.9}, {"CI", 4.3, -8.6, 10.7, -2.5}, {"NP", 26.3, 80.0, 30.5, 88.2}, {"SE", 55.3, 12.5, 66.0, 24.2},
+            {"FI", 59.8, 24.5, 70.1, 31.6}, {"IQ", 29.0, 38.8, 37.4, 48.6}, {"MM", 9.8, 92.2, 28.5, 101.2}, {"PG", -11.7, 141.0, -1.3, 156.0},
+            {"ZW", -22.4, 25.2, -15.6, 33.1}, {"ZM", -18.1, 21.9, -8.2, 33.7}, {"MG", -25.7, 43.2, -11.9, 50.5}, {"CG", -5.1, 11.1, 3.7, 18.7},
+            {"NG", 4.2, 2.7, 13.9, 14.7}, {"TR", 35.8, 26.0, 42.1, 44.8}, {"IR", 25.0, 44.0, 39.8, 63.3}, {"MN", 41.6, 87.7, 52.2, 119.9},
+            {"KZ", 40.6, 46.5, 55.4, 87.3}, {"CL", -56.0, -75.7, -17.5, -69.5}, {"AR", -55.0, -69.5, -21.8, -53.6}, {"CO", -4.2, -79.0, 12.5, -66.9},
             {"IN", 6.7, 68.1, 30.0, 97.4}, // before China, whose box covers northern India
             {"VN", 8.2, 102.1, 23.4, 109.5}, {"MY", 0.85, 99.6, 7.4, 119.3}, {"NZ", -47.3, 166.4, -34.4, 178.6}, {"ZA", -34.9, 16.4, -22.1, 32.9},
             {"GH", 4.7, -3.3, 11.2, 1.2}, {"PE", -18.4, -81.4, -0.03, -68.6}, {"PL", 49.0, 14.1, 54.9, 24.2}, {"IT", 36.6, 6.6, 47.1, 18.5},
@@ -2049,12 +2079,120 @@ final class Hero {
         for (Iterator<String> it = mons.keys(); it.hasNext(); ) {
             String id = it.next();
             JSONObject m = mons.getJSONObject(id);
-            if (!m.getString("area").equals(area) || m.has("special")) continue;
+            if (!m.getString("area").equals(area) || m.has("special") || m.optBoolean("fresh") || m.optBoolean("wip")) continue;
             String rg = m.optString("region");
             if (rg.isEmpty() || rg.equals(region)) out.add(id);
         }
         java.util.Collections.sort(out);
         return out;
+    }
+
+    // ---------- v0.54: cozy by day, dark at night ----------
+    /** fam: 0 every kind (Twilight items), 1 day (the cozy family), 2 night (the darker monsters, plus the few cozy night owls). */
+    static final int FAM_ALL = 0, FAM_DAY = 1, FAM_NIGHT = 2;
+    static boolean nightAt(long t) { Calendar k = Calendar.getInstance(); k.setTimeInMillis(t); int hr = k.get(Calendar.HOUR_OF_DAY); return hr >= 19 || hr < 5; }
+    /** A window list [[m1, d1, m2, d2], ...] holds this date (windows may wrap past New Year). */
+    static boolean inWin(JSONArray w, long t) {
+        if (w == null) return false;
+        Calendar k = Calendar.getInstance(); k.setTimeInMillis(t);
+        int md = (k.get(Calendar.MONTH) + 1) * 100 + k.get(Calendar.DAY_OF_MONTH);
+        for (int i = 0; i < w.length(); i++) {
+            JSONArray x = w.optJSONArray(i); if (x == null || x.length() < 4) continue;
+            int a = x.optInt(0) * 100 + x.optInt(1), b = x.optInt(2) * 100 + x.optInt(3);
+            if (a <= b ? md >= a && md <= b : md >= a || md <= b) return true;
+        }
+        return false;
+    }
+    /** Can this monster be met at all right now: art in place, its holiday season, winter for the frost folk (by hemisphere). */
+    static boolean seasonOk(JSONObject m, long t, double lat) {
+        if (m.optBoolean("wip")) return false;
+        if (m.has("only") && !inWin(m.optJSONArray("only"), t)) return false;
+        if (m.optBoolean("winter")) {
+            Calendar k = Calendar.getInstance(); k.setTimeInMillis(t); int mo = k.get(Calendar.MONTH) + 1;
+            boolean north = lat >= 0;
+            if (north ? !(mo >= 11 || mo <= 2) : !(mo >= 5 && mo <= 8)) return false;
+        }
+        return true;
+    }
+    static boolean famFits(JSONObject m, int fam) {
+        if (fam == FAM_DAY) return m.optBoolean("cozy");
+        if (fam == FAM_NIGHT) return !m.optBoolean("cozy") || m.optBoolean("nightok");
+        return true;
+    }
+    /** The monsters of an area for this hour: cozy creatures come from everywhere (more often near their own land, see cozyLocal),
+     *  the old legends only in their land. A creature in its holiday or festival window counts three times. If the day has too
+     *  few cozy creatures for a place, the older ones fill in. */
+    static java.util.List<String> poolFam(String area, String region, int fam, long t, double lat) throws JSONException {
+        JSONObject mons = catalog().getJSONObject("monsters");
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        java.util.List<String> ids = new java.util.ArrayList<String>();
+        for (Iterator<String> it = mons.keys(); it.hasNext(); ) ids.add(it.next());
+        java.util.Collections.sort(ids);
+        for (String id : ids) {
+            JSONObject m = mons.getJSONObject(id);
+            if (!m.getString("area").equals(area) || m.has("special") || !seasonOk(m, t, lat) || !famFits(m, fam)) continue;
+            String rg = m.optString("region");
+            if (!rg.isEmpty() && !rg.equals(region)) continue;
+            out.add(id);
+            if (inWin(m.optJSONArray("boost"), t) || m.has("only")) { out.add(id); out.add(id); }
+        }
+        // few cozy kinds here (deserts, rivers): neighbours of the same family come too, so a day there is not the same two creatures
+        String near = area.equals("dry") ? "wild" : area.equals("water") ? "sea" : area.equals("sea") ? "water" : null;
+        if (fam == FAM_DAY && near != null && new java.util.HashSet<String>(out).size() < 5) out.addAll(poolFamArea(near, region, fam, t, lat));
+        if (fam == FAM_DAY && new java.util.HashSet<String>(out).size() < 2) { for (String id : pool(area, region)) if (!out.contains(id)) out.add(id); }
+        if (out.isEmpty()) out.addAll(pool(area, region));
+        return out;
+    }
+    static java.util.List<String> poolFamArea(String area, String region, int fam, long t, double lat) throws JSONException {
+        JSONObject mons = catalog().getJSONObject("monsters"); java.util.List<String> out = new java.util.ArrayList<String>();
+        java.util.List<String> ids = new java.util.ArrayList<String>(); for (Iterator<String> it = mons.keys(); it.hasNext(); ) ids.add(it.next());
+        java.util.Collections.sort(ids);
+        for (String id : ids) { JSONObject m = mons.getJSONObject(id); String rg = m.optString("region");
+            if (m.getString("area").equals(area) && !m.has("special") && seasonOk(m, t, lat) && famFits(m, fam) && (rg.isEmpty() || rg.equals(region))) out.add(id); }
+        return out;
+    }
+    /** Cozy creatures that come from this land, for a better chance to meet them at home (land areas only). */
+    static java.util.List<String> cozyLocal(String region, int fam, long t, double lat) throws JSONException {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        if (region.isEmpty() || fam == FAM_NIGHT) return out;
+        JSONObject mons = catalog().getJSONObject("monsters");
+        java.util.List<String> ids = new java.util.ArrayList<String>();
+        for (Iterator<String> it = mons.keys(); it.hasNext(); ) ids.add(it.next());
+        java.util.Collections.sort(ids);
+        for (String id : ids) {
+            JSONObject m = mons.getJSONObject(id);
+            if (!region.equals(m.optString("origin")) || !m.optBoolean("fresh") || !seasonOk(m, t, lat)) continue;
+            String ar = m.getString("area");
+            if (ar.equals("town") || ar.equals("wild") || ar.equals("spirit")) out.add(id);
+        }
+        return out;
+    }
+    /** The family the map shows for you now: everything while a Twilight Bell rings, else by the hour. */
+    static int famNow(Context c) { return bellOn(c) ? FAM_ALL : nightAt(System.currentTimeMillis()) ? FAM_NIGHT : FAM_DAY; }
+    static boolean bellOn(Context c) { return p(c).getLong("bellUntil", 0) > System.currentTimeMillis(); }
+    /** v0.54: the boss of a lair: by night the week's dark boss; by day a cozy one (a holiday figure in its season first, then one from
+     *  this land, else one picked by the lair's square and day). Bosses whose art has not arrived yet stay away. */
+    static String lairBoss(double la, double lo, long t) throws JSONException {
+        if (nightAt(t)) return boss();
+        JSONObject mons = catalog().getJSONObject("monsters");
+        java.util.List<String> all = new java.util.ArrayList<String>(), holi = new java.util.ArrayList<String>(), local = new java.util.ArrayList<String>();
+        String rg = region(la, lo);
+        java.util.List<String> ids = new java.util.ArrayList<String>();
+        for (Iterator<String> it = mons.keys(); it.hasNext(); ) ids.add(it.next());
+        java.util.Collections.sort(ids);
+        for (String id : ids) {
+            JSONObject m = mons.getJSONObject(id);
+            if (!m.getString("area").equals("boss") || !m.optBoolean("cozy") || !seasonOk(m, t, la)) continue;
+            all.add(id);
+            if (m.has("only") || inWin(m.optJSONArray("boost"), t)) holi.add(id);
+            if (!rg.isEmpty() && rg.equals(m.optString("origin"))) local.add(id);
+        }
+        if (all.isEmpty()) return boss();
+        long day = t / 86_400_000L;
+        int hsh = (int) ((Math.round(la * 300) * 73856093L ^ Math.round(lo * 300) * 19349663L ^ day * 83492791L) & 0x7fffffff);
+        if (!holi.isEmpty() && hsh % 100 < 50) return holi.get((hsh / 100) % holi.size());
+        if (!local.isEmpty() && hsh % 100 < 80) return local.get((hsh / 100) % local.size());
+        return all.get((hsh / 7) % all.size());
     }
 
     /** One monster of a pool: a rare one (such as the Gleam Slime) only now and then. */
@@ -2119,7 +2257,7 @@ final class Hero {
     static java.util.List<String> realmPool() throws JSONException {
         JSONObject mons = catalog().getJSONObject("monsters"); java.util.List<String> out = new java.util.ArrayList<String>();
         for (Iterator<String> it = mons.keys(); it.hasNext(); ) { String id = it.next(); JSONObject m = mons.getJSONObject(id);
-            if (m.has("special") || m.getString("area").equals("water") || m.getString("area").equals("sea")) continue; out.add(id); }
+            if (m.has("special") || m.getString("area").equals("water") || m.getString("area").equals("sea") || !seasonOk(m, System.currentTimeMillis(), -70)) continue; out.add(id); }
         java.util.Collections.sort(out); return out;
     }
     static JSONArray realmCell(long cx, long cy, long slot) throws JSONException {
@@ -2140,7 +2278,9 @@ final class Hero {
         }
         return out;
     }
-    static JSONArray cell(long cx, long cy, long slot) throws JSONException {
+    static JSONArray cell(long cx, long cy, long slot) throws JSONException { return cellFam(cx, cy, slot, -1); }
+    /** v0.54: fam -1 = by the hour (cozy by day, dark at night); FAM_ALL = every kind (a Twilight Bell: spawn ids end in ":T"). */
+    static JSONArray cellFam(long cx, long cy, long slot, int famIn) throws JSONException {
         if (realm((cy + .5) * CELL)) return realmCell(cx, cy, slot);
         JSONObject mons = catalog().getJSONObject("monsters");
         Random r = new Random(cx * 73856093L ^ cy * 19349663L ^ slot * 83492791L);
@@ -2148,48 +2288,53 @@ final class Hero {
         k.setTimeInMillis(slot * SLOT);
         int hr = k.get(Calendar.HOUR_OF_DAY);
         boolean night = hr >= 19 || hr < 5;
+        int fam = famIn >= 0 ? famIn : night ? FAM_NIGHT : FAM_DAY;
+        long t0 = slot * SLOT; double lat0 = (cy + .5) * CELL;
+        String tag = fam == FAM_ALL && famIn >= 0 ? ":T" : "";
+        if (fam == FAM_ALL) r = new Random(cx * 73856093L ^ cy * 19349663L ^ slot * 83492791L ^ 0x7B11L);
         JSONArray out = new JSONArray();
         String rg = region((cy + .5) * CELL, (cx + .5) * CELL);
-        java.util.List<String> legs = legends(rg);
+        java.util.List<String> legs = fam == FAM_DAY ? cozyLocal(rg, fam, t0, lat0) : legends(rg);
+        if (fam == FAM_ALL) legs.addAll(cozyLocal(rg, FAM_ALL, t0, lat0));
         int n = 2 + r.nextInt(3);
         for (int i = 0; i < n; i++) {
             int roll = r.nextInt(100);
             String area = roll < (night ? 35 : 10) ? "spirit" : roll < 55 ? "wild" : roll < 93 ? "town" : "sea";
-            java.util.List<String> pool = pool(area, rg);
-            String id = !legs.isEmpty() && r.nextInt(100) < 30 ? legs.get(r.nextInt(legs.size())) : pick(pool, r);
-            for (int t = 0; t < 6 && !timeFits(mons, id, night); t++) id = pick(pool, r); // night monsters at night, day ones by day
+            java.util.List<String> pool = poolFam(area, rg, fam, t0, lat0);
+            String id = !legs.isEmpty() && r.nextInt(100) < (fam == FAM_DAY ? 35 : 30) ? legs.get(r.nextInt(legs.size())) : pick(pool, r);
+            if (fam == FAM_NIGHT) for (int t = 0; t < 6 && !timeFits(mons, id, night); t++) id = pick(pool, r); // night monsters at night, day ones by day
             int spr = r.nextInt(10000);
             if (spr < SPECIAL) id = spr < SPECIAL / 2 ? "cait" : spr < SPECIAL * 3 / 4 ? "goldmimic" : "sagewisp"; // special: rare, and worth far more
             double la = (cy + r.nextDouble()) * CELL, lo = (cx + r.nextDouble()) * CELL;
             int vr = r.nextInt(1000), v = vr < 3 ? 2 : vr < 23 ? 1 : 0; // ultra rare 0.3%, rare 2%: precious finds
             boolean shiny = r.nextInt(SHINY) == 0; // shiny: other colours and sparkles, on top of any rarity
-            JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + i).put("id", id).put("lat", la).put("lon", lo).put("v", v)
+            JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + i + tag).put("id", id).put("lat", la).put("lon", lo).put("v", v)
                     .put("name", mons.getJSONObject(id).getString("name")).put("e", mons.getJSONObject(id).getString("e"));
             if (shiny) sp.put("s", true);
             sp.put("tier", tierOf(id)).put("lr", spawnLr(sp.getString("sid")));
             out.put(sp);
         }
         // v0.31: two water monsters a square; the map only shows the ones that really are on water, met by boat
-        java.util.List<String> wpool = pool("water", rg);
+        java.util.List<String> wpool = poolFam("water", rg, fam, t0, lat0);
         if (!wpool.isEmpty()) for (int i = 0; i < 2; i++) {
             String id = pick(wpool, r);
-            for (int t = 0; t < 6 && !timeFits(mons, id, night); t++) id = pick(wpool, r);
+            if (fam == FAM_NIGHT) for (int t = 0; t < 6 && !timeFits(mons, id, night); t++) id = pick(wpool, r);
             double la = (cy + r.nextDouble()) * CELL, lo = (cx + r.nextDouble()) * CELL;
             int vr = r.nextInt(1000), v = vr < 3 ? 2 : vr < 23 ? 1 : 0;
-            JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + (n + i)).put("id", id).put("lat", la).put("lon", lo).put("v", v)
+            JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + (n + i) + tag).put("id", id).put("lat", la).put("lon", lo).put("v", v)
                     .put("name", mons.getJSONObject(id).getString("name")).put("e", "").put("w", true);
             if (r.nextInt(SHINY) == 0) sp.put("s", true);
             sp.put("tier", tierOf(id)).put("lr", spawnLr(sp.getString("sid")));
             out.put(sp);
         }
         // v0.32: two desert or volcano monsters a square; the map only shows the ones standing on sand, rock or a volcano's slopes
-        java.util.List<String> dpool = pool("dry", rg);
+        java.util.List<String> dpool = poolFam("dry", rg, fam, t0, lat0);
         if (!dpool.isEmpty()) for (int i = 0; i < 2; i++) {
             String id = pick(dpool, r);
-            for (int t = 0; t < 6 && !timeFits(mons, id, night); t++) id = pick(dpool, r);
+            if (fam == FAM_NIGHT) for (int t = 0; t < 6 && !timeFits(mons, id, night); t++) id = pick(dpool, r);
             double la = (cy + r.nextDouble()) * CELL, lo = (cx + r.nextDouble()) * CELL;
             int vr = r.nextInt(1000), v = vr < 3 ? 2 : vr < 23 ? 1 : 0;
-            JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + (n + 2 + i)).put("id", id).put("lat", la).put("lon", lo).put("v", v)
+            JSONObject sp = new JSONObject().put("sid", slot + ":" + cx + ":" + cy + ":" + (n + 2 + i) + tag).put("id", id).put("lat", la).put("lon", lo).put("v", v)
                     .put("name", mons.getJSONObject(id).getString("name")).put("e", "").put("d", true);
             if (r.nextInt(SHINY) == 0) sp.put("s", true);
             sp.put("tier", tierOf(id)).put("lr", spawnLr(sp.getString("sid")));
@@ -2205,10 +2350,10 @@ final class Hero {
             return null;
         }
         String[] p = sid.split(":");
-        if (p.length != 4) return null;
+        if (p.length != 4 && !(p.length == 5 && p[4].equals("T"))) return null;
         long slot = Long.parseLong(p[0]), now = System.currentTimeMillis() / SLOT;
         if (slot != now && slot != now - 1) return null; // a few minutes of grace when the slot changes
-        JSONArray l = cell(Long.parseLong(p[1]), Long.parseLong(p[2]), slot);
+        JSONArray l = p.length == 5 ? cellFam(Long.parseLong(p[1]), Long.parseLong(p[2]), slot, FAM_ALL) : cell(Long.parseLong(p[1]), Long.parseLong(p[2]), slot);
         for (int i = 0; i < l.length(); i++) if (l.getJSONObject(i).getString("sid").equals(sid)) return l.getJSONObject(i);
         return null;
     }
@@ -2227,8 +2372,9 @@ final class Hero {
         long slot = System.currentTimeMillis() / SLOT, cx = (long) Math.floor(lo / CELL), cy = (long) Math.floor(la / CELL);
         JSONObject b = beaten(c);
         JSONArray spawns = new JSONArray();
+        boolean bell = bellOn(c); // v0.54: a Twilight Bell: creatures of day and night both roam
         for (long x = cx - 2; x <= cx + 2; x++) for (long y = cy - 2; y <= cy + 2; y++) { // v0.14: about 1.4 km across
-            JSONArray l = cell(x, y, slot);
+            JSONArray l = bell ? cellFam(x, y, slot, FAM_ALL) : cell(x, y, slot);
             // v0.34: every cell shows the same monsters wherever you stand (about 7 in 10 of them, so the map is not crowded);
             // before, the outer ring showed only one, and monsters popped in and out as you crossed cell edges
             for (int i = 0; i < l.length(); i++) { String sd = l.getJSONObject(i).getString("sid"); if (!b.has(sd) && (sd.hashCode() & 0x7fffffff) % 10 < 7) spawns.put(l.getJSONObject(i)); }
@@ -2239,15 +2385,17 @@ final class Hero {
                 JSONObject one = lured.getJSONObject(i);
                 if (one.getLong("until") > System.currentTimeMillis() && !b.has(one.getString("sid"))) spawns.put(one);
             }
-        } else { // a lure: three monsters come right to you for 10 minutes
+        } else { // a lure: three monsters come right to you for 10 minutes (v0.54: a Twilight Lure calls any kind, day or night)
             JSONObject items = h.getJSONObject("items");
-            if (items.optInt("i_lure") <= 0) return err("You have no Monster Lure. Apothecaries and the merchant sell them");
-            items.put("i_lure", items.optInt("i_lure") - 1);
+            boolean twi = a.optBoolean("twi");
+            String lid = twi ? "i_twilure" : "i_lure";
+            if (items.optInt(lid) <= 0) return err(twi ? "You have no Twilight Lure. Apothecaries and the merchant sell them" : "You have no Monster Lure. Apothecaries and the merchant sell them");
+            items.put(lid, items.optInt(lid) - 1);
             save(c, h);
             Random r = new SecureRandom();
             JSONObject mons = catalog().getJSONObject("monsters");
-            String area = a.optString("area").matches("wild|town|spirit|sea") ? a.optString("area") : AREAS[r.nextInt(4)];
-            java.util.List<String> pool = pool(area, region(la, lo));
+            String area = a.optString("area").matches("wild|town|spirit|sea|water|dry") ? a.optString("area") : AREAS[r.nextInt(4)];
+            java.util.List<String> pool = poolFam(area, region(la, lo), twi ? FAM_ALL : famNow(c), System.currentTimeMillis(), la);
             JSONArray lured = new JSONArray();
             for (int i = 0; i < 3; i++) {
                 String id = pick(pool, r);
@@ -2268,8 +2416,9 @@ final class Hero {
         JSONObject lair = nearestOf(lairs, la, lo), merchant = nearestOf(merchants, la, lo);
         s.edit().putString("lairs", lairs.toString()).putString("lair", lair.toString()).putString("merchant", merchant.toString()).commit();
         String be = catalog().getJSONObject("monsters").getJSONObject(boss()).getString("e");
-        lair.put("boss", boss()).put("e", be);
-        for (int i = 0; i < lairs.length(); i++) lairs.getJSONObject(i).put("boss", boss()).put("e", be);
+        long tNow = System.currentTimeMillis(); // v0.54: a cozy boss by day, the week's dark boss by night
+        if (lair.has("lat")) lair.put("boss", lairBoss(lair.getDouble("lat"), lair.getDouble("lon"), tNow)).put("e", be);
+        for (int i = 0; i < lairs.length(); i++) { JSONObject lr = lairs.getJSONObject(i); lr.put("boss", lairBoss(lr.getDouble("lat"), lr.getDouble("lon"), tNow)).put("e", be); }
         String md0 = String.valueOf(h.opt("mapDuel")); JSONArray duelists = SupCards.mapDuelists(h, la, lo); // v0.51: wandering duelists on the world grid
         if (!md0.equals(String.valueOf(h.opt("mapDuel")))) save(c, h);
         return state(c).put("world", new JSONObject().put("spawns", spawns).put("lair", lair).put("merchant", merchant).put("slot", slot).put("duelists", duelists)
@@ -2316,7 +2465,7 @@ final class Hero {
         Random r = new Random(week().hashCode() * 31L + 7);
         JSONObject mons = catalog().getJSONObject("monsters");
         java.util.List<String> ids = new java.util.ArrayList<String>();
-        for (Iterator<String> i = mons.keys(); i.hasNext(); ) { String id = i.next(); if (!mons.getJSONObject(id).getString("area").equals("boss") && mons.getJSONObject(id).optString("region").isEmpty()) ids.add(id); }
+        for (Iterator<String> i = mons.keys(); i.hasNext(); ) { String id = i.next(); if (!mons.getJSONObject(id).getString("area").equals("boss") && mons.getJSONObject(id).optString("region").isEmpty() && !mons.getJSONObject(id).optBoolean("fresh")) ids.add(id); }
         java.util.Collections.sort(ids);
         java.util.Collections.shuffle(ids, r);
         JSONArray b = new JSONArray();
@@ -2385,6 +2534,8 @@ final class Hero {
         JSONObject sp = spiritNow(c);
         if (sp != null) out.put("spirit", sp);
         out.put("journeys", h.getJSONObject("items").optInt("i_spirit"));
+        { long bu = p(c).getLong("bellUntil", 0); if (bu > System.currentTimeMillis()) out.put("bellUntil", bu); } // v0.54
+        out.put("night", nightAt(System.currentTimeMillis())); // v0.54: which family roams now
         out.put("rankQuest", rankQuest(c, h)).put("ascension", ascension(c, h)).put("daily", !day().equals(h.optString("dailyDay")));
         JSONObject ro = roamNow(c);
         if (ro != null) out.put("roam", ro);

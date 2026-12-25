@@ -62,3 +62,9 @@ html body #gpop #gpopin .jrstories{margin-top:8px}
 html body .pkbtns .pkdone,html body .boxfx .bxbtns .bxsee{border:0!important;border-radius:8px;background:linear-gradient(180deg,#24407a,#142650)!important;color:#fff!important;
   box-shadow:inset 0 0 0 1px #e8e0c8,inset 0 0 0 2px #0a1430,0 0 0 2px #c9a45a,0 3px 0 #000b!important;text-shadow:0 1px 0 #000}
 html body .pkbtns .pkmore small,html body .boxfx .bxbtns .bxmore small{font:700 12px var(--crisp-ui,system-ui)!important;color:#ffe2b8!important}
+/* v0.70b: the team-on-the-map button (folt.js): a slash when hidden */
+#advside #advfol{position:relative}
+#advside #advfol .foltx{display:none;position:absolute;left:50%;top:50%;width:34px;height:4px;margin:-2px 0 0 -17px;border-radius:2px;background:#ff6b5a;box-shadow:0 0 0 2px #2a0e06;transform:rotate(-45deg);pointer-events:none}
+#advside #advfol.off .foltx{display:block}
+#advside #advfol.off canvas.ico{opacity:.55}
+@media (max-height:560px){ html body #advside #advfol{position:absolute;right:calc(100% + 8px);bottom:0;margin:0} }

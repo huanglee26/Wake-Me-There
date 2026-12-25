@@ -939,3 +939,4 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 
 ## v0.70 smoother play (Chat A, 25 Dec; owner: lag with many effects, shops slow to spawn, dodge clips off screen)
 - smooth.js (loaded last): PERF frame watch (avg frame > 36 ms for 3 checks of 2 s while in battle/map -> perfLow: MOT.on false, MOT.items cap 60, body.perflow, wxfxFrame at ~15 fps, one toast); rtFloat cap 14 (8 when low); rtCam wrapper re-measures #rtfield every 0.4 s (RT.VH was measured before the skill bar took space, so the camera thought it saw ~115 px more) and clamps the camera so RT.ctl stays inside the view; shops: worldLoad(true) when map.places() grows (findShops depends on loaded tiles; worldLoad only re-ran every 60 s).
+- v0.70b folt.js: #advfol in #advside (person icon, slash when hidden; beside Settings on short screens), `wmt.follow` on/off, wraps folOn (follow.js) to return false when hidden; Options > Display row "Team on the map".

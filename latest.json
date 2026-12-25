@@ -1,7 +1,7 @@
 {
-  "version": "0.69",
-  "code": 75,
-  "apk": "builds/WakeMeThere-v0.69.apk",
-  "sha256": "2b7a60ec228e54c2d3130e04e908bc231cb2f10a0372e5c48a1148aa8f4d2cb5",
-  "notes": "Dungeon rewards follow rarity, tougher dungeon monsters, smoother dungeon battles."
+  "version": "0.70",
+  "code": 76,
+  "apk": "builds/WakeMeThere-v0.70.apk",
+  "sha256": "78fb1fb3d15994b0f2280154ee4c89bac5381f257bad537e52f6f79429cd1100",
+  "notes": "Smoother play on slower phones, shops appear sooner, dodges stay on screen, and a button to show or hide your team on the map."
 }

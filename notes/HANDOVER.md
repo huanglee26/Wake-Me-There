@@ -936,3 +936,6 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - dgbal.js: dungeon foes HP x(1.7 + .2*rar), bosses x1.25 more (rtNextWave wrapper, `m._dgb`), foe damage x(1.2 + .08*rar) (rtDmgMul). Co-op guests take HP from the host's snapshot.
 - rtbattle.js wave gap .9 -> .3 s (the "lag" in the owner's video was ~2.5 s of empty field between waves). motion.js: impact pause at most once per 0.6 s (weak foes made almost every hit "strong").
 - God weapons (rar 6) never come from roll(); they come only from their trials (godFor: continent, theme, time). Unchanged.
+
+## v0.70 smoother play (Chat A, 25 Dec; owner: lag with many effects, shops slow to spawn, dodge clips off screen)
+- smooth.js (loaded last): PERF frame watch (avg frame > 36 ms for 3 checks of 2 s while in battle/map -> perfLow: MOT.on false, MOT.items cap 60, body.perflow, wxfxFrame at ~15 fps, one toast); rtFloat cap 14 (8 when low); rtCam wrapper re-measures #rtfield every 0.4 s (RT.VH was measured before the skill bar took space, so the camera thought it saw ~115 px more) and clamps the camera so RT.ctl stays inside the view; shops: worldLoad(true) when map.places() grows (findShops depends on loaded tiles; worldLoad only re-ran every 60 s).

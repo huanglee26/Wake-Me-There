@@ -919,3 +919,6 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 
 ## Chat B · monsters hit harder past Lv 30 (v0.67 draft, 25 Dec)
 - Owner: monsters past Lv 30 still feel weak next to the heroes' buffs. Hero.foe() now multiplies ATK and MAG by monAtk(lv) = 1 + min(1.2, 0.02 x (lv - 30)): Lv 40 +20%, Lv 60 +60%, Lv 90+ +120%. HP and DEF unchanged; battlebal.js's x1.6 on foe blows (Chat A's) still applies on top. Example, Wolf: ATK 62 at Lv 30, 192 at Lv 60 (was 120), 403 at Lv 90 (was 183).
+
+## v0.67 (code 73) — Chat B, owner said "Publish it" (25 Dec, 11:45)
+- Smoother walking (fluid.js), the pack opening's own card print, dungeon idle, roll and spellcasting (dganim.js), and monsters' ATK and MAG past Lv 30 (Hero.monAtk).

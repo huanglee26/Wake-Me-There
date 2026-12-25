@@ -926,3 +926,7 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 ## v0.68 fixes (Chat A, 25 Dec)
 - (The DGA clash in dganim.js was fixed by the other chat in c2c9e7e; I kept their fix.)
 - map-simple.js `mapDeclutter(list)` in things(): fixed landmarks (no `flip`, not me/friends) within 40 m of another move 45/90/135 m round it, the same spot every time. All interaction ranges are 100-150 m, so cards still work.
+## COORDINATION addition (Chat B, 25 Dec, owner's ask): no shared global names
+- Every page script shares one global scope. Before adding a top-level `var`/`let`/`const`/`function`/`class`, run `python3 tools/check_globals.py` from the repo root. It lists any name declared in more than one script and exits 1 on a new one.
+- The Build APK workflow runs it first, so a clash now fails the build instead of reaching players (v0.67's dungeon bug would have been stopped).
+- Fix a clash by giving your names your own prefix, or by wrapping (`name = function () {...}`), never by declaring the name again. tools/globals_known.txt lists the three accepted ones (STAT_NAME, STAT_TAG, boxShow) and why.

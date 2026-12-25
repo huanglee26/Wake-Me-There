@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
+      - name: Check that no two page scripts declare the same global name
+        run: python3 ../tools/check_globals.py
       - name: Test the ring logic and the lines
         run: |
           javac -d /tmp/t app/src/main/java/app/wakemethere/{TripLogic,Lines,MapFile,PlaceList}.java test/{TripLogic,Lines,MapFile}Test.java

@@ -1,0 +1,7 @@
+# Names declared in more than one script on purpose, or harmless, checked 25 Dec 2026 (one per line, then a note).
+# The later script wins. Add a name here only after checking the replacement is meant.
+STAT_NAME
+STAT_TAG
+boxShow
+# STAT_NAME, STAT_TAG: cards.js and tips.js replace growth.js's tables; every reader falls back to the key itself, so no text breaks.
+# boxShow: packfx.js (25 Dec) deliberately replaces boxfx.js's chest opening with the new chest art.

@@ -916,3 +916,6 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - Roll: replaces act.js's dodge frames. m._roll draws m.cv's current frame onto m._rcv: tuck, four quarter turns in the dash's x direction, unroll (340 ms), with .dga.dust puffs.
 - Casters (hero, range > 100, not bow or gun): .dga.circle under the feet, .dga.mote into the hand, .dga.flare and a recoil; the orb gets .dgabolt (element colour), a .dga.spark trail and a .dga.burst on arrival. Magic and status skills: a bigger circle, then .dga.sigil and .dga.pillar on each target, timed with the hits. Colours: MOT_COL by x.type or u.welem, else #c9a2ff.
 - Lab note: the lab's dungeon art throws in dgart.js (no theme), so rtStart stops before rtLoop there; tests start rtLoop by hand. Not a game bug as far as I can tell (it needs the art pack).
+
+## Chat B · monsters hit harder past Lv 30 (v0.67 draft, 25 Dec)
+- Owner: monsters past Lv 30 still feel weak next to the heroes' buffs. Hero.foe() now multiplies ATK and MAG by monAtk(lv) = 1 + min(1.2, 0.02 x (lv - 30)): Lv 40 +20%, Lv 60 +60%, Lv 90+ +120%. HP and DEF unchanged; battlebal.js's x1.6 on foe blows (Chat A's) still applies on top. Example, Wolf: ATK 62 at Lv 30, 192 at Lv 60 (was 120), 403 at Lv 90 (was 183).

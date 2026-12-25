@@ -1942,12 +1942,15 @@ final class Hero {
     /** v0.45: monsters grow with the class tree's extra power: nothing up to Lv 10, +12% by Lv 30 (HP, ATK, MAG; DEF half that),
      *  then +0.2% a level as tree points keep coming, up to +30%. */
     static double monBuff(int lv) { return Math.min(.30, Math.max(0, Math.min(1, (lv - 10) / 20.0)) * .12 + Math.max(0, lv - 30) * .002); }
+    /** v0.67: past Lv 30 heroes gain more from gear, the class tree and trinkets than monsters did, so a monster's ATK and MAG
+     *  rise a further 2% a level from Lv 31, up to +120% at Lv 90 (owner, 25 Dec 2026). HP and DEF are unchanged. */
+    static double monAtk(int lv) { return 1 + Math.min(1.2, Math.max(0, lv - 30) * .02); }
     private static JSONObject foe(JSONObject mons, String id, int lv, Random r) throws JSONException {
         JSONObject m = mons.getJSONObject(id);
-        double k = 1 + .22 * (lv - 1), mb = 1 + monBuff(lv);
+        double k = 1 + .22 * (lv - 1), mb = 1 + monBuff(lv), ma = monAtk(lv);
         return new JSONObject().put("id", id).put("name", m.getString("name")).put("e", m.getString("e")).put("lv", lv)
-                .put("hp", (int) (m.getInt("hp") * k * mb)).put("atk", (int) (m.getInt("atk") * (1 + .14 * (lv - 1)) * mb))
-                .put("mag", (int) (m.getInt("mag") * (1 + .14 * (lv - 1)) * mb)).put("def", (int) (m.getInt("def") * (1 + .1 * (lv - 1)) * (1 + monBuff(lv) * .5)))
+                .put("hp", (int) (m.getInt("hp") * k * mb)).put("atk", (int) (m.getInt("atk") * (1 + .14 * (lv - 1)) * mb * ma))
+                .put("mag", (int) (m.getInt("mag") * (1 + .14 * (lv - 1)) * mb * ma)).put("def", (int) (m.getInt("def") * (1 + .1 * (lv - 1)) * (1 + monBuff(lv) * .5)))
                 .put("spd", m.getInt("spd") + r.nextInt(3)).put("weak", m.getJSONArray("weak")).put("sh", m.getInt("sh"))
                 .put("boss", m.getString("area").equals("boss"));
     }

@@ -150,7 +150,7 @@ function rtTick(dt) {
   if (!team.length) { RT.over = true; rtBanner("Defeated…", 1600); RT.endAt = RT.t + 1.4; RT.endFn = function () { rtFinish(false); }; rtDraw(); return; }
   if (!foes.length && !RT.units.some(function (m) { return m.side === "foe" && m.dying > 0; })) {
     if (RT.wave + 1 >= RT.waves.length) { RT.over = true; rtBanner("Victory!", 1500); RT.endAt = RT.t + 1.3; RT.endFn = function () { rtFinish(true); }; }
-    else if (!RT.gap) RT.gap = RT.t + .9;
+    else if (!RT.gap) RT.gap = RT.t + .3; // v0.69: the next wave comes sooner (the old pause felt like lag)
     if (RT.gap && RT.t > RT.gap) { RT.gap = 0; rtNextWave(); }
     rtDraw(); return;
   }

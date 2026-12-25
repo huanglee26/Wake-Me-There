@@ -188,11 +188,12 @@ function motRtCam() { return [(window.RT && RT.camX) || 0, (window.RT && RT.camY
       var dealt = hp0 - t.u.hp; if (dealt <= 0) return r;
       var L = motLayer($("rtfield"), "rt"), ang = Math.atan2(t.y - m.y, t.x - m.x), size = t.size || 48, ty = t.y - size * .5;
       var k = x && x.kind === "magic" ? (type || x.type || "magic") : (x && x.name && type && MOT_COL[type] ? type : String(m.u.wtype || type || "bonk").split(",")[0]);
+      // v0.69: at most one impact pause in 0.6 s (constant pauses felt like lag)
       var strong = (t.u.broken > 0 && !br0) || (x && x.ult) || dealt >= t.u.mhp * .18;
       motBlow(L, t.x, ty, ang, size, k, {cam: motRtCam, from: [m.x, m.y - (m.size || 40) * .5], strong: strong, col: m.u.welem && MOT_COL[m.u.welem] ? MOT_COL[m.u.welem] : null});
       motFlinch(t.cv || t.el, ang, t.u.boss ? 3 : 7);
       if (!t.u.boss && t.side !== m.side && t.u.hp > 0) { t.x += Math.cos(ang) * 5; t.y += Math.sin(ang) * 3; } // a small knockback
-      if (strong) { MOT.pauseUntil = performance.now() + (x && x.ult ? 110 : 70); if (typeof rtShake === "function" && (x && x.ult || t.u.broken > 0)) rtShake(); }
+      if (strong && (x && x.ult || performance.now() > (MOT.nextPause || 0))) { MOT.nextPause = performance.now() + 600; MOT.pauseUntil = performance.now() + (x && x.ult ? 110 : 60); if (typeof rtShake === "function" && (x && x.ult || t.u.broken > 0)) rtShake(); }
     } catch (e) {}
     return r;
   };

@@ -930,3 +930,9 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - Every page script shares one global scope. Before adding a top-level `var`/`let`/`const`/`function`/`class`, run `python3 tools/check_globals.py` from the repo root. It lists any name declared in more than one script and exits 1 on a new one.
 - The Build APK workflow runs it first, so a clash now fails the build instead of reaching players (v0.67's dungeon bug would have been stopped).
 - Fix a clash by giving your names your own prefix, or by wrapping (`name = function () {...}`), never by declaring the name again. tools/globals_known.txt lists the three accepted ones (STAT_NAME, STAT_TAG, boxShow) and why.
+
+## v0.69 dungeon balance and smoothness (Chat A, 25 Dec; owner: lag, legendary/god gear too easy even in Common dungeons, enemies too weak)
+- Hero.java: `DUN` flag + DUN_CUT {1,1,.7,.3,.25} on roll() for dungeon battles, chests and clears (dungeon() now wraps dungeon0()). Clear luck follows rarity (v 0/1/1/2/2, boss luck from Rare up), chests v = rich + (rar >= 3). The old clear always used v2+boss (luck x25.6).
+- dgbal.js: dungeon foes HP x(1.7 + .2*rar), bosses x1.25 more (rtNextWave wrapper, `m._dgb`), foe damage x(1.2 + .08*rar) (rtDmgMul). Co-op guests take HP from the host's snapshot.
+- rtbattle.js wave gap .9 -> .3 s (the "lag" in the owner's video was ~2.5 s of empty field between waves). motion.js: impact pause at most once per 0.6 s (weak foes made almost every hit "strong").
+- God weapons (rar 6) never come from roll(); they come only from their trials (godFor: continent, theme, time). Unchanged.

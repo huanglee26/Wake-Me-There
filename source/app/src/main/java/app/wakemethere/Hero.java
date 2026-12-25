@@ -1221,7 +1221,9 @@ final class Hero {
         try { String d = p(c).getString("dun", null); return d == null ? null : new JSONObject(d); } catch (JSONException e) { return null; }
     }
 
-    private static JSONObject dungeon(Context c, JSONObject h, JSONObject a) throws JSONException {
+    /** v0.69: dungeon chests and clears roll with the dungeon cut (Legendary and Mythical gear rarer). */
+    private static JSONObject dungeon(Context c, JSONObject h, JSONObject a) throws JSONException { DUN = true; try { return dungeon0(c, h, a); } finally { DUN = false; } }
+    private static JSONObject dungeon0(Context c, JSONObject h, JSONObject a) throws JSONException {
         String op = a.optString("op");
         SharedPreferences s = p(c);
         JSONObject run = dungeonRun(c);
@@ -1300,7 +1302,7 @@ final class Hero {
             Random r = new SecureRandom();
             boolean rich = a.optBoolean("rich"); // vaults, secret rooms and solved puzzles hold better treasure
             double mult = run.optDouble("mult", 1) * (has(run.optJSONArray("boons") == null ? new JSONArray() : run.getJSONArray("boons"), "plunder") ? 1.5 : 1);
-            JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", rich ? 2 : 1).put("boss", false);
+            JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", Math.min(2, (rich ? 1 : 0) + (run.optInt("rar", 0) >= 3 ? 1 : 0))).put("boss", false); // v0.69: chest luck follows rarity too
             roll(h, fake, run.getString("area"), r, drops);
             if (rich || has(run.optJSONArray("boons") == null ? new JSONArray() : run.getJSONArray("boons"), "lucky")) roll(h, fake, run.getString("area"), r, drops);
             if (r.nextInt(100) < run.optInt("rar", 0) * 15) roll(h, fake, run.getString("area"), r, drops); // v0.56: rarer dungeons, fuller chests
@@ -1370,9 +1372,10 @@ final class Hero {
             run.put("cleared", true); s.edit().putString("dun", run.toString()).commit();
             if (!run.optBoolean("key")) s.edit().putString("dunDone", (s.getString("dunDone", "") + week() + ":" + run.optString("place") + ";")).commit();
             Random r = new SecureRandom();
-            JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", 2).put("boss", true);
-            roll(h, fake, "boss", r, drops); roll(h, fake, run.getString("area"), r, drops);
             int ri = run.optInt("rar", 0); // v0.56: rarer dungeons pay more
+            // v0.69: the treasure room's luck follows the dungeon's rarity (it was always the top luck, so Common dungeons gave Legendary gear)
+            JSONObject drops = new JSONObject(), fake = new JSONObject().put("v", ri >= 3 ? 2 : ri >= 1 ? 1 : 0).put("boss", ri >= 2);
+            roll(h, fake, "boss", r, drops); roll(h, fake, run.getString("area"), r, drops);
             for (int k = 0; k < ri; k++) roll(h, fake, k % 2 == 0 ? "boss" : run.getString("area"), r, drops);
             if (ri >= 1) { String g = loot(h, r, true); if (g != null) drops.put(g, drops.optInt(g) + 1); }
             if (ri >= 3) { String g = loot(h, r, true); if (g != null) drops.put(g, drops.optInt(g) + 1); drops.put("i_dkey", drops.optInt("i_dkey") + 1); }
@@ -1890,7 +1893,7 @@ final class Hero {
         }
         for (int i = 0; i < foes.length(); i++) {
             JSONObject f = foes.getJSONObject(i);
-            OW = !how.equals("dungeon"); try { roll(h, f, area, r, drops); } finally { OW = false; } // v0.60: legendary gear is mainly a dungeon find
+            OW = !how.equals("dungeon"); DUN = how.equals("dungeon"); try { roll(h, f, area, r, drops); } finally { OW = false; DUN = false; } // v0.60: legendary gear is mainly a dungeon find
             { String rn = Passives.mimicDrop(f, monsAll, r); if (rn != null) drops.put(rn, drops.optInt(rn) + 1); } // v0.48: Runes from Mimics
             { String gf = Passives.giftDrop(f, r); if (gf != null) drops.put(gf, drops.optInt(gf) + 1); } // v0.54: Gift Giver
             String spc = f.optString("special");
@@ -2002,6 +2005,9 @@ final class Hero {
     static final double[] RARE_CHANCE = {.15, .05, .015, .004, .0008};
     /** v0.60: set while rolling an overworld battle's drops. Legendary and Mythical gear is 4x rarer there, so dungeons are the place to hunt it. */
     static boolean OW = false;
+    /** v0.69: set while rolling a dungeon's drops (battles, chests, clears): Epic x0.7, Legendary x0.3, Mythical x0.25 (owner: legendary gear came too easily). */
+    static boolean DUN = false;
+    static final double[] DUN_CUT = {1, 1, .7, .3, .25};
     static final double[] OW_CUT = {1, 1, 1, .25, .25};
 
     /** What one monster drops: often a material of its land, sometimes something rarer. Rare monsters and bosses are luckier. */
@@ -2012,7 +2018,7 @@ final class Hero {
         double luck = 1.6 * (1 + 1.5 * f.optInt("v")) * (f.optBoolean("boss") ? 4 : 1) * (f.optBoolean("shiny") ? 2 : 1) * (h.optString("job").equals("merchant") ? 1.3 : 1) * (1 + .04 * talent(h, "wander")); // v0.63: Wanderlust
         int rar = 0;
         double x = r.nextDouble();
-        for (int k = RARE_CHANCE.length - 1; k >= 0; k--) if (x < RARE_CHANCE[k] * luck * (OW ? OW_CUT[k] : 1)) { rar = k + 1; break; }
+        for (int k = RARE_CHANCE.length - 1; k >= 0; k--) if (x < RARE_CHANCE[k] * luck * (OW ? OW_CUT[k] : 1) * (DUN ? DUN_CUT[k] : 1)) { rar = k + 1; break; }
         if (rar == 0) return;
         java.util.List<String> pool = new java.util.ArrayList<String>();
         for (Iterator<String> i = shop.keys(); i.hasNext(); ) {

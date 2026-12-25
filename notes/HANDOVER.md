@@ -909,3 +909,10 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - Owner's ask: study fluid movement and bring it into the game. Study and plan in notes/FLUID_MOVEMENT.md.
 - fluid.js (last script): FLUID.shape (round dead zone, curve) and FLUID.approach (frame-rate independent easing). Wraps dgTick (feeds the eased vector in as DG.stick, restores it after; dgSlip corner nudge) and dgCam (camera lead, DG._camLX/_camLY). world.js joyMake uses FLUID for the map hero and glides to a stop before roamSend/worldLoad. dungeon.js is Chat A's: only wrapped, not edited.
 - Pack opening (owner, 25 Dec): cozy.css shows the cards' own print inside .pkcard (packfx.js) instead of cardtext.js's caption; everywhere else small cards keep the caption.
+
+## Chat B · idle, roll and spellcasting (v0.67 draft, 25 Dec)
+- Owner's ask: expand dungeon character animation: idle, a roll for dodge, better spellcaster attacks. dganim.js (last script) wraps rtDodge, rtBasic, rtShot and rtUse after act.js and motion.js; no numbers change.
+- Idle: hero units still for 300 ms play act.js's idle row (actPlay "idle") when the private art is there, else get .dgabreath (a 2 px breathing bob); moving, dashing, rolling or acting stops it. DG.meCv breathes when DG._vel (fluid.js) is still.
+- Roll: replaces act.js's dodge frames. m._roll draws m.cv's current frame onto m._rcv: tuck, four quarter turns in the dash's x direction, unroll (340 ms), with .dga.dust puffs.
+- Casters (hero, range > 100, not bow or gun): .dga.circle under the feet, .dga.mote into the hand, .dga.flare and a recoil; the orb gets .dgabolt (element colour), a .dga.spark trail and a .dga.burst on arrival. Magic and status skills: a bigger circle, then .dga.sigil and .dga.pillar on each target, timed with the hits. Colours: MOT_COL by x.type or u.welem, else #c9a2ff.
+- Lab note: the lab's dungeon art throws in dgart.js (no theme), so rtStart stops before rtLoop there; tests start rtLoop by hand. Not a game bug as far as I can tell (it needs the art pack).

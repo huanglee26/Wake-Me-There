@@ -497,3 +497,27 @@ html body .stamp small{font-size:10.5px}
 /* the pack opening shows each card's own print, just zoomed out (owner, 25 Dec) */
 html body .pkcard .tcgwrap.ctsm .tcgin .c2name,html body .pkcard .tcgwrap.ctsm .tcgin .c2hp,html body .pkcard .tcgwrap.ctsm .tcgin .c2lv,html body .pkcard .tcgwrap.ctsm .tcgin .c2move,html body .pkcard .tcgwrap.ctsm .tcgin .c2stats,html body .pkcard .tcgwrap.ctsm .tcgin .c2weak,html body .pkcard .tcgwrap.ctsm .tcgin .c2seal,html body .pkcard .tcgwrap.ctsm .tcgin .c2stext{visibility:visible}
 html body .pkcard .c2cap{display:none}
+/* dganim.js: idle breathing, the dodge roll, spellcasting light */
+.dgabreath{animation:dgabreath 1.7s ease-in-out infinite}
+@keyframes dgabreath{0%,100%{translate:0 0}50%{translate:0 -2px}}
+.dgaroll{position:absolute;image-rendering:pixelated;pointer-events:none;z-index:3}
+.dga{position:absolute;pointer-events:none;z-index:8999;transform:translate(-50%,-50%)}
+.dga.circle{width:var(--s);height:var(--s);border-radius:50%;border:2px solid var(--c);box-shadow:0 0 10px var(--c),inset 0 0 8px var(--c);background:radial-gradient(circle,transparent 60%,color-mix(in srgb,var(--c) 55%,transparent) 61% 63%,transparent 64%),repeating-conic-gradient(from 0deg,var(--c) 0 7deg,transparent 7deg 30deg);-webkit-mask:radial-gradient(circle,transparent 48%,#000 50%,#000 66%,transparent 67%,transparent 72%,#000 74%);mask:radial-gradient(circle,transparent 48%,#000 50%,#000 66%,transparent 67%,transparent 72%,#000 74%);animation:dgacircle .48s ease-out forwards}
+.dga.circle.big{animation-duration:.72s}
+@keyframes dgacircle{0%{transform:translate(-50%,-50%) scaleY(.38) rotate(0) scale(.4);opacity:0}20%{opacity:1}85%{opacity:1}100%{transform:translate(-50%,-50%) scaleY(.38) rotate(150deg) scale(1.08);opacity:0}}
+.dga.mote{width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--c)}
+.dga.flare{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,var(--c) 40%,transparent 70%);animation:dgaflare .26s ease-out forwards}
+.dga.flare.big{width:46px;height:46px;animation-duration:.32s}
+@keyframes dgaflare{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+.rtshot.orb.dgabolt{background:radial-gradient(circle,#fff 0 22%,var(--c) 45%,transparent 72%)!important;box-shadow:0 0 12px 3px var(--c)!important;border:0!important}
+.dga.spark{width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 5px 1px var(--c);animation:dgaspark .3s ease-out forwards}
+@keyframes dgaspark{to{transform:translate(-50%,-30%) scale(.2);opacity:0}}
+.dga.burst{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff 0 10%,color-mix(in srgb,var(--c) 85%,transparent) 30%,transparent 62%);box-shadow:0 0 18px var(--c);animation:dgaburst .38s ease-out forwards}
+@keyframes dgaburst{0%{transform:translate(-50%,-50%) scale(.25);opacity:1}100%{transform:translate(-50%,-50%) scale(1.35);opacity:0}}
+.dga.sigil{width:var(--s);height:var(--s);border-radius:50%;border:2px solid var(--c);box-shadow:0 0 10px var(--c);background:repeating-conic-gradient(color-mix(in srgb,var(--c) 75%,transparent) 0 8deg,transparent 8deg 45deg);-webkit-mask:radial-gradient(circle,transparent 40%,#000 42%,#000 56%,transparent 58%,transparent 70%,#000 72%);mask:radial-gradient(circle,transparent 40%,#000 42%,#000 56%,transparent 58%,transparent 70%,#000 72%);animation:dgasigil .56s ease-out forwards}
+@keyframes dgasigil{0%{transform:translate(-50%,-50%) scaleY(.38) rotate(0) scale(1.4);opacity:0}30%{transform:translate(-50%,-50%) scaleY(.38) rotate(60deg) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scaleY(.38) rotate(140deg) scale(.9);opacity:0}}
+.dga.pillar{width:var(--s);height:calc(var(--s) * 3.2);transform:translate(-50%,-100%);background:linear-gradient(0deg,color-mix(in srgb,var(--c) 85%,transparent),#ffffffaa 40%,transparent);border-radius:40% 40% 0 0;filter:blur(1px);animation:dgapillar .42s ease-out forwards;transform-origin:50% 100%}
+@keyframes dgapillar{0%{transform:translate(-50%,-100%) scaleX(.2) scaleY(.3);opacity:0}30%{transform:translate(-50%,-100%) scaleX(1) scaleY(1);opacity:1}100%{transform:translate(-50%,-100%) scaleX(.3) scaleY(1.1);opacity:0}}
+.dga.dust{width:26px;height:12px;transform:translate(-50%,-80%);background:radial-gradient(circle at 25% 60%,#d8cbb0cc 0 22%,transparent 24%),radial-gradient(circle at 60% 50%,#cbbd9fbb 0 26%,transparent 28%),radial-gradient(circle at 85% 65%,#d8cbb0aa 0 18%,transparent 20%);animation:dgadust .42s ease-out forwards}
+@keyframes dgadust{to{transform:translate(-50%,-110%) scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dgabreath{animation:none}}

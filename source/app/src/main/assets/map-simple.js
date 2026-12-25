@@ -50,6 +50,7 @@ function simpleMap(box, start, on, opt) {
     follow: function (lat, lon) { map.panTo([lat, lon], {animate: false}); },
     things: function (list, tap) {
       var seen = {};
+      mapDeclutter(list);
       (list || []).forEach(function (t) {
         seen[t.id] = 1;
         var m = things[t.id];
@@ -94,3 +95,23 @@ function simpleMap(box, start, on, opt) {
     remove: function () { map.remove(); }
   };
 }
+
+/** v0.67b: landmarks that stand still (dungeons, shrines, shops, chests, lairs, bosses) never sit on top of each other:
+ *  one within 40 m of another is moved 45 m (then 90 m) round it, always to the same spot. Walkers are left alone. */
+function mapDeclutter(list) {
+  if (!list || list.length < 2) return;
+  var fixed = list.filter(function (t) { return t && !("flip" in t) && t.id !== "me" && String(t.id).indexOf("fr:") !== 0 && isFinite(t.lat) && isFinite(t.lon); });
+  var placed = [], M = 111320;
+  var near = function (la, lo) { return placed.some(function (q) { var dy = (la - q[0]) * M, dx = (lo - q[1]) * M * Math.cos(la * Math.PI / 180); return dx * dx + dy * dy < 40 * 40; }); };
+  fixed.forEach(function (t) {
+    if (near(t.lat, t.lon)) {
+      var h = 0, id = String(t.id); for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
+      outer: for (var r = 45; r <= 135; r += 45) for (var k = 0; k < 8; k++) {
+        var a = (h + k * 45) * Math.PI / 180, la = t.lat + Math.sin(a) * r / M, lo = t.lon + Math.cos(a) * r / (M * Math.cos(t.lat * Math.PI / 180));
+        if (!near(la, lo)) { t.lat = la; t.lon = lo; break outer; }
+      }
+    }
+    placed.push([t.lat, t.lon]);
+  });
+}
+

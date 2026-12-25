@@ -922,3 +922,7 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 
 ## v0.67 (code 73) — Chat B, owner said "Publish it" (25 Dec, 11:45)
 - Smoother walking (fluid.js), the pack opening's own card print, dungeon idle, roll and spellcasting (dganim.js), and monsters' ATK and MAG past Lv 30 (Hero.monAtk).
+
+## v0.68 fixes (Chat A, 25 Dec)
+- (The DGA clash in dganim.js was fixed by the other chat in c2c9e7e; I kept their fix.)
+- map-simple.js `mapDeclutter(list)` in things(): fixed landmarks (no `flip`, not me/friends) within 40 m of another move 45/90/135 m round it, the same spot every time. All interaction ranges are 100-150 m, so cards still work.

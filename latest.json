@@ -1,7 +1,7 @@
 {
-  "version": "0.68",
-  "code": 74,
-  "apk": "builds/WakeMeThere-v0.68.apk",
-  "sha256": "35d7f74319f57770b083d0fcf967fc9a83fa75bce52f3c83dc955b44dbf9c5a1",
-  "notes": "Dungeon floors draw again. Landmarks on the map no longer overlap."
+  "version": "0.69",
+  "code": 75,
+  "apk": "builds/WakeMeThere-v0.69.apk",
+  "sha256": "2b7a60ec228e54c2d3130e04e908bc231cb2f10a0372e5c48a1148aa8f4d2cb5",
+  "notes": "Dungeon rewards follow rarity, tougher dungeon monsters, smoother dungeon battles."
 }

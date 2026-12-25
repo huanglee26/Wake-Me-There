@@ -1,7 +1,7 @@
 {
-  "version": "0.66",
-  "code": 72,
-  "apk": "builds/WakeMeThere-v0.66.apk",
-  "sha256": "5bf45766f959c93f2caa97db5e3d64f982f5f123a5d85df5d33872e8b79a7507",
-  "notes": "All 340 monsters redrawn to match your heroes, 13 new Brave, SP and support skills, and the recruit Ascend fix"
+  "version": "0.67",
+  "code": 73,
+  "apk": "builds/WakeMeThere-v0.67.apk",
+  "sha256": "6ff03c61464119b103e2369888a66655a5b2f4b4d416d7e9173da36f8c5b5fd8",
+  "notes": "Smoother walking, a dodge roll and idle poses in dungeons, spellcasting light, card packs show their print, and tougher monsters past level 30"
 }

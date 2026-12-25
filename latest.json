@@ -1,7 +1,7 @@
 {
-  "version": "0.67",
-  "code": 73,
-  "apk": "builds/WakeMeThere-v0.67.apk",
-  "sha256": "6ff03c61464119b103e2369888a66655a5b2f4b4d416d7e9173da36f8c5b5fd8",
-  "notes": "Smoother walking, a dodge roll and idle poses in dungeons, spellcasting light, card packs show their print, and tougher monsters past level 30"
+  "version": "0.68",
+  "code": 74,
+  "apk": "builds/WakeMeThere-v0.68.apk",
+  "sha256": "35d7f74319f57770b083d0fcf967fc9a83fa75bce52f3c83dc955b44dbf9c5a1",
+  "notes": "Dungeon floors draw again. Landmarks on the map no longer overlap."
 }

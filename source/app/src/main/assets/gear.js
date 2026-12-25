@@ -52,7 +52,8 @@ bagCard = function (x, eq) {
   var sec = el("div", "gearsec");
   if (it.rar >= 6) sec.append(el("p", "godline", "God weapon · stage " + (P.stage || 0) + " of 10 · grows with every win and every 1,000 steps"),
     bBar("xpbar", P.stage >= 10 ? 1 : (P.gxp || 0), P.stage >= 10 ? 1 : (P.next || 1)));
-  if ((it.fx || []).length) { sec.append(el("b", "fxhead", "Special effects")); it.fx.forEach(function (e) { sec.append(el("p", "fxline", "✦ " + fxText(e))); }); }
+  var fxs = Array.isArray(it.fx) ? it.fx : it.fx ? [String(it.fx)] : []; // v0.70: one effect can come as a plain value
+  if (fxs.length) { sec.append(el("b", "fxhead", "Special effects")); fxs.forEach(function (e) { sec.append(el("p", "fxline", "✦ " + fxText(e))); }); }
   var list = P.list || [];
   if (list.length) {
     sec.append(el("b", "fxhead", "Potential"));

@@ -961,3 +961,6 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - rankQuest and ascension: their bases are now made right after the rank is taken, so steps count before the level; done also needs the level; both send early: true while under it. The god's quest still hides its steps until level 100.
 - New prefarm.js (after newrec.js): wraps skillsTab (early steps on .gcard.ladder / .gcard.asc as p.pfearly + qstep rows; "XP slowed to N%" text) and battleEnd (result note). New names: pfRows, _skillsTabPf, _battleEndPf.
 - What's new card (owner: "pop up only once per update"): whatsnew.js (after prefarm.js) + a build.yml step that copies notes/v<versionName>.md into assets/whatsnew/ (gitignored). Shows once per version (Phone.save "wnSeen"), only when no .dexcard/.xmas/.godreveal, battle, dungeon or AR is up; brand-new players (no hero) skip it. Options has a "What's new" button. So notes/vX.md must be final before the version-bump commit (it already is in our release steps). New names: WN, wnParse, wnLoad, wnShow, wnBusy, wnCheck.
+
+## v0.73 (code 79) — Chat B, owner said "Yes" to publishing (26 Dec, 19:19)
+- XP brake + pre-farming (Hero.java, prefarm.js) and the What's new card (whatsnew.js, build.yml notes copy).

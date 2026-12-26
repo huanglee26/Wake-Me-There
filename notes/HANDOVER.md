@@ -964,3 +964,6 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 
 ## v0.73 (code 79) — Chat B, owner said "Yes" to publishing (26 Dec, 19:19)
 - XP brake + pre-farming (Hero.java, prefarm.js) and the What's new card (whatsnew.js, build.yml notes copy).
+
+## Chat B — world lore (26 Dec)
+- New notes/LORE.md: the lore bible (owner's request) — the Wellspring under Antarctica and the Ring Current, sparks taking shape from each land's tales, tiers as the strength of a tale, the Untold (our original monsters), Lumens, day/night (fond and fear tales), festival spirits, the ages, Wakers and the Waking Bell, ranks and patrons, the 21 paths and hybrids, seal cards and the Accord of Cards (TCG, Echo Cards = support cards), dungeons as dreams of the land, adventurers' hooks, a five-act campaign, quest hooks, writing rules. Section 14 is secret (relics, Godtouched): keep it out of the UI and release notes. New lore goes in this file first.

@@ -8,7 +8,7 @@
    One art pixel is DW.K css pixels on screen (Driftward draws at a whole number of screen pixels per art pixel too).
    map-sharp.mjs calls dwLook(map, on, tools) from overworldSet; the old look (hex terrain, mountains) stays in the code
    and comes back with localStorage "wmt.owlook" = "classic". */
-var DW = {K: 3, saved: {}, ids: []};
+var DW = {order: [], K: 3, saved: {}, ids: []};
 // (saved paint keys are "layer|prop", saved layout keys "layer|L|prop")
 
 function dwOn() { try { return localStorage.getItem("wmt.owlook") !== "classic"; } catch (e) { return true; } }
@@ -50,6 +50,15 @@ var DW_TREE = [
   dwBlob(28, 26, [[14, 14, 12], [9, 17, 8], [20, 17, 7]], ["#35703a", "#478c43", "#66ab4c", "#97cb62"], "#1f4433"),
   dwBlob(34, 32, [[17, 20, 11], [9, 19, 9], [25, 19, 9], [17, 11, 10]], ["#235540", "#2f6d47", "#458850", "#69a65b"], "#173830")];
 var DW_TRUNK = dwStrs([".obbo.", ".obBo.", ".obbo.", ".obBo.", "obbbbo", "oooooo"], {o: "#3a2536", b: "#7b4b3a", B: "#9a6446"});
+var DW_TREE_S = [dwBlob(14, 13, [[7, 8, 6], [4, 8, 4], [10, 8, 4], [7, 4, 4]], ["#2f6b3a", "#3f8542", "#5aa24a", "#86c25a"], "#1f4433"),
+  dwBlob(12, 12, [[6, 7, 5], [6, 3, 4]], ["#35703a", "#478c43", "#66ab4c", "#97cb62"], "#1f4433")];
+/** A whole tree: trunk under its crown, one sprite, so the two always stay in the right order. */
+var DW_TREES = DW_TREE.map(function (t) { var r = dwCanvas(t.width, t.height + 2), g = r[1];
+  g.drawImage(DW_TRUNK, Math.floor(t.width / 2) - 3, t.height - 4); g.drawImage(t, 0, 0); return r[0]; });
+var DW_TREES_S = DW_TREE_S.map(function (t) { var r = dwCanvas(t.width, t.height + 3), g = r[1];
+  g.globalAlpha = .22; g.fillStyle = "#231c3a"; g.fillRect(2, t.height, t.width - 3, 3); g.globalAlpha = 1;
+  g.fillStyle = "#3a2536"; g.fillRect(Math.floor(t.width / 2) - 1, t.height - 3, 3, 5); g.fillStyle = "#7b4b3a"; g.fillRect(Math.floor(t.width / 2), t.height - 3, 1, 4);
+  g.drawImage(t, 0, 0); return r[0]; });
 var DW_BUSH = dwBlob(16, 12, [[5, 7, 5], [11, 7, 5], [8, 5, 5]], ["#3f7f3f", "#58993f", "#80b94f"], "#1f4433");
 var DW_ROCK = dwBlob(16, 12, [[8, 7, 7], [4, 8, 4]], ["#5f5969", "#7d7684", "#a19aa1", "#c8c2bd"], "#38313f");
 var DW_FLOWER = ["#fff3d6", "#ff8fa3", "#ffd25e", "#b79cff"].map(function (c) { return dwStrs([".a.", "aya", ".a.", ".g.", ".g."], {a: c, y: "#e8973a", g: "#3f7f3f"}); });
@@ -57,17 +66,75 @@ var DW_TUFT = (function () { var r = dwCanvas(13, 8), c = r[0], g = r[1];
   [[4, 5], [6, 7], [8, 5]].forEach(function (b) { for (var i = 0; i < b[1]; i++) { g.fillStyle = i > b[1] - 3 ? "#a5d468" : "#4f9140"; g.fillRect(b[0], 7 - i, 1, 1); } }); return c; })();
 var DW_ROOF = [["#c4553f", "#9c3b35", "#e07a55"], ["#3f6fa8", "#2f5486", "#5f95c9"], ["#7a5aa0", "#5b417d", "#9b7cc2"], ["#c98f3e", "#9c6a2c", "#e6b45e"], ["#4f8a5a", "#386644", "#73ad72"]];
 var DW_WALL = [["#f0e2c4", "#c9b390"], ["#e9d3b0", "#bb9c78"], ["#dfe4ea", "#aab6c4"]];
-/** Driftward's house(): walls, a stepped roof, a door with a light, and lit windows. */
-function dwHouse(w, wall, roof, big) {
-  var h = big ? 34 : 25, r = dwCanvas(w, h + 3), c = r[0], g = r[1], eave = big ? 16 : 12;
-  var f = function (x, y, a, b, q) { g.fillStyle = q; g.fillRect(x, y, a, b); };
-  g.globalAlpha = .24; f(2, h - 1, w, 4, "#231c3a"); g.globalAlpha = 1; // its shadow on the ground
-  f(1, eave - 1, w - 2, h - eave + 1, "#2b1f3d"); f(2, eave, w - 4, h - eave - 1, wall[0]); f(2, h - 5, w - 4, 4, wall[1]);
-  for (var i = 0; i < eave; i++) { var q = Math.max(0, Math.round((eave - i - 1) * .45)); f(q, i, w - q * 2, 1, "#2b1f3d"); if (i) f(q + 1, i, w - q * 2 - 2, 1, i % 3 === 2 ? roof[1] : i < 4 ? roof[2] : roof[0]); }
-  f(0, eave - 1, w, 1, "#2b1f3d");
-  var dx = Math.floor(w / 2) - 3; f(dx, h - 10, 6, 9, "#2b1f3d"); f(dx + 1, h - 9, 4, 8, "#8a5236"); f(dx + 3, h - 5, 1, 1, "#ffd25e");
-  (w > 26 ? [4, w - 9] : [4]).forEach(function (x) { (big ? [eave + 3, h - 9] : [h - 10]).forEach(function (y) { f(x, y, 5, 5, "#2b1f3d"); f(x + 1, y + 1, 3, 3, "#ffe08a"); f(x + 1, y + 1, 1, 1, "#fff6d0"); }); });
-  return c;
+/* Houses seen from above, as the owner sketched them (26 Dec 2026): mostly roof, with a short front wall and a door at the
+   bottom. Six designs, each in several colours, sized to the hero (about 7 x 9 art pixels on the map):
+   hut (gable, ridge running back), row (a narrow town house for tight blocks), cottage (bigger gable with tiles and a round window), house (long roof, chimney),
+   tower (flat roof, tall front with rows of windows, the only flat-roofed one) and shop (hipped roof, striped awning, a counter). Each has a soft ground shadow. */
+var DW_INK = "#2b1f3d";
+function dwPaint(w, h, draw) { var r = dwCanvas(w, h + 2), g = r[1], f = function (x, y, a, b, q) { g.fillStyle = q; g.fillRect(x, y, a, b); };
+  g.globalAlpha = .22; f(1, h - 1, w - 1, 3, "#231c3a"); g.globalAlpha = 1; draw(f); return r[0]; }
+/** Gable roof seen from above: two slopes either side of a ridge running from the front to the back, then the front gable. */
+function dwGable(w, h, roof, wall, opt) {
+  opt = opt || {};
+  return dwPaint(w, h, function (f) {
+    var mid = Math.floor(w / 2), front = opt.front || 5, eave = h - 4, peak = eave - front + 1;   // roof to the eaves, wall below
+    f(0, 0, w, eave + 1, DW_INK);
+    for (var y = 1; y < eave; y++) {
+      f(1, y, mid - 1, 1, roof[1]); f(mid, y, w - mid - 1, 1, roof[2]);        // shaded left slope, lit right slope
+      if (opt.tiles && y % 2 === 0) for (var x = 1 + (y % 4 ? 1 : 0); x < w - 1; x += 2) if (x !== mid) f(x, y, 1, 1, x < mid ? roof[0] : roof[1]);
+    }
+    f(mid - 1, 1, 1, eave - 1, DW_INK);                                         // the ridge, running from the back to the gable
+    // the gable: a wall triangle cut into the roof's front, its point on the ridge, so the eaves come down at the sides
+    for (var i = 0; peak + i < eave; i++) { var hw = Math.min(mid - 1, 1 + i); f(mid - hw - 1, peak + i, hw * 2 + 1, 1, DW_INK); if (i) f(mid - hw, peak + i, hw * 2 - 1, 1, wall[0]); }
+    if (opt.window) f(mid - 1, peak + 2, 1, 1, "#ffe08a");
+    // the front wall under the eaves, with the door in the middle
+    f(1, eave, w - 2, 4, DW_INK); f(2, eave, w - 4, 3, wall[0]); f(2, eave + 2, w - 4, 1, wall[1]);
+    f(mid - 2, h - 4, 3, 4, DW_INK); f(mid - 1, h - 3, 1, 3, "#8a5236");
+    if (w > 11) [2, w - 4].forEach(function (x) { f(x, eave + 1, 2, 1, "#ffe08a"); });
+  });
+}
+function dwLong(w, h, roof, wall) { // a long roof facing the front: back slope lit, front slope shaded, then the front wall
+  return dwPaint(w, h, function (f) {
+    var ridge = Math.floor((h - 6) * .45), eave = h - 6;
+    f(0, 0, w, eave + 1, DW_INK);
+    for (var y = 1; y < eave; y++) f(1, y, w - 2, 1, y < ridge ? roof[2] : y === ridge ? DW_INK : y % 2 ? roof[0] : roof[1]);
+    f(w - 5, 0, 3, 3, DW_INK); f(w - 4, 0, 1, 2, "#8a7a80");                   // chimney
+    f(1, eave, w - 2, 6, DW_INK); f(2, eave + 1, w - 4, 4, wall[0]); f(2, eave + 4, w - 4, 1, wall[1]);
+    var d = Math.floor(w / 2) - 2; f(d, h - 5, 4, 5, DW_INK); f(d + 1, h - 4, 2, 4, "#8a5236"); f(d + 2, h - 2, 1, 1, "#ffd25e");
+    [3, w - 6].forEach(function (x) { f(x, eave + 1, 3, 3, DW_INK); f(x + 1, eave + 2, 1, 1, "#ffe08a"); });
+  });
+}
+function dwTower(w, h, wall, cap) { // flat roof on top, a tall front with rows of windows
+  return dwPaint(w, h, function (f) {
+    f(0, 0, w, h, DW_INK); f(1, 1, w - 2, 3, cap[0]); f(2, 2, w - 4, 1, cap[1]);
+    f(1, 4, w - 2, h - 5, wall[0]); f(1, h - 3, w - 2, 2, wall[1]);
+    for (var y = 6; y < h - 4; y += 3) for (var x = 2; x < w - 2; x += 3) f(x, y, 2, 2, (x + y) % 4 ? "#ffe08a" : "#5b6b8a");
+    var d = Math.floor(w / 2) - 2; f(d, h - 5, 4, 4, DW_INK); f(d + 1, h - 4, 2, 3, "#8a5236");
+  });
+}
+function dwShop(w, h, roof, wall) { // a shop is a house too: a hipped roof, a striped awning, an open counter with goods, a door
+  return dwPaint(w, h, function (f) {
+    var eave = h - 7;
+    for (var y = 0; y <= eave; y++) { var q = Math.max(0, 2 - y); // hipped: the roof narrows to a short ridge at the back
+      f(q, y, w - q * 2, 1, DW_INK); if (y && y < eave) f(q + 1, y, w - q * 2 - 2, 1, y < 3 ? roof[2] : y % 2 ? roof[0] : roof[1]); }
+    f(1, eave, w - 2, 7, DW_INK); f(2, eave + 3, w - 4, 3, wall[0]); f(2, eave + 5, w - 4, 1, wall[1]);
+    for (var x = 1; x < w - 1; x++) { var c = Math.floor((x - 1) / 2) % 2 ? roof[0] : "#fff3d6"; f(x, eave + 1, 1, 2, c); if (x % 2) f(x, eave + 3, 1, 1, c); } // the awning, scalloped
+    f(3, eave + 4, 6, 2, "#4a3550"); f(4, eave + 4, 1, 1, "#ffd25e"); f(6, eave + 4, 1, 1, "#e06a5a"); f(7, eave + 5, 1, 1, "#9bd46a"); // the counter and its goods
+    f(w - 5, eave + 3, 3, 4, DW_INK); f(w - 4, eave + 4, 1, 3, "#8a5236");
+  });
+}
+function dwHouses() {
+  var out = {};
+  DW_ROOF.forEach(function (roof, i) {
+    out["hut" + i] = dwGable(12, 12, roof, DW_WALL[i % 2], {front: 5});
+    out["row" + i] = dwGable(9, 12, roof, DW_WALL[(i + 1) % 2], {front: 5}); // a narrow town house for tight city blocks
+    out["cottage" + i] = dwGable(16, 17, roof, DW_WALL[(i + 1) % 2], {front: 6, tiles: true, window: true});
+    out["house" + i] = dwLong(20, 16, roof, DW_WALL[i % 3]);
+    out["shop" + i] = dwShop(15, 13, roof, DW_WALL[i % 2]);
+  });
+  [[["#dfe4ea", "#aab6c4"], ["#9aa6b4", "#c3ccd6"]], [["#e9d3b0", "#bb9c78"], ["#a08a6a", "#c9b390"]], [["#d9a07a", "#b07a56"], ["#8a6a5a", "#b08a72"]]].forEach(function (c, i) {
+    out["tower" + i] = dwTower(11, 24, c[0], c[1]); });
+  return out;
 }
 
 // ---------- textures ----------
@@ -80,7 +147,15 @@ function dwTexture(w, h, ground, decorate) {
   var r = dwCanvas(w, h), c = r[0], g = r[1], im = g.createImageData(w, h), d = im.data;
   for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var col = ground(x, y), o = (y * w + x) * 4; d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255; }
   g.putImageData(im, 0, 0);
-  if (decorate) decorate(function (sprite, x, y) { for (var ox = -w; ox <= w; ox += w) for (var oy = -h; oy <= h; oy += h) g.drawImage(sprite, x + ox, y + oy); }, w, h);
+  if (decorate) {
+    // collect every copy (the texture repeats, so a sprite near an edge also shows on the far side), then draw from the
+    // back (top of the screen) to the front, so a lower tree always covers the one behind it
+    var list = [];
+    decorate(function (sprite, x, y) { for (var ox = -w; ox <= w; ox += w) for (var oy = -h; oy <= h; oy += h) list.push([sprite, x + ox, y + oy]); }, w, h);
+    list.sort(function (p, q) { return (p[2] + p[0].height) - (q[2] + q[0].height); });
+    list.forEach(function (p) { g.drawImage(p[0], p[1], p[2]); });
+    DW.order.push(list.map(function (p) { return p[2] + p[0].height; })); // the feet, in drawing order (checked by the smoke test)
+  }
   return c;
 }
 function dwMakeTextures() {
@@ -96,11 +171,11 @@ function dwMakeTextures() {
   T.wood = dwTexture(96, 96, function (x, y) { var n = dwNoise(x, y, 16, 6, 40) * .8 + (dwHash(x, y, 41) - .5) * .12; return DW_G.deep[n < -.14 ? 0 : n < .2 ? 1 : 2]; },
     function (put) { // trees on a jittered grid, back rows first so the front ones overlap them
       for (var j = 0; j < 4; j++) for (var i = 0; i < 4; i++) { if (dwHash(i, j, 42) > .92) continue;
-        var t = DW_TREE[Math.floor(dwHash(i, j, 43) * 3)], x = i * 24 + Math.floor(dwHash(i, j, 44) * 8) - 4, y = j * 24 + Math.floor(dwHash(i, j, 45) * 8) - 6;
-        put(DW_TRUNK, x + Math.floor(t.width / 2) - 3, y + t.height - 4); put(t, x, y); } });
+        var t = DW_TREES[Math.floor(dwHash(i, j, 43) * 3)], x = i * 24 + Math.floor(dwHash(i, j, 44) * 8) - 4, y = j * 24 + Math.floor(dwHash(i, j, 45) * 8) - 6;
+        put(t, x, y); } });
   T.park = dwTexture(96, 96, meadow(50, 96), function (put) {
-    for (var i = 0; i < 3; i++) { var t = DW_TREE[i % 3], x = Math.floor(dwHash(i, 1, 51) * 80), y = Math.floor(dwHash(i, 2, 51) * 70);
-      put(DW_TRUNK, x + Math.floor(t.width / 2) - 3, y + t.height - 4); put(t, x, y); }
+    for (var i = 0; i < 3; i++) { var t = DW_TREES[i % 3], x = Math.floor(dwHash(i, 1, 51) * 80), y = Math.floor(dwHash(i, 2, 51) * 70);
+      put(t, x, y); }
     put(DW_BUSH, 70, 80); put(DW_FLOWER[1], 20, 84); put(DW_FLOWER[2], 54, 12); put(DW_TUFT, 40, 50); });
   T.water = dwTexture(64, 64, function (x, y) { var n = dwNoise(x, y, 16, 4, 60) * .6 + (dwHash(x, y, 61) - .5) * .1; return DW_G.sea[n > .25 ? 0 : 1]; },
     function (put) { var r = dwCanvas(5, 1), c = r[0], g = r[1]; g.fillStyle = "#bfeee6"; g.fillRect(0, 0, 5, 1);
@@ -113,8 +188,8 @@ function dwMakeTextures() {
   T.rock = dwTexture(64, 64, function (x, y) { var n = dwNoise(x, y, 16, 4, 90) + (dwHash(x, y, 91) - .5) * .3; return DW_G.rock[n < -.2 ? 2 : n < .3 ? 0 : 1]; },
     function (put) { put(DW_ROCK, 10, 12); put(DW_ROCK, 44, 40); });
   T.farm = dwTexture(64, 64, function (x, y) { return DW_G.farm[(y >> 3) % 2 ? 1 : (y & 7) === 0 ? 0 : 2]; });
-  T.houses = [];
-  DW_ROOF.forEach(function (roof, i) { T.houses.push(dwHouse(24, DW_WALL[i % 2], roof), dwHouse(30, DW_WALL[(i + 1) % 2], roof)); });
+  T.houses = dwHouses();
+  T.trees = DW_TREES_S;
   return T;
 }
 
@@ -140,7 +215,8 @@ function dwLook(map, on, t) {
   if (!DW.tex) DW.tex = dwMakeTextures();
   var T = DW.tex;
   ["grass", "town", "wood", "park", "water", "deep", "sand", "pave", "snow", "rock", "farm"].forEach(function (k) { dwImage(map, "dw-" + k, T[k]); });
-  T.houses.forEach(function (c, i) { dwImage(map, "dw-house" + i, c); });
+  Object.keys(T.houses).forEach(function (k) { dwImage(map, "dw-h-" + k, T.houses[k]); });
+  T.trees.forEach(function (c, i) { dwImage(map, "dw-tree" + i, c); });
   var add = function (layer, under) { if (map.getLayer(layer.id)) map.removeLayer(layer.id); map.addLayer(layer, under); DW.ids.push(layer.id); };
   var W = function () { var a = ["interpolate", ["exponential", 1.5], ["zoom"]]; for (var i = 0; i < arguments.length; i++) a.push(arguments[i]); return a; };
   // the ground
@@ -163,19 +239,171 @@ function dwLook(map, on, t) {
     paint: {"line-color": "#c9aa74", "line-width": W(10, 3, 14, 7, 18, 22)}}, before("river"));
   // roads: wide flat bands with a dark edge, as in Driftward (dirt lanes, stone streets, paved highways, dirt paths)
   var lay = function (l, prop, v) { if (!map.getLayer(l)) return; var k = l + "|L|" + prop; if (!(k in DW.saved)) DW.saved[k] = map.getLayoutProperty(l, prop); map.setLayoutProperty(l, prop, v); };
+  var grow = function (w, by) { return W.apply(null, w.map(function (v, i) { return i % 2 ? v + by : v; })); };
+  // each road fades into the grass in steps, as in Driftward: a soft rim, a pale band of worn ground, then grain
   var road = function (id, fill, edge, w) {
-    paint(id, "line-color", fill); paint(id + "-edge", "line-color", edge);
-    paint(id, "line-width", W.apply(null, w)); paint(id + "-edge", "line-width", W.apply(null, w.map(function (v, i) { return i % 2 ? v + 3 : v; })));
+    paint(id, "line-color", fill); paint(id + "-edge", "line-color", edge); paint(id + "-edge", "line-opacity", .45);
+    paint(id, "line-width", W.apply(null, w)); paint(id + "-edge", "line-width", grow(w, 4));
     [id, id + "-edge"].forEach(function (l) { lay(l, "line-cap", "butt"); lay(l, "line-join", "miter"); });
+    var src = map.getStyle().layers.filter(function (l) { return l.id === id; })[0];
+    if (!src) return;
+    var base = {source: src.source, "source-layer": src["source-layer"], filter: src.filter, minzoom: src.minzoom, layout: {"line-cap": "butt", "line-join": "round"}};
+    add(Object.assign({id: "dw-fade-" + id + "-1", type: "line", paint: {"line-color": fill, "line-opacity": .32, "line-width": grow(w, 10)}}, base), before(id + "-edge"));
+    add(Object.assign({id: "dw-fade-" + id + "-2", type: "line", paint: {"line-color": fill, "line-opacity": .38, "line-width": grow(w, 18), "line-dasharray": [.18, .5]}}, base), "dw-fade-" + id + "-1");
   };
   road("minor", "#c6a476", "#8f6c48", [13, 2, 15, 7, 17, 16, 18, 24]);
   road("main", "#d3bf98", "#7d6650", [10, 2, 14, 7, 16, 14, 18, 34]);
   road("big", "#c9b8a0", "#5e5257", [6, 1.5, 12, 6, 16, 18, 18, 44]);
   paint("path", "line-color", "#b48a5e"); paint("path", "line-width", W(14, 1.5, 18, 6));
-  // buildings: a little Driftward house stands on each one, with its real footprint as a soft yard under it
-  paint("house", "fill-color", "#b9a585"); paint("house", "fill-opacity", .35);
-  add({id: "dw-house", type: "symbol", source: "m", "source-layer": "building", minzoom: 15.5,
-    layout: {"icon-image": ["concat", "dw-house", ["to-string", ["%", ["to-number", ["id"], 0], 10]]], "icon-anchor": "bottom", "icon-allow-overlap": false, "icon-padding": 0,
-      "icon-size": ["interpolate", ["linear"], ["zoom"], 15.5, .55, 17, .8, 18, 1]}}, before("path"));
+  // building footprints are hidden: houses are placed by dwPlace() on town land, clear of roads, water, parks and woods
+  paint("house", "fill-opacity", 0);
+  if (!map.getSource("dw-props")) map.addSource("dw-props", {type: "geojson", data: {type: "FeatureCollection", features: []}});
+  var firstLabel = (map.getStyle().layers.filter(function (l) { return l.type === "symbol" && !/^dw-/.test(l.id); })[0] || {}).id;
+  // one symbol layer for houses and town trees, sorted by screen y: what stands lower is drawn in front
+  add({id: "dw-props", type: "symbol", source: "dw-props", minzoom: DWP.minZoom,
+    layout: {"icon-image": ["get", "k"], "icon-anchor": "bottom", "icon-allow-overlap": true, "icon-ignore-placement": true,
+      "symbol-z-order": "viewport-y", "icon-size": DWP.sizeExpr()}}, firstLabel);
+  DWP.reset(); DWP.hook(map);
 }
 window.dwLook = dwLook;
+
+
+/* ---------- town placement ----------
+   Houses and garden trees stand on a world-anchored grid in town land. A spot is used only when its whole sprite
+   (with a small gap all round) touches no road, rail, river, water, park, wood or other prop. Bigger towns, where
+   most cells around are town land, fill in; a village gets a few. The grid is redone at each whole zoom level. */
+var DWP = {minZoom: 14.5, cell: 64, gap: 6, roadGap: 2, cache: {}, placed: [], level: null, busy: false, hooked: null,
+  scale: function (z) { return Math.min(1, Math.pow(2, (z - 16) * .4)); },       // the hero's own scale on the map
+  sizeExpr: function () { return ["interpolate", ["exponential", Math.pow(2, .4)], ["zoom"], 14, DWP.scale(14), 16, 1]; },
+  reset: function () { DWP.cache = {}; DWP.placed = []; DWP.level = null; },
+  hook: function (map) {
+    if (DWP.hooked === map) return; DWP.hooked = map;
+    // at most every 0.4 s while the hero walks (the map moves every frame), and once more when it settles
+    var t = null, run = function () { if (t) return; t = setTimeout(function () { t = null; try { dwPlace(map); } catch (e) { console.warn(e); } }, 400); };
+    map.on("idle", run); map.on("moveend", run);
+    run();
+  }};
+var DWP_SIZE = {row: [9, 12], hut: [12, 12], cottage: [16, 17], house: [20, 16], shop: [15, 13], tower: [11, 24], tree: [14, 16]};
+function dwpPick(r, d, cls) { // which kind of building a cell wants, by how built-up the area is and what the land is
+  if (/commercial|retail/.test(cls)) return r < .4 ? "shop" : r < .7 && d > .55 ? "tower" : "house";
+  if (d < .35) return r < .45 ? "hut" : r < .9 ? "cottage" : "house";
+  if (d < .7) return r < .1 ? "hut" : r < .5 ? "cottage" : r < .9 ? "house" : "shop";
+  return r < .35 ? "house" : r < .55 ? "cottage" : r < .8 ? "tower" : "shop";
+}
+/** Evaluates a zoom expression of a paint property (a number, or interpolate on zoom), for widths. */
+function dwpEval(v, z) {
+  if (typeof v === "number") return v;
+  if (!Array.isArray(v) || v[0] !== "interpolate") return 4;
+  var base = v[1][0] === "exponential" ? v[1][1] : 1, st = v.slice(3);
+  if (z <= st[0]) return dwpEval(st[1], z);
+  for (var i = 2; i < st.length; i += 2) if (z <= st[i]) {
+    var z0 = st[i - 2], z1 = st[i], t = base === 1 ? (z - z0) / (z1 - z0) : (Math.pow(base, z - z0) - 1) / (Math.pow(base, z1 - z0) - 1);
+    var a = dwpEval(st[i - 1], z), b = dwpEval(st[i + 1], z); return a + (b - a) * t; }
+  return dwpEval(st[st.length - 1], z);
+}
+/** Draws what is on screen into a small mask: red = something a house must not stand on, green = town land,
+    blue = a real building. Returns sums over any screen box, from integral images. */
+function dwpMask(map, W, H, block, townL, houseL) {
+  var S = .5, w = Math.ceil(W * S), h = Math.ceil(H * S), r = dwCanvas(w, h), g = r[1], z = map.getZoom();
+  var path = function (geom) { var polys = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : null,
+      lines = geom.type === "LineString" ? [geom.coordinates] : geom.type === "MultiLineString" ? geom.coordinates : polys ? [].concat.apply([], polys) : [];
+    g.beginPath(); lines.forEach(function (l) { l.forEach(function (c, i) { var p = map.project(c); if (i) g.lineTo(p.x * S, p.y * S); else g.moveTo(p.x * S, p.y * S); }); if (polys) g.closePath(); }); return !!polys; };
+  var draw = function (ids, col) { if (!ids.length) return;
+    map.queryRenderedFeatures({layers: ids}).forEach(function (f) {
+      var poly = path(f.geometry);
+      if (f.layer.type === "line") { g.strokeStyle = col; g.lineWidth = Math.max(1.5, dwpEval(map.getPaintProperty(f.layer.id, "line-width"), z) * S + 1); g.lineCap = "round"; g.stroke(); }
+      else if (poly) { g.fillStyle = col; g.fill("evenodd"); } }); };
+  g.globalCompositeOperation = "lighter"; // channels add up instead of covering each other
+  draw(townL, "#00ff00"); draw(houseL, "#0000ff"); draw(block, "#ff0000");
+  var d = g.getImageData(0, 0, w, h).data, I = [new Uint32Array((w + 1) * (h + 1)), new Uint32Array((w + 1) * (h + 1)), new Uint32Array((w + 1) * (h + 1))];
+  for (var y = 0; y < h; y++) { var row = [0, 0, 0]; for (var x = 0; x < w; x++) { var o = (y * w + x) * 4, k = (y + 1) * (w + 1) + x + 1;
+    for (var c = 0; c < 3; c++) { row[c] += d[o + c] > 96 ? 1 : 0; I[c][k] = I[c][k - w - 1] + row[c]; } } }
+  return {sum: function (c, x0, y0, x1, y1) { x0 = Math.max(0, Math.floor(x0 * S)); y0 = Math.max(0, Math.floor(y0 * S)); x1 = Math.min(w, Math.ceil(x1 * S)); y1 = Math.min(h, Math.ceil(y1 * S));
+      if (x1 <= x0 || y1 <= y0) return 0; var A = I[c]; return A[y1 * (w + 1) + x1] - A[y0 * (w + 1) + x1] - A[y1 * (w + 1) + x0] + A[y0 * (w + 1) + x0]; },
+    area: function (x0, y0, x1, y1) { return Math.max(0, (Math.min(w, Math.ceil(x1 * S)) - Math.max(0, Math.floor(x0 * S)))) * Math.max(0, (Math.min(h, Math.ceil(y1 * S)) - Math.max(0, Math.floor(y0 * S)))); }};
+}
+function dwPlace(map) {
+  var t0 = performance.now(); try { dwPlace1(map); } finally { DWP.ms = Math.round(performance.now() - t0); }
+}
+function dwPlace1(map) {
+  if (!map.getLayer("dw-props") || !map.getSource("dw-props") || !map.loaded()) return;
+  var z = map.getZoom(), src = map.getSource("dw-props");
+  if (z < DWP.minZoom) return;
+  var L = Math.max(15, Math.floor(z)), sc = DWP.scale(L), C = DWP.cell * sc, K = DW.K;
+  if (DWP.level !== L) { DWP.cache = {}; DWP.placed = []; DWP.level = L; DWP.why = {}; }
+  var have = function (ids) { return ids.filter(function (id) { return map.getLayer(id); }); }, layers = map.getStyle().layers;
+  var lines = have(layers.filter(function (l) { return l.type === "line" && /transportation|waterway|water/.test(l["source-layer"] || "") && !/^dw-fade/.test(l.id); }).map(function (l) { return l.id; }));
+  var block = have(["water", "park", "dw-wood", "dw-farm", "dw-sandland", "dw-rock", "dw-snow"]).concat(lines);
+  var roadL = have(layers.filter(function (l) { return l.type === "line" && l["source-layer"] === "transportation" && !/^dw-fade/.test(l.id); }).map(function (l) { return l.id; }));
+  var townL = have(["town"]), houseL = have(["house"]);
+  var cv = map.getCanvas(), W = cv.clientWidth, H = cv.clientHeight, ws = Math.pow(2, z - L); // world px at level L -> screen px
+  var world = 512 * Math.pow(2, L), mc = function (pt) { var ll = map.unproject(pt), la = ll.lat * Math.PI / 180;
+    return [(ll.lng + 180) / 360 * world, (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * world]; };
+  var a = mc([0, 0]), b = mc([W, H]), x0 = Math.floor(Math.min(a[0], b[0]) / C) - 1, x1 = Math.ceil(Math.max(a[0], b[0]) / C) + 1,
+    y0 = Math.floor(Math.min(a[1], b[1]) / C) - 1, y1 = Math.ceil(Math.max(a[1], b[1]) / C) + 1;
+  if ((x1 - x0) * (y1 - y0) > 900) return; // tilted far out: too many cells, skip this pass
+  var toLL = function (wx, wy) { var n = Math.PI - 2 * Math.PI * wy / world; return [wx / world * 360 - 180, 180 / Math.PI * Math.atan(Math.sinh(n))]; };
+  var toScreen = function (wx, wy) { return map.project(toLL(wx, wy)); };
+  var inView = function (p, m) { return p.x >= m && p.y >= m && p.x <= W - m && p.y <= H - m; };
+  // nothing new on screen (the usual case while walking a known street): just keep the boxes current
+  var fresh = false;
+  for (var fj = y0; fj <= y1 && !fresh; fj++) for (var fi = x0; fi <= x1 && !fresh; fi++)
+    if (!((L + ":" + fi + ":" + fj) in DWP.cache) && inView(toScreen((fi + .5) * C, (fj + .5) * C), C * ws * .9)) fresh = true;
+  if (Object.keys(DWP.cache).length > 5000) { DWP.cache = {}; DWP.placed = []; fresh = true; } // a long trip: start the town list over
+  var M = null, M2 = null, cs = C * ws;
+  var refresh0 = function () { DWP.placed.forEach(function (o) { var p = toScreen(o.w[0], o.w[1]), sz = DWP_SIZE[o.k], s = K * sc * ws, bw = sz[0] * s, bh = sz[1] * s, g = DWP.gap * ws;
+    o.s = [p.x - bw / 2 - g, p.y - bh - g, p.x + bw / 2 + g, p.y + 3 * s + g]; o.b = [p.x - bw / 2, p.y - bh, p.x + bw / 2, p.y + 3 * s]; }); };
+  if (!fresh) { refresh0(); return; }
+  M = dwpMask(map, W, H, block, townL, houseL); M2 = roadL.length ? dwpMask(map, W, H, roadL, [], []) : null;
+  // 1. which cells are settled: marked town land, a real building (online map), or a tight weave of streets
+  var town = {}, key = function (i, j) { return L + ":" + i + ":" + j; };
+  for (var j = y0; j <= y1; j++) for (var i = x0; i <= x1; i++) {
+    var p = toScreen((i + .5) * C, (j + .5) * C);
+    if (!inView(p, 0)) continue;
+    var bx0 = p.x - cs, by0 = p.y - cs, bx1 = p.x + cs, by1 = p.y + cs, ar = M.area(bx0, by0, bx1, by1) || 1;
+    var cls = M.sum(1, p.x - cs / 2, p.y - cs / 2, p.x + cs / 2, p.y + cs / 2) > M.area(p.x - cs / 2, p.y - cs / 2, p.x + cs / 2, p.y + cs / 2) * .4 ? "residential" : "";
+    if (cls && townL.length) { var f = map.queryRenderedFeatures([p.x, p.y], {layers: townL}); if (f.length) cls = f[0].properties["class"] || cls; }
+    if (!cls && M.sum(2, p.x - cs / 2, p.y - cs / 2, p.x + cs / 2, p.y + cs / 2) > 0) cls = "residential";
+    if (!cls && M2 && M2.sum(0, bx0, by0, bx1, by1) > ar * .13) cls = "streets";
+    town[i + "," + j] = cls;
+  }
+  var dens = function (i, j) { var n = 0, t = 0; for (var dj = -2; dj <= 2; dj++) for (var di = -2; di <= 2; di++) { var v = town[(i + di) + "," + (j + dj)]; if (v === undefined) continue; n++; if (v) t++; } return n ? t / n : 0; };
+  var overlaps = function (q) { for (var k = 0; k < DWP.placed.length; k++) { var o = DWP.placed[k].s; if (q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]) return true; } return false; };
+  // screen boxes go stale after a pan or zoom: rebuild them from world px (also read by the smoke test)
+  var refresh = refresh0;
+  refresh();
+  var changed = false; DWP.why = DWP.why || {};
+  var why = function (k) { DWP.why[k] = (DWP.why[k] || 0) + 1; };
+  // 2. decide each new cell once, back rows first, when the cell is well inside the screen (so its whole spot can be tested)
+  for (j = y0; j <= y1; j++) for (i = x0; i <= x1; i++) {
+    var id = key(i, j); if (id in DWP.cache) continue;
+    var cls2 = town[i + "," + j]; if (cls2 === undefined) continue;
+    if (!cls2) { DWP.cache[id] = null; why("not settled"); continue; }
+    var h = function (n) { return dwHash(i, j, 700 + n + L * 13); }, d = dens(i, j);
+    var p0 = toScreen((i + .5) * C, (j + .5) * C); if (!inView(p0, cs * .9)) { why("edge"); continue; }
+    var keep = Math.min(.92, .25 + .7 * d); if (cls2 !== "streets" && M.sum(2, p0.x - cs / 2, p0.y - cs / 2, p0.x + cs / 2, p0.y + cs / 2)) keep = Math.max(keep, .85);
+    var pref = dwpPick(h(4), d, cls2), kinds = h(3) < keep ? [pref].concat(pref === "hut" ? [] : ["hut"], d > .5 ? ["row"] : [], ["tree"]) : h(5) < .25 + (1 - d) * .25 ? ["tree"] : [];
+    if (!kinds.length) why("skipped by density");
+    var got = null, st = 4, jx = (h(1) - .5) * .2, jy = (h(2) - .5) * .2;
+    // spots on a 4 x 4 lattice in the cell, from its centre outwards: houses settle into the gaps between streets
+    var spots = []; for (var sy = 0; sy < st; sy++) for (var sx = 0; sx < st; sx++) spots.push([(sx + .5) / st - .5 + jx, (sy + .5) / st - .5 + jy]);
+    spots.sort(function (u, v) { return (u[0] * u[0] + u[1] * u[1]) - (v[0] * v[0] + v[1] * v[1]); });
+    for (var q = 0; q < kinds.length && !got; q++) for (var sp = 0; sp < spots.length && !got; sp++) {
+      var kd = kinds[q], sz = DWP_SIZE[kd], s = K * sc * ws, bw = sz[0] * s, bh = sz[1] * s, g = DWP.gap * ws;
+      var wx = (i + .5 + spots[sp][0]) * C, wy = (j + .5 + spots[sp][1]) * C + bh / ws / 2, ps = toScreen(wx, wy);
+      var box = [ps.x - bw / 2 - g, ps.y - bh - g, ps.x + bw / 2 + g, ps.y + 3 * s + g];
+      if (box[0] < 0 || box[1] < 0 || box[2] > W || box[3] > H) { why("edge"); continue; }
+      if (overlaps(box)) { why("prop"); continue; }
+      var rg = DWP.roadGap * ws; // roads may come closer than other houses do
+      if (M.sum(0, ps.x - bw / 2 - rg, ps.y - bh - rg, ps.x + bw / 2 + rg, ps.y + 3 * s + rg)) { why("road or water"); continue; }
+      // and every building faces a street: a road within reach of its front (trees may stand anywhere settled)
+      if (kd !== "tree" && M2 && !M2.sum(0, ps.x - bw / 2 - cs * .5, ps.y - bh / 2, ps.x + bw / 2 + cs * .5, ps.y + cs * .55)) { why("no street"); continue; }
+      var name = kd === "tree" ? "dw-tree" + Math.floor(h(6) * DW.tex.trees.length) : "dw-h-" + kd + (kd === "tower" ? Math.floor(h(6) * 3) : Math.floor(h(6) * DW_ROOF.length));
+      got = {type: "Feature", properties: {k: name, kind: kd}, geometry: {type: "Point", coordinates: toLL(wx, wy)}};
+      DWP.placed.push({k: kd, w: [wx, wy], s: box}); // kept in world px of this level, so later passes (after a pan) can test against it
+    }
+    DWP.cache[id] = got; changed = changed || !!got;
+  }
+  refresh();
+  if (changed) src.setData({type: "FeatureCollection", features: Object.keys(DWP.cache).map(function (k) { return DWP.cache[k]; }).filter(Boolean)});
+}

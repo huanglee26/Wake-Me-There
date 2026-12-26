@@ -119,7 +119,8 @@ class Page:
 
 def run():
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        # software WebGL for the sharp map (CI runners have no GPU; newer Chrome wants it asked for)
+        b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
 
         # ---------- 1. every game tab at every size ----------
         for w, h in SIZES:
@@ -225,6 +226,43 @@ def run():
             dw = P.js('() => !document.querySelector("#map canvas.maplibregl-canvas") ? "simple map" : window.DW && DW.ids.length >= 8 ? "on" : "off"')
             ok("adventure at %dx%d: the Driftward look is on (sharp map)" % (w, h), dw in ("on", "simple map"), dw)
             ok("adventure at %dx%d: no page errors" % (w, h), not P.errors, P.errors[:6])
+            P.pg.close()
+
+        # ---------- 4a. the town: houses and trees on real streets (sharp map, the lab's Legazpi test map) ----------
+        # Depth rule: a prop that stands higher on the screen is behind one that stands lower, so one layer holds every
+        # house and tree, sorted by screen y, and textures draw their trees back row first.
+        for w, h in [(360, 740), (892, 412)]:
+            P = Page(b, w, h); P.boot()
+            P.js('() => { $("game").hidden = true; if (!WD.on) worldToggle(); }'); P.wait(2500); P.calm()
+            if not P.js('() => !!document.querySelector("#map canvas.maplibregl-canvas") && !!window.DWP'):
+                ok("town at %dx%d: sharp map is up (needs LAB_MAP or the test map)" % (w, h), False, "simple map"); P.pg.close(); continue
+            for name, la, lo, z in [("Legazpi", 13.1391, 123.7438, 17), ("Daraga", 13.1490, 123.7120, 18)]:
+                P.js('a => { map.go(a[0], a[1], a[2]); }', [la, lo, z]); P.wait(3000); P.calm()
+                last, still = -1, 0
+                for _ in range(20):  # houses are placed once the tiles are in: wait until the count holds for a second
+                    n = P.js('() => DWP.placed.length'); still = still + 1 if n == last and n > 0 else 0; last = n
+                    if still >= 2: break
+                    P.wait(500)
+                r = P.js('''() => { var m = DW.map, out = {props: DWP.placed.length, overlap: [], onroad: [], sorted: [], bad: []};
+                  var shrink = function (b) { return [b[0] + 1, b[1] + 1, b[2] - 1, b[3] - 1]; };
+                  var lines = m.getStyle().layers.filter(function (l) { return l.type === "line" && /transportation|waterway|water/.test(l["source-layer"] || "") && !/^dw-fade/.test(l.id); }).map(function (l) { return l.id; });
+                  var block = ["water", "park", "dw-wood"].concat(lines).filter(function (id) { return m.getLayer(id); });
+                  var c = m.getCanvas();
+                  DWP.placed.forEach(function (o, i) { var a = shrink(o.b);
+                    DWP.placed.forEach(function (q, k) { if (k <= i) return; var b2 = shrink(q.b); if (a[0] < b2[2] && a[2] > b2[0] && a[1] < b2[3] && a[3] > b2[1]) out.overlap.push(o.k + "/" + q.k); });
+                    if (a[0] < 0 || a[1] < 0 || a[2] > c.clientWidth || a[3] > c.clientHeight) return; // off screen now: nothing drawn there to test
+                    var hit = m.queryRenderedFeatures([[a[0], a[1]], [a[2], a[3]]], {layers: block}); if (hit.length) out.onroad.push(o.k + " on " + hit[0].layer.id); });
+                  m.getStyle().layers.forEach(function (l) { if (l.type === "symbol" && /^dw-/.test(l.id)) { var z = m.getLayoutProperty(l.id, "symbol-z-order"), ov = m.getLayoutProperty(l.id, "icon-allow-overlap");
+                    if (ov && z !== "viewport-y") out.sorted.push(l.id + " draws overlapping sprites unsorted"); } });
+                  DW.order.forEach(function (feet, t) { for (var i = 1; i < feet.length; i++) if (feet[i] < feet[i - 1]) { out.bad.push("texture " + t); break; } });
+                  return out; }''')
+                tag = "town %s at %dx%d" % (name, w, h)
+                ok(tag + ": houses and trees stand in town", r["props"] >= 4, r["props"])
+                ok(tag + ": no house or tree overlaps another", not r["overlap"], r["overlap"][:5])
+                ok(tag + ": no house or tree stands on a road, river or water", not r["onroad"], r["onroad"][:5])
+                ok(tag + ": what stands lower is drawn in front", not r["sorted"] and not r["bad"], r["sorted"] + r["bad"])
+                P.shot("town-%s-%dx%d" % (name.lower(), w, h))
+            ok("town at %dx%d: no page errors" % (w, h), not P.errors, P.errors[:6])
             P.pg.close()
 
         # ---------- 4b. adventure during a trip, with the trip card open (the v0.72 pile-up) ----------

@@ -1,11 +1,13 @@
 #!/bin/sh
 # Starts the lab: the game page served at http://127.0.0.1:${LAB_PORT:-5810}/ with the real Hero.java behind Phone.game.
 # Needs Java 17+. Nothing is downloaded.
-# Optional: LAB_MAP=path/to/philippines.pmtiles for the sharp map. Run from anywhere.
+# The sharp map uses LAB_MAP=path/to/philippines.pmtiles, or else testmap/legazpi.pmtiles: a small cut of Legazpi and Daraga
+# (OpenStreetMap data, see testmap/README.md), enough for the smoke test's town checks. Run from anywhere.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
 SRC="$REPO/source/app/src/main/java/app/wakemethere"; OUT="$HERE/.out"; CACHE="$HERE/.cache"; PORT=${LAB_PORT:-5810}
 mkdir -p "$OUT" "$CACHE"
+[ -n "$LAB_MAP" ] || { LAB_MAP="$HERE/testmap/legazpi.pmtiles"; export LAB_MAP; }
 CP="$OUT"
 # org.json: the public-domain JSON-java sources in java/org/json (Android has its own copy built in)
 JSONSRC=$(find "$HERE/java/org/json" -name '*.java')

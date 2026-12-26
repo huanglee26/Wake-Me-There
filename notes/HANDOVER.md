@@ -952,3 +952,6 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 ## Chat B — trip + adventure layout (26 Dec, v0.72 draft)
 - New tripfit.js (last script). Wraps worldOn/worldOff/render. Opening adventure during a trip sets `small = true` (not saved to tripSmall); closing restores it. trfFit (render + 400 ms): #tripbar gets .trfsm (42px buttons) then .trf2 (two columns) when it would reach #filt/#locate/#dashbtn; #travelchip gets .trf1 (one line) under #ghud/#groundtag; #joy moves below it. New names: TRF, trfBox, trfFit.
 - New newrec.js (after tripfit.js): NREC and NREC_TITLE give the 12 v0.19 recruits (hana … kit) RECRUIT entries (passive, pText, sp, ult, duo, srw = CH_REC) and ASC_TITLE titles. Only fills missing ids. Effects use only what runEffect and rtxUnleash already handle (no "cure" ult, since rtxUnleash treats it as a hit). Lab: every sp/ult/duo of all 12 ran with no errors.
+
+## v0.72 (code 78) — Chat B, owner said "Release it" (26 Dec, 18:08)
+- Trip + adventure layout fix (tripfit.js) and the twelve newer adventurers' moves and titles (newrec.js).

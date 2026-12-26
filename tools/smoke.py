@@ -200,6 +200,8 @@ def run():
             ov = P.overlaps("body")
             ok("adventure at %dx%d: no overlapping buttons" % (w, h), not ov, ov)
             P.shot("adventure-%dx%d" % (w, h))
+            dw = P.js('() => !document.querySelector("#map canvas.maplibregl-canvas") ? "simple map" : window.DW && DW.ids.length >= 8 ? "on" : "off"')
+            ok("adventure at %dx%d: the Driftward look is on (sharp map)" % (w, h), dw in ("on", "simple map"), dw)
             ok("adventure at %dx%d: no page errors" % (w, h), not P.errors, P.errors[:6])
             P.pg.close()
 

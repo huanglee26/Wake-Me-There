@@ -197,6 +197,12 @@ function owPattern(map, id, size, draw, ratio, box) {
   map.addImage(id, g.getImageData(0, 0, w, h), {pixelRatio: ratio || 1});
 }
 function overworldSet(map, on) {
+  // v0.74: Driftward's look (dwlook.js) unless the old one is asked for; turning the map off clears both
+  if (window.dwLook) {
+    const dw = on && window.dwOn && dwOn();
+    try { window.dwLook(map, dw, {is}); } catch (e) { console.warn(e); }
+    if (dw) return;
+  }
   // the map keeps its own shapes: we only recolor it and stand little houses on the buildings
   const town = window.ART && ART.sheets && ART.sheets.town && ART.sheets.town.canvas;
   const ids = ["ow-house", "ow-hut", "ow-land", "ow-wood", "ow-water", "ow-village", "ow-snow", "ow-hex", "ow-town", "ow-bld", "ow-woodedge", "ow-sand", "ow-rock", "ow-wet", "ow-farm", "ow-peaks", "ow-coast", "ow-high", "ow-volc", "ow-volc2"];

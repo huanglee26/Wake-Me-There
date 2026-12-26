@@ -1,7 +1,7 @@
 {
-  "version": "0.72",
-  "code": 78,
-  "apk": "builds/WakeMeThere-v0.72.apk",
-  "sha256": "e4b7743a08357bc775aac59bf78936cba9b06afaf1a7e51ffc66dd97c3f1a3f5",
-  "notes": "Twelve adventurers gain their own moves and titles; adventure mode fits the screen during a trip"
+  "version": "0.73",
+  "code": 79,
+  "apk": "builds/WakeMeThere-v0.73.apk",
+  "sha256": "901758395615158136865e3cf117168bbd50b542ca432a3891048e847f9bdb18",
+  "notes": "Stronger XP slowdown until you take your next class, early progress on trials, and a What's new card"
 }

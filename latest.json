@@ -1,7 +1,7 @@
 {
-  "version": "0.71",
-  "code": 77,
-  "apk": "builds/WakeMeThere-v0.71.apk",
-  "sha256": "23ad193521c9306a645fab7d6eb411b86667be4c96ac24da61b65f65e0310882",
-  "notes": "Fix: the battle menu no longer squashes on your own turn when a newer adventurer is in your party"
+  "version": "0.72",
+  "code": 78,
+  "apk": "builds/WakeMeThere-v0.72.apk",
+  "sha256": "e4b7743a08357bc775aac59bf78936cba9b06afaf1a7e51ffc66dd97c3f1a3f5",
+  "notes": "Twelve adventurers gain their own moves and titles; adventure mode fits the screen during a trip"
 }

@@ -153,6 +153,7 @@ def run():
             if menu:
                 thin = [m for m in menu if m[2] < 28 and not m[0].startswith("Allies")]  # the Allies toggle is a small pill by design
                 ok("battle at %dx%d: command buttons are not squashed" % (w, h), not thin, thin)
+                P.wait(900)  # monster pictures load when a battle first needs them
                 P.shot("battle-menu-%dx%d" % (w, h))
                 ov = P.overlaps("#battle")
                 ok("battle at %dx%d: no overlapping buttons" % (w, h), not ov, ov)

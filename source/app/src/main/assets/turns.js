@@ -129,7 +129,7 @@ allyAct = function (u) {
     var c = u.cmd; u.cmd = null; if (u.ctlable || u.side === "hero") u.ai = false;
     if (!bAlive(B.foes).length) return nextTurn();
     if (c.fn) { c.fn(); bdraw(); return setTimeout(nextTurn, 900); }
-    if (c.x.sp && u.sp < c.x.sp) { blog(u.name + " has run out of SP!"); bdraw(); return setTimeout(nextTurn, 600); }
+    // v0.74: a readied skill still goes off when SP ran short since; it runs tired (tired.js)
     B.now = u; B.pick = c.x; B.boost = Math.min(c.boost, u.bp); B.execCmd = true;
     try { _bActT(retarget(u, c)); } finally { B.execCmd = false; }
     return;

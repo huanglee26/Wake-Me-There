@@ -487,6 +487,8 @@ function rtSkills() {
     var x = rtSkill(b._id), left = Math.max(0, (m.cds[b._id] || 0) - RT.t), full = rtCd(x);
     b.querySelector(".rtcd").style.height = (left / full * 100) + "%";
     b.classList.toggle("ready", rtReady(m, b._id, x)); b.classList.toggle("nosp", (m.u.sp || 0) < (x.sp || 0));
+    var lack = (m.u.sp || 0) < (x.sp || 0), sm = b.querySelector("small"), t = (lack ? "½ · " : "") + (x.sp || 0) + " SP"; // v0.74: short of SP runs tired (tired.js)
+    if (sm && sm.textContent !== t) sm.textContent = t;
   });
 }
 

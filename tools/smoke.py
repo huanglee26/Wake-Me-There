@@ -167,6 +167,24 @@ def run():
             ok("battle at %dx%d: no page errors" % (w, h), not P.errors, P.errors[:6])
             P.pg.close()
 
+        # ---------- 2b. tired skills (v0.74): short of SP, a skill still works at half power ----------
+        P = Page(b, 412, 892); P.boot()
+        r = P.js('''() => { var e = gcall("encounter", {how: "explore"}); if (e.error) return {err: e.error}; $("game").hidden = true; battleStart(G.st.fight);
+          var u = B.party.filter(function (p) { return p.side === "hero" || !p.rid; })[0] || B.party[0], f = B.foes[0];
+          var id = (u.skills || []).filter(function (k) { var x = skillOf(k); return x && x.sp > 0 && (x.kind === "hit" || x.kind === "magic") && !x.cd; })[0];
+          if (!id) return {err: "no skill"}; var x = skillOf(id), run = function (sp) { var tot = 0;
+            for (var i = 0; i < 12; i++) { f.hp = f.mhp = 999999; f.sh = 0; f.broken = 0; f.st = {}; u.sp = sp; u.cds = {}; doAction(u, x, [f], 0); tot += 999999 - f.hp; } return tot / 12; };
+          var full = run(999), half = run(0), spAfter = u.sp;
+          u.sp = 0; B.menu = "skills"; B.now = u; try { bdraw(); } catch (e) {}
+          var lbl = [].map.call(document.querySelectorAll("#cmds button small.spc"), function (s) { return s.textContent; }).join(" | ");
+          return {id: id, full: Math.round(full), half: Math.round(half), sp: spAfter, label: lbl}; }''')
+        print("     tired skill:", r)
+        ok("tired skill: works with no SP, at about half the damage", not r.get("err") and r["full"] > 0 and .38 < r["half"] / r["full"] < .62, r)
+        ok("tired skill: takes what SP is left (none goes below 0)", r.get("sp") == 0, r.get("sp"))
+        ok("tired skill: its button shows ½", "½" in (r.get("label") or ""), r.get("label"))
+        ok("tired skill: no page errors", not P.errors, P.errors[:6])
+        P.pg.close()
+
         # ---------- 3. a dungeon run with its real-time battle ----------
         P = Page(b, 892, 412); P.boot()
         r = P.js('''() => { labSeed({items: Object.assign({}, G.st.hero.items, {i_dkey: 3})}); gstate();
@@ -187,6 +205,10 @@ def run():
         P.wait(2500); P.calm()
         units = P.js('() => window.RT && RT.units ? RT.units.length : 0')
         ok("dungeon: the battle has units", units >= 2, units)
+        r = P.js('''() => { var m = RT.ctl, S = gcat().skills; if (!m) return "no hero";
+          var id = Object.keys(S).filter(function (k) { return S[k].sp > 0 && S[k].kind === "hit"; })[0]; m.cds = {}; m.u.sp = 0;
+          var ok = rtUse(m, id, S[id]); return ok ? "used, sp " + m.u.sp : "refused"; }''')
+        ok("dungeon: a skill with no SP still goes off, tired", r == "used, sp 0", r)
         P.shot("dungeon-battle")
         ok("dungeon: no page errors", not P.errors, P.errors[:6])
         P.pg.close()

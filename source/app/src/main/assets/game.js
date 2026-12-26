@@ -914,9 +914,9 @@ function cmds() {
     var allSk = skOrdered(u), pages = Math.max(1, Math.ceil(allSk.length / 4)); B.skPage = Math.min(B.skPage || 0, pages - 1);
     allSk.slice(B.skPage * 4, B.skPage * 4 + 4).forEach(function (id) {
       var x = skillOf(id);
-      var cant = x.cd && u.cds && u.cds[id] > 0 ? "Ready in " + u.cds[id] + " turn" + (u.cds[id] > 1 ? "s" : "") : x.sp > u.sp ? "Not enough SP (" + u.sp + " / " + x.sp + ")" : x.kind === "revive" && !B.party.some(function (p) { return p.hp <= 0; }) ? "No one has fallen" : "";
+      var cant = x.cd && u.cds && u.cds[id] > 0 ? "Ready in " + u.cds[id] + " turn" + (u.cds[id] > 1 ? "s" : "") : x.kind === "revive" && !B.party.some(function (p) { return p.hp <= 0; }) ? "No one has fallen" : "";
       // not disabled, so it can still be held to read; a tap says why it cannot be used
-      var lab = icoText(skillIco(x), x.name); lab.append(el("small", "spc", x.cd ? (u.cds && u.cds[id] > 0 ? "in " + u.cds[id] : "Art") : x.sp + " SP")); var sb = add(lab, function () { if (cant) return toast(cant); B.boost = 0; bChoose(x); }, cant ? "nosp" : null);
+      var lab = icoText(skillIco(x), x.name); lab.append(el("small", "spc", x.cd ? (u.cds && u.cds[id] > 0 ? "in " + u.cds[id] : "Art") : (window.trdIs && trdIs(u, x) ? "½ · " : "") + x.sp + " SP")); var sb = add(lab, function () { if (cant) return toast(cant); B.boost = 0; bChoose(x); }, cant ? "nosp" : null);
       if (typeof holdTip === "function") holdTip(sb, function () { return x; });
       if (!cant) { if (window.canOver && canOver(x)) { sb.dataset.over = "1"; sb.classList.add("canover"); } dragBoost(sb, u, function () { bChoose(x); }); }
     });

@@ -2,7 +2,7 @@ name: Build APK
 # Tests the app in source/ and builds an APK on every push that changes it.
 on:
   push:
-    paths: ['source/**', '.github/workflows/build.yml']
+    paths: ['source/**', 'tools/smoke.py', 'tools/lab/**', '.github/workflows/build.yml']
   workflow_dispatch:
 jobs:
   build:
@@ -34,6 +34,18 @@ jobs:
         run: |
           if [ -z "$ART_KEY" ]; then echo "::error::No ART_KEY secret, so the private art cannot be added."; exit 1; fi
           tools/art.sh unpack
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Play the game in a browser and check it (tools/smoke.py, with the real Hero.java behind it)
+        working-directory: .
+        run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium > /dev/null
+          tools/lab/run.sh
+          python tools/smoke.py
+      - name: Keep the test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: test-shots, path: test-shots }
       - name: Write the signing key from the SIGNING_KEY secret
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}

@@ -1,0 +1,248 @@
+"""Plays the game page in a headless browser against the real Hero.java (tools/lab) and checks it.
+
+Run:  tools/lab/run.sh && python3 tools/smoke.py      (CI does this on every push, see .github/workflows/build.yml)
+Needs: pip install playwright && playwright install chromium
+Screenshots go to test-shots/. Exit code 1 if anything fails. Look at the screenshots yourself: the checks miss ugly.
+"""
+import json, os, re, sys, time
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ.get("LAB_URL", "http://127.0.0.1:5810/")
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+ASSETS = os.path.join(REPO, "source/app/src/main/assets")
+SHOTS = os.path.join(REPO, "test-shots"); os.makedirs(SHOTS, exist_ok=True)
+SIZES = [(360, 740), (412, 892), (892, 412), (740, 360)]
+TABS = ["hero", "party", "cards", "skills", "bag", "craft", "guild"]
+APPSTATE = {"here": {"lat": 13.1391, "lon": 123.7438}, "acc": 8, "sound": "Rooster", "volume": 80, "vibrate": True, "voice": False,
+            "game": True, "light": False, "name": "Maki", "line": "", "lang": "en",
+            "ok": {"location": True, "gps": True, "notes": True, "battery": True, "screen": True, "overlay": True},
+            "arSaver": False, "mini": False, "autoUpdate": True, "simple": False, "hints": True,
+            "wallet": {"coins": 3663, "level": 9, "trips": 14, "km": 212}, "version": "0.73", "update": {}, "map": {}}
+FAILS = []
+
+def ok(name, cond, info=""):
+    print(("PASS " if cond else "FAIL ") + name + ("  " + str(info) if info not in ("", None) else ""))
+    if not cond: FAILS.append(name)
+
+# Files that exist only after `tools/art.sh unpack` (private art) or a build step: a 404 for one of these is expected
+# when it is missing from the folder, and a real bug when it is there.
+def expected_missing(url):
+    path = url.split("?")[0][len(BASE):]
+    return not os.path.exists(os.path.join(ASSETS, path))
+
+class Page:
+    def __init__(self, browser, w, h):
+        self.pg = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
+        self.errors, self.w, self.h = [], w, h
+        pg = self.pg
+        pg.on("pageerror", lambda e: self.errors.append("uncaught: " + str(e)[:300]))
+        pg.on("console", lambda m: m.type == "error" and self.note(m))
+        pg.on("response", lambda r: r.status >= 400 and r.url.startswith(BASE) and not expected_missing(r.url)
+              and self.errors.append("%d %s" % (r.status, r.url[len(BASE):])))
+        # nothing leaves the machine: map tiles from the internet, weather and fonts are refused
+        pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(BASE) or r.request.url.startswith("data:") else r.abort())
+        pg.add_init_script(path=os.path.join(HERE, "lab", "lab-init.js"))
+    def note(self, m):
+        t = m.text
+        if "Failed to load resource" in t: return  # counted from the responses above, with their address
+        self.errors.append("console: " + t[:300])
+    def js(self, code, arg=None):
+        return self.pg.evaluate(code, arg) if arg is not None else self.pg.evaluate(code)
+    def wait(self, ms): self.pg.wait_for_timeout(ms)
+    def shot(self, name): self.pg.screenshot(path=os.path.join(SHOTS, name + ".png"))
+    def boot(self, seed=True):
+        self.pg.goto(BASE + "api/reset"); self.pg.goto(BASE); self.wait(900)
+        self.js("st => App.state(st)", APPSTATE); self.wait(300)
+        if seed:
+            self.js('''() => { var c = gcat(); if (!G.st || G.st["new"]) Phone.game("create", JSON.stringify({job: "warrior", name: "Maki", look: {}}));
+              var shop = c.shop, items = {}, owned = [], n = 0;
+              Object.keys(shop).forEach(function (k) { var it = shop[k];
+                if (it.kind === "weapon" || it.kind === "armor" || it.kind === "accessory") { if (owned.length < 18 && (it.rar || 0) <= 5) owned.push(k); }
+                else if (n < 22) { items[k] = 1 + (n * 7) % 13; n++; } });
+              var mons = Object.keys(c.monsters).slice(0, 14).map(function (m, i) { return {id: m, v: i % 5 === 0 ? 1 : 0, s: i === 3 ? 1 : 0, lv: 5 + i * 2}; });
+              labSeed({xp: Math.round(40 * Math.pow(41, 1.6)) + 500, items: items, owned: owned, cards: mons, weapon: owned[0],
+                armor: owned.filter(function (k) { return shop[k].kind === "armor"; })[0] || ""});
+              gstate(); }''')
+        self.calm()
+    def calm(self):
+        """Closes the welcome, gift and holiday popups that would sit over every test."""
+        for _ in range(4):
+            self.js('''() => { try { if (window.XMAS) XMAS.later = true; localStorage.setItem("wmt.giftseen", "1"); } catch (e) {}
+              [].forEach.call(document.querySelectorAll(".dexcard button, .xmas button"), function (b) {
+                if (/^(Later|Close|Not now|OK|Got it|Thanks!)$/i.test(b.textContent.trim()) && b.offsetParent) b.click(); }); }''')
+            self.wait(150)
+        self.js('() => document.querySelectorAll(".dexcard, .xmas").forEach(function (x) { x.remove(); })')
+    def overlaps(self, scope):
+        """Buttons the player can see (their middle is not covered) whose boxes overlap another such button by more than 6 px each way."""
+        return self.js('''sel => { var root = document.querySelector(sel); if (!root) return ["no " + sel];
+          var all = [].filter.call(root.querySelectorAll("button"), function (b) { var r = b.getBoundingClientRect(), s = getComputedStyle(b);
+            return r.width > 4 && r.height > 4 && s.visibility !== "hidden" && +s.opacity > 0.05 && b.offsetParent &&
+              !(r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth); });
+          // what sits on the middle of each button: itself (visible), another button (a clash), or something else (hidden)
+          var bs = [], under = [];
+          all.forEach(function (b) { var r = b.getBoundingClientRect();
+            var hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+            if (!hit) return; if (b === hit || b.contains(hit) || hit.contains(b)) { bs.push(b); return; }
+            var top = hit.closest("button"); if (top && all.indexOf(top) >= 0) under.push([b, top]); });
+          // content that scrolls under a bar (the tab bar, a sticky header) is layering, not a clash: skip pairs where one
+          // button scrolls inside a box the other is not in. Fixed controls over the map are still checked against each other.
+          var pinned = function (e) { for (e = e.parentElement; e && e !== document.body; e = e.parentElement) { var s = getComputedStyle(e);
+            if (/(auto|scroll)/.test(s.overflowY + s.overflowX) && (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2)) return e; } return null; };
+          var fixedIn = function (e, box) { for (; e && e !== box; e = e.parentElement) { var p = getComputedStyle(e).position; if (p === "fixed" || p === "sticky") return e; } return null; };
+          var out = [];
+          for (var i = 0; i < bs.length; i++) for (var j = i + 1; j < bs.length; j++) {
+            if (bs[i].contains(bs[j]) || bs[j].contains(bs[i])) continue;
+            var sa = pinned(bs[i]), sb = pinned(bs[j]);
+            if (sa !== sb) continue;
+            if (sa && !!fixedIn(bs[i], sa) !== !!fixedIn(bs[j], sa)) continue; // a bar pinned inside the scrolling box, over its content
+            var a = bs[i].getBoundingClientRect(), b = bs[j].getBoundingClientRect();
+            var ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (ox > 6 && oy > 6) out.push((bs[i].id || bs[i].textContent.trim().slice(0, 16)) + " / " + (bs[j].id || bs[j].textContent.trim().slice(0, 16)));
+          }
+          under.forEach(function (p) { var sa = pinned(p[0]), sb = pinned(p[1]);
+            if (sa !== sb || (sa && !!fixedIn(p[0], sa) !== !!fixedIn(p[1], sa))) return;
+            out.push((p[0].id || p[0].textContent.trim().slice(0, 16)) + " under " + (p[1].id || p[1].textContent.trim().slice(0, 16))); });
+          return out.slice(0, 8); }''', scope)
+    def tiny(self, scope):
+        """Text under 10.5 px on screen inside scope (the owner's rule)."""
+        return self.js('''sel => { var root = document.querySelector(sel); if (!root) return [];
+          var out = [];
+          [].forEach.call(root.querySelectorAll("*"), function (e) {
+            if (!e.offsetParent || !e.childNodes.length) return;
+            var own = [].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+            if (!own) return; var s = getComputedStyle(e), r = e.getBoundingClientRect();
+            if (r.width < 2 || s.visibility === "hidden" || +s.opacity === 0) return;
+            if (parseFloat(s.fontSize) < 10.5) out.push(e.tagName.toLowerCase() + "." + (e.className || "").toString().split(" ")[0] + " " + s.fontSize + " '" + e.textContent.trim().slice(0, 20) + "'");
+          });
+          return out.slice(0, 8); }''', scope)
+
+def run():
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+
+        # ---------- 1. every game tab at every size ----------
+        for w, h in SIZES:
+            P = Page(b, w, h); P.boot()
+            P.js('() => gameOpen("hero")'); P.wait(500); P.calm()
+            for t in TABS:
+                P.js('t => { G.tab = t; gameDraw(); $("game").scrollTop = 0; }', t); P.wait(250); P.calm()
+                P.shot("tab-%s-%dx%d" % (t, w, h))
+                ov = P.overlaps("#game")
+                ok("tab %s at %dx%d: no overlapping buttons" % (t, w, h), not ov, ov)
+                tn = P.tiny("#game")
+                ok("tab %s at %dx%d: no text under 10.5 px" % (t, w, h), not tn, tn)
+            ok("tabs at %dx%d: no page errors" % (w, h), not P.errors, P.errors[:6])
+            P.pg.close()
+
+        # ---------- 2. a turn-based battle ----------
+        for w, h in [(360, 740), (892, 412)]:
+            P = Page(b, w, h); P.boot()
+            # newer adventurers in the party (v0.71: a recruit with no Duo stopped the battle menu)
+            P.js('() => { var rs = Object.keys(G.st.recruits || {}); var pick = ["jax", "lumi", "kit"].filter(function (k) { return rs.indexOf(k) >= 0; }); if (pick.length) labSeed({party: pick, team: pick}); gstate(); }')
+            r = P.js('''() => { var e = gcall("encounter", {how: "explore"}); if (e.error) return e.error; $("game").hidden = true; battleStart(G.st.fight); return "ok"; }''')
+            ok("battle at %dx%d: starts" % (w, h), r == "ok", r)
+            menu = None
+            for _ in range(40):
+                P.calm()
+                menu = P.js('''() => { var c = document.querySelector("#cmds"); if (!c || !/Attack/.test(c.textContent)) return null;
+                  return [].filter.call(c.querySelectorAll("button"), function (b) { return b.offsetParent; }).map(function (b) { var r = b.getBoundingClientRect(); return [b.textContent.trim().slice(0, 14), Math.round(r.width), Math.round(r.height)]; }); }''')
+                if menu: break
+                P.pg.mouse.click(w // 2, h // 3); P.wait(400)
+            ok("battle at %dx%d: the command menu shows" % (w, h), bool(menu))
+            if menu:
+                thin = [m for m in menu if m[2] < 28 and not m[0].startswith("Allies")]  # the Allies toggle is a small pill by design
+                ok("battle at %dx%d: command buttons are not squashed" % (w, h), not thin, thin)
+                P.shot("battle-menu-%dx%d" % (w, h))
+                ov = P.overlaps("#battle")
+                ok("battle at %dx%d: no overlapping buttons" % (w, h), not ov, ov)
+            # play a few turns: attack the first foe
+            for _ in range(6):
+                P.js('''() => { var a = [].filter.call(document.querySelectorAll("#cmds button"), function (b) { return /^Attack/.test(b.textContent.trim()) && b.offsetParent; })[0]; if (a) a.click(); }''')
+                P.wait(300)
+                P.js('''() => { var f = document.querySelector("#battle .foe:not(.dead), #battle .bfoe:not(.dead)"); if (f) f.click(); }''')
+                P.wait(900); P.calm()
+            P.shot("battle-play-%dx%d" % (w, h))
+            ok("battle at %dx%d: no page errors" % (w, h), not P.errors, P.errors[:6])
+            P.pg.close()
+
+        # ---------- 3. a dungeon run with its real-time battle ----------
+        P = Page(b, 892, 412); P.boot()
+        r = P.js('''() => { labSeed({items: Object.assign({}, G.st.hero.items, {i_dkey: 3})}); gstate();
+          var r = gcall("dungeon", {op: "start", key: true}); if (r.error) return "start: " + r.error;
+          G.st = r; DG.run = r.dungeon; DG.floor = 1; DG.on = true; DG.fighting = null; DG.seenTrap = {}; $("game").hidden = true; dgOpen();
+          try { dgFloor(1); } catch (e) { return "floor: " + e; } return "ok"; }''')
+        ok("dungeon: starts and builds floor 1", r == "ok", r)
+        P.wait(800); P.calm()
+        painted = P.js('''() => { var c = document.querySelector("#dungeon canvas"); if (!c || !c.width) return 0;
+          var d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, seen = {}, n = 0;
+          for (var i = 0; i < d.length; i += 4 * 97) { var k = d[i] + "," + d[i + 1] + "," + d[i + 2]; if (!seen[k]) { seen[k] = 1; n++; } }
+          return n; }''')
+        ok("dungeon: the floor is drawn (not blank)", painted > 12, "%s colours" % painted)
+        P.shot("dungeon-floor")
+        r = P.js('''() => { var f = gcall("encounter", {how: "dungeon", rt: true}); if (f.error) return "enc: " + f.error;
+          DG.fighting = {t: "mon"}; battleStart(G.st.fight || f.fight); return window.RT && RT.on ? "ok" : "rt off"; }''')
+        ok("dungeon: a real-time battle starts", r == "ok", r)
+        P.wait(2500); P.calm()
+        units = P.js('() => window.RT && RT.units ? RT.units.length : 0')
+        ok("dungeon: the battle has units", units >= 2, units)
+        P.shot("dungeon-battle")
+        ok("dungeon: no page errors", not P.errors, P.errors[:6])
+        P.pg.close()
+
+        # ---------- 4. the adventure map ----------
+        for w, h in [(360, 740), (892, 412)]:
+            P = Page(b, w, h); P.boot()
+            P.js('() => { $("game").hidden = true; if (!WD.on) worldToggle(); }'); P.wait(2500); P.calm()
+            on = P.js('() => [WD.on, !!document.querySelector("#ghud") && !$("ghud").hidden]')
+            ok("adventure at %dx%d: turns on with its HUD" % (w, h), on == [True, True], on)
+            ov = P.overlaps("body")
+            ok("adventure at %dx%d: no overlapping buttons" % (w, h), not ov, ov)
+            P.shot("adventure-%dx%d" % (w, h))
+            ok("adventure at %dx%d: no page errors" % (w, h), not P.errors, P.errors[:6])
+            P.pg.close()
+
+        # ---------- 4b. adventure during a trip, with the trip card open (the v0.72 pile-up) ----------
+        for w, h in [(360, 740), (892, 412)]:
+            P = Page(b, w, h); P.boot()
+            P.js('() => { $("game").hidden = true; App.state(Object.assign({}, st, {trip: {name: "1, Daraga", dist: 80000, first: 102000, radius: 500, lat: 13.15, lon: 123.71}})); if (!WD.on) worldToggle(); }')
+            P.wait(2000); P.calm()
+            P.js('() => { small = false; render(); }'); P.wait(600)
+            ov = P.overlaps("body")
+            ok("adventure on a trip at %dx%d: no overlapping buttons" % (w, h), not ov, ov)
+            P.shot("adventure-trip-%dx%d" % (w, h))
+            ok("adventure on a trip at %dx%d: no page errors" % (w, h), not P.errors, P.errors[:6])
+            P.pg.close()
+
+        # ---------- 5. every page action answers with a full state or an error ----------
+        P = Page(b, 412, 892); P.boot()
+        hero_java = open(os.path.join(REPO, "source/app/src/main/java/app/wakemethere/Hero.java"), encoding="utf-8").read()
+        acts = sorted(set(re.findall(r'action\.equals\("([a-zA-Z]+)"\)', hero_java)) - {"create", "reset", "delete", "wipe"})
+        bad = P.js('''acts => { var out = [];
+          acts.forEach(function (a) { var raw = Phone.game(a, "{}"), r; try { r = JSON.parse(raw); } catch (e) { out.push(a + ": not JSON"); return; }
+            if (!r || typeof r !== "object" || (!r.error && !r.hero && !Object.keys(r).length)) out.push(a + ": empty"); });
+          return out; }''', acts)
+        ok("actions: found the actions to try", len(acts) > 40, len(acts))
+        ok("actions: each answers with a state or an error", not bad, bad)
+        ok("actions: no page errors", not P.errors, P.errors[:6])
+        P.pg.close()
+
+        # ---------- 6. an old save still loads ----------
+        P = Page(b, 412, 892); P.boot(seed=False)
+        old = {"job": "warrior", "name": "Old Save", "xp": 1200, "items": {"i_potion": 3}, "owned": ["w_bsword", "a_cloth"],
+               "weapon": "w_bsword", "armor": "a_cloth", "look": {}, "cards": [{"id": "wolf", "lv": 3}]}
+        P.js('h => { var x = new XMLHttpRequest(); x.open("GET", "/api/raw?hero=" + encodeURIComponent(JSON.stringify(h)), false); x.send(); }', old)
+        st = P.js('() => { gstate(); return G.st && G.st.hero ? G.st.hero.name : (G.st && G.st.error) || "none"; }')
+        ok("old save: loads", st == "Old Save", st)
+        P.js('() => gameOpen("hero")'); P.wait(500); P.calm()
+        for t in TABS:
+            P.js('t => { G.tab = t; gameDraw(); }', t); P.wait(200)
+        P.shot("old-save")
+        ok("old save: every tab opens with no page errors", not P.errors, P.errors[:6])
+        P.pg.close()
+        b.close()
+
+t0 = time.time()
+run()
+print("\n%d failed (%.0f s). Screenshots: %s" % (len(FAILS), time.time() - t0, SHOTS))
+sys.exit(1 if FAILS else 0)

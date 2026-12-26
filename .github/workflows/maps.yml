@@ -3,7 +3,7 @@ name: Build the offline map
 on:
   push:
     branches: [main]
-    paths: ['tools/**', '.github/workflows/maps.yml']
+    paths: ['tools/places.py', '.github/workflows/maps.yml'] # only what the map build uses (it takes up to 2 hours)
   workflow_dispatch:
 permissions:
   contents: write

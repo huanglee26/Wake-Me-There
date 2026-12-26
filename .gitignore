@@ -1,1 +1,4 @@
 __pycache__/
+tools/lab/.out/
+tools/lab/.cache/
+test-shots/

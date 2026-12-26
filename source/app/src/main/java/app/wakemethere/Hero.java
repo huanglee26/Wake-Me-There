@@ -2194,7 +2194,8 @@ final class Hero {
                     fight.put("xpAll", gain).put("xp", gain - one * (parts - 3)).put("share", one).put("cardUp", cup);
                 }
             }
-            if (xpHalved(c, h)) fight.put("xp", fight.getInt("xp") / 2).put("halved", true);
+            { double bk = xpBrake(c, h); // v0.73: a steep brake instead of half XP (owner: "the level reduction is not enough")
+              if (bk < 1) fight.put("xp", (int) Math.max(1, Math.round(fight.getInt("xp") * bk))).put("halved", true).put("brake", (int) Math.round(bk * 100)); }
             h.put("xp", h.optInt("xp") + fight.getInt("xp"));
             Wallet.add(c, fight.getInt("coins") + Math.max(0, Math.min(20, a.optInt("stolen"))), fight.optString("how").equals("boss") ? "Boss defeated!" : "Battle won");
             JSONObject drops = fight.getJSONObject("drops");
@@ -2242,7 +2243,7 @@ final class Hero {
                 h.put("cur", new JSONObject().put("hp", ns.getInt("hp")).put("sp", ns.getInt("sp")).put("at", System.currentTimeMillis()));
             }
             { String sd = SupCards.battleDrop(c, h, fight, gone); if (sd != null) out.put("supDrop", sd); } // v0.47: a support card, very rarely
-            out.put("won", true).put("coins", fight.getInt("coins") + Math.max(0, Math.min(20, a.optInt("stolen")))).put("xp", fight.getInt("xp")).put("share", fight.optInt("share")).put("halved", fight.optBoolean("halved")).put("cardUp", fight.optJSONArray("cardUp") == null ? new JSONArray() : fight.getJSONArray("cardUp")).put("drops", drops)
+            out.put("won", true).put("coins", fight.getInt("coins") + Math.max(0, Math.min(20, a.optInt("stolen")))).put("xp", fight.getInt("xp")).put("share", fight.optInt("share")).put("halved", fight.optBoolean("halved")).put("brake", fight.optInt("brake", 100)).put("cardUp", fight.optJSONArray("cardUp") == null ? new JSONArray() : fight.getJSONArray("cardUp")).put("drops", drops)
                     .put("levelUp", level(h.optInt("xp")) > before);
         }
         save(c, h);
@@ -2827,7 +2828,7 @@ final class Hero {
             (has(tmS, id) ? teamOut : benchOut).put(al);
         }
         out.put("team", teamOut).put("bench", benchOut);
-        out.put("xpHalved", xpHalved(c, h));
+        out.put("xpHalved", xpHalved(c, h)).put("xpBrake", (int) Math.round(xpBrake(c, h) * 100));
         if (teamOut.length() > 0) out.put("ally", teamOut.get(0)); // older pages
         JSONObject pet = h.has("pet") ? cardOf(h, h.getString("pet")) : null;
         if (pet != null) out.put("pet", pet);
@@ -3829,7 +3830,7 @@ final class Hero {
     static JSONObject ascension(Context c, JSONObject h) throws JSONException {
         int lv = level(h.optInt("xp"));
         JSONObject q = new JSONObject().put("level", ASC_LEVEL).put("open", lv >= ASC_LEVEL).put("ascended", h.has("cls"));
-        if (lv < ASC_LEVEL || h.has("cls") || h.optInt("rank", 1) < 1) return q;
+        if (h.has("cls") || h.optInt("rank", 1) < 1) return q; // v0.73: counts from the full class rank on, before level 30
         JSONObject base = h.optJSONObject("ascBase");
         if (base == null) { base = new JSONObject().put("wins", h.optInt("wins")).put("boss", h.optInt("bossWins")); h.put("ascBase", base); save(c, h); }
         JSONObject items = h.getJSONObject("items");
@@ -3847,7 +3848,7 @@ final class Hero {
                 .put(new JSONObject().put("t", "Bring a Monster Heart").put("n", heart).put("need", 1))
                 .put(new JSONObject().put("t", "Bring 2 Mana Crystals").put("n", crystal).put("need", 2)));
         boolean ver = trialStep(c, h, base, q.getJSONArray("steps"), 10); // v0.45: the pure or the hybrid version of the Master trial
-        return q.put("done", irl && wins >= ASC_WINS && boss >= 1 && heart >= 1 && crystal >= 2 && ver).put("version", trialVer(h));
+        return q.put("done", lv >= ASC_LEVEL && irl && wins >= ASC_WINS && boss >= 1 && heart >= 1 && crystal >= 2 && ver).put("version", trialVer(h)).put("early", lv < ASC_LEVEL);
     }
     /** v0.45: which version of a trial you are on: "hybrid" while a hybrid line is open (Bonded Path), "pure" otherwise; null with the class tree off. */
     static String trialVer(JSONObject h) {
@@ -4095,6 +4096,14 @@ final class Hero {
     static String pairOf(String[][] t, String k, String dflt) { for (String[] p : t) if (p[0].equals(k)) return p[1]; return dflt; }
     /** The hero's rank in this class: 0 Amateur, 1 class, 2 Advanced, 3 Legendary, 4 god-touched. Older heroes are placed by level. */
     /** v0.35: past the level where your next class waits, XP is halved until you take it (no cap: you keep levelling, slower). */
+    /** v0.73: how much battle XP is kept past the level where your next class waits: 20% at that level, then half as much for
+        each level beyond it, never under 1%. 1 when nothing waits. */
+    static double xpBrake(Context c, JSONObject h) throws JSONException {
+        int lv = level(h.optInt("xp")), rk = rankOf(c, h);
+        int gate = rk < 1 ? BASE_LEVEL : rk < 2 ? ASC_LEVEL : rk < 3 ? LEG_LEVEL : rk < 4 ? PINNACLE_LEVEL : Integer.MAX_VALUE;
+        if (lv < gate) return 1;
+        return Math.max(.01, .2 * Math.pow(.5, lv - gate));
+    }
     static boolean xpHalved(Context c, JSONObject h) throws JSONException {
         int lv = level(h.optInt("xp")), rk = rankOf(c, h);
         return (rk < 1 && lv >= BASE_LEVEL) || (rk < 2 && lv >= ASC_LEVEL) || (rk < 3 && lv >= LEG_LEVEL) || (rk < 4 && lv >= PINNACLE_LEVEL);
@@ -4123,7 +4132,7 @@ final class Hero {
         int need = rk == 0 ? BASE_LEVEL : rk == 2 ? LEG_LEVEL : PINNACLE_LEVEL;
         if (rk >= 4) return q.put("next", "none");
         q.put("level", need).put("open", lv >= need);
-        if (lv < need) return q.put("hidden", rk == 3);
+        // v0.73: progress counts from the last rank (pre-farming); the trial still opens only at its level
         JSONObject base = h.optJSONObject("rankBase");
         if (base == null || base.optInt("r", -1) != rk) {
             base = new JSONObject().put("r", rk);
@@ -4151,7 +4160,8 @@ final class Hero {
             st.put(step("Carry a weapon no forge can make", godW ? 1 : 0, 1)).put(step("Walk 1,000,000 steps", steps, 1000000)).put(step("Fell three of the oldest legends", lg, 3));
             done = godW && steps >= 1000000 && lg >= 3;
         }
-        return q.put("steps", st).put("done", done);
+        if (lv < need && rk == 3) return q.put("hidden", true); // the god's riddles stay hidden until level 100 (their progress still counts)
+        return q.put("steps", st).put("done", done && lv >= need).put("early", lv < need);
     }
     private static JSONObject rankUp(Context c, JSONObject h) throws JSONException {
         int rk = rankOf(c, h); JSONObject q = rankQuest(c, h);

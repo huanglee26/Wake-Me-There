@@ -955,3 +955,8 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 
 ## v0.72 (code 78) — Chat B, owner said "Release it" (26 Dec, 18:08)
 - Trip + adventure layout fix (tripfit.js) and the twelve newer adventurers' moves and titles (newrec.js).
+
+## Chat B — XP brake and pre-farming (26 Dec, v0.73 draft)
+- Hero.java: new xpBrake(c, h) (20% at the gate level, ×0.5 per level past it, floor 1%) replaces the /2 at the battle win; state has xpBrake (percent), the end result has brake. xpHalved still means "a class waits" (idle XP stays 0).
+- rankQuest and ascension: their bases are now made right after the rank is taken, so steps count before the level; done also needs the level; both send early: true while under it. The god's quest still hides its steps until level 100.
+- New prefarm.js (after newrec.js): wraps skillsTab (early steps on .gcard.ladder / .gcard.asc as p.pfearly + qstep rows; "XP slowed to N%" text) and battleEnd (result note). New names: pfRows, _skillsTabPf, _battleEndPf.

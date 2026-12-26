@@ -23,6 +23,11 @@ jobs:
           javac -d /tmp/t app/src/main/java/app/wakemethere/{TripLogic,Lines,MapFile,PlaceList}.java test/{TripLogic,Lines,MapFile}Test.java
           java -cp /tmp/t app.wakemethere.TripLogicTest
           java -cp /tmp/t app.wakemethere.LinesTest
+      - name: Put this version's release notes in the app (the What's new card)
+        run: |
+          V=$(grep -o "versionName '[^']*'" app/build.gradle | cut -d"'" -f2)
+          mkdir -p app/src/main/assets/whatsnew
+          if [ -f "../notes/v$V.md" ]; then cp "../notes/v$V.md" app/src/main/assets/whatsnew/; else echo "::warning::notes/v$V.md is missing: no What's new card in this build"; fi
       - name: Unlock the private art with the ART_KEY secret
         env:
           ART_KEY: ${{ secrets.ART_KEY }}

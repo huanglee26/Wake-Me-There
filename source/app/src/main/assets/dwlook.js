@@ -240,7 +240,7 @@ function dwLook(map, on, t) {
   // roads: wide flat bands with a dark edge, as in Driftward (dirt lanes, stone streets, paved highways, dirt paths)
   var lay = function (l, prop, v) { if (!map.getLayer(l)) return; var k = l + "|L|" + prop; if (!(k in DW.saved)) DW.saved[k] = map.getLayoutProperty(l, prop); map.setLayoutProperty(l, prop, v); };
   var grow = function (w, by) { return W.apply(null, w.map(function (v, i) { return i % 2 ? v + by : v; })); };
-  // each road fades into the grass in steps, as in Driftward: a soft rim, a pale band of worn ground, then grain
+  // each road fades into the grass, as in Driftward: a soft rim, then a pale band of worn ground that blurs out
   var road = function (id, fill, edge, w) {
     paint(id, "line-color", fill); paint(id + "-edge", "line-color", edge); paint(id + "-edge", "line-opacity", .45);
     paint(id, "line-width", W.apply(null, w)); paint(id + "-edge", "line-width", grow(w, 4));
@@ -248,8 +248,8 @@ function dwLook(map, on, t) {
     var src = map.getStyle().layers.filter(function (l) { return l.id === id; })[0];
     if (!src) return;
     var base = {source: src.source, "source-layer": src["source-layer"], filter: src.filter, minzoom: src.minzoom, layout: {"line-cap": "butt", "line-join": "round"}};
-    add(Object.assign({id: "dw-fade-" + id + "-1", type: "line", paint: {"line-color": fill, "line-opacity": .32, "line-width": grow(w, 10)}}, base), before(id + "-edge"));
-    add(Object.assign({id: "dw-fade-" + id + "-2", type: "line", paint: {"line-color": fill, "line-opacity": .38, "line-width": grow(w, 18), "line-dasharray": [.18, .5]}}, base), "dw-fade-" + id + "-1");
+    // one band, blurred at its edge: the same fade as two stepped bands for half the drawing (phones felt the second one)
+    add(Object.assign({id: "dw-fade-" + id, type: "line", paint: {"line-color": fill, "line-opacity": .4, "line-width": grow(w, 14), "line-blur": 6}}, base), before(id + "-edge"));
   };
   road("minor", "#c6a476", "#8f6c48", [13, 2, 15, 7, 17, 16, 18, 24]);
   road("main", "#d3bf98", "#7d6650", [10, 2, 14, 7, 16, 14, 18, 34]);
@@ -278,9 +278,10 @@ var DWP = {minZoom: 14.5, cell: 64, gap: 6, roadGap: 2, cache: {}, placed: [], l
   reset: function () { DWP.cache = {}; DWP.placed = []; DWP.level = null; },
   hook: function (map) {
     if (DWP.hooked === map) return; DWP.hooked = map;
-    // at most every 0.4 s while the hero walks (the map moves every frame), and once more when it settles
-    var t = null, run = function () { if (t) return; t = setTimeout(function () { t = null; try { dwPlace(map); } catch (e) { console.warn(e); } }, 400); };
-    map.on("idle", run); map.on("moveend", run);
+    // at most every 1.2 s while the hero walks (the map moves every frame), and once more when it settles
+    var t = null, last = 0, go = function () { t = null; last = Date.now(); try { dwPlace(map); } catch (e) { console.warn(e); } };
+    var run = function () { if (t) return; t = setTimeout(go, Math.max(150, 1200 - (Date.now() - last))); };
+    map.on("idle", function () { clearTimeout(t); t = setTimeout(go, 60); }); map.on("moveend", run);
     run();
   }};
 var DWP_SIZE = {row: [9, 12], hut: [12, 12], cottage: [16, 17], house: [20, 16], shop: [15, 13], tower: [11, 24], tree: [14, 16]};
@@ -301,23 +302,26 @@ function dwpEval(v, z) {
     var a = dwpEval(st[i - 1], z), b = dwpEval(st[i + 1], z); return a + (b - a) * t; }
   return dwpEval(st[st.length - 1], z);
 }
-/** Draws what is on screen into a small mask: red = something a house must not stand on, green = town land,
-    blue = a real building. Returns sums over any screen box, from integral images. */
-function dwpMask(map, W, H, block, townL, houseL) {
-  var S = .5, w = Math.ceil(W * S), h = Math.ceil(H * S), r = dwCanvas(w, h), g = r[1], z = map.getZoom();
-  var path = function (geom) { var polys = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : null,
+/** Draws what is on screen into one small mask (a third of the screen's size): red = roads and rails, blue = other
+    ground a house can't stand on (water, rivers, parks, woods, farms), green = town land. sum(c, box) counts pixels:
+    c 0 = roads, 1 = town, 2 = anything blocked. One pass, about a third of the old two-mask cost. */
+function dwpMask(map, W, H, roads, other, townL) {
+  var S = 1 / 3, w = Math.ceil(W * S), h = Math.ceil(H * S), r = dwCanvas(w, h), g = r[1], z = map.getZoom();
+  var tr = map.transform, path = function (geom) { var polys = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : null,
       lines = geom.type === "LineString" ? [geom.coordinates] : geom.type === "MultiLineString" ? geom.coordinates : polys ? [].concat.apply([], polys) : [];
     g.beginPath(); lines.forEach(function (l) { l.forEach(function (c, i) { var p = map.project(c); if (i) g.lineTo(p.x * S, p.y * S); else g.moveTo(p.x * S, p.y * S); }); if (polys) g.closePath(); }); return !!polys; };
-  var draw = function (ids, col) { if (!ids.length) return;
+  var widths = {}, draw = function (ids, col) { if (!ids.length) return;
     map.queryRenderedFeatures({layers: ids}).forEach(function (f) {
-      var poly = path(f.geometry);
-      if (f.layer.type === "line") { g.strokeStyle = col; g.lineWidth = Math.max(1.5, dwpEval(map.getPaintProperty(f.layer.id, "line-width"), z) * S + 1); g.lineCap = "round"; g.stroke(); }
+      var poly = path(f.geometry), id = f.layer.id;
+      if (f.layer.type === "line") { if (!(id in widths)) widths[id] = dwpEval(map.getPaintProperty(id, "line-width"), z);
+        g.strokeStyle = col; g.lineWidth = Math.max(1.2, widths[id] * S + .7); g.lineCap = "round"; g.stroke(); }
       else if (poly) { g.fillStyle = col; g.fill("evenodd"); } }); };
   g.globalCompositeOperation = "lighter"; // channels add up instead of covering each other
-  draw(townL, "#00ff00"); draw(houseL, "#0000ff"); draw(block, "#ff0000");
-  var d = g.getImageData(0, 0, w, h).data, I = [new Uint32Array((w + 1) * (h + 1)), new Uint32Array((w + 1) * (h + 1)), new Uint32Array((w + 1) * (h + 1))];
-  for (var y = 0; y < h; y++) { var row = [0, 0, 0]; for (var x = 0; x < w; x++) { var o = (y * w + x) * 4, k = (y + 1) * (w + 1) + x + 1;
-    for (var c = 0; c < 3; c++) { row[c] += d[o + c] > 96 ? 1 : 0; I[c][k] = I[c][k - w - 1] + row[c]; } } }
+  draw(townL, "#00ff00"); draw(other, "#0000ff"); draw(roads, "#ff0000");
+  var d = g.getImageData(0, 0, w, h).data, n = (w + 1) * (h + 1), I = [new Uint32Array(n), new Uint32Array(n), new Uint32Array(n)];
+  for (var y = 0; y < h; y++) { var a = 0, b = 0, c = 0; for (var x = 0; x < w; x++) { var o = (y * w + x) * 4, k = (y + 1) * (w + 1) + x + 1, rd = d[o] > 96, bl = d[o + 2] > 96;
+    a += rd ? 1 : 0; b += d[o + 1] > 96 ? 1 : 0; c += rd || bl ? 1 : 0;
+    I[0][k] = I[0][k - w - 1] + a; I[1][k] = I[1][k - w - 1] + b; I[2][k] = I[2][k - w - 1] + c; } }
   return {sum: function (c, x0, y0, x1, y1) { x0 = Math.max(0, Math.floor(x0 * S)); y0 = Math.max(0, Math.floor(y0 * S)); x1 = Math.min(w, Math.ceil(x1 * S)); y1 = Math.min(h, Math.ceil(y1 * S));
       if (x1 <= x0 || y1 <= y0) return 0; var A = I[c]; return A[y1 * (w + 1) + x1] - A[y0 * (w + 1) + x1] - A[y1 * (w + 1) + x0] + A[y0 * (w + 1) + x0]; },
     area: function (x0, y0, x1, y1) { return Math.max(0, (Math.min(w, Math.ceil(x1 * S)) - Math.max(0, Math.floor(x0 * S)))) * Math.max(0, (Math.min(h, Math.ceil(y1 * S)) - Math.max(0, Math.floor(y0 * S)))); }};
@@ -333,7 +337,6 @@ function dwPlace1(map) {
   if (DWP.level !== L) { DWP.cache = {}; DWP.placed = []; DWP.level = L; DWP.why = {}; }
   var have = function (ids) { return ids.filter(function (id) { return map.getLayer(id); }); }, layers = map.getStyle().layers;
   var lines = have(layers.filter(function (l) { return l.type === "line" && /transportation|waterway|water/.test(l["source-layer"] || "") && !/^dw-fade/.test(l.id); }).map(function (l) { return l.id; }));
-  var block = have(["water", "park", "dw-wood", "dw-farm", "dw-sandland", "dw-rock", "dw-snow"]).concat(lines);
   var roadL = have(layers.filter(function (l) { return l.type === "line" && l["source-layer"] === "transportation" && !/^dw-fade/.test(l.id); }).map(function (l) { return l.id; }));
   var townL = have(["town"]), houseL = have(["house"]);
   var cv = map.getCanvas(), W = cv.clientWidth, H = cv.clientHeight, ws = Math.pow(2, z - L); // world px at level L -> screen px
@@ -354,7 +357,7 @@ function dwPlace1(map) {
   var refresh0 = function () { DWP.placed.forEach(function (o) { var p = toScreen(o.w[0], o.w[1]), sz = DWP_SIZE[o.k], s = K * sc * ws, bw = sz[0] * s, bh = sz[1] * s, g = DWP.gap * ws;
     o.s = [p.x - bw / 2 - g, p.y - bh - g, p.x + bw / 2 + g, p.y + 3 * s + g]; o.b = [p.x - bw / 2, p.y - bh, p.x + bw / 2, p.y + 3 * s]; }); };
   if (!fresh) { refresh0(); return; }
-  M = dwpMask(map, W, H, block, townL, houseL); M2 = roadL.length ? dwpMask(map, W, H, roadL, [], []) : null;
+  M = dwpMask(map, W, H, roadL, lines.filter(function (id) { return roadL.indexOf(id) < 0; }).concat(have(["water", "park", "dw-wood", "dw-farm", "dw-sandland", "dw-rock", "dw-snow"])), townL); M2 = roadL.length ? M : null;
   // 1. which cells are settled: marked town land, a real building (online map), or a tight weave of streets
   var town = {}, key = function (i, j) { return L + ":" + i + ":" + j; };
   for (var j = y0; j <= y1; j++) for (var i = x0; i <= x1; i++) {
@@ -363,7 +366,7 @@ function dwPlace1(map) {
     var bx0 = p.x - cs, by0 = p.y - cs, bx1 = p.x + cs, by1 = p.y + cs, ar = M.area(bx0, by0, bx1, by1) || 1;
     var cls = M.sum(1, p.x - cs / 2, p.y - cs / 2, p.x + cs / 2, p.y + cs / 2) > M.area(p.x - cs / 2, p.y - cs / 2, p.x + cs / 2, p.y + cs / 2) * .4 ? "residential" : "";
     if (cls && townL.length) { var f = map.queryRenderedFeatures([p.x, p.y], {layers: townL}); if (f.length) cls = f[0].properties["class"] || cls; }
-    if (!cls && M.sum(2, p.x - cs / 2, p.y - cs / 2, p.x + cs / 2, p.y + cs / 2) > 0) cls = "residential";
+    if (!cls && houseL.length && map.queryRenderedFeatures([[p.x - cs / 2, p.y - cs / 2], [p.x + cs / 2, p.y + cs / 2]], {layers: houseL}).length) cls = "residential";
     if (!cls && M2 && M2.sum(0, bx0, by0, bx1, by1) > ar * .13) cls = "streets";
     town[i + "," + j] = cls;
   }
@@ -381,7 +384,7 @@ function dwPlace1(map) {
     if (!cls2) { DWP.cache[id] = null; why("not settled"); continue; }
     var h = function (n) { return dwHash(i, j, 700 + n + L * 13); }, d = dens(i, j);
     var p0 = toScreen((i + .5) * C, (j + .5) * C); if (!inView(p0, cs * .9)) { why("edge"); continue; }
-    var keep = Math.min(.92, .25 + .7 * d); if (cls2 !== "streets" && M.sum(2, p0.x - cs / 2, p0.y - cs / 2, p0.x + cs / 2, p0.y + cs / 2)) keep = Math.max(keep, .85);
+    var keep = Math.min(.92, .25 + .7 * d); if (cls2 !== "streets" && houseL.length && map.queryRenderedFeatures([[p0.x - cs / 2, p0.y - cs / 2], [p0.x + cs / 2, p0.y + cs / 2]], {layers: houseL}).length) keep = Math.max(keep, .85);
     var pref = dwpPick(h(4), d, cls2), kinds = h(3) < keep ? [pref].concat(pref === "hut" ? [] : ["hut"], d > .5 ? ["row"] : [], ["tree"]) : h(5) < .25 + (1 - d) * .25 ? ["tree"] : [];
     if (!kinds.length) why("skipped by density");
     var got = null, st = 4, jx = (h(1) - .5) * .2, jy = (h(2) - .5) * .2;
@@ -395,7 +398,7 @@ function dwPlace1(map) {
       if (box[0] < 0 || box[1] < 0 || box[2] > W || box[3] > H) { why("edge"); continue; }
       if (overlaps(box)) { why("prop"); continue; }
       var rg = DWP.roadGap * ws; // roads may come closer than other houses do
-      if (M.sum(0, ps.x - bw / 2 - rg, ps.y - bh - rg, ps.x + bw / 2 + rg, ps.y + 3 * s + rg)) { why("road or water"); continue; }
+      if (M.sum(2, ps.x - bw / 2 - rg, ps.y - bh - rg, ps.x + bw / 2 + rg, ps.y + 3 * s + rg)) { why("road or water"); continue; }
       // and every building faces a street: a road within reach of its front (trees may stand anywhere settled)
       if (kd !== "tree" && M2 && !M2.sum(0, ps.x - bw / 2 - cs * .5, ps.y - bh / 2, ps.x + bw / 2 + cs * .5, ps.y + cs * .55)) { why("no street"); continue; }
       var name = kd === "tree" ? "dw-tree" + Math.floor(h(6) * DW.tex.trees.length) : "dw-h-" + kd + (kd === "tower" ? Math.floor(h(6) * 3) : Math.floor(h(6) * DW_ROOF.length));

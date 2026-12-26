@@ -945,3 +945,6 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 - Owner's Xiaomi 14T photos: on the hero's own turn the command menu was one column of 13 px rows with a "Limit ready" row on top. Cause: rpg.js's cmds wrapper picked the first recruit as the Duo partner and read rec(ally).duo; for a recruit not in RECRUIT (the newer adventurers, e.g. Count V…, and any id outside the 15) rec() is undefined, so it threw. Every later cmds wrapper (limits, ladder, dq, turns, weapons2, battle45's layout) then never ran.
 - Fixed: the Duo partner must have rec(p).duo; battle45.js's wrapper now catches an error in the earlier steps and still lays the menu out. Reproduced in the lab (old code threw exactly that TypeError and gave the same squashed menu), checked fixed at 407 x 904 and 904 x 407.
 - Note for both chats: the newer recruits have no RECRUIT entry (no passive, ult or Duo). Guard every rec(x).field.
+
+## v0.71 (code 77) — Chat B, owner said "Yes" to publishing (26 Dec, 17:44)
+- The battle menu fix only. Chat B next: Duo moves, passives and ultimates for the newer recruits (those without a RECRUIT entry), for v0.72.

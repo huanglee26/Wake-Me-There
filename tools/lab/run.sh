@@ -1,19 +1,14 @@
 #!/bin/sh
 # Starts the lab: the game page served at http://127.0.0.1:${LAB_PORT:-5810}/ with the real Hero.java behind Phone.game.
-# Needs Java 17+. org.json comes from LAB_JSON_SRC (a folder of org/json sources) or is downloaded once from Maven Central.
+# Needs Java 17+. Nothing is downloaded.
 # Optional: LAB_MAP=path/to/philippines.pmtiles for the sharp map. Run from anywhere.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
 SRC="$REPO/source/app/src/main/java/app/wakemethere"; OUT="$HERE/.out"; CACHE="$HERE/.cache"; PORT=${LAB_PORT:-5810}
 mkdir -p "$OUT" "$CACHE"
 CP="$OUT"
-if [ -n "$LAB_JSON_SRC" ]; then
-  JSONSRC=$(find "$LAB_JSON_SRC/org/json" -name '*.java')
-else
-  JAR="$CACHE/json-20240303.jar"
-  [ -s "$JAR" ] || curl -fsSL --retry 3 -o "$JAR" https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
-  CP="$OUT:$JAR"; JSONSRC=""
-fi
+# org.json: the public-domain JSON-java sources in java/org/json (Android has its own copy built in)
+JSONSRC=$(find "$HERE/java/org/json" -name '*.java')
 # the real game rules, with the lab's stand-ins for the phone parts
 javac -nowarn -encoding UTF-8 -d "$OUT" -cp "$CP" $JSONSRC \
   "$HERE"/java/android/content/*.java "$HERE"/java/android/location/*.java "$HERE"/java/app/wakemethere/*.java \

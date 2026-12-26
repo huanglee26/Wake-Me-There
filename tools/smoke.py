@@ -262,6 +262,23 @@ def run():
                 ok(tag + ": no house or tree stands on a road, river or water", not r["onroad"], r["onroad"][:5])
                 ok(tag + ": what stands lower is drawn in front", not r["sorted"] and not r["bad"], r["sorted"] + r["bad"])
                 P.shot("town-%s-%dx%d" % (name.lower(), w, h))
+            # the map rests while the hero stands still: no look rebuilt by the 5 s safety loop, no paint updates on a timer
+            r = P.js('''() => new Promise(function (done) { var m = DW.map, img = 0, paint = {}, oi = m.addImage, op = m.setPaintProperty, ol = m.setLayoutProperty;
+              m.addImage = function () { img++; return oi.apply(this, arguments); };
+              m.setPaintProperty = function (l, k) { if (!/^poi/.test(l)) paint[l + "." + k] = 1; return op.apply(this, arguments); };
+              setTimeout(function () { m.addImage = oi; m.setPaintProperty = op; done({images: img, paint: Object.keys(paint)}); }, 6500); })''')
+            ok("town at %dx%d: the map rests while standing still (nothing rebuilt in 6 s)" % (w, h), r["images"] == 0 and not r["paint"], r)
+            # real ground: a volcano is drawn as a volcano, not grass; Antarctica (the Monster Realm) is snow
+            P.js('a => { map.go(a[0], a[1], a[2]); }', [13.2548, 123.6861, 15]); P.wait(4500); P.calm()
+            r = P.js('''() => { var m = DW.map, q = function (id) { return m.getLayer(id) ? m.queryRenderedFeatures({layers: [id]}).length : -1; };
+              var c = m.getCanvas(), mid = [c.clientWidth / 2, c.clientHeight / 2];
+              return {sprite: q("dw-peaks"), ground: m.getLayer("ow-volc") ? m.queryRenderedFeatures(mid, {layers: ["ow-volc"]}).length : -1,
+                glow: m.getLayer("ow-volc-core") ? m.getLayoutProperty("ow-volc-core", "visibility") : "none"}; }''')
+            ok("Mayon at %dx%d: a volcano sprite on volcanic ground, no flat glow discs" % (w, h), r["sprite"] >= 1 and r["ground"] >= 1 and r["glow"] == "none", r)
+            P.shot("volcano-%dx%d" % (w, h))
+            P.js('a => { map.go(a[0], a[1], a[2]); }', [-77.85, 166.67, 17]); P.wait(3000); P.calm()
+            r = P.js('''() => { var m = DW.map, c = m.getCanvas(); return m.getLayer("dw-polar") ? m.queryRenderedFeatures([c.clientWidth / 2, c.clientHeight / 2], {layers: ["dw-polar"]}).length : -1; }''')
+            ok("Antarctica at %dx%d: the ground is snow" % (w, h), r >= 1, r)
             ok("town at %dx%d: no page errors" % (w, h), not P.errors, P.errors[:6])
             P.pg.close()
 

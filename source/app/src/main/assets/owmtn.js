@@ -109,7 +109,7 @@ function owMountainsSetup(map, getPeaks, before) {
       if (!map.getSource("owmtn")) return;
       var peaks = (getPeaks() || []).slice().sort(function (x, y) { return (y.volcano ? 1e5 : y.ele || 0) - (x.volcano ? 1e5 : x.ele || 0); }).slice(0, 260);
       var key = peaks.length + ":" + peaks.reduce(function (s, p) { return s + p.lon * 7 + p.lat * 13; }, 0).toFixed(3);
-      if (key === OWM.key) return; OWM.key = key;
+      if (key === OWM.key) return; OWM.key = key; OWM.volc = peaks.some(function (p) { return p.volcano; });
       map.getSource("owmtn").setData(owmShapes(peaks));
     };
     refresh(); OWM.per = ""; owmLight(map); owmPulse(map);
@@ -147,7 +147,8 @@ function owmPulse(map) {
   if (OWM.pulse) return;
   OWM.pulse = setInterval(function () {
     if (!map.getLayer("ow-volc-glow")) { clearInterval(OWM.pulse); OWM.pulse = 0; return; }
-    if (document.hidden) return;
+    if (document.hidden || !OWM.volc) return; // no volcano among the peaks: nothing to breathe, and the map can rest
+    try { if (map.getLayoutProperty("ow-volc-glow", "visibility") === "none") return; } catch (e) { return; }
     var t = Date.now() / 1000, g = OWM.glow || .5, w = .75 + .25 * Math.sin(t * 2.1) + .08 * Math.sin(t * 5.3);
     try { map.setPaintProperty("ow-volc-glow", "line-opacity", Math.min(1, g * w)); } catch (e) {}
   }, 170);

@@ -184,10 +184,20 @@ function dwMakeTextures() {
   T.sand = dwTexture(64, 64, function (x, y) { return DW_G.sand[dwNoise(x, y, 16, 4, 70) + (dwHash(x, y, 71) - .5) * .3 > .1 ? 1 : 0]; });
   T.pave = dwTexture(64, 64, function (x, y) { // Driftward's town paving: offset blocks with dark joints
     var c = (((x + ((y >> 2) & 1) * 4) >> 3) + (y >> 2) & 1) ? DW_G.pave[0] : DW_G.pave[1]; if (!(y & 3) || !((x + ((y >> 2) & 1) * 4) & 7)) c = DW_G.pave[2]; return c; });
-  T.snow = dwTexture(64, 64, function (x, y) { var n = dwNoise(x, y, 16, 4, 80) + (dwHash(x, y, 81) - .5) * .2; return DW_G.snow[n < -.2 ? 0 : n < .3 ? 1 : 2]; });
+  T.snow = dwTexture(64, 64, function (x, y) { var n = dwNoise(x, y, 16, 4, 80) + (dwHash(x, y, 81) - .5) * .2; return DW_G.snow[n < -.2 ? 0 : n < .3 ? 1 : 2]; }, function (put) { // a few ice glints and drifts
+    var gl = dwCanvas(3, 3), q = gl[1]; q.fillStyle = "#ffffff"; q.fillRect(1, 0, 1, 3); q.fillRect(0, 1, 3, 1);
+    var dr = dwCanvas(6, 2), q2 = dr[1]; q2.fillStyle = "#b9cfdd"; q2.fillRect(0, 1, 6, 1); q2.fillStyle = "#f6fbfd"; q2.fillRect(1, 0, 4, 1);
+    for (var i = 0; i < 7; i++) put(i % 2 ? gl[0] : dr[0], Math.floor(dwHash(i, 1, 82) * 60), Math.floor(dwHash(i, 2, 82) * 62)); });
   T.rock = dwTexture(64, 64, function (x, y) { var n = dwNoise(x, y, 16, 4, 90) + (dwHash(x, y, 91) - .5) * .3; return DW_G.rock[n < -.2 ? 2 : n < .3 ? 0 : 1]; },
     function (put) { put(DW_ROCK, 10, 12); put(DW_ROCK, 44, 40); });
   T.farm = dwTexture(64, 64, function (x, y) { return DW_G.farm[(y >> 3) % 2 ? 1 : (y & 7) === 0 ? 0 : 2]; });
+  T.basalt = dwTexture(64, 64, function (x, y) { var n = dwNoise(x, y, 16, 4, 95) + (dwHash(x, y, 96) - .5) * .35;
+      if (dwHash(x, y, 97) > .992) return [226, 104, 42];                   // a glowing crack here and there
+      return [[58, 46, 46], [74, 58, 56], [92, 74, 68]][n < -.2 ? 0 : n < .3 ? 1 : 2]; },
+    function (put) { put(DW_ROCK, 14, 20); put(DW_ROCK, 46, 48); });
+  T.high = dwTexture(64, 64, function (x, y) { var n = dwNoise(x, y, 16, 4, 98) + (dwHash(x, y, 99) - .5) * .3; return [[112, 104, 96], [128, 120, 110], [100, 92, 86]][n < -.2 ? 2 : n < .3 ? 0 : 1]; },
+    function (put) { put(DW_ROCK, 8, 40); put(DW_ROCK, 40, 10); });
+  T.peaks = dwPeaks();
   T.houses = dwHouses();
   T.trees = DW_TREES_S;
   return T;
@@ -209,8 +219,14 @@ function dwLook(map, on, t) {
     DW.ids.forEach(function (id) { if (map.getLayer(id)) map.removeLayer(id); }); DW.ids = [];
     Object.keys(DW.saved).forEach(function (k) { var p = k.split("|"); try { if (!map.getLayer(p[0])) return;
       if (p[1] === "L") map.setLayoutProperty(p[0], p[2], DW.saved[k]); else map.setPaintProperty(p[0], p[1], DW.saved[k]); } catch (e) {} });
-    DW.saved = {}; return;
+    DW.saved = {};
+    if (window.owMountainsOff) owMountainsOff(map);
+    ["mtn", "high", "snow", "volc"].forEach(function (k) { if (map.hasImage("owm-" + k)) map.removeImage("owm-" + k); });
+    return;
   }
+  // overworld.js calls this every 5 s to put the look back after a map reload: when it is all still there, do nothing
+  // (rebuilding it redrew about 60 images and every layer, a hitch every 5 s while walking)
+  if (DW.map === map && DW.ids.length && DW.ids.every(function (id) { return map.getLayer(id); }) && map.hasImage("dw-grass") && map.getSource("dw-props")) { DWP.hook(map); return; }
   DW.map = map; // for tests and debugging
   if (!DW.tex) DW.tex = dwMakeTextures();
   var T = DW.tex;
@@ -255,6 +271,30 @@ function dwLook(map, on, t) {
   road("main", "#d3bf98", "#7d6650", [10, 2, 14, 7, 16, 14, 18, 34]);
   road("big", "#c9b8a0", "#5e5257", [6, 1.5, 12, 6, 16, 18, 18, 44]);
   paint("path", "line-color", "#b48a5e"); paint("path", "line-width", W(14, 1.5, 18, 6));
+  // mountains and volcanoes: owmtn.js shapes the ground around each real peak; we give it Driftward's rock, snow and ash
+  ["mtn", "high", "snow", "volc"].forEach(function (k) { dwImage(map, "owm-" + k, T[{mtn: "rock", high: "high", snow: "snow", volc: "basalt"}[k]]); });
+  Object.keys(T.peaks).forEach(function (k) { dwImage(map, "dw-pk-" + k, T.peaks[k]); });
+  if (window.owMountainsSetup) {
+    owMountainsSetup(map, function () { return owPeaksFromTiles(map); }, before("water"));
+    ["ow-mtn-edge", "ow-mtn-highedge", "ow-volc-edge"].forEach(function (l) { paint(l, "line-color", "#2b1f3d"); });
+    // the old look's crater glow and lava pools are flat discs that grow huge up close: the volcano sprite has its own crater
+    ["ow-volc-glow", "ow-volc-core", "ow-volc-coreedge", "ow-volc-lava"].forEach(function (l) { lay(l, "visibility", "none"); });
+    if (!map.getSource("dw-peaks")) map.addSource("dw-peaks", {type: "geojson", data: {type: "FeatureCollection", features: []}});
+    add({id: "dw-peaks", type: "symbol", source: "dw-peaks", minzoom: 8,
+      layout: {"icon-image": ["get", "k"], "icon-anchor": "center", "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-z-order": "viewport-y",
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 8, .45, 12, .8, 15, 1.4, 17, 2]}}, before("path"));
+    var peaksNow = function () { if (!map.getSource("dw-peaks") || !DW.ids.length) return;
+      var f = owPeaksFromTiles(map).filter(function (p) { return p.volcano || p.ele >= 900; }).map(function (p) {
+        return {type: "Feature", properties: {k: p.volcano ? "dw-pk-volcano" : p.ele >= 2200 ? "dw-pk-snowpeak" : "dw-pk-mountain"}, geometry: {type: "Point", coordinates: [p.lon, p.lat]}}; });
+      var key = f.length + ":" + f.reduce(function (t, q) { return t + q.geometry.coordinates[0] * 7 + q.geometry.coordinates[1] * 13; }, 0).toFixed(3);
+      if (key !== DW.peakKey) { DW.peakKey = key; map.getSource("dw-peaks").setData({type: "FeatureCollection", features: f}); } };
+    DW.peakKey = ""; peaksNow();
+    if (!map._dwPeakHook) { map._dwPeakHook = true; map.on("idle", peaksNow); }
+  }
+  // the Monster Realm (Antarctica, south of 60 S, as realm.js has it): all land is snow; the sea is drawn over it
+  if (!map.getSource("dw-polar")) map.addSource("dw-polar", {type: "geojson", data: {type: "Feature", properties: {}, geometry: {type: "Polygon",
+    coordinates: [[[-180, -60], [180, -60], [180, -85.06], [-180, -85.06], [-180, -60]]]}}});
+  add({id: "dw-polar", type: "fill", source: "dw-polar", paint: {"fill-pattern": "dw-snow"}}, before("town"));
   // building footprints are hidden: houses are placed by dwPlace() on town land, clear of roads, water, parks and woods
   paint("house", "fill-opacity", 0);
   if (!map.getSource("dw-props")) map.addSource("dw-props", {type: "geojson", data: {type: "FeatureCollection", features: []}});
@@ -284,6 +324,28 @@ var DWP = {minZoom: 14.5, cell: 64, gap: 6, roadGap: 2, cache: {}, placed: [], l
     map.on("idle", function () { clearTimeout(t); t = setTimeout(go, 60); }); map.on("moveend", run);
     run();
   }};
+/* Landmarks on the real peaks: a volcano (dark cone, glowing crater, lava runs, a puff of smoke) and a mountain (two
+   summits, a snow cap when it is high). Big next to the hero, as an RPG overworld draws them. */
+function dwPeaks() {
+  var cone = function (w, h, top, cols, cap) { return dwPaint(w, h, function (f) {
+    var mid = Math.floor(w / 2);
+    for (var y = top; y < h; y++) { var t = (y - top) / (h - top), hw = Math.round(3 + t * (mid - 2));
+      f(mid - hw - 1, y, hw * 2 + 2, 1, DW_INK);
+      f(mid - hw, y, hw, 1, cols[0]); f(mid, y, hw, 1, cols[1]);
+      if (cap && t < cap) { f(mid - hw, y, hw * 2, 1, t < cap * .6 ? "#f4fafc" : "#cfe0ea"); }
+      if (y % 3 === 0 && t > .3) f(mid - Math.round(hw * .5), y, 1, 1, cols[2]); }
+    f(0, h - 1, w, 1, DW_INK); }); };
+  var vol = cone(44, 30, 5, ["#4f3d3c", "#6d5550", "#3a2c2d"]), g = vol.getContext("2d"), px = function (x, y, c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+  // the crater and its glow
+  g.fillStyle = DW_INK; g.fillRect(17, 5, 10, 2); g.fillStyle = "#d9481e"; g.fillRect(18, 5, 8, 1); g.fillStyle = "#ffb84a"; g.fillRect(20, 5, 4, 1);
+  // lava runs down the slopes
+  [[19, 7, -1], [24, 7, 1], [21, 7, 0]].forEach(function (r, k) { var x = r[0]; for (var y = r[1]; y < 7 + 9 + k * 4; y++) { px(x, y, y % 4 ? "#e8662a" : "#ffb84a"); if (y % 3 === 0) x += r[2]; } });
+  // a puff of smoke
+  g.fillStyle = "#8f8a92"; g.fillRect(20, 1, 3, 2); g.fillRect(23, 0, 3, 2); g.fillStyle = "#b9b4bc"; g.fillRect(21, 1, 1, 1); g.fillRect(24, 0, 1, 1);
+  var mtn = function (cap) { var a = cone(26, 22, 3, ["#8c8377", "#a0978a", "#6f675e"], cap), b = cone(22, 18, 3, ["#7b7268", "#958b7f", "#5f584f"], cap * .8),
+      r = dwCanvas(40, 24), q = r[1]; q.drawImage(b, 18, 4); q.drawImage(a, 2, 0); return r[0]; };
+  return {volcano: vol, mountain: mtn(0), snowpeak: mtn(.32)};
+}
 var DWP_SIZE = {row: [9, 12], hut: [12, 12], cottage: [16, 17], house: [20, 16], shop: [15, 13], tower: [11, 24], tree: [14, 16]};
 function dwpPick(r, d, cls) { // which kind of building a cell wants, by how built-up the area is and what the land is
   if (/commercial|retail/.test(cls)) return r < .4 ? "shop" : r < .7 && d > .55 ? "tower" : "house";
@@ -330,7 +392,9 @@ function dwPlace(map) {
   var t0 = performance.now(); try { dwPlace1(map); } finally { DWP.ms = Math.round(performance.now() - t0); }
 }
 function dwPlace1(map) {
-  if (!map.getLayer("dw-props") || !map.getSource("dw-props") || !map.loaded()) return;
+  if (!map.getLayer("dw-props") || !map.getSource("dw-props")) return;
+  // still loading (often a source of ours updating on the same idle): look again shortly, as no further idle may come
+  if (!map.loaded()) { clearTimeout(DWP.retry); DWP.retry = setTimeout(function () { try { dwPlace(map); } catch (e) {} }, 350); return; }
   var z = map.getZoom(), src = map.getSource("dw-props");
   if (z < DWP.minZoom) return;
   var L = Math.max(15, Math.floor(z)), sc = DWP.scale(L), C = DWP.cell * sc, K = DW.K;
@@ -357,7 +421,7 @@ function dwPlace1(map) {
   var refresh0 = function () { DWP.placed.forEach(function (o) { var p = toScreen(o.w[0], o.w[1]), sz = DWP_SIZE[o.k], s = K * sc * ws, bw = sz[0] * s, bh = sz[1] * s, g = DWP.gap * ws;
     o.s = [p.x - bw / 2 - g, p.y - bh - g, p.x + bw / 2 + g, p.y + 3 * s + g]; o.b = [p.x - bw / 2, p.y - bh, p.x + bw / 2, p.y + 3 * s]; }); };
   if (!fresh) { refresh0(); return; }
-  M = dwpMask(map, W, H, roadL, lines.filter(function (id) { return roadL.indexOf(id) < 0; }).concat(have(["water", "park", "dw-wood", "dw-farm", "dw-sandland", "dw-rock", "dw-snow"])), townL); M2 = roadL.length ? M : null;
+  M = dwpMask(map, W, H, roadL, lines.filter(function (id) { return roadL.indexOf(id) < 0; }).concat(have(["water", "park", "dw-wood", "dw-farm", "dw-sandland", "dw-rock", "dw-snow", "dw-polar", "ow-mtn", "ow-mtn-high", "ow-mtn-snow", "ow-volc"])), townL); M2 = roadL.length ? M : null;
   // 1. which cells are settled: marked town land, a real building (online map), or a tight weave of streets
   var town = {}, key = function (i, j) { return L + ":" + i + ":" + j; };
   for (var j = y0; j <= y1; j++) for (var i = x0; i <= x1; i++) {

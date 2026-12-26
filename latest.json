@@ -1,7 +1,7 @@
 {
-  "version": "0.73",
-  "code": 79,
-  "apk": "builds/WakeMeThere-v0.73.apk",
-  "sha256": "901758395615158136865e3cf117168bbd50b542ca432a3891048e847f9bdb18",
-  "notes": "Stronger XP slowdown until you take your next class, early progress on trials, and a What's new card"
+  "version": "0.74",
+  "code": 80,
+  "apk": "builds/WakeMeThere-v0.74.apk",
+  "sha256": "644a088a4a17e201d51169091f97ccf0a8bc5f965209acb86aa0efa848f4e616",
+  "notes": "New monster look, a pixel-art adventure map with towns along your real streets and soft road edges, and skills that still work at half power when SP runs short."
 }

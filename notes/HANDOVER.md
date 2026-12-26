@@ -948,3 +948,6 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
 
 ## v0.71 (code 77) — Chat B, owner said "Yes" to publishing (26 Dec, 17:44)
 - The battle menu fix only. Chat B next: Duo moves, passives and ultimates for the newer recruits (those without a RECRUIT entry), for v0.72.
+
+## Chat B — trip + adventure layout (26 Dec, v0.72 draft)
+- New tripfit.js (last script). Wraps worldOn/worldOff/render. Opening adventure during a trip sets `small = true` (not saved to tripSmall); closing restores it. trfFit (render + 400 ms): #tripbar gets .trfsm (42px buttons) then .trf2 (two columns) when it would reach #filt/#locate/#dashbtn; #travelchip gets .trf1 (one line) under #ghud/#groundtag; #joy moves below it. New names: TRF, trfBox, trfFit.

@@ -140,7 +140,7 @@ function b45Keep(box, save) {
 // ---------- the command panel: a header row, a body and a footer, the same size in every menu ----------
 var B45_TITLE = {items: "Items", seal: "Seals", swap: "Swap", summon: "Summon", target: "Choose a target", ally: "Choose an ally", limit: "Limit"};
 var _cmds45 = cmds;
-cmds = function () { var r = _cmds45.apply(this, arguments); try { b45Cmds(); } catch (e) { console.error("b45Cmds", e); } return r; };
+cmds = function () { var r; try { r = _cmds45.apply(this, arguments); } catch (e) { console.error("cmds", e); } /* v0.71: an error in an earlier menu step no longer leaves the menu unarranged */ try { b45Cmds(); } catch (e) { console.error("b45Cmds", e); } return r; };
 function b45Cmds() {
   var c = $("cmds"); if (!c || !B) return;
   if (!c.children.length || c.querySelector(":scope > .b45body")) return;

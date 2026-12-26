@@ -584,7 +584,8 @@ cmds = function () {
   _cmds();
   var u = B && B.now, c = $("cmds");
   if (!ctlUnit(u) || B.menu !== "main" || B.over) return;
-  var ally = B.party.filter(function (p) { return p.rid && p.hp > 0; })[0];
+  // v0.71: only a recruit with a Duo of their own (the newer recruits have none; rec(ally).duo used to throw here and stop the whole menu)
+  var ally = B.party.filter(function (p) { return p.rid && p.hp > 0 && rec(p) && rec(p).duo; })[0];
   var LM = JOB_LIMIT[u.job] || {}, pct = Math.floor(u.lim || 0);
   var lb = btn("", function () { useLimit(); }); lb.append(icoText("star", (u.lim >= 100 ? "Limit ready: " : "Limit: ") + LM.name + (u.lim >= 100 ? "!" : " · " + pct + "%")));
   if (typeof holdTip === "function") holdTip(lb, function () { return Object.assign({sp: 0, limitTip: true}, LM); });

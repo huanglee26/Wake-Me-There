@@ -1,0 +1,901 @@
+{
+ "eras": [
+  {
+   "k": "winter",
+   "n": "The Long Winter",
+   "lo": null,
+   "hi": 1,
+   "t": "Before the count. The Wellspring sleeps under the Ice Age ice."
+  },
+  {
+   "k": "turning",
+   "n": "The First Turning",
+   "lo": 1,
+   "hi": 1000,
+   "t": "The ice retreats, the Wellspring turns, and people tell the first tales."
+  },
+  {
+   "k": "first",
+   "n": "The Age of First Tales",
+   "lo": 1000,
+   "hi": 4000,
+   "t": "The Eldest take shape. The world ends for the first time."
+  },
+  {
+   "k": "pacts",
+   "n": "The Age of Pacts",
+   "lo": 4000,
+   "hi": 7000,
+   "t": "People and creatures make peace at shrines. The old paths are founded."
+  },
+  {
+   "k": "heroes",
+   "n": "The Age of Heroes",
+   "lo": 7000,
+   "hi": 9500,
+   "t": "Great watchers guard the first cities; heroes win their names."
+  },
+  {
+   "k": "wars",
+   "n": "The Pact Wars",
+   "lo": 9500,
+   "hi": 10600,
+   "t": "Lords bind creatures in chains and send them to war."
+  },
+  {
+   "k": "voyages",
+   "n": "The Age of Voyages",
+   "lo": 10600,
+   "hi": 11600,
+   "t": "The Accord of Cards holds. Sailors and mapmakers reach the edges of the world."
+  },
+  {
+   "k": "forget",
+   "n": "The Long Forgetting",
+   "lo": 11600,
+   "hi": 11950,
+   "t": "People stop telling the tales. The Veil hardens. Something is born of the silence."
+  },
+  {
+   "k": "stir",
+   "n": "The Stirring",
+   "lo": 11950,
+   "hi": 12020,
+   "t": "New legends break through. The aurora brightens."
+  },
+  {
+   "k": "rime",
+   "n": "The Rime War",
+   "lo": 12020,
+   "hi": 12026,
+   "t": "The Great War. The Southern Gate breaks; the Undying come and go."
+  },
+  {
+   "k": "thaw",
+   "n": "The Great Thaw",
+   "lo": 12026,
+   "hi": 12027,
+   "t": "Now. The Gate holds, the Wellspring overflows, and new Wakers wake."
+  }
+ ],
+ "events": [
+  {
+   "id": "sleeping-spring",
+   "era": "winter",
+   "year": -2000,
+   "when": "Before YT 1",
+   "title": "The Sleeping Spring",
+   "tale": "Under ice a mile thick, the Wellspring lies still. Its light leaks out only as aurora over the south. Ice Age hunters paint beasts on cave walls, and the few sparks that reach land take those shapes: the first wolves, boars and tortoises of the hidden side.",
+   "tell": [
+    "Elder",
+    "Scholar",
+    "Miner"
+   ],
+   "said": "The oldest wolf you'll ever meet was painted on a cave wall before the ice melted. It remembers the hand that drew it.",
+   "seed": "A cave dungeon whose walls carry old paintings. On the last floor, the first wolf spark sleeps; seal it or let it rest.",
+   "anchor": "Ice Age cave art, over 17,000 years old.",
+   "links": "Wolf, Wild Boar, Mossback Tortoise",
+   "secret": false
+  },
+  {
+   "id": "first-turning",
+   "era": "turning",
+   "year": 1,
+   "when": "YT 1 (about 10,000 BCE)",
+   "title": "The First Turning",
+   "tale": "The ice retreats and the Wellspring turns for the first time. Its light floods the Ring Current, and for a year the southern seas glow at night. Sparks ride north to every shore. This is the first year of the count.",
+   "tell": [
+    "Sailor",
+    "Fisher",
+    "Elder"
+   ],
+   "said": "My grandmother's grandmother said the sea glowed for a whole year once, the year the world began counting.",
+   "seed": "A night fishing trip at sea: catch glowing sparks before they reach shore and take a shape.",
+   "anchor": "The end of the last Ice Age, about 11,700 years ago.",
+   "links": "Wisp, Lantern Wisp",
+   "secret": false
+  },
+  {
+   "id": "first-shrine",
+   "era": "turning",
+   "year": 500,
+   "when": "About YT 500",
+   "title": "The First Shrine",
+   "tale": "Hunters raise great carved pillars on a hill in Anatolia. The foxes, boars and vultures carved on them are the creatures who agreed to the first pact: we will not hunt you in your sacred places, and you will not hunt us in ours. Every shrine since is a copy of that promise.",
+   "tell": [
+    "Priest",
+    "Pilgrim",
+    "Scholar"
+   ],
+   "said": "Every prayer at a shrine is a signature on the oldest promise in the world. Don't forget to sign.",
+   "seed": "Pray at three shrines in one week to read the words of the first pact. Opens the Pilgrim path's oldest tale.",
+   "anchor": "Göbekli Tepe, Turkey, about 9500 BCE: the oldest known monumental site.",
+   "links": "Shrines, Pilgrim path",
+   "secret": false
+  },
+  {
+   "id": "anansi-stories",
+   "era": "turning",
+   "year": 950,
+   "when": "About YT 950",
+   "title": "Anansi Buys the Stories",
+   "tale": "Anansi the spider pays the sky god Nyame's price (a python, a leopard, hornets and a fairy) and wins every story in the world. He scatters them from fire to fire. From then on a spark can take its shape anywhere people talk.",
+   "tell": [
+    "Bard",
+    "Child",
+    "Card sharp"
+   ],
+   "said": "Stories used to belong to the sky. A spider stole them, and now they belong to whoever tells them best.",
+   "seed": "A riddle chain: bring Anansi one tale from each lore region and he trades you one of his own.",
+   "anchor": "Akan stories of Ghana.",
+   "links": "Anansi the Trickster",
+   "secret": false
+  },
+  {
+   "id": "eldest",
+   "era": "first",
+   "year": 1500,
+   "when": "YT 1,000 to 3,000",
+   "title": "The Eldest Take Shape",
+   "tale": "The first great tales make the first great creatures: the Bakunawa in the eastern seas, the Kraken and the Leviathan in the north, Garuda over the mountains, the Simurgh on her tree. The Simurgh begins to watch, and she has watched ever since.",
+   "tell": [
+    "Elder",
+    "Sailor",
+    "Priest"
+   ],
+   "said": "The Simurgh has seen the world end three times. She says the fourth is not written yet.",
+   "seed": "Find the Simurgh's feather. Burned in need, it calls her to one battle as an ally.",
+   "anchor": "",
+   "links": "Bakunawa, Kraken, Leviathan, Garuda, Simurgh",
+   "secret": false
+  },
+  {
+   "id": "drowning",
+   "era": "first",
+   "year": 3800,
+   "when": "About YT 3,800",
+   "title": "The Drowning (the First Ending)",
+   "tale": "The melting ice raises the seas. A wide green land between Britain and the mainland sinks under the waves in a few lifetimes. Flood tales told in many lands remember days like these. The people of the drowned land who chose the sea became the Siren Queen's court. This is the first ending the Simurgh saw.",
+   "tell": [
+    "Sailor",
+    "Fisher",
+    "Scholar"
+   ],
+   "said": "There's a whole country under the North Sea. On calm nights the fishermen hear its bells.",
+   "seed": "A sea dungeon, the Drowned Halls. The Siren Queen holds its throne room; her song turns boats onto the rocks.",
+   "anchor": "Doggerland, flooded about 6200 BCE.",
+   "links": "Siren Queen, Sirena, Kelpie",
+   "secret": false
+  },
+  {
+   "id": "maui",
+   "era": "first",
+   "year": 3900,
+   "when": "Long ago (undated)",
+   "title": "Maui's Fishhook",
+   "tale": "In the Pacific, the demigod Maui hauls islands up from the sea with his fishhook. The hook is one of the oldest Echo Cards in the world, and it still pulls the fallen back from the deep.",
+   "tell": [
+    "Sailor",
+    "Fisher",
+    "Child"
+   ],
+   "said": "Maui fished up whole islands. The hook's still out there; it just catches other things now.",
+   "seed": "Find a piece of the hook's tale in a sea grotto. Reward: the Maui's Fishhook support card.",
+   "anchor": "Polynesian tradition.",
+   "links": "Maui's Fishhook (support card)",
+   "secret": false
+  },
+  {
+   "id": "ten-suns",
+   "era": "pacts",
+   "year": 5000,
+   "when": "About YT 5,000",
+   "title": "The Ten Suns (the Second Ending)",
+   "tale": "Ten sun-crows rise together and scorch the earth. A great archer shoots nine of them down; the last becomes the Samjok-o, the three-legged crow of the one Sun. The Archer path is founded that day. This is the second ending the Simurgh saw.",
+   "tell": [
+    "Hunter",
+    "Ranger",
+    "Elder"
+   ],
+   "said": "Nine suns fell to one archer. Every bow since is a little piece of that shot.",
+   "seed": "A Sun Bird or Samjok-o hunt at noon: weaken it without shooting it down, then seal it.",
+   "anchor": "Chinese myth of Hou Yi and the ten suns; the three-legged crow of East Asia.",
+   "links": "Samjok-o, Sun Bird, Archer path",
+   "secret": false
+  },
+  {
+   "id": "old-paths",
+   "era": "pacts",
+   "year": 5500,
+   "when": "YT 4,500 to 6,500",
+   "title": "The Twelve Old Paths",
+   "tale": "The first teachers found the twelve old paths: Warrior, Mage, Thief, Cleric, Archer, Vampire, Tamer, Merchant, Apothecary, Gunner, Businessman and Blacksmith. Each patron god chooses to watch one path. (The Gunner and Businessman paths were named later, but their teachers say the roots go back this far.)",
+   "tell": [
+    "Knight",
+    "Wandering mage",
+    "Monk"
+   ],
+   "said": "Every path starts with someone who didn't know what they were doing and did it anyway.",
+   "seed": "Meet a path's founder as a spirit at its shrine. They set the rank-0 trial in their own words.",
+   "anchor": "",
+   "links": "The 21 paths, patron gods",
+   "secret": false
+  },
+  {
+   "id": "first-forge",
+   "era": "pacts",
+   "year": 6500,
+   "when": "About YT 6,500",
+   "title": "The First Forge",
+   "tale": "A smith hammers the first bronze frame strong enough to hold a spark for a moment. It is not yet a seal: the spark escapes at dawn. Hephaestus is said to have laughed and kept watch over smiths from then on.",
+   "tell": [
+    "Blacksmith",
+    "Miner"
+   ],
+   "said": "The first frame couldn't hold a spark overnight. Ours hold a dragon. That's ten thousand years of practice.",
+   "seed": "Bring Arcane Dust and ore to a smith to forge a replica of the first frame: a one-day lure for sparks.",
+   "anchor": "The Bronze Age begins in the 4th millennium BCE.",
+   "links": "Blacksmith path, Smith's Seal",
+   "secret": false
+  },
+  {
+   "id": "watchers",
+   "era": "heroes",
+   "year": 7500,
+   "when": "About YT 7,500",
+   "title": "The Great Watchers",
+   "tale": "The first cities raise winged guardians at their gates. The Sphinx, the Lamassu and their kin are creatures who chose to protect people, in return for a place in their stories forever.",
+   "tell": [
+    "Town guard",
+    "Priest",
+    "Scholar"
+   ],
+   "said": "The stone lion at the gate isn't decoration. It signed up, same as me.",
+   "seed": "A riddle at a town gate: answer the Sphinx correctly to pass, or fight a guardian that is only testing you.",
+   "anchor": "The Great Sphinx of Giza, about 2500 BCE; Assyrian lamassu, 9th century BCE.",
+   "links": "Sphinx, Lamassu, Bennu",
+   "secret": false
+  },
+  {
+   "id": "labyrinth",
+   "era": "heroes",
+   "year": 8700,
+   "when": "About YT 8,700",
+   "title": "The Labyrinth",
+   "tale": "King Minos keeps the Minotaur in a maze beneath Crete. Theseus finds his way out with a thread. Ever since, dungeons have tried to be labyrinths, and the best of them are.",
+   "tell": [
+    "Scholar",
+    "Traveller"
+   ],
+   "said": "Always carry thread in a dungeon. Or a map. Or a Cartographer.",
+   "seed": "A ruins dungeon with no map: follow a thread item back out after defeating the Minotaur.",
+   "anchor": "Greek myth.",
+   "links": "Minotaur",
+   "secret": false
+  },
+  {
+   "id": "labours",
+   "era": "heroes",
+   "year": 8800,
+   "when": "About YT 8,800",
+   "title": "The Labours of the Heroes",
+   "tale": "Heracles burns the stumps of the Hydra's heads; Bellerophon rides Pegasus against the Chimera; heroes everywhere win their names against great beasts. The Warrior and Paladin traditions of facing what others flee start here.",
+   "tell": [
+    "Knight",
+    "Bard",
+    "Child"
+   ],
+   "said": "A hero's name is just a monster's name with a story attached.",
+   "seed": "A chain of three boss hunts (Hydra, Chimera, a Wyvern) for a hero's title.",
+   "anchor": "Greek myth.",
+   "links": "Hydra, Chimera, Pegasus, Wyvern",
+   "secret": false
+  },
+  {
+   "id": "koschei",
+   "era": "heroes",
+   "year": 9100,
+   "when": "About YT 9,100",
+   "title": "Koschei Hides His Death",
+   "tale": "A sorcerer of the north learns to hide his death outside his body: a needle, in an egg, in a duck, in a hare, in an iron chest under an oak. Koschei the Deathless shows every ambitious lord what binding can do.",
+   "tell": [
+    "Hedge witch",
+    "Elder"
+   ],
+   "said": "If a sorcerer seems unkillable, he's hidden his death somewhere. Find the oak first.",
+   "seed": "Koschei's needle: five dungeons in a row, each holding one layer (oak, chest, hare, duck, egg).",
+   "anchor": "Russian folk tales.",
+   "links": "Koschei the Deathless, Baba Yaga",
+   "secret": false
+  },
+  {
+   "id": "binding-lords",
+   "era": "wars",
+   "year": 9500,
+   "when": "From YT 9,500",
+   "title": "The Binding Lords",
+   "tale": "Lords learn to bind creatures by force, with chains of iron and blood, and send them against rival kingdoms. Necromancers raise the dead to fill the ranks. The first Bone Knights swear oaths they still keep.",
+   "tell": [
+    "Knight",
+    "Town guard",
+    "Elder"
+   ],
+   "said": "Those skeletons in armour aren't evil. They swore to hold a bridge in the Pact Wars, and nobody told them it ended.",
+   "seed": "Tell a Bone Knight its war is over (bring proof from a crypt) and it lays down its sword, or joins you.",
+   "anchor": "",
+   "links": "Bone Knight, Necromancer, Skeleton",
+   "secret": false
+  },
+  {
+   "id": "lich",
+   "era": "wars",
+   "year": 10100,
+   "when": "About YT 10,100",
+   "title": "The Lich King",
+   "tale": "The greatest of the binding lords hides his soul in a phylactery, as Koschei did, and rules the dead for two centuries. The Ogre King and the Wraith Lord march under his banner.",
+   "tell": [
+    "Priest",
+    "Knight",
+    "Scholar"
+   ],
+   "said": "They burned the Lich King's castle three times. He came back three times. Nobody found the jar.",
+   "seed": "Find and break the Lich King's phylactery before facing him (boss with a hidden weak spot).",
+   "anchor": "",
+   "links": "Lich King, Ogre King, Wraith Lord",
+   "secret": false
+  },
+  {
+   "id": "burning",
+   "era": "wars",
+   "year": 10400,
+   "when": "About YT 10,400",
+   "title": "The Burning of the Valleys",
+   "tale": "The worst year of the Pact Wars. Bound dragons are set on whole valleys. The Ember Dragon's hoard of coins is the melted treasure of the towns it burned.",
+   "tell": [
+    "Innkeeper",
+    "Farmer",
+    "Elder"
+   ],
+   "said": "This valley was ash once. That's why the soil grows such good beans.",
+   "seed": "A ruins dungeon in a burned valley; free a bound creature still wearing its war chain.",
+   "anchor": "",
+   "links": "Ember Dragon, Obsidian Drake, Ash Wraith",
+   "secret": false
+  },
+  {
+   "id": "accord",
+   "era": "wars",
+   "year": 10600,
+   "when": "YT 10,600 (about 600 CE)",
+   "title": "The Accord of Cards",
+   "tale": "Seal Masters from every land meet where the silk roads cross. They press a creature's tale into paper, and the Seal Card is born: a creature held in story, not in chains. The lords sign the Accord: from now on, contests are won with cards, not armies. The Pact Wars end.",
+   "tell": [
+    "Card duelist",
+    "Merchant",
+    "Card sharp"
+   ],
+   "said": "Before the Accord, a duel ended with a burned city. Now it ends with a handshake and a card.",
+   "seed": "The Accord campaign: win a duel in each lore region to see a page of the original Accord.",
+   "anchor": "Paper spread west along the Silk Road from the 7th to 8th centuries CE.",
+   "links": "Seal Cards, the TCG, Merchant path",
+   "secret": false
+  },
+  {
+   "id": "ui-te-rangiora",
+   "era": "voyages",
+   "year": 10650,
+   "when": "About YT 10,650",
+   "title": "Ui-te-Rangiora Sails South",
+   "tale": "The Polynesian navigator sails south past the edge of the known world and finds a sea of frozen foam. He is the first person to see the Wellspring's light from the sea, and he brings home the tale of it.",
+   "tell": [
+    "Sailor",
+    "Fisher",
+    "Traveller"
+   ],
+   "said": "He sailed until the sea turned to foam and the foam turned to ice. Then he came home and told us.",
+   "seed": "A seasonal sea voyage event that retraces his route south, ending at the Rime Line.",
+   "anchor": "Rarotongan tradition, about the 7th century CE.",
+   "links": "Terra Incognita",
+   "secret": false
+  },
+  {
+   "id": "turul",
+   "era": "voyages",
+   "year": 10895,
+   "when": "YT 10,895",
+   "title": "The Turul Leads the Way",
+   "tale": "The great falcon leads the Magyars to their new homeland. Travellers say the Turul still guides anyone who walks far enough with an honest heart: the first sign of the Wayfarer path.",
+   "tell": [
+    "Traveller",
+    "Courier",
+    "Pilgrim"
+   ],
+   "said": "If a falcon follows you for a whole day's walk, follow it back.",
+   "seed": "Walk 10 km in a day with a falcon companion; it leads you to a hidden chest.",
+   "anchor": "Hungarian origin legend, 9th century CE.",
+   "links": "Turul, Wayfarer path",
+   "secret": false
+  },
+  {
+   "id": "longships",
+   "era": "voyages",
+   "year": 11000,
+   "when": "About YT 11,000",
+   "title": "Longships and Barrows",
+   "tale": "Norse sailors cross the northern seas and meet the Kraken. Their dead are buried with treasure, and some of them refuse to leave it: the Draugr and the Barrow Wights.",
+   "tell": [
+    "Sailor",
+    "Miner",
+    "Knight"
+   ],
+   "said": "Never take the gold from a barrow. The owner still counts it every night.",
+   "seed": "A crypt of the north where a Draugr guards a longship's treasure.",
+   "anchor": "Norse sagas, about 1000 CE.",
+   "links": "Kraken, Draugr, Barrow Wight",
+   "secret": false
+  },
+  {
+   "id": "powder",
+   "era": "voyages",
+   "year": 11300,
+   "when": "About YT 11,300",
+   "title": "The First Powder",
+   "tale": "Black powder reaches the roads, and the first Gunners swear to keep travellers safe with it. Perun, god of thunder, takes them as his own.",
+   "tell": [
+    "Hunter",
+    "Town guard"
+   ],
+   "said": "A gun's just thunder in a tube. Perun doesn't mind, as long as you aim at the right things.",
+   "seed": "A road bounty: clear a bandit camp with only guns and bows.",
+   "anchor": "",
+   "links": "Gunner path, Bandit King",
+   "secret": false
+  },
+  {
+   "id": "incognita",
+   "era": "voyages",
+   "year": 11500,
+   "when": "About YT 11,500",
+   "title": "Terra Australis Incognita",
+   "tale": "Mapmakers draw a great unknown land at the bottom of every world map without ever seeing it. The first Cartographers feel its pull: something down there wants to be found.",
+   "tell": [
+    "Scholar",
+    "Sailor",
+    "Courier"
+   ],
+   "said": "They drew it on every map for two hundred years before anyone saw it. Maps know things.",
+   "seed": "Sela's missing atlas page (her friendship story) is one of these maps.",
+   "anchor": "16th-century world maps.",
+   "links": "Cartographer path, Sela",
+   "secret": false
+  },
+  {
+   "id": "black-shuck",
+   "era": "voyages",
+   "year": 11577,
+   "when": "YT 11,577",
+   "title": "Black Shuck at the Church",
+   "tale": "During a storm, a huge black dog bursts into a church in East Anglia. Townsfolk write it down. It is one of the last great sightings before the Forgetting.",
+   "tell": [
+    "Villager",
+    "Priest"
+   ],
+   "said": "If you see a black dog with red eyes on the road at night, don't follow it home.",
+   "seed": "A night quest on an old road: escort travellers past Black Shuck's path.",
+   "anchor": "The Bungay church legend of 1577.",
+   "links": "Black Shuck",
+   "secret": false
+  },
+  {
+   "id": "lamps-out",
+   "era": "forget",
+   "year": 11700,
+   "when": "From YT 11,700",
+   "title": "The Lamps Go Out",
+   "tale": "Cities grow and fires go out. Fewer tales are told at night. The Veil hardens, and creatures fade to the hidden side to sleep. House spirits leave the houses that forgot them.",
+   "tell": [
+    "Innkeeper",
+    "Elder",
+    "Child"
+   ],
+   "said": "My grandfather left bread for the house spirit. My father didn't. The house spirit left.",
+   "seed": "Leave bread for a Domovoi or a Brownie for a week (log in daily); it returns to the house and helps.",
+   "anchor": "",
+   "links": "Domovoi, Brownie, Tomte, Zashiki-warashi",
+   "secret": false
+  },
+  {
+   "id": "gevaudan",
+   "era": "forget",
+   "year": 11764,
+   "when": "YT 11,764 to 11,767",
+   "title": "The Beast of Gévaudan",
+   "tale": "A wolf-like beast attacks the Gévaudan region for three years. It matches no tale, and it is never full. Elders later call it the first sign of the Grey.",
+   "tell": [
+    "Hunter",
+    "Elder"
+   ],
+   "said": "That beast wasn't from any story. It was hungry for them.",
+   "seed": "Track a Beast of Gévaudan that ignores lures and baits; it can be met only when you walk alone in the countryside (a daylight route).",
+   "anchor": "The real mystery of 1764 to 1767 in France.",
+   "links": "Beast of Gévaudan",
+   "secret": false
+  },
+  {
+   "id": "vlad-night",
+   "era": "forget",
+   "year": 11800,
+   "when": "About YT 11,800",
+   "title": "The Count's Long Night",
+   "tale": "Count Vladislav, last of the old night lords, sleeps through the Forgetting in his castle. His friends' portraits fade on the wall one by one as the world forgets them.",
+   "tell": [
+    "Noble",
+    "Hedge witch"
+   ],
+   "said": "The Count woke up and asked for news. We had to tell him two hundred years of it.",
+   "seed": "Vladislav's portraits: find a tale of each old friend to restore their painting.",
+   "anchor": "",
+   "links": "Count Vladislav",
+   "secret": false
+  },
+  {
+   "id": "written",
+   "era": "forget",
+   "year": 11812,
+   "when": "YT 11,697 to 11,850",
+   "title": "The Tales Written Down",
+   "tale": "Perrault, the Grimm brothers and Andersen write the old tales down. Books keep them alive through the Forgetting, and creatures born from books appear: the Big Bad Wolf, the Candy Witch, the Beanstalk Giant, the Snow Queen's Guard.",
+   "tell": [
+    "Scholar",
+    "Bard",
+    "Child"
+   ],
+   "said": "A book is a tale that refuses to be forgotten. Some of them refuse a bit too hard.",
+   "seed": "A library quest: a book-born creature has walked out of its book. Seal it or send it back.",
+   "anchor": "Perrault 1697, the Grimms 1812, Andersen 1835 onward.",
+   "links": "Big Bad Wolf, Candy Witch, Beanstalk Giant, Snow Queen's Guard",
+   "secret": false
+  },
+  {
+   "id": "hollow-born",
+   "era": "forget",
+   "year": 11900,
+   "when": "About YT 11,900",
+   "title": "The Hollow is Born",
+   "tale": "Out of every tale that stopped being told, something forms in the dark at the edge of the Wellspring: a shape made of absence. It eats stories. It has no name of its own, so it wants everyone else's. Elders who sense it call it the Grey; the Undying called it the Hollow.",
+   "tell": [
+    "Elder"
+   ],
+   "said": "Some things are born from stories. One thing was born from all the stories we stopped telling.",
+   "seed": "Not a quest: the root of the main campaign.",
+   "anchor": "",
+   "links": "",
+   "secret": true
+  },
+  {
+   "id": "mothman",
+   "era": "stir",
+   "year": 11966,
+   "when": "YT 11,966 to 11,967",
+   "title": "The Winged Man",
+   "tale": "A winged figure with red eyes is seen again and again around Point Pleasant, West Virginia. It is the first creature in centuries to break through the hardened Veil in front of many witnesses.",
+   "tell": [
+    "Traveller",
+    "Courier"
+   ],
+   "said": "The Veil was like stone for three hundred years. Then something with red eyes tapped on it.",
+   "seed": "A spirit-area night quest near a bridge: the Mothman warns of something; follow its warnings.",
+   "anchor": "Sightings of 1966 to 1967.",
+   "links": "Mothman",
+   "secret": false
+  },
+  {
+   "id": "chupacabra",
+   "era": "stir",
+   "year": 11995,
+   "when": "YT 11,995",
+   "title": "The Goat-Sucker",
+   "tale": "Farmers in Puerto Rico report a new creature, and within a few years it is told all over the Americas. It is proof that the Wellspring is still making new legends, not only waking old ones.",
+   "tell": [
+    "Farmer",
+    "Fisher"
+   ],
+   "said": "A brand-new monster, born in my lifetime. The south must be busy.",
+   "seed": "A farm defence quest at dusk: protect a herd from a Chupacabra.",
+   "anchor": "First reported in 1995.",
+   "links": "Chupacabra",
+   "secret": false
+  },
+  {
+   "id": "aurora",
+   "era": "stir",
+   "year": 12000,
+   "when": "From YT 12,000",
+   "title": "The Aurora Brightens",
+   "tale": "Sailors and scientists in the far south see the aurora grow brighter every year. Sea legends multiply. Shrines that had been quiet for centuries begin to hum.",
+   "tell": [
+    "Sailor",
+    "Scholar",
+    "Priest"
+   ],
+   "said": "The southern lights are brighter than my father ever saw them. Something's waking up down there.",
+   "seed": "Pray at a shrine at night to hear it hum; the first hint of the Southern Gate.",
+   "anchor": "",
+   "links": "Terra Incognita, shrines",
+   "secret": false
+  },
+  {
+   "id": "untold",
+   "era": "stir",
+   "year": 12010,
+   "when": "From YT 12,010",
+   "title": "The First Untold",
+   "tale": "Creatures with no tale appear in deserts, on high ice and in new cities: Thornhogs, Ember Foxes, Sand Reapers, Alley Cats, Scrap Golems. They are sparks that found nobody telling stories, and shaped themselves from the land.",
+   "tell": [
+    "Card duelist",
+    "Child",
+    "Town guard"
+   ],
+   "said": "My card collection has monsters no book ever mentions. My son named one Steve.",
+   "seed": "Name an Untold: the community chooses a name and a tale for one Untold creature each season.",
+   "anchor": "",
+   "links": "The Untold",
+   "secret": false
+  },
+  {
+   "id": "gate-breaks",
+   "era": "rime",
+   "year": 12020,
+   "when": "YT 12,020",
+   "title": "The Southern Gate Breaks",
+   "tale": "Under the ice, the Hollow wakes and cracks the Southern Gate, the passage through which sparks leave the Wellspring. Sparks that pass through it come out drained and grey: the Hollow Host, creatures that remember no tale and hunger for others. The Ring Current falters, and seas fall silent.",
+   "tell": [
+    "Sailor",
+    "Fisher",
+    "Elder"
+   ],
+   "said": "The year the sea went quiet, the first grey ones came ashore. They didn't look like anything. That was the worst part.",
+   "seed": "Tala's silent sea (her friendship story) was the Ring Current faltering.",
+   "anchor": "",
+   "links": "Hollow Host, Tala",
+   "secret": false
+  },
+  {
+   "id": "blight",
+   "era": "rime",
+   "year": 12021,
+   "when": "YT 12,021",
+   "title": "The Grey Blight",
+   "tale": "The Hollow Host's touch withers groves and fields. Harvests fail, and healers run out of herbs. Lira's brother falls ill, Pip's farm fails, Fenna's grove withers, and Granny Ilse begins her quilt, one patch for every person she nurses.",
+   "tell": [
+    "Farmer",
+    "Healer",
+    "Gardener"
+   ],
+   "said": "The blight didn't rot the crops. It made them forget how to grow.",
+   "seed": "Cure a blighted grove with water from three shrines.",
+   "anchor": "",
+   "links": "Lira, Pip, Fenna, Ilse",
+   "secret": false
+  },
+  {
+   "id": "muster",
+   "era": "rime",
+   "year": 12022,
+   "when": "YT 12,022",
+   "title": "The Muster of the Paths",
+   "tale": "The paths answer the call together, under one banner, for the first time since the Pact Wars. The nine road paths are founded in the war: Guardians to hold the lines, Cartographers to map the Host, Wayfarers to carry word, Stargazers and Chronomancers to read the sky and the hours, Geomancers to raise walls, Hermits to keep the last shrines, Pilgrims to walk between them, and Bards to keep the tales alive, because the Hollow cannot eat a tale that is being sung.",
+   "tell": [
+    "Knight",
+    "Bard",
+    "Wandering mage"
+   ],
+   "said": "The Bards won the war as much as the swords did. The Grey can't eat a song while you're still singing it.",
+   "seed": "A path's war-founder visits the guild and sets the hybrid trial.",
+   "anchor": "",
+   "links": "Guardian and the road paths",
+   "secret": false
+  },
+  {
+   "id": "five-roads",
+   "era": "rime",
+   "year": 12023,
+   "when": "YT 12,023",
+   "title": "The Stand at the Five Roads",
+   "tale": "Captain Edda Thornwall holds a crossroads with a handful of soldiers while refugees escape down five roads. She steps in front of a young soldier who froze in his first battle, and falls. The young soldier was Brom; his shield still carries the dent.",
+   "tell": [
+    "Town guard",
+    "Knight",
+    "Traveller"
+   ],
+   "said": "There's a crossroads where nobody passes without bowing. A captain held it alone so the rest of us could run.",
+   "seed": "Find the names of the travellers Edda saved and bring them to the crossroads for Brom.",
+   "anchor": "",
+   "links": "Brom",
+   "secret": false
+  },
+  {
+   "id": "tidegate",
+   "era": "rime",
+   "year": 12023,
+   "when": "YT 12,023",
+   "title": "The Fall of the Tidegate Ward",
+   "tale": "Elder Oswin's best student rushes a great warding spell at the Tidegate. It breaks, the Host pours in, and the student leaves in shame. Oswin keeps an empty chair for them for years.",
+   "tell": [
+    "Wandering mage",
+    "Scholar"
+   ],
+   "said": "Fast magic is loud magic. The Tidegate heard it from three leagues away.",
+   "seed": "Rebuild the Tidegate Ward slowly, word by word, across a week of daily visits.",
+   "anchor": "",
+   "links": "Elder Oswin",
+   "secret": false
+  },
+  {
+   "id": "refugees",
+   "era": "rime",
+   "year": 12023,
+   "when": "YT 12,023",
+   "title": "The Chapels and the Gates",
+   "tale": "Refugees flood the towns. Brother Tomas's chapel takes in more than it can feed, and he cannot save everyone who comes; its bell cracks the night he leaves. Garran holds his town gate through it all and does not leave once.",
+   "tell": [
+    "Priest",
+    "Town guard",
+    "Innkeeper"
+   ],
+   "said": "Brother Tomas baked bread for a thousand people that winter. He still thinks it wasn't enough.",
+   "seed": "Mend the chapel bell (his story) and the town returns; a refugee family has a gift.",
+   "anchor": "",
+   "links": "Brother Tomas, Garran",
+   "secret": false
+  },
+  {
+   "id": "storm",
+   "era": "rime",
+   "year": 12024,
+   "when": "YT 12,024",
+   "title": "The Storm of the Rime",
+   "tale": "A storm born under the ice sweeps north. Kit's sky ship crashes in it, Hana's hawk is blown south and lost, and in the rain Jax misses one shot; his partner Reyes falls covering the retreat. Dayang's family kris breaks in the same storm, in a fight she will not speak of.",
+   "tell": [
+    "Sailor",
+    "Hunter",
+    "Courier"
+   ],
+   "said": "That storm came from the bottom of the world. It grounded every ship in the sky.",
+   "seed": "Find Reyes's grave and the place Jax missed; a quiet quest, no battle.",
+   "anchor": "",
+   "links": "Kit, Hana, Jax, Dayang",
+   "secret": false
+  },
+  {
+   "id": "profit",
+   "era": "rime",
+   "year": 12024,
+   "when": "YT 12,024",
+   "title": "The War Profiteers",
+   "tale": "Not everyone suffers. The Rival Firm buys up shops from families who fled; the thieves' guild that marked Mira grows rich on smuggled seals; Lord Cedric's family spends its fortune arming the north and never recovers.",
+   "tell": [
+    "Merchant",
+    "Noble",
+    "Card sharp"
+   ],
+   "said": "Some people fought the war. Some people sold to both sides of it.",
+   "seed": "Expose a profiteer's ledger at the Market Board (ties to Sterling and Mira).",
+   "anchor": "",
+   "links": "Mr. Sterling, Mira, Lord Cedric",
+   "secret": false
+  },
+  {
+   "id": "undying",
+   "era": "rime",
+   "year": 12025,
+   "when": "YT 12,025 (spring)",
+   "title": "The Undying Arrive",
+   "tale": "At the war's darkest hour, Wakers appear across the world, all within days of each other. They bear the Waker's Mark, and when they fall they rise again at the nearest town, every time. People call them the Undying. They seal Eldest that nobody had sealed, map dungeons nobody had mapped, and push the Host back south. No two tellers agree on how many there were.",
+   "tell": [
+    "Innkeeper",
+    "Bard",
+    "Child",
+    "Card duelist"
+   ],
+   "said": "I saw one fall to a dragon at noon and buy bread from me at dinner. Same face, same coat, not a scratch.",
+   "seed": "Find a relic an Undying left behind: a card, a carved name at a shrine, a note in a chest.",
+   "anchor": "",
+   "links": "The Undying",
+   "secret": false
+  },
+  {
+   "id": "morwen-winter",
+   "era": "rime",
+   "year": 12025,
+   "when": "YT 12,025",
+   "title": "Morwen's Winter",
+   "tale": "Queen Morwen holds the frozen northern passes all winter with her ice and few words. When the war ends she gives her throne to her sister and walks away. Her people call it betrayal; she calls it trust.",
+   "tell": [
+    "Noble",
+    "Knight"
+   ],
+   "said": "The Frost Queen said four words in that whole campaign. We held the passes on every one of them.",
+   "seed": "A northern pass quest: the sister's kingdom asks Morwen for help, and she sends you.",
+   "anchor": "",
+   "links": "Queen Morwen",
+   "secret": false
+  },
+  {
+   "id": "rime-line",
+   "era": "rime",
+   "year": 12025,
+   "when": "YT 12,025 (midwinter)",
+   "title": "The Battle of the Rime Line (the Third Ending)",
+   "tale": "The last battle is fought at the 60th parallel south. The Undying, the heroes of every path and the Eldest who chose the world (the Simurgh, Garuda, Druk, Kim Quy and more) drive the Host back under the ice. Ysolde the Lantern carries the Last Light into the Southern Gate, and the Undying seal it behind her. The Simurgh calls it the third ending.",
+   "tell": [
+    "Bard",
+    "Knight",
+    "Elder"
+   ],
+   "said": "Ysolde walked into the dark with a lantern so the rest of them could see to close the door.",
+   "seed": "The endgame: reach the Rime Line by spirit and find where the Gate was sealed.",
+   "anchor": "",
+   "links": "Terra Incognita, Simurgh, Garuda, Druk, Kim Quy, Lumi",
+   "secret": false
+  },
+  {
+   "id": "quiet-dawn",
+   "era": "rime",
+   "year": 12025,
+   "when": "YT 12,025 (the next morning)",
+   "title": "The Quiet Dawn",
+   "tale": "The morning after the battle, the Undying are gone. All of them, all at once, everywhere. Their cards, gear and the names they carved at shrines remain. Some say they went home; some say they sleep; some say they will come back when the Gate cracks again.",
+   "tell": [
+    "Innkeeper",
+    "Bard",
+    "Priest",
+    "Child"
+   ],
+   "said": "They didn't die. You can't kill the Undying. They just stopped being here, like waking up from a dream.",
+   "seed": "Collect the Song of the Undying, verse by verse, from Bards in every lore region.",
+   "anchor": "",
+   "links": "The Undying",
+   "secret": false
+  },
+  {
+   "id": "new-wakers",
+   "era": "thaw",
+   "year": 12026,
+   "when": "YT 12,026 (now)",
+   "title": "The New Wakers",
+   "tale": "The Gate holds, but the Wellspring keeps overflowing, and creatures pour back onto every street. New Wakers wake on buses and trains all over the world. The townsfolk watch them closely: some think the Undying have returned. They have not. These Wakers can fall for real, and they have to grow strong the slow way, one step at a time.",
+   "tell": [
+    "Innkeeper",
+    "Elder",
+    "Card duelist",
+    "Child"
+   ],
+   "said": "You've got the Mark. The Undying had it too. Let's hope you've got their luck.",
+   "seed": "Act I of the main campaign begins here.",
+   "anchor": "",
+   "links": "The player",
+   "secret": false
+  }
+ ]
+}

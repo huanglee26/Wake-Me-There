@@ -1,7 +1,7 @@
 {
-  "version": "0.70",
-  "code": 76,
-  "apk": "builds/WakeMeThere-v0.70.apk",
-  "sha256": "78fb1fb3d15994b0f2280154ee4c89bac5381f257bad537e52f6f79429cd1100",
-  "notes": "Smoother play on slower phones, shops appear sooner, dodges stay on screen, and a button to show or hide your team on the map."
+  "version": "0.71",
+  "code": 77,
+  "apk": "builds/WakeMeThere-v0.71.apk",
+  "sha256": "23ad193521c9306a645fab7d6eb411b86667be4c96ac24da61b65f65e0310882",
+  "notes": "Fix: the battle menu no longer squashes on your own turn when a newer adventurer is in your party"
 }

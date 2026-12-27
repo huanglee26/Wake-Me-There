@@ -52,17 +52,23 @@ final class Overlay {
 
     boolean showing() { return root != null && root.getVisibility() == View.VISIBLE; }
 
+    /** Whether any trip bubble is on screen now (the app keeps the web views' timers running for it). */
+    static volatile boolean anyShowing;
+
     void show() {
         if (!allowed(c)) return;
         if (root == null) make();
         if (root == null) return;
         root.setVisibility(View.VISIBLE);
+        anyShowing = true;
         web.onResume();
+        web.resumeTimers(); // timers are shared by every web view: the app pauses them when it goes to the background
     }
 
     void hide() {
         if (root == null) return;
         root.setVisibility(View.GONE);
+        anyShowing = false;
         web.onPause(); // no drawing while nobody sees it
     }
 
@@ -73,6 +79,7 @@ final class Overlay {
 
     void close() {
         binShow(false);
+        anyShowing = false;
         if (root == null) return;
         try {
             wm.removeView(root);

@@ -781,6 +781,7 @@ public class MainActivity extends Activity implements LocationListener {
         } catch (RuntimeException e) {
             compass = null;
         }
+        web.resumeTimers(); // v0.76: the page's timers sleep while the app is in the background
         web.onResume();
         listen();
         TripService s = TripService.live;
@@ -815,6 +816,10 @@ public class MainActivity extends Activity implements LocationListener {
         Updater.later(this); // a downloaded update installs once the person leaves the app
         if (compass != null) compass.stop();
         web.onPause();
+        // v0.76: onPause does not stop JavaScript; without this the world tick, weather and other timers kept running
+        // in the background. Trips, alarms and location sharing run in their own services, and idle rewards are worked
+        // out from the clock when the app comes back, so nothing in the page needs to run while it is hidden.
+        if (!Overlay.anyShowing) web.pauseTimers(); // not while the trip bubble floats over other apps
         closeVoice();
         preview("");
         // leaving normally, so the page did not crash while starting the map

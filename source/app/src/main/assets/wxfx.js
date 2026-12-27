@@ -63,6 +63,8 @@ function wxfxSize() {
 }
 function wxfxMake() {
   var mp = $("map"); if (!mp) return false;
+  if (WXFX.cv && WXFX.cv.parentNode === mp && WXFX.sizeAt && Date.now() - WXFX.sizeAt < 1000) return true; // size read once a second
+  WXFX.sizeAt = Date.now();
   if (!WXFX.cv || !mp.contains(WXFX.cv)) {
     WXFX.cv = document.createElement("canvas"); WXFX.cv.id = "wxcv"; WXFX.cv.setAttribute("aria-hidden", "true");
     mp.append(WXFX.cv); WXFX.g = WXFX.cv.getContext("2d"); WXFX.W = WXFX.H = 0;
@@ -120,14 +122,19 @@ function wxfxSeed(L) {
   if (WXFX.sea && !sev && !rainN && !snowN && (WXFX.sea.id === "spring" || WXFX.sea.id === "autumn")) for (var s = 0; s < 12; s++) WXFX.parts.push({t: WXFX.sea.id === "spring" ? "petal" : "leaf", x: Math.random() * W, y: Math.random() * H, v: .25 + Math.random() * .3, ph: Math.random() * 7, c: WXFX.sea.id === "spring" ? "#f7c6d9" : ["#d9822b", "#b5531c", "#e0a83a"][s % 3]});
 }
 function wxfxOn() {
-  var mp = $("map");
-  return document.body.classList.contains("adventure") && !document.hidden && mp && mp.offsetParent !== null && (WXFX.clouds || WXFX.weather || WXFX.season);
+  // offsetParent makes the browser lay the page out again: ask it at most twice a second (it was every frame)
+  var now = Date.now();
+  if (!WXFX.visAt || now - WXFX.visAt > 500) { WXFX.visAt = now; var mp = $("map"); WXFX.vis = !!(mp && mp.offsetParent !== null); }
+  return document.body.classList.contains("adventure") && !document.hidden && WXFX.vis && (WXFX.clouds || WXFX.weather || WXFX.season);
 }
 function wxfxFrame(now) {
   WXFX.raf = 0;
   if (!wxfxOn()) { if (WXFX.cv) WXFX.cv.style.display = "none"; return; }
   if (!wxfxMake()) return;
-  WXFX.cv.style.display = "";
+  // 30 frames a second is smooth for rain, snow and clouds, and half the work of 60
+  if (WXFX.drawn && now - WXFX.drawn < 30) { WXFX.raf = requestAnimationFrame(wxfxFrame); return; }
+  WXFX.drawn = now;
+  if (WXFX.cv.style.display) WXFX.cv.style.display = "";
   var L = wxLook(), key = L.kind + "|" + L.sev + "|" + Math.round(L.cloud / 10) + "|" + WXFX.clouds + WXFX.weather + WXFX.season;
   if (key !== WXFX.kind) { WXFX.kind = key; wxfxSeed(L); }
   var dt = Math.min(.05, (now - (WXFX.t || now)) / 1000); WXFX.t = now;
@@ -211,7 +218,7 @@ function wxBolt(W, H) { var x = W * (.15 + Math.random() * .7), y = 0, pts = [[x
 function wxfxKick() { if (!WXFX.raf && wxfxOn()) WXFX.raf = requestAnimationFrame(wxfxFrame); }
 setInterval(wxfxKick, 1000);
 document.addEventListener("visibilitychange", wxfxKick);
-addEventListener("resize", function () { if (WXFX.cv) wxfxSize(); });
+addEventListener("resize", function () { WXFX.sizeAt = 0; WXFX.visAt = 0; if (WXFX.cv) wxfxSize(); });
 
 // ---------- the weather tag and the severe weather note ----------
 (function () {

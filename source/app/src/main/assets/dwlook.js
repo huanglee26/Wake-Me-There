@@ -413,14 +413,23 @@ function dwPlace1(map) {
   var toScreen = function (wx, wy) { return map.project(toLL(wx, wy)); };
   var inView = function (p, m) { return p.x >= m && p.y >= m && p.x <= W - m && p.y <= H - m; };
   // nothing new on screen (the usual case while walking a known street): just keep the boxes current
-  var fresh = false;
+  var fresh = false, changed0 = false;
   for (var fj = y0; fj <= y1 && !fresh; fj++) for (var fi = x0; fi <= x1 && !fresh; fi++)
     if (!((L + ":" + fi + ":" + fj) in DWP.cache) && inView(toScreen((fi + .5) * C, (fj + .5) * C), C * ws * .9)) fresh = true;
   if (Object.keys(DWP.cache).length > 5000) { DWP.cache = {}; DWP.placed = []; fresh = true; } // a long trip: start the town list over
   var M = null, M2 = null, cs = C * ws;
   var refresh0 = function () { DWP.placed.forEach(function (o) { var p = toScreen(o.w[0], o.w[1]), sz = DWP_SIZE[o.k], s = K * sc * ws, bw = sz[0] * s, bh = sz[1] * s, g = DWP.gap * ws;
     o.s = [p.x - bw / 2 - g, p.y - bh - g, p.x + bw / 2 + g, p.y + 3 * s + g]; o.b = [p.x - bw / 2, p.y - bh, p.x + bw / 2, p.y + 3 * s]; }); };
-  if (!fresh) { refresh0(); return; }
+  // forget props more than two screens away: the list stays short on a long walk, and each one comes back the same
+  // when you return, since every spot's choice comes from its own hash
+  if (DWP.placed.length > 150) {
+    var mx = (x1 - x0) * C, my = (y1 - y0) * C, keepIt = function (w) { return w[0] > x0 * C - mx && w[0] < x1 * C + mx && w[1] > y0 * C - my && w[1] < y1 * C + my; };
+    DWP.placed = DWP.placed.filter(function (o) { return keepIt(o.w); });
+    Object.keys(DWP.cache).forEach(function (k) { var c = DWP.cache[k]; if (!c) return; var q = k.split(":"), wx = (+q[1] + .5) * C, wy = (+q[2] + .5) * C;
+      if (!keepIt([wx, wy])) delete DWP.cache[k]; });
+    changed0 = true;
+  }
+  if (!fresh) { refresh0(); if (changed0) src.setData({type: "FeatureCollection", features: Object.keys(DWP.cache).map(function (k) { return DWP.cache[k]; }).filter(Boolean)}); return; }
   M = dwpMask(map, W, H, roadL, lines.filter(function (id) { return roadL.indexOf(id) < 0; }).concat(have(["water", "park", "dw-wood", "dw-farm", "dw-sandland", "dw-rock", "dw-snow", "dw-polar", "ow-mtn", "ow-mtn-high", "ow-mtn-snow", "ow-volc"])), townL); M2 = roadL.length ? M : null;
   // 1. which cells are settled: marked town land, a real building (online map), or a tight weave of streets
   var town = {}, key = function (i, j) { return L + ":" + i + ":" + j; };
@@ -472,5 +481,5 @@ function dwPlace1(map) {
     DWP.cache[id] = got; changed = changed || !!got;
   }
   refresh();
-  if (changed) src.setData({type: "FeatureCollection", features: Object.keys(DWP.cache).map(function (k) { return DWP.cache[k]; }).filter(Boolean)});
+  if (changed || changed0) src.setData({type: "FeatureCollection", features: Object.keys(DWP.cache).map(function (k) { return DWP.cache[k]; }).filter(Boolean)});
 }

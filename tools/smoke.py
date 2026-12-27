@@ -282,6 +282,34 @@ def run():
             ok("town at %dx%d: no page errors" % (w, h), not P.errors, P.errors[:6])
             P.pg.close()
 
+        # ---------- 4c. speed: no layout reads every frame, a light world tick (v0.76) ----------
+        P = Page(b, 412, 892); P.boot()
+        P.js('() => { $("game").hidden = true; if (!WD.on) worldToggle(); }'); P.wait(2500); P.calm()
+        P.js('a => { map.go(a[0], a[1], a[2]); }', [13.1391, 123.7438, 17]); P.wait(4500); P.calm()
+        r = P.js('''() => new Promise(function (done) {
+          var n = 0, d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetParent");
+          Object.defineProperty(HTMLElement.prototype, "offsetParent", {configurable: true, get: function () { n++; return d.get.call(this); }});
+          var ticks = [], ow = window.worldTick2, wt = function () { var a = performance.now(); try { return ow.apply(this, arguments); } finally { ticks.push(performance.now() - a); } };
+          window.worldTick2 = wt;
+          setTimeout(function () { Object.defineProperty(HTMLElement.prototype, "offsetParent", d); window.worldTick2 = ow;
+            ticks.sort(function (a, b) { return a - b; });
+            done({perSec: n / 4, ticks: ticks.length, median: ticks.length ? +ticks[ticks.length >> 1].toFixed(1) : -1}); }, 4000); })''')
+        ok("speed: the adventure map reads the page layout at most 10 times a second (was 60)", r["perSec"] <= 10, r)
+        ok("speed: a world tick takes under 15 ms (median, lab)", r["ticks"] >= 8 and r["median"] < 15, r)
+        # the error log: an error is kept, and Options shows it
+        P.js('() => { setTimeout(function () { null.smokeTest(); }, 0); }'); P.wait(400)
+        r = P.js('''() => { var t = erlText(); return {kept: /smokeTest|null/.test(t), button: !!document.getElementById("erlopen")}; }''')
+        ok("errors: an uncaught error is kept in the error log", r["kept"], r)
+        ok("errors: Options has an Error log button", r["button"], r)
+        P.js('() => { erlShow(); }'); P.wait(300)
+        r = P.js('''() => { var c = document.getElementById("erlcard"), t = c && c.querySelector("textarea"), bs = c ? [].map.call(c.querySelectorAll("button"), function (b) { return b.textContent; }) : [];
+          var cb = c && [].filter.call(c.querySelectorAll("button"), function (b) { return b.textContent === "Close"; })[0]; if (cb) cb.click();
+          return {shown: !!t && /smokeTest|null/.test(t.value), buttons: bs, closed: !document.getElementById("erlcard")}; }''')
+        ok("errors: the error log opens with Copy, Clear and Close, and closes", r["shown"] and "Copy" in r["buttons"] and r["closed"], r)
+        P.errors = [e for e in P.errors if "smokeTest" not in e]  # the error thrown on purpose above
+        ok("speed and error log: no other page errors", not P.errors, P.errors[:6])
+        P.pg.close()
+
         # ---------- 4b. adventure during a trip, with the trip card open (the v0.72 pile-up) ----------
         for w, h in [(360, 740), (892, 412)]:
             P = Page(b, w, h); P.boot()

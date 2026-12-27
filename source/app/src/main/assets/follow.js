@@ -83,7 +83,7 @@ function landThings(list) {
   return list.filter(function (t) {
     if (!LAND_KINDS.test(t.id)) return true;
     var m = LAND.seen[t.id];
-    if (!m || now - m.t > 1000) {
+    if (!m || now - m.t > (m.wet ? 15000 : 5000)) {
       var wet = landWet(t.lat, t.lon), spot = wet ? landNear(t) : null;
       m = LAND.seen[t.id] = {t: now, wet: wet, spot: spot};
     }
@@ -97,6 +97,8 @@ function landThings(list) {
     Dungeons and shrines are often made from the same landmark. The later one in this order steps aside by a marker's size on screen. */
 var SPACE_RANK = [/^dun:/, /^lair:/, /^bd:/, /^shop:/, /^shrine:/, /^chest:/];
 function spaceRank(id) { for (var i = 0; i < SPACE_RANK.length; i++) if (SPACE_RANK[i].test(id)) return i; return -1; }
+var SPACE_SIZE = {};
+addEventListener("resize", function () { SPACE_SIZE = {}; });
 function spaceThings(list) {
   if (!map || !map.project) return list;
   var fixed = list.filter(function (t) { return t.lat != null && spaceRank(String(t.id)) >= 0; });
@@ -105,8 +107,11 @@ function spaceThings(list) {
   var boxes = [];
   fixed.forEach(function (t) {
     var p = map.project(t.lat, t.lon); if (!p) return;
-    var e = document.querySelector('.thing[data-sid="' + String(t.id).replace(/"/g, "") + '"]');
-    var w = e && e.offsetWidth ? e.offsetWidth + 8 : 120, h = e && e.offsetHeight ? e.offsetHeight + 4 : 84;
+    // a marker's size is read once and kept (reading it made the browser lay the page out again, every tick)
+    var sz = SPACE_SIZE[t.id];
+    if (!sz) { var e = document.querySelector('.thing[data-sid="' + String(t.id).replace(/"/g, "") + '"]');
+      if (e && e.offsetWidth) sz = SPACE_SIZE[t.id] = [e.offsetWidth + 8, e.offsetHeight + 4]; }
+    var w = sz ? sz[0] : 120, h = sz ? sz[1] : 84;
     var hit = function (dx, dy) { var x = p.x + dx - w / 2, y = p.y + dy - h; return boxes.some(function (b) { return x < b.x + b.w && x + w > b.x && y < b.y + b.h && y + h > b.y; }); };
     var moves = [[0, 0], [0, h], [w, 0], [-w, 0], [0, -h], [w, h], [-w, h], [w, -h], [-w, -h], [0, 2 * h]], dx = 0, dy = 0;
     for (var i = 0; i < moves.length; i++) if (!hit(moves[i][0], moves[i][1])) { dx = moves[i][0]; dy = moves[i][1]; break; }

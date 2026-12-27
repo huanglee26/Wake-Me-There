@@ -420,6 +420,21 @@ export function sharpMap(box, start, on, opt = {}) {
   };
   const me = mark(myIcon, "mark youmk", ""), pin = mark(T ? T.pin : {html: window.PIN, anchor: "bottom"}, "mark pin", "");
   let shown = null, ready = false, touched = 0, goal = null, raf = 0;
+  // v0.76: map lookups that the game asks many times a second for the same spot are remembered for 1.5 s
+  // (each was a query of every layer under the point); the cache is small and old entries go first
+  const spot = new Map(), zoneDrawn = {t: 0, v: false};
+  const spotMemo = k => { const e = spot.get(k); return e && Date.now() - e.t < 1500 ? e.v : undefined; };
+  const spotKeep = (k, v) => { if (spot.size > 600) spot.delete(spot.keys().next().value); spot.set(k, {t: Date.now(), v}); return v; };
+  const terrainNow = (lat, lon) => {
+    try {
+      const p = map.project([lon, lat]);
+      const ids = map.queryRenderedFeatures(p).map(f => f.layer.id + ":" + (f.sourceLayer || ""));
+      if (ids.some(i => /:water$/.test(i) || /^(ow-)?water/.test(i))) return "water";
+      if (ids.some(i => /:transportation$/.test(i))) return "road";
+      if (ids.some(i => /^(green|park):/.test(i))) return "forest";
+    } catch (e) {}
+    return "open";
+  };
   // following glides the camera a little closer every frame, so turning and moving stay smooth together
   const wrap = d => ((d % 360) + 540) % 360 - 180;
   const step = () => {
@@ -548,19 +563,15 @@ export function sharpMap(box, start, on, opt = {}) {
     /** v0.32: desert or volcano ground here? (sand or bare rock, or inside a volcano's glow) */
     dryAt: (lat, lon) => {
       if (!ready) return false;
-      try { return map.queryRenderedFeatures(map.project([lon, lat])).some(f => /^ow-(sand|rock|volc)/.test(f.layer.id)); } catch (e) { return false; }
+      const k = "d" + lat.toFixed(5) + "," + lon.toFixed(5), c = spotMemo(k); if (c !== undefined) return c;
+      try { return spotKeep(k, map.queryRenderedFeatures(map.project([lon, lat])).some(f => /^ow-(sand|rock|volc)/.test(f.layer.id))); } catch (e) { return false; }
     },
     terrainAt: (lat, lon) => {
       if (!ready) return "open";
-      try {
-        const p = map.project([lon, lat]);
-        const ids = map.queryRenderedFeatures(p).map(f => f.layer.id + ":" + (f.sourceLayer || ""));
-        if (ids.some(i => /:water$/.test(i) || /^(ow-)?water/.test(i))) return "water";
-        if (ids.some(i => /:transportation$/.test(i))) return "road";
-        if (ids.some(i => /^(green|park):/.test(i))) return "forest";
-      } catch (e) {}
-      return "open";
+      const k = "t" + lat.toFixed(5) + "," + lon.toFixed(5), c = spotMemo(k); if (c !== undefined) return c;
+      return spotKeep(k, terrainNow(lat, lon));
     },
+    terrainNow: (lat, lon) => terrainNow(lat, lon),
     /** v0.28: what kind of place a point is, for monsters: town (no monsters), rural (houses nearby: weak ones),
         open, wild (woods, or no houses at all around: strong ones), water, or "" when it is off screen. */
     zoneAt: (lat, lon) => {
@@ -570,7 +581,10 @@ export function sharpMap(box, start, on, opt = {}) {
         if (map.getZoom() < 13.5) return "";
         const p = map.project([lon, lat]), c = map.getCanvas(), w = c.clientWidth, h = c.clientHeight;
         if (p.x < -20 || p.y < -20 || p.x > w + 20 || p.y > h + 20) return "";
-        if (!map.queryRenderedFeatures({layers: ["town", "green", "water", "house", "minor", "main"].filter(id => map.getLayer(id))}).length) return ""; // map not drawn here yet
+        // map not drawn here yet? (a query over the whole screen: asked at most twice a second, not once per monster)
+        const nowT = Date.now();
+        if (!zoneDrawn.t || nowT - zoneDrawn.t > 500) { zoneDrawn.t = nowT; zoneDrawn.v = !!map.queryRenderedFeatures({layers: ["town", "green", "water", "house", "minor", "main"].filter(id => map.getLayer(id))}).length; }
+        if (!zoneDrawn.v) return "";
         const here = map.queryRenderedFeatures(p).map(f => f.layer.id);
         if (here.some(i => /^(ow-)?water/.test(i) || i === "river")) return "water";
         const greenHere = here.some(i => /^(ow-)?(green|park|wood)/.test(i));

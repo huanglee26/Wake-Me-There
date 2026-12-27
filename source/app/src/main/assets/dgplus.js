@@ -269,7 +269,7 @@ function rtDmgMul(m, t, x) {
       if ((hp < .67 && m.raised < 1) || (hp < .34 && m.raised < 2)) {
         m.raised++; rtBanner("The dead rise!", 900); rtAnim(m, "cast");
         for (var k = 0; k < 2; k++) {
-          var u = {id: "skeleton", name: "Risen Skeleton", lv: m.u.lv, e: "", hp: Math.round(m.u.mhp * .07), mhp: Math.round(m.u.mhp * .07), atk: Math.round(m.u.atk * .5), mag: 0, def: Math.round((m.u.def || 10) * .5), mdef: 5, spd: 10, weak: ["light", "fire", "axe"], sh: 1, msh: 1, known: {}, buff: {}, st: {}};
+          var u = {id: "skeleton", name: "Risen Skeleton", lv: m.u.lv, e: "", hp: Math.round(m.u.mhp * .07), mhp: Math.round(m.u.mhp * .07), atk: Math.round(m.u.atk * .5), mag: 0, def: Math.round((m.u.def || 10) * .5), mdef: 5, spd: 10, weak: ["light", "fire", "axe", "staff", "wind"], sh: 1, msh: 1, known: {staff: true, wind: true}, buff: {}, st: {}};
           var nm = rtUnit(u, "foe", m.x + (k ? 70 : -70), m.y + 40); RT.units.push(nm);
         }
       }

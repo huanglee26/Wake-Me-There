@@ -758,6 +758,7 @@ final class Hero {
                         shopR.put("bk_" + ((String) r[0]).substring(2) + (((String) r[0]).startsWith("s_") ? "s" : ""), new JSONObject().put("kind", "tome").put("book", bk).put("spell", r[0]).put("name", pre + " of " + r[1]).put("price", r[8]).put("rar", r[9]).put("cat", "gear").put("d", r[10]));
                     }
                 }
+                MonKinds.apply(c.getJSONObject("monsters")); // v0.79: monster types and their weak spots
                 cat = c;
             }
         } catch (JSONException e) {

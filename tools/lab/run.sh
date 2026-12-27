@@ -14,7 +14,7 @@ JSONSRC=$(find "$HERE/java/org/json" -name '*.java')
 # the real game rules, with the lab's stand-ins for the phone parts
 javac -nowarn -encoding UTF-8 -d "$OUT" -cp "$CP" $JSONSRC \
   "$HERE"/java/android/content/*.java "$HERE"/java/android/location/*.java "$HERE"/java/app/wakemethere/*.java \
-  "$SRC"/Hero.java "$SRC"/Catalog*.java "$SRC"/Passives.java "$SRC"/Scatter.java "$SRC"/SupCards.java "$SRC"/MapFile.java 2>&1 | grep -v "^Note:" || true
+  "$SRC"/Hero.java "$SRC"/Catalog*.java "$SRC"/Passives.java "$SRC"/Scatter.java "$SRC"/SupCards.java "$SRC"/MapFile.java "$SRC"/MonKinds.java 2>&1 | grep -v "^Note:" || true
 pkill -f "app.wakemethere.Lab .* $PORT" 2>/dev/null || true; sleep 1
 nohup java -cp "$CP" app.wakemethere.Lab "$REPO/source/app/src/main/assets" "$PORT" > "$OUT/lab.log" 2>&1 &
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do

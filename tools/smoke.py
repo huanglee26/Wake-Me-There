@@ -371,7 +371,8 @@ def run():
         P.pg.close()
         b.close()
 
-t0 = time.time()
-run()
-print("\n%d failed (%.0f s). Screenshots: %s" % (len(FAILS), time.time() - t0, SHOTS))
-sys.exit(1 if FAILS else 0)
+if __name__ == "__main__":  # importable, so other test scripts can use Page
+    t0 = time.time()
+    run()
+    print("\n%d failed (%.0f s). Screenshots: %s" % (len(FAILS), time.time() - t0, SHOTS))
+    sys.exit(1 if FAILS else 0)

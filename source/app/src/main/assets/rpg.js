@@ -524,7 +524,7 @@ monsterMove = function (u, a, against, isFoe) {
     if (bAlive(B.foes).length < 4 && gcat().monsters[type]) {
       var m = gcat().monsters[type], k = 1 + .22 * ((u.lv || 1) - 1);
       spawnFoe({side: "foe", id: type, v: 0, name: m.name, lv: u.lv, mhp: Math.round(m.hp * k), hp: Math.round(m.hp * k), atk: Math.round(m.atk * k), mag: m.mag, def: m.def, mdef: Math.round(m.def * .8), spd: m.spd,
-        weak: m.weak, msh: m.sh, sh: m.sh, known: {}, broken: 0, buff: {}, st: {}});
+        weak: m.weak, msh: m.sh, sh: m.sh, known: typeof kinKnown === "function" ? kinKnown(type) : {}, broken: 0, buff: {}, st: {}});
       blog(u.name + " calls a " + m.name + "!");
     } else blog(u.name + " squeaks, but no one comes");
     return done(800);

@@ -1,7 +1,7 @@
 {
-  "version": "0.75",
-  "code": 81,
-  "apk": "builds/WakeMeThere-v0.75.apk",
-  "sha256": "0e8753bd2b24f23a08708b64b681b7a4b7c6eba9f214fcd7acffb0179094c42a",
-  "notes": "Walking and dashing through towns on the adventure map no longer stutter."
+  "version": "0.76",
+  "code": 82,
+  "apk": "builds/WakeMeThere-v0.76.apk",
+  "sha256": "af57ac97757575c6701d706fd4a0bfb3f171716cfa2092aa7782795590803439",
+  "notes": "Snow over Antarctica, real volcanoes and mountains on the map, a smoother and lighter adventure map, the game rests in the background, and an error log in Options."
 }

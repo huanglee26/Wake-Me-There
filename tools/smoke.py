@@ -413,9 +413,11 @@ def two_phones(b):
     ok("two phones: both heroes take damage, and both phones show the same health", ha == hb and all(x[1] < x[2] for x in ha), [ha, hb])
     ok("two phones: the friend's skill and dodge reach the host", A.js("() => LVR.did.sk >= 1 && LVR.did.d >= 1"), A.js("() => JSON.stringify(LVR.did)"))
     ok("two phones: the friend sees the duel mirrored (own hero on the left)", Bp.js("() => { var me = RT.units.filter(function (m) { return m.u.owner === 'B'; })[0], them = RT.units.filter(function (m) { return m.u.owner === 'A'; })[0]; return me.x < them.x; }"))
-    A.js("() => { LVR.gm.u.hp = 0; }"); A.wait(4000)
+    A.js("() => { LVR.gm.u.hp = 0; }")
     end = '() => { var e = document.querySelector(".lvrend"); return e ? e.innerText.replace(/\\s+/g, " ") : ""; }'
-    ea, eb = A.js(end), Bp.js(end)
+    for _ in range(40):  # the end waits 1.6 s of battle time, which runs slowly on a busy CI machine
+        A.wait(500); ea, eb = A.js(end), Bp.js(end)
+        if ea and eb: break
     A.shot("duo-a-end"); Bp.shot("duo-b-end")
     ok("two phones: the winner and the loser each see their result and the bet", "You win the duel" in ea and "+10 Lumens" in ea and "You lost the duel" in eb and "10 Lumens" in eb, [ea[:60], eb[:60]])
     for P in (A, Bp): P.js('() => { var e = document.querySelector(".lvrend button"); if (e) e.click(); }')

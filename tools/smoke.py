@@ -306,6 +306,17 @@ def run():
           var cb = c && [].filter.call(c.querySelectorAll("button"), function (b) { return b.textContent === "Close"; })[0]; if (cb) cb.click();
           return {shown: !!t && /smokeTest|null/.test(t.value), buttons: bs, closed: !document.getElementById("erlcard")}; }''')
         ok("errors: the error log opens with Copy, Clear and Close, and closes", r["shown"] and "Copy" in r["buttons"] and r["closed"], r)
+        # offline (v0.77): the weather never makes the page wait; Offline mode from Options; the adventure goes on
+        r = P.js('''() => { var t = []; for (var i = 0; i < 3; i++) { var a = performance.now(); Phone.game("weather", JSON.stringify({lat: 13.14, lon: 123.74})); t.push(performance.now() - a); } return Math.round(Math.max.apply(null, t)); }''')
+        ok("offline: asking for the weather answers at once (the phone fetches it in the background)", r < 400, "%d ms" % r)
+        r = P.js('''() => { var g = m3Groups(), row = (g.system || g.display).rows.filter(function (x) { return x.id === "offline"; })[0]; if (!row) return {row: false};
+          row.set(1); return {row: true, on: row.get()}; }'''); P.wait(700)
+        st = P.js('''() => ({mode: JSON.parse(Phone.net()).mode, body: document.body.classList.contains("offline"), tag: ($("wxtag") || {}).textContent || "",
+          things: document.querySelectorAll(".thing").length, map: !!document.querySelector("#map canvas")})''')
+        ok("offline: Options > System has Offline mode, and it turns on", r.get("row") and r.get("on") == 1 and st["mode"], {"row": r, "state": st})
+        ok("offline: the adventure says Offline, and the map and its monsters stay", st["body"] and "Offline" in st["tag"] and st["map"] and st["things"] > 3, st)
+        P.js('''() => { var g = m3Groups(); (g.system || g.display).rows.filter(function (x) { return x.id === "offline"; })[0].set(0); }'''); P.wait(700)
+        ok("offline: turning it off brings the game back online", not P.js("() => JSON.parse(Phone.net()).mode || document.body.classList.contains('offline')"))
         P.errors = [e for e in P.errors if "smokeTest" not in e]  # the error thrown on purpose above
         ok("speed and error log: no other page errors", not P.errors, P.errors[:6])
         P.pg.close()

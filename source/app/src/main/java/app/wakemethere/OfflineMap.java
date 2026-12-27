@@ -90,6 +90,7 @@ final class OfflineMap {
     }
 
     private static byte[] fetch(String name) throws IOException {
+        Net.check(); // v0.77: Offline mode, or no connection: fail at once
         HttpURLConnection h = (HttpURLConnection) new URL(BASE + name).openConnection();
         try {
             h.setConnectTimeout(10_000);

@@ -1603,7 +1603,7 @@ App.friendsDone = function (id, r) {
   var then = frJobs[id]; delete frJobs[id];
   var quiet = frQuiet[id]; delete frQuiet[id];
   if (r && !r.error && r.ready !== undefined) { FR = r; write("frLast", r); drawPals(); frBadge(); if (!$("friends").hidden) frDraw(); popCheck(); }
-  if (r && r.error && !quiet) toast({denied: "The friends server said no. Its rules may not be set up yet.", offline: "No internet. Try again in a moment."}[r.error] || r.error);
+  if (r && r.error && !quiet) toast({denied: "The friends server said no. Its rules may not be set up yet.", offline: "No internet. Try again in a moment.", offlinemode: "Offline mode is on. Turn it off in Options to reach friends."}[r.error] || r.error);
   if (then) then(r || {});
 };
 App.openFriends = function (tab) {
@@ -2115,6 +2115,7 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
 <script src="whatsnew.js"></script>
 <script src="dwlook.js"></script>
 <script src="tired.js"></script>
+<script src="offline.js"></script>
 <script>
 // the adventure button, with how many encounters are waiting
 function gameBadge() {

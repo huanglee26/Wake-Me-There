@@ -276,6 +276,7 @@ public class Updater extends BroadcastReceiver {
     }
 
     private static HttpURLConnection open(String path) throws IOException {
+        Net.check(); // v0.77: Offline mode, or no connection: fail at once
         HttpURLConnection h = (HttpURLConnection) new URL(BASE + path).openConnection();
         h.setConnectTimeout(10_000);
         h.setReadTimeout(20_000);

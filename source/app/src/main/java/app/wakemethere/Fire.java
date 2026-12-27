@@ -109,6 +109,7 @@ final class Fire {
 
     /** Sends a request. The answer comes back as {"v": answer}, or the answer object itself for sign in. */
     private static JSONObject call(String method, String url, String body, String type, String unused) throws IOException, JSONException {
+        Net.check(); // v0.77: Offline mode, or no connection: fail at once
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         try {
             h.setConnectTimeout(10_000);
@@ -149,6 +150,7 @@ final class Fire {
         while (!stop.get()) {
             HttpURLConnection h = null;
             try {
+                Net.check(); // v0.77: Offline mode, or no connection: fail at once
                 h = (HttpURLConnection) new URL(db + "/" + path + ".json?auth=" + token()).openConnection();
                 h.setRequestProperty("Accept", "text/event-stream");
                 h.setRequestProperty("User-Agent", "WakeMeThere");
@@ -174,7 +176,8 @@ final class Fire {
                 if (h != null) h.disconnect();
             }
             if (stop.get()) return;
-            try { Thread.sleep(Math.min(5000, 400L * Math.max(1, fails))); } catch (InterruptedException e) { return; }
+            // quick to come back after a short drop, then slower: up to a minute between tries while offline
+            try { Thread.sleep(Math.min(60_000, 400L << Math.min(8, Math.max(0, fails - 1)))); } catch (InterruptedException e) { return; }
         }
     }
 }

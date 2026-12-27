@@ -4,6 +4,7 @@
   var base = {
     game: function (a, args) { return get("/api/game?a=" + encodeURIComponent(a) + "&args=" + encodeURIComponent(args || "")); },
     gameCatalog: function () { return get("/api/catalog"); },
+    net: function () { return get("/api/net"); }, netMode: function (on) { get("/api/net?mode=" + (on ? 1 : 0)); },
     quests: function () { return "{}"; },
     // saved settings live in memory, as on a phone: a key never saved answers nothing
     load: function (k) { return k in mem ? mem[k] : null; }, save: function (k, v) { mem[k] = v; }, buy: function () { return "{}"; }, routeLine: function () { return ""; }, saveIcon: function () { return false; }

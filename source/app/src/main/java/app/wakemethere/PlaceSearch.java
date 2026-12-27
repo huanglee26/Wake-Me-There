@@ -63,6 +63,7 @@ final class PlaceSearch {
             long a = Math.round(lat), o = Math.round(lon);
             u += "&viewbox=" + (o - 2) + "," + (a + 2) + "," + (o + 2) + "," + (a - 2);
         }
+        Net.check(); // v0.77: Offline mode, or no connection: fail at once
         HttpURLConnection h = (HttpURLConnection) new URL(u).openConnection();
         try {
             h.setConnectTimeout(8000);

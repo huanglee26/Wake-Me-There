@@ -43,6 +43,7 @@ final class TileCache {
         if (old != null && f.lastModified() > System.currentTimeMillis()) return old;
         HttpURLConnection h = null;
         try {
+            Net.check(); // v0.77: Offline mode, or no connection: fail at once
             h = (HttpURLConnection) new URL(url).openConnection();
             h.setUseCaches(false);
             h.setConnectTimeout(8000);
@@ -74,6 +75,7 @@ final class TileCache {
     }
 
     byte[] fetch(String url) throws IOException {
+        Net.check(); // v0.77: Offline mode, or no connection: fail at once
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         try {
             h.setConnectTimeout(8000);

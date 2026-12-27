@@ -297,6 +297,10 @@ public class MainActivity extends Activity implements LocationListener {
 
         /** The catalog: jobs, skills, shop and monsters. */
         @JavascriptInterface public String gameCatalog() { return Hero.catalog().toString(); }
+        /** v0.77: {"up": the phone has internet, "mode": Offline mode is on}. */
+        @JavascriptInterface public String net() { return Net.state(); }
+        /** v0.77: Offline mode on or off (Options). */
+        @JavascriptInterface public void netMode(boolean on) { Net.setMode(MainActivity.this, on); }
 
 
         /** Daily, weekly and monthly quests. */

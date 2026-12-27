@@ -69,6 +69,7 @@ final class Route {
             String u = server + String.format(Locale.US, "%.6f,%.6f;%.6f,%.6f", fromLon, fromLat, toLon, toLat)
                     + "?overview=full&geometries=geojson&steps=false&alternatives=false"
                     + (heading >= 0 ? String.format(Locale.US, "&bearings=%d,60;", Math.round(heading) % 360) : "");
+            Net.check(); // v0.77: Offline mode, or no connection: fail at once
             HttpURLConnection h = (HttpURLConnection) new URL(u).openConnection();
             JSONObject o;
             try {

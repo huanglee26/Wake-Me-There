@@ -69,6 +69,7 @@ final class Social {
     private void fetchConfig() {
         if (System.currentTimeMillis() - p.getLong("def.at", 0) < 6 * 3600_000L && !p.getString("def.db", "").isEmpty()) return;
         try {
+            Net.check(); // v0.77: Offline mode, or no connection: fail at once
             HttpURLConnection h = (HttpURLConnection) new URL(CONFIG + "?t=" + System.currentTimeMillis() / 600_000).openConnection();
             h.setConnectTimeout(10_000);
             h.setReadTimeout(15_000);
@@ -134,8 +135,8 @@ final class Social {
                     out = run1(action, args == null || args.isEmpty() ? new JSONObject() : new JSONObject(args)).toString();
                 } catch (Fire.Denied e) {
                     out = "{\"error\":\"denied\"}";
-                } catch (IOException e) {
-                    out = "{\"error\":\"offline\"}";
+                } catch (IOException e) { // v0.77: Offline mode says so, apart from no connection
+                    out = "offline mode".equals(e.getMessage()) ? "{\"error\":\"offlinemode\"}" : "{\"error\":\"offline\"}";
                 } catch (JSONException | RuntimeException e) {
                     out = "{\"error\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}";
                 }

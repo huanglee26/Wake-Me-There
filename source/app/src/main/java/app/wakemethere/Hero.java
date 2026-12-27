@@ -3576,11 +3576,37 @@ final class Hero {
         } catch (Exception e) { }
     }
     /** The weather where you are (Open-Meteo, free and without a key), asked at most every 30 minutes. kind: clear, cloudy, fog, rain, storm or snow. */
-    static JSONObject weather(Context c, double lat, double lon) {
+    private static volatile boolean wxBusy;
+    /** v0.77: the page asks through a call it waits on, so the weather is fetched in the background and this answers at
+     *  once: the fresh weather, or the last known (marked stale; pending while a fetch runs), or nothing yet. A failed
+     *  fetch waits 5 minutes before the next try. Offline (no connection, or Offline mode) nothing is fetched. */
+    static JSONObject weather(final Context c, final double lat, final double lon) {
+        final SharedPreferences s = p(c);
+        JSONObject old;
+        try { old = new JSONObject(s.getString("wx", "{}")); } catch (JSONException e) { old = new JSONObject(); }
+        long now = System.currentTimeMillis();
+        boolean near = Math.abs(old.optDouble("lat") - lat) < .2 && Math.abs(old.optDouble("lon") - lon) < .2;
+        if (now - old.optLong("at") < 30 * 60000 && near) return old;
+        boolean may = Net.allowed();
+        if (may && !wxBusy && now - s.getLong("wxFailAt", 0) > 5 * 60000) {
+            wxBusy = true;
+            new Thread() { @Override public void run() {
+                try { if (weatherFetch(c, lat, lon).has("error")) s.edit().putLong("wxFailAt", System.currentTimeMillis()).apply(); }
+                finally { wxBusy = false; }
+            } }.start();
+        }
+        try {
+            // the last weather we know, within a few hundred km, is better than none
+            if (old.has("kind") && Math.abs(old.optDouble("lat") - lat) < 4 && Math.abs(old.optDouble("lon") - lon) < 4)
+                return new JSONObject(old.toString()).put("stale", true).put("pending", wxBusy);
+            return new JSONObject().put("kind", "").put("pending", wxBusy).put("error", may ? "loading" : "offline");
+        } catch (JSONException e) { return new JSONObject(); }
+    }
+    /** The weather where you are (Open-Meteo, free and without a key). kind: clear, cloudy, fog, rain, storm or snow. Runs off the page's thread. */
+    static JSONObject weatherFetch(Context c, double lat, double lon) {
         SharedPreferences s = p(c);
         try {
-            JSONObject old = new JSONObject(s.getString("wx", "{}"));
-            if (System.currentTimeMillis() - old.optLong("at") < 30 * 60000 && Math.abs(old.optDouble("lat") - lat) < .2 && Math.abs(old.optDouble("lon") - lon) < .2) return old;
+            Net.check();
             java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(String.format(java.util.Locale.US,
                     "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f&current=weather_code,is_day,temperature_2m,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation", lat, lon)).openConnection();
             h.setConnectTimeout(5000); h.setReadTimeout(5000);

@@ -62,9 +62,10 @@ public class Lab {
             try { C.getSharedPreferences("hero", 0).edit().putString("me", q(x, "hero")).commit(); send(x, 200, "{}".getBytes(), "application/json"); }
             catch (Exception e) { send(x, 500, new byte[0], "text/plain"); }
         });
-        s.createContext("/api/reset", x -> { // a fresh phone: every saved setting and the hero are gone
+        s.createContext("/api/reset", x -> { Net.setMode(null, false); // a fresh phone: every saved setting and the hero are gone
             Context.P.clear(); Wallet.coins = 3663; send(x, 200, "{}".getBytes(), "application/json");
         });
+        s.createContext("/api/net", x -> { String m = q(x, "mode"); if (m != null && !m.isEmpty()) Net.setMode(null, "1".equals(m)); send(x, 200, Net.state().getBytes(), "application/json"); });
         s.createContext("/api/coins", x -> { Wallet.coins = Integer.parseInt(q(x, "n")); send(x, 200, "{}".getBytes(), "application/json"); });
         s.createContext("/api/catalog", x -> { String out; try { out = Hero.catalog().toString(); } catch (Exception e) { e.printStackTrace(); out = "{}"; } send(x, 200, out.getBytes(StandardCharsets.UTF_8), "application/json"); });
         s.createContext("/drawn/", x -> { // the sharp map's pieces, as the phone serves them (Tiles.drawn)

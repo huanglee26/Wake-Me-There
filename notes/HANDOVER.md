@@ -1002,3 +1002,4 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
   - `chars.js` chBuild: colour swaps with number keys instead of hex strings (same sheet, checked by hash; about 4x faster at start-up).
   - New `errlog.js` (loaded first in index.html): keeps the last 40 uncaught errors, failed promises and console.error lines on the phone (localStorage "wmt.errlog", same message counted once), with an "Error log" button in Options (Copy, Clear, Close). Ask players for it when something breaks.
   - Measured and fine: memory flat at 42 MB over a 3-minute walk, page nodes and event listeners flat, start-up 1.3 s to load at 4x CPU, no page errors anywhere in the smoke run.
+- Published v0.76 (code 82), 27 Dec 2026, on the owner's "Publish it": Antarctic snow, volcanoes and mountains, lag fixes, timers sleep in the background, error log.

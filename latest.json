@@ -1,7 +1,7 @@
 {
-  "version": "0.76",
-  "code": 82,
-  "apk": "builds/WakeMeThere-v0.76.apk",
-  "sha256": "af57ac97757575c6701d706fd4a0bfb3f171716cfa2092aa7782795590803439",
-  "notes": "Snow over Antarctica, real volcanoes and mountains on the map, a smoother and lighter adventure map, the game rests in the background, and an error log in Options."
+  "version": "0.77",
+  "code": 83,
+  "apk": "builds/WakeMeThere-v0.77.apk",
+  "sha256": "03fdd5da28a00ace3692c0d7a6760b0fde6c30a79d6cfde9ebeeb22b3514ba73",
+  "notes": "Offline mode in Options: play with no internet. No more freezes on a weak connection, and less battery use without internet."
 }

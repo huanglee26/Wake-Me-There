@@ -1,7 +1,7 @@
 {
-  "version": "0.77",
-  "code": 83,
-  "apk": "builds/WakeMeThere-v0.77.apk",
-  "sha256": "03fdd5da28a00ace3692c0d7a6760b0fde6c30a79d6cfde9ebeeb22b3514ba73",
-  "notes": "Offline mode in Options: play with no internet. No more freezes on a weak connection, and less battery use without internet."
+  "version": "0.78",
+  "code": 84,
+  "apk": "builds/WakeMeThere-v0.78.apk",
+  "sha256": "cba8a877be648cb4831a6b2017df4d3a7398ac2ed943cdb9c220d7ad2c162094",
+  "notes": "Dungeon battles stay smooth however long you fight: no more stutter after a few minutes."
 }

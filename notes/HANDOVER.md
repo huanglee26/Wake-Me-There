@@ -1010,3 +1010,4 @@ Owner: players record the speech-bubble lines of their hero and recruits themsel
   - Social returns "offlinemode" apart from "offline"; index.html's friends toast says Offline mode is on.
   - `offline.js` (last script, OFL/ofl): reads Phone.net every 4 s while visible, body class `offline`, toasts on change, the weather tag shows "Offline" / "Offline mode" (with the last known weather), retries a pending weather a few times, and the Options > System row "Offline mode".
   - smoke.py 4c: the weather call answers under 400 ms, the Offline mode row turns it on, the adventure says Offline and keeps its map and monsters, and turning it off brings it back.
+- Published v0.77 (code 83), 27 Dec 2026, on the owner's "Yes": Offline mode, weather in the background, friends stream back-off.

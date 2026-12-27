@@ -66,6 +66,10 @@ public class Lab {
             Context.P.clear(); Wallet.coins = 3663; send(x, 200, "{}".getBytes(), "application/json");
         });
         s.createContext("/api/net", x -> { String m = q(x, "mode"); if (m != null && !m.isEmpty()) Net.setMode(null, "1".equals(m)); send(x, 200, Net.state().getBytes(), "application/json"); });
+        s.createContext("/api/friends", x -> { // the stand-in friend server: ?u=player&a=action&args=json
+            String out; try { out = LabFriends.call(q(x, "u") == null || q(x, "u").isEmpty() ? "A" : q(x, "u"), q(x, "a"), q(x, "args")); } catch (Exception e) { e.printStackTrace(); out = "{}"; }
+            send(x, 200, out.getBytes(StandardCharsets.UTF_8), "application/json"); });
+        s.createContext("/api/friendsreset", x -> { LabFriends.reset(); send(x, 200, "{}".getBytes(), "application/json"); });
         s.createContext("/api/coins", x -> { Wallet.coins = Integer.parseInt(q(x, "n")); send(x, 200, "{}".getBytes(), "application/json"); });
         s.createContext("/api/catalog", x -> { String out; try { out = Hero.catalog().toString(); } catch (Exception e) { e.printStackTrace(); out = "{}"; } send(x, 200, out.getBytes(StandardCharsets.UTF_8), "application/json"); });
         s.createContext("/drawn/", x -> { // the sharp map's pieces, as the phone serves them (Tiles.drawn)

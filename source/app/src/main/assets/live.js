@@ -57,7 +57,7 @@ function lvInvite(kind, list, opt) {
 
 /** While you explore: are you invited? Checked every few seconds. */
 function lvInvites() {
-  if (!(window.WD && WD.on) || LV.rid || !window.FR || !FR.ready) return;
+  if (LV.rid || !window.FR || !FR.ready || !lvFree()) return;
   lvMe(function (me) {
     if (!me) return;
     lvNet("get", "invites/" + me, null, function (d) {
@@ -413,9 +413,31 @@ function lvEndBox() {
   var ok = btn("Continue", lvClose); ok.className = "go wide"; cz.append(ok);
 }
 
+// v0.79: the lobby and the command panel use the battle panel's layout (head, body, foot); they had text in the head row
+// in dark ink and a Start button filling the screen
+(function () {
+  var _d = lvDraw, _c = lvCmds;
+  var wrap = function (menu) { var c = $("cmds"); if (!c || !c.children.length || c.querySelector(":scope > .b45body")) return; c.setAttribute("data-menu", menu); try { b45Wrap(c); } catch (e) { console.error("lv cmds", e); } };
+  lvDraw = function () { var r = _d.apply(this, arguments); if (!LV.st) wrap("lobby"); return r; };
+  lvCmds = function () { var r = _c.apply(this, arguments); wrap(LV.picking ? "target" : LV.menu || "main"); return r; };
+})();
+
 // ---------- on the map ----------
 // invites only matter when a friend is close enough to play with: check every 10 seconds then, and not at all otherwise (saves Firebase data)
-setInterval(function () { try { if (typeof lvNearby === "function" && lvNearby().length) lvInvites(); } catch (e) {} }, 10000);
+// v0.79: checked every 10 seconds whenever you have friends, on any screen. It used to wait until you could see the friend
+// exploring near you, which needs their location sharing: invites sat unread and the host waited forever.
+setInterval(function () { try { if (window.FR && FR.ready && (FR.friends || []).length) lvInvites(); } catch (e) {} }, 10000);
+/** Free to answer an invite: not in a battle, a card duel, a dungeon, a trade or another popup. */
+function lvFree() {
+  var bt = $("battle"), pop = $("gpop");
+  if (bt && !bt.hidden) return false;
+  if (pop && !pop.hidden) return false;
+  if (document.querySelector(".duelov, #trade")) return false;
+  if (window.DG && DG.on) return false;
+  if (window.PVPD && PVPD.rid) return false;
+  if (window.LVR && LVR.on) return false;
+  return true;
+}
 
 /** Tapping a friend on the adventure map: how far, and a duel when they are close and exploring. */
 function lvFriendCard(f, o) {

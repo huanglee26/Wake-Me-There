@@ -369,7 +369,75 @@ def run():
         P.shot("old-save")
         ok("old save: every tab opens with no page errors", not P.errors, P.errors[:6])
         P.pg.close()
+
+        # ---------- 7. two phones: a friend duel and a card duel (the lab's stand-in friend server, tools/lab LabFriends) ----------
+        two_phones(b)
         b.close()
+
+def two_phones(b):
+    def phone(u, reset=False, w=412, h=892):
+        P = Page(b, w, h)
+        if reset: P.pg.goto(BASE + "api/friendsreset"); P.boot()
+        P.pg.goto(BASE + "index.html?u=" + u); P.wait(2500); P.js("st => App.state(st)", APPSTATE); P.wait(300); P.calm()
+        P.js('() => { $("game").hidden = true; if (!WD.on) worldToggle(); }'); P.wait(2000); P.calm(); P.js('() => map.go(13.1391, 123.7438, 17)')
+        return P
+    A = phone("A", reset=True); Bp = phone("B", w=892, h=412)
+    A.wait(2500)
+    for P in (A, Bp): P.js('() => { var o = worldOrigin(); friends("adv", {lat: o.lat, lon: o.lon}); }')
+    A.wait(400)
+    for P in (A, Bp): P.js('() => friends("look")')
+    A.wait(800)
+    ok("two phones: each sees the other exploring nearby", A.js("() => lvNearby().length") == 1 and Bp.js("() => lvNearby().length") == 1)
+    # v0.78 bug: the invite was only read while the friend saw you nearby; now it is read whenever you have friends
+    Bp.js("() => { window.lvNearby = function () { return []; }; }")
+    A.js('() => lvInvite("pvp", lvNearby(), {bet: 10})'); A.wait(1500)
+    Bp.wait(11000)
+    pop = Bp.js('() => !$("gpop").hidden && $("gpopin").innerText')
+    ok("two phones: the duel invite arrives on its own, though the friend does not see you nearby", bool(pop) and "duel" in pop, (pop or "")[:80])
+    Bp.js('() => { var g = $("gpopin").querySelector("button.gbig"); if (g) g.click(); }'); Bp.wait(2500)
+    A.shot("duo-lobby")
+    lob = A.js("""() => { var c = $("cmds"), h = c.querySelector(".b45head"), s = [].filter.call(c.querySelectorAll("button"), function (x) { return /Start/.test(x.textContent); })[0], r = s && s.getBoundingClientRect();
+      return {head: h && h.textContent, color: h && getComputedStyle(h).color, startH: r && Math.round(r.height)}; }""")
+    ok("two phones: the lobby reads 'Ready when you are.' in light text, with a normal Start button", lob["head"] == "Ready when you are." and lob["color"] != "rgb(0, 0, 0)" and lob["startH"] and lob["startH"] < 60, lob)
+    ok("two phones: no tiny text in the lobby", not A.tiny("#cmds"), A.tiny("#cmds"))
+    A.js('() => { var s = [].filter.call(document.querySelectorAll("#cmds button"), function (x) { return /Start/.test(x.textContent); })[0]; if (s) s.click(); }'); A.wait(2500)
+    sa, sb = A.js("() => ({on: LVR.on && RT.on, host: LVR.host, me: RT.ctl && RT.ctl.u.owner})"), Bp.js("() => ({on: LVR.on && RT.on, host: LVR.host, me: RT.ctl && RT.ctl.u.owner})")
+    ok("two phones: the duel runs in real time on both, each steering their own hero", sa == {"on": True, "host": True, "me": "A"} and sb == {"on": True, "host": False, "me": "B"}, [sa, sb])
+    Bp.js("() => { RT.atkHold = true; RT.stick = {x: 1, y: 0}; }"); Bp.wait(1200); Bp.js("() => { RT.stick = null; }")
+    A.js("() => { RT.atkHold = true; }"); A.wait(5000)
+    Bp.js('() => { var id = RT.ctl.u.skills.filter(function (k) { return rtSkill(k); })[0]; if (id) rtUse(RT.ctl, id, rtSkill(id)); rtDodge(); }'); A.wait(2000)
+    A.shot("duo-a-fight"); Bp.shot("duo-b-fight")
+    Bp.js("() => { RT.atkHold = false; }"); A.js("() => { RT.atkHold = false; }"); A.wait(2500) # both stop, so the two phones can be compared
+    hurt = "() => RT.units.filter(function (m) { return !m.u.pet; }).map(function (m) { return [m.u.owner, m.u.hp, m.u.mhp]; }).sort()"
+    ha, hb = A.js(hurt), Bp.js(hurt)
+    ok("two phones: both heroes take damage, and both phones show the same health", ha == hb and all(x[1] < x[2] for x in ha), [ha, hb])
+    ok("two phones: the friend's skill and dodge reach the host", A.js("() => LVR.did.sk >= 1 && LVR.did.d >= 1"), A.js("() => JSON.stringify(LVR.did)"))
+    ok("two phones: the friend sees the duel mirrored (own hero on the left)", Bp.js("() => { var me = RT.units.filter(function (m) { return m.u.owner === 'B'; })[0], them = RT.units.filter(function (m) { return m.u.owner === 'A'; })[0]; return me.x < them.x; }"))
+    A.js("() => { LVR.gm.u.hp = 0; }"); A.wait(4000)
+    end = '() => { var e = document.querySelector(".lvrend"); return e ? e.innerText.replace(/\\s+/g, " ") : ""; }'
+    ea, eb = A.js(end), Bp.js(end)
+    A.shot("duo-a-end"); Bp.shot("duo-b-end")
+    ok("two phones: the winner and the loser each see their result and the bet", "You win the duel" in ea and "+10 Lumens" in ea and "You lost the duel" in eb and "10 Lumens" in eb, [ea[:60], eb[:60]])
+    for P in (A, Bp): P.js('() => { var e = document.querySelector(".lvrend button"); if (e) e.click(); }')
+    A.wait(1500)
+    ok("two phones: Continue closes the duel on both", A.js('() => $("battle").hidden && $("rtb").hidden') and Bp.js('() => $("battle").hidden && $("rtb").hidden'))
+    # the card duel, by the same invite
+    A.js("() => pvpChallenge(lvNearby()[0])"); A.wait(1500); Bp.wait(11000)
+    pop = Bp.js('() => !$("gpop").hidden && $("gpopin").innerText')
+    ok("two phones: the card duel invite arrives", bool(pop) and "card duel" in pop, (pop or "")[:80])
+    Bp.js('() => { var g = $("gpopin").querySelector("button.gbig"); if (g) g.click(); }'); Bp.wait(6000)
+    fa = A.pg.frames[-1] if len(A.pg.frames) > 1 else None
+    ok("two phones: the card duel opens on both phones", fa is not None and len(Bp.pg.frames) > 1)
+    if fa and len(Bp.pg.frames) > 1:
+        for k in range(5):
+            fa.evaluate('() => { var b = [].filter.call(document.querySelectorAll("button"), function (x) { return /Roll/.test(x.textContent) && x.offsetParent; })[0]; if (b) b.click(); }')
+            A.wait(3500)
+        fb = Bp.pg.frames[-1]
+        hand = fb.evaluate('() => { var h = [].filter.call(document.querySelectorAll("*"), function (e) { return /^Hand \\d+$/.test(e.textContent.trim()); })[0]; return h ? h.textContent.trim() : ""; }')
+        Bp.shot("duo-b-cards")
+        ok("two phones: the friend's card table fills from the host's game", hand not in ("", "Hand 0"), hand)
+    ok("two phones: no page errors", not A.errors and not Bp.errors, (A.errors + Bp.errors)[:6])
+    A.pg.close(); Bp.pg.close()
 
 if __name__ == "__main__":  # importable, so other test scripts can use Page
     t0 = time.time()

@@ -141,8 +141,10 @@ function b45Keep(box, save) {
 var B45_TITLE = {items: "Items", seal: "Seals", swap: "Swap", summon: "Summon", target: "Choose a target", ally: "Choose an ally", limit: "Limit"};
 var _cmds45 = cmds;
 cmds = function () { var r; try { r = _cmds45.apply(this, arguments); } catch (e) { console.error("cmds", e); } /* v0.71: an error in an earlier menu step no longer leaves the menu unarranged */ try { b45Cmds(); } catch (e) { console.error("b45Cmds", e); } return r; };
-function b45Cmds() {
-  var c = $("cmds"); if (!c || !B) return;
+function b45Cmds() { if (!B) return; b45Wrap($("cmds")); }
+/** v0.79: the same arrangement for any command panel, battles with friends included (they have no B). */
+function b45Wrap(c) {
+  if (!c) return;
   if (!c.children.length || c.querySelector(":scope > .b45body")) return;
   var menu = c.getAttribute("data-menu") || "main", kids = [].slice.call(c.children);
   var head = kids.filter(function (k) { return k.matches(".boost"); })[0];

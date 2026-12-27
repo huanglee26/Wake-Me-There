@@ -134,7 +134,7 @@ function folHop(id) {
     if (q) host = document.querySelector('.thing[data-sid="folk:' + q.key + '"]');
   }
   if (!host) return;
-  host.classList.remove("hop"); void host.offsetWidth; host.classList.add("hop");
+  rtReplay(host, "hop");
   setTimeout(function () { host.classList.remove("hop"); }, 700);
 }
 // wrap map.things once it exists (keep the other files' flags on the new function, so they do not wrap it again)

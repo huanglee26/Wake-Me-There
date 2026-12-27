@@ -192,7 +192,7 @@ var DGA_DARK = {cave: "rgba(10,6,4,.9)", crypt: "rgba(6,5,14,.93)", ruins: "rgba
   dgLight = function (now) {
     _light.apply(this, arguments);
     var cv = $("dglight"), v = $("dgview"); if (!cv || !v || !DG.run || (window.M3 && M3.calm)) return;
-    var g = cv.getContext("2d"), W = v.clientWidth || innerWidth, H = v.clientHeight || innerHeight, th = DG.run.theme, A = DGA[th] || DGA.cave;
+    var g = cv.getContext("2d"), W = dgViewWH().w, H = dgViewWH().h, th = DG.run.theme, A = DGA[th] || DGA.cave;
     if (!DG.parts || DG.partsTh !== th) { DG.partsTh = th; DG.parts = []; for (var i = 0; i < 34; i++) DG.parts.push({x: Math.random() * W, y: Math.random() * H, v: .3 + Math.random() * .7, ph: Math.random() * 7}); }
     var dt = Math.min(.05, (now - (DG.partsAt || now)) / 1000); DG.partsAt = now;
     g.save();

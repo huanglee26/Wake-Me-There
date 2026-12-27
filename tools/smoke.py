@@ -210,6 +210,16 @@ def run():
           var id = Object.keys(S).filter(function (k) { return S[k].sp > 0 && S[k].kind === "hit"; })[0]; m.cds = {}; m.u.sp = 0;
           var ok = rtUse(m, id, S[id]); return ok ? "used, sp " + m.u.sp : "refused"; }''')
         ok("dungeon: a skill with no SP still goes off, tired", r == "used, sp 0", r)
+        # v0.78: a battle must not make the browser lay the page out again and again (it stuttered more the longer it ran)
+        r = P.js('''() => new Promise(function (done) {
+  var n = {}, undo = [];
+  [[HTMLElement.prototype, ["offsetWidth", "offsetHeight", "offsetLeft", "offsetTop", "offsetParent"]], [Element.prototype, ["clientWidth", "clientHeight"]]].forEach(function (pr) {
+    pr[1].forEach(function (k) { var d = Object.getOwnPropertyDescriptor(pr[0], k); undo.push([pr[0], k, d]);
+      Object.defineProperty(pr[0], k, {configurable: true, get: function () { n[k] = (n[k] || 0) + 1; return d.get.call(this); }}); }); });
+  var gb = Element.prototype.getBoundingClientRect; Element.prototype.getBoundingClientRect = function () { n.rect = (n.rect || 0) + 1; return gb.call(this); };
+  setTimeout(function () { undo.forEach(function (u) { Object.defineProperty(u[0], u[1], u[2]); }); Element.prototype.getBoundingClientRect = gb;
+    var t = 0; Object.keys(n).forEach(function (k) { t += n[k]; }); done({perSec: Math.round(t / 5), by: n}); }, 5000); })''')
+        ok("dungeon: the battle reads the page layout at most 40 times a second (v0.76: 575)", r["perSec"] <= 40, r)
         P.shot("dungeon-battle")
         ok("dungeon: no page errors", not P.errors, P.errors[:6])
         P.pg.close()

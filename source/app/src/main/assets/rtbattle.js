@@ -130,7 +130,7 @@ function rtNextWave() {
   rtBanner(RT.boss && list.indexOf(RT.boss.u) >= 0 ? RT.boss.u.name + "!" : "Wave " + (RT.wave + 1), 1100);
   rtBossBar();
 }
-function rtBanner(t, ms) { var b = $("rtbanner"); b.textContent = t; b.className = ""; void b.offsetWidth; b.className = "show"; clearTimeout(RT.bannerT); RT.bannerT = setTimeout(function () { b.className = ""; }, ms || 1200); }
+function rtBanner(t, ms) { var b = $("rtbanner"); b.textContent = t; b.className = ""; rtReplay(b, "show"); clearTimeout(RT.bannerT); RT.bannerT = setTimeout(function () { b.className = ""; }, ms || 1200); }
 
 // ---------- the loop ----------
 function rtLoop() {
@@ -265,7 +265,7 @@ function rtDodge() {
   var l = Math.hypot(v.x, v.y) || 1, sp = 520;
   m.dash = {vx: v.x / l * sp, vy: v.y / l * sp, until: RT.t + .22}; m.inv = RT.t + .45; m.dodgeCd = RT.t + 1.6; m.wind = 0;
   if (Math.abs(v.x) > .1) m.face = v.x < 0 ? -1 : 1;
-  m.el.classList.remove("dodge"); void m.el.offsetWidth; m.el.classList.add("dodge");
+  rtReplay(m.el, "dodge");
   rtSkills();
 }
 /** A hero or card fighting on its own picks a skill: heal the hurt, raise the fallen, else strike. */
@@ -332,7 +332,7 @@ function rtHit(m, t, x, type) {
   t.u.hp = Math.max(0, t.u.hp - d);
   rtFloat(t, d, weak ? "weak" : t.side === "hero" ? "hurt" : "");
   rtFx(t, magic ? (RT_FXOF[x.type] || "magic") : weak ? "bighit" : /sword|axe|dagger|katana|spear|claw|scythe/.test(String(type || "")) ? "slash" : "hit");
-  t.el.classList.remove("hitflash"); void t.el.offsetWidth; t.el.classList.add("hitflash");
+  rtReplay(t.el, "hitflash");
   if (x.drain) m.u.hp = Math.min(m.u.mhp, m.u.hp + Math.round(d / 2));
   if (weak && t.side === "foe" && !(t.u.broken > 0) && t.u.sh > 0) {
     t.u.sh--;
@@ -419,7 +419,15 @@ function rtDraw() {
   });
 }
 function rtDrawMarks() { RT.units.forEach(function (m) { m.el.classList.toggle("focus", !!(RT.ctl && RT.ctl.focus === m)); }); }
-function rtAnim(m, k) { if (!m.el) return; m.el.classList.remove("lunge", "cast"); void m.el.offsetWidth; m.el.classList.add(k); if (m.cv && m.cv.classList.contains("srw")) srwWalk(m.cv, 400); }
+function rtAnim(m, k) { if (!m.el) return; rtReplay(m.el, k, ["lunge", "cast"]); if (m.cv && m.cv.classList.contains("srw")) srwWalk(m.cv, 400); }
+/** v0.78: restarts a CSS animation by taking its class off now and putting it back two frames later, instead of
+    "void el.offsetWidth" (that forced a full page layout on every hit, lunge, dodge and shake). */
+function rtReplay(e, add, off) {
+  if (!e) return;
+  e.classList.remove(add); if (off) off.forEach(function (k) { e.classList.remove(k); });
+  if (e._rpl) cancelAnimationFrame(e._rpl);
+  e._rpl = requestAnimationFrame(function () { e._rpl = requestAnimationFrame(function () { e._rpl = 0; e.classList.add(add); }); });
+}
 function rtFloat(m, txt, cls) {
   var d = el("div", "rtdmg " + (cls || ""), String(txt));
   d.style.left = Math.round(m.x + (Math.random() * 20 - 10)) + "px"; d.style.top = Math.round(m.y - m.size * .9) + "px";
@@ -433,7 +441,7 @@ function rtFx(m, name, px) {
   try { d.animate([{backgroundPosition: "0 0"}, {backgroundPosition: -s * f.n + "px 0"}], {duration: Math.min(700, 60 * f.n), easing: "steps(" + f.n + ")"}); } catch (e) {}
   setTimeout(function () { d.remove(); }, Math.min(700, 60 * f.n));
 }
-function rtShake() { var f = $("rtfield"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+function rtShake() { rtReplay($("rtfield"), "shake"); }
 function rtBossBar() {
   var bb = $("rtboss"), m = RT.boss;
   if (!m || m.gone || RT.waves[RT.wave].indexOf(m.u) < 0) { bb.hidden = true; return; }

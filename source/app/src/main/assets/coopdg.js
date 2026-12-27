@@ -257,7 +257,7 @@ function cdPlayEv(v) {
   try {
     if (v.s != null) rtFloat(m, v.s, v.c);
     if (v.a) actPlay(m, v.a, v.ms, v.h);
-    if (v.x) { m.el.classList.remove("hitflash"); void m.el.offsetWidth; m.el.classList.add("hitflash"); }
+    if (v.x) rtReplay(m.el, "hitflash");
     if (v.sh && RT.units[v.j]) rtShot(m, RT.units[v.j], v.sh, function () {});
     if (v.b) rtBanner(v.b, v.ms);
   } catch (e) {}

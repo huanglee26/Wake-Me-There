@@ -70,7 +70,7 @@ if (typeof dgCam === "function") {
   var _dgCamFluid = dgCam;
   dgCam = function () {
     var w = $("dgworld"), view = $("dgview"); if (!w || !view || !window.DG) return _dgCamFluid.apply(this, arguments);
-    var z = DG_PX * DG_S, vw = view.clientWidth || innerWidth, vh = view.clientHeight || innerHeight;
+    var z = DG_PX * DG_S, vs = dgViewWH(), vw = vs.w, vh = vs.h; // v0.78: remembered, not read every frame
     var lx = DG._camLX || 0, ly = DG._camLY || 0;
     DG.camX = Math.round(vw / 2 - (DG.fx + lx) * z); DG.camY = Math.round(vh / 2 - (DG.fy + ly) * z);
     w.style.transform = "translate(" + DG.camX + "px," + DG.camY + "px)";

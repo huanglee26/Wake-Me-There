@@ -57,9 +57,11 @@ function actTick() {
       m._act = null; if (m._acv) m._acv.style.display = "none"; m.cv.style.visibility = ""; return;
     }
     var f = Math.min(a.n - 1, Math.floor((now - a.t0) / a.ms * a.n)), c = actCanvas(m), g = c.getContext("2d");
-    var w = m.cv.offsetWidth, h = m.cv.offsetHeight;
+    // v0.78: the sprite's box is measured once per fighter (it was read every frame: a full page layout each time)
+    var bx = m._actBox; if (!bx || !bx.w) bx = m._actBox = {w: m.cv.offsetWidth, h: m.cv.offsetHeight, l: m.cv.offsetLeft, t: m.cv.offsetTop};
+    var w = bx.w, h = bx.h;
     c.style.display = "block"; c.style.width = w * 2 + "px"; c.style.height = h * 1.6 + "px";
-    c.style.left = m.cv.offsetLeft - w / 2 + "px"; c.style.top = m.cv.offsetTop + h - h * 1.6 + "px";
+    c.style.left = bx.l - w / 2 + "px"; c.style.top = bx.t + h - h * 1.6 + "px";
     c.style.scale = actFace(m) < 0 ? "-1 1" : "1 1";
     g.clearRect(0, 0, 32, 32); g.imageSmoothingEnabled = false;
     var wi = a.w >= 0 ? actWimg() : null; if (wi) g.drawImage(wi, f * 32, a.w * 32, 32, 32, 0, 0, 32, 32);

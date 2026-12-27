@@ -144,8 +144,8 @@ function rtxDuoPartner(m) {
 }
 function rtxCut(text, sub) {
   var c = $("rtcut"); if (!c) { c = el("div"); c.id = "rtcut"; ($("rtb") || document.body).append(c); }
-  c.replaceChildren(el("b", "", text), el("small", "", sub || "")); c.className = ""; void c.offsetWidth; c.className = "show";
-  var f = $("rtfield"); if (f) { f.classList.remove("ultflash"); void f.offsetWidth; f.classList.add("ultflash"); }
+  c.replaceChildren(el("b", "", text), el("small", "", sub || "")); c.className = ""; rtReplay(c, "show");
+  var f = $("rtfield"); if (f) rtReplay(f, "ultflash");
   if (typeof sfx === "function") sfx("light");
 }
 /** Unleash an ultimate (or a duo tech with partner). */

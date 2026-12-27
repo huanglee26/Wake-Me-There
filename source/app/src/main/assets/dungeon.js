@@ -259,13 +259,22 @@ function dgPlace(d) {
   d.style.transform = "translate(" + Math.round((fx - .5) * z) + "px," + Math.round((fy - .5) * z - (e.me ? z * .15 : 0)) + "px)";
   d.style.zIndex = Math.round(fy * 10);
 }
+/** v0.78: the dungeon view's size, read at most once a second (and after a resize). Reading clientWidth every frame
+    made the browser lay the whole page out again on each frame, and battles stuttered more the longer they ran. */
+var DG_VIEW = {at: 0, w: 0, h: 0};
+function dgViewWH() {
+  var now = Date.now();
+  if (!DG_VIEW.w || now - DG_VIEW.at > 1000) { var v = $("dgview"); DG_VIEW.at = now; DG_VIEW.w = (v && v.clientWidth) || innerWidth; DG_VIEW.h = (v && v.clientHeight) || innerHeight; }
+  return DG_VIEW;
+}
+addEventListener("resize", function () { DG_VIEW.at = 0; });
 function dgCam() {
   var w = $("dgworld"), v = $("dgview"); if (!w || !v) return;
-  var z = DG_PX * DG_S, vw = v.clientWidth || innerWidth, vh = v.clientHeight || innerHeight;
+  var z = DG_PX * DG_S, vs = dgViewWH(), vw = vs.w, vh = vs.h;
   DG.camX = Math.round(vw / 2 - DG.fx * z); DG.camY = Math.round(vh / 2 - DG.fy * z);
   w.style.transform = "translate(" + DG.camX + "px," + DG.camY + "px)";
 }
-function dgMsg(s) { var m = $("dgmsg"); m.textContent = s; m.classList.remove("show"); void m.offsetWidth; m.classList.add("show"); }
+function dgMsg(s) { var m = $("dgmsg"); m.textContent = s; rtReplay(m, "show"); }
 
 // ---------- v0.52: walking freely, monsters that roam and chase, torchlight ----------
 function dgLoop() {
@@ -359,7 +368,7 @@ var DG_DARK = {cave: "rgba(10,6,4,.93)", crypt: "rgba(6,6,16,.95)", ruins: "rgba
 var DG_GLOW = {cave: "255,150,70", crypt: "150,170,255", ruins: "255,170,90", sea: "120,210,255"};
 function dgLight(now) {
   var cv = $("dglight"), v = $("dgview"); if (!cv || !v || !DG.run) return;
-  var W = v.clientWidth || innerWidth, H = v.clientHeight || innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  var vs = dgViewWH(), W = vs.w, H = vs.h, dpr = Math.min(2, window.devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; }
   var g = cv.getContext("2d"), z = DG_PX * DG_S, th = DG.run.theme, cx = DG.camX, cy = DG.camY;
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, W, H);

@@ -806,7 +806,7 @@ function floatNum(u, n, cls) {
   var at = u.side === "foe" ? $("foes").children[u.i] : $("party").children[B.party.indexOf(u)];
   if (!at) return;
   var d = el("div", "dmg " + cls, (cls === "heal" ? "+" : "") + n); at.append(d);
-  if (u.side === "foe" && cls !== "heal") { at.classList.remove("hit"); void at.offsetWidth; at.classList.add("hit"); }
+  if (u.side === "foe" && cls !== "heal") { rtReplay(at, "hit"); }
   setTimeout(function () { d.remove(); }, 1000);
 }
 function bBar(cls, v, m) { var b = el("div", cls + (cls === "hpbar" && v < m * .3 ? " low" : "")), i = el("i"); i.style.width = Math.max(0, v / m * 100) + "%"; b.append(i); return b; }
@@ -1070,7 +1070,7 @@ function spriteOf(u) {
 }
 function anim(u, cls, ms) {
   var e = spriteOf(u); if (!e) return;
-  e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls);
+  rtReplay(e, cls); // v0.78: no forced layout
   setTimeout(function () { e.classList.remove(cls); }, ms);
 }
 /** The effect for each weapon and each element. */

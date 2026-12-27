@@ -133,7 +133,7 @@ function dqImpact(u) {
   try {
     var e = typeof spriteOf === "function" && spriteOf(u), r = e && e.getBoundingClientRect();
     var fl = el("div", "dqflash"); document.body.append(fl); setTimeout(function () { fl.remove(); }, 160);
-    var bt = $("battle"); bt.classList.remove("dqshake"); void bt.offsetWidth; bt.classList.add("dqshake");
+    var bt = $("battle"); rtReplay(bt, "dqshake");
     // hit-stop: freeze sprite animations for a moment
     bt.style.setProperty("animation-play-state", "paused");
     [].forEach.call(bt.querySelectorAll("canvas"), function (c) { c.style.animationPlayState = "paused"; });

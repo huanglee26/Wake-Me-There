@@ -21,7 +21,10 @@ function motLayer(host, key) {
   return L;
 }
 function motSize(L) {
-  var r = L.host.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  // v0.78: measured at most twice a second per layer (it was every frame: a full page layout each time, in every battle)
+  var now = Date.now();
+  if (L.r && now - L.rAt < 500) return L.r;
+  var r = L.r = L.host.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); L.rAt = now;
   if (Math.abs(r.width - L.w) > 1 || Math.abs(r.height - L.h) > 1 || dpr !== L.dpr) { L.w = r.width; L.h = r.height; L.dpr = dpr; L.cv.width = Math.round(r.width * dpr); L.cv.height = Math.round(r.height * dpr); }
   return r;
 }

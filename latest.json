@@ -1,7 +1,7 @@
 {
-  "version": "0.78",
-  "code": 84,
-  "apk": "builds/WakeMeThere-v0.78.apk",
-  "sha256": "cba8a877be648cb4831a6b2017df4d3a7398ac2ed943cdb9c220d7ad2c162094",
-  "notes": "Dungeon battles stay smooth however long you fight: no more stutter after a few minutes."
+  "version": "0.79",
+  "code": 85,
+  "apk": "builds/WakeMeThere-v0.79.apk",
+  "sha256": "57f38ae9ac9e799f7820862a14e01d3de0199582b7e39a20fc81de4293d95dca",
+  "notes": "Real-time friend duels, invites that always arrive, and monster types with their own weak spots"
 }

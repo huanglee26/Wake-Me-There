@@ -282,10 +282,10 @@ function dwLook(map, on, t) {
     if (!map.getSource("dw-peaks")) map.addSource("dw-peaks", {type: "geojson", data: {type: "FeatureCollection", features: []}});
     add({id: "dw-peaks", type: "symbol", source: "dw-peaks", minzoom: 8,
       layout: {"icon-image": ["get", "k"], "icon-anchor": "center", "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-z-order": "viewport-y",
-        "icon-size": ["interpolate", ["linear"], ["zoom"], 8, .45, 12, .8, 15, 1.4, 17, 2]}}, before("path"));
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 8, ["*", .45, ["coalesce", ["get", "s"], 1]], 12, ["*", .8, ["coalesce", ["get", "s"], 1]], 15, ["*", 1.4, ["coalesce", ["get", "s"], 1]], 17, ["*", 2, ["coalesce", ["get", "s"], 1]]]}}, before("path"));
     var peaksNow = function () { if (!map.getSource("dw-peaks") || !DW.ids.length) return;
-      var f = owPeaksFromTiles(map).filter(function (p) { return p.volcano || p.ele >= 900; }).map(function (p) {
-        return {type: "Feature", properties: {k: p.volcano ? "dw-pk-volcano" : p.ele >= 2200 ? "dw-pk-snowpeak" : "dw-pk-mountain"}, geometry: {type: "Point", coordinates: [p.lon, p.lat]}}; });
+      var f = owPeaksFromTiles(map).map(function (p) { // v0.80: volcano, mountain or hill, by owmKind
+        return {type: "Feature", properties: {k: p.volcano ? "dw-pk-volcano" : p.kind === "hill" ? "dw-pk-hill" : p.ele >= 2200 ? "dw-pk-snowpeak" : "dw-pk-mountain", n: p.name || "", s: p.kind === "hill" ? .7 : 1}, geometry: {type: "Point", coordinates: [p.lon, p.lat]}}; });
       var key = f.length + ":" + f.reduce(function (t, q) { return t + q.geometry.coordinates[0] * 7 + q.geometry.coordinates[1] * 13; }, 0).toFixed(3);
       if (key !== DW.peakKey) { DW.peakKey = key; map.getSource("dw-peaks").setData({type: "FeatureCollection", features: f}); } };
     DW.peakKey = ""; peaksNow();
@@ -344,7 +344,13 @@ function dwPeaks() {
   g.fillStyle = "#8f8a92"; g.fillRect(20, 1, 3, 2); g.fillRect(23, 0, 3, 2); g.fillStyle = "#b9b4bc"; g.fillRect(21, 1, 1, 1); g.fillRect(24, 0, 1, 1);
   var mtn = function (cap) { var a = cone(26, 22, 3, ["#8c8377", "#a0978a", "#6f675e"], cap), b = cone(22, 18, 3, ["#7b7268", "#958b7f", "#5f584f"], cap * .8),
       r = dwCanvas(40, 24), q = r[1]; q.drawImage(b, 18, 4); q.drawImage(a, 2, 0); return r[0]; };
-  return {volcano: vol, mountain: mtn(0), snowpeak: mtn(.32)};
+  // v0.80: a hill, a low grassy mound
+  var hill = dwPaint(28, 14, function (f) {
+    for (var y = 2; y < 14; y++) { var t = (y - 2) / 11, hw = Math.round(4 + Math.sqrt(t) * 9);
+      f(14 - hw - 1, y, hw * 2 + 2, 1, DW_INK); f(14 - hw, y, hw, 1, "#86b552"); f(14, y, hw, 1, "#62913e");
+      if (y % 3 === 1 && t > .25) f(14 - Math.round(hw * .45), y, 1, 1, "#a6d06c"); }
+    f(0, 13, 28, 1, DW_INK); });
+  return {volcano: vol, mountain: mtn(0), snowpeak: mtn(.32), hill: hill};
 }
 var DWP_SIZE = {row: [9, 12], hut: [12, 12], cottage: [16, 17], house: [20, 16], shop: [15, 13], tower: [11, 24], tree: [14, 16]};
 function dwpPick(r, d, cls) { // which kind of building a cell wants, by how built-up the area is and what the land is

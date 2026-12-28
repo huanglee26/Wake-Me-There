@@ -286,6 +286,17 @@ def run():
                 glow: m.getLayer("ow-volc-core") ? m.getLayoutProperty("ow-volc-core", "visibility") : "none"}; }''')
             ok("Mayon at %dx%d: a volcano sprite on volcanic ground, no flat glow discs" % (w, h), r["sprite"] >= 1 and r["ground"] >= 1 and r["glow"] == "none", r)
             P.shot("volcano-%dx%d" % (w, h))
+            # v0.80: OpenStreetMap tags old cinder cones as volcanoes too: Ligñon Hill (156 m, by Legazpi Airport) is a hill
+            P.js('a => { map.go(a[0], a[1], a[2]); }', [13.1609, 123.7294, 15]); P.wait(4500); P.calm()
+            r = P.js('''() => { var m = DW.map, c = m.getCanvas(), mid = [c.clientWidth / 2, c.clientHeight / 2];
+              var kinds = {}; owPeaksFromTiles(m).forEach(function (p) { if (p.name) kinds[p.name] = p.kind; });
+              return {kinds: kinds, ground: m.getLayer("ow-volc") ? m.queryRenderedFeatures(mid, {layers: ["ow-volc", "ow-mtn"]}).length : -1,
+                sprites: m.queryRenderedFeatures({layers: ["dw-peaks"]}).map(function (f) { return f.properties.k; })}; }''')
+            ok("Ligñon Hill at %dx%d: a hill sprite, no volcano or rocky ground under the city" % (w, h), r["kinds"].get("Ligñon Hill") == "hill" and r["ground"] == 0 and "dw-pk-hill" in r["sprites"] and "dw-pk-volcano" not in r["sprites"], r)
+            P.shot("hill-%dx%d" % (w, h))
+            r = P.js('''() => [["volcano", 2460, "Mount Mayon"], ["volcano", 311, "Taal Volcano"], ["volcano", 1102, "Mount Pocdol"], ["volcano", 700, ""], ["volcano", 156, "Ligñon Hill"],
+              ["peak", 1548, "Mount Malinao"], ["peak", 370, "Mount Manaet"], ["peak", 0, "Mount Bariw"]].map(function (a) { return owmKind(a[0], a[1], a[2]); }).join(",")''')
+            ok("peak rules: volcano from 1000 m or a known low active one, mountain from 600 m, else hill", r == "volcano,volcano,volcano,mountain,hill,mountain,hill,hill", r)
             P.js('a => { map.go(a[0], a[1], a[2]); }', [-77.85, 166.67, 17]); P.wait(3000); P.calm()
             r = P.js('''() => { var m = DW.map, c = m.getCanvas(); return m.getLayer("dw-polar") ? m.queryRenderedFeatures([c.clientWidth / 2, c.clientHeight / 2], {layers: ["dw-polar"]}).length : -1; }''')
             ok("Antarctica at %dx%d: the ground is snow" % (w, h), r >= 1, r)

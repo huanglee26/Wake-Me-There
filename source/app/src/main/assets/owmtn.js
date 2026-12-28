@@ -27,13 +27,15 @@ function owmShapes(peaks) {
   var out = [];
   peaks.forEach(function (p) {
     var seed = Math.round(p.lon * 1e5) * 31 + Math.round(p.lat * 1e5);
+    if (p.kind === "hill") return; // hills: a sprite only (dwlook.js), no rocky ground
     if (p.volcano) {
-      out.push(owmFeature("volc", p.lon, p.lat, 1500, seed));
+      var rv = Math.max(900, Math.min(1700, 500 + (p.ele || 1000) * .45)), f = rv / 1500; // v0.80: the size follows the height (Mayon 2460 m: about 1.6 km)
+      out.push(owmFeature("volc", p.lon, p.lat, rv, seed));
       var kv = 111320 * Math.cos(p.lat * Math.PI / 180);
-      out.push(owmFeature("lit", p.lon - 330 / kv, p.lat + 300 / 110540, 900, seed + 17));
-      out.push(owmFeature("shade", p.lon + 390 / kv, p.lat - 360 / 110540, 880, seed + 19));
-      out.push(owmFeature("core", p.lon, p.lat + .0006, 360, seed + 7));
-      out.push(owmFeature("lava", p.lon, p.lat + .0006, 170, seed + 11));
+      out.push(owmFeature("lit", p.lon - 330 * f / kv, p.lat + 300 * f / 110540, 900 * f, seed + 17));
+      out.push(owmFeature("shade", p.lon + 390 * f / kv, p.lat - 360 * f / 110540, 880 * f, seed + 19));
+      out.push(owmFeature("core", p.lon, p.lat + .0006 * f, 360 * f, seed + 7));
+      out.push(owmFeature("lava", p.lon, p.lat + .0006 * f, 170 * f, seed + 11));
       return;
     }
     var e = Math.max(500, Math.min(4500, p.ele || 800)), r = 750 + e * .55; // neighbours in a range overlap into one massif
@@ -107,7 +109,7 @@ function owMountainsSetup(map, getPeaks, before) {
     add({id: "ow-volc-lava", type: "fill", source: "owmtn", filter: is("lava"), paint: {"fill-color": "#ffb84a"}});
     var refresh = function () {
       if (!map.getSource("owmtn")) return;
-      var peaks = (getPeaks() || []).slice().sort(function (x, y) { return (y.volcano ? 1e5 : y.ele || 0) - (x.volcano ? 1e5 : x.ele || 0); }).slice(0, 260);
+      var peaks = (getPeaks() || []).filter(function (p) { return p.kind !== "hill"; }).sort(function (x, y) { return (y.volcano ? 1e5 : y.ele || 0) - (x.volcano ? 1e5 : x.ele || 0); }).slice(0, 260);
       var key = peaks.length + ":" + peaks.reduce(function (s, p) { return s + p.lon * 7 + p.lat * 13; }, 0).toFixed(3);
       if (key === OWM.key) return; OWM.key = key; OWM.volc = peaks.some(function (p) { return p.volcano; });
       map.getSource("owmtn").setData(owmShapes(peaks));
@@ -153,16 +155,39 @@ function owmPulse(map) {
     try { map.setPaintProperty("ow-volc-glow", "line-opacity", Math.min(1, g * w)); } catch (e) {}
   }, 170);
 }
-/** Peaks from the map's vector tiles (OpenMapTiles mountain_peak): mountains from 500 m up, and every volcano. */
+/* v0.80: what a peak really is. OpenStreetMap tags every volcanic landform natural=volcano, old cinder cones too:
+   Ligñon Hill in Legazpi (156 m, a prehistoric cinder cone) and the low cones round Camalig were drawn as erupting
+   volcanoes as big as Mayon. The map tiles carry no status (active or extinct), so height decides:
+   - volcano: tagged volcano and at least 1000 m high, or a known active volcano lower than that (Taal 311 m and others);
+   - mountain: 600 m or more (a volcanic cone this high is drawn as a mountain);
+   - hill: lower, and named or at least 80 m (unnamed bumps are left out). Hills get a small sprite, no rocky ground. */
+var OWM_LOWVOLC = /\b(taal|stromboli|vulcano|krakatau|krakatoa|didicas|soufri[eè]re hills|camiguin de babuyanes|mount smith|nishinoshima|kavachi)\b/i;
+function owmKind(cls, ele, name) {
+  if (cls === "volcano" && (ele >= 1000 || OWM_LOWVOLC.test(name || ""))) return "volcano";
+  if (ele >= 600) return "mountain";
+  return "hill";
+}
+/** Peaks from the map's vector tiles (OpenMapTiles mountain_peak): [{lon, lat, ele, name, kind, volcano}]. */
 function owPeaksFromTiles(map) {
   var seen = {}, out = [];
   try {
     map.querySourceFeatures("m", {sourceLayer: "mountain_peak"}).forEach(function (f) {
       var c = f.geometry && f.geometry.coordinates, p = f.properties || {}; if (!c) return;
-      var vol = p["class"] === "volcano", ele = +p.ele || 0; if (!vol && (p["class"] !== "peak" || ele < 500)) return;
+      var cls = p["class"], ele = +p.ele || 0, name = p.name || p["name:latin"] || p.name_en || "";
+      if (cls !== "volcano" && cls !== "peak") return;
+      var kind = owmKind(cls, ele, name);
+      if (kind === "hill" && !name && ele < 80) return;
       var k = c[0].toFixed(4) + "," + c[1].toFixed(4); if (seen[k]) return; seen[k] = 1;
-      out.push({lon: c[0], lat: c[1], ele: ele, volcano: vol});
+      out.push({lon: c[0], lat: c[1], ele: ele, name: name, kind: kind, volcano: kind === "volcano"});
     });
   } catch (e) {}
-  return out;
+  // a summit with no height given that sits on a mountain or volcano (Malinao's North and South Summit) is part of it, not a hill
+  var big = out.filter(function (p) { return p.kind !== "hill"; });
+  var near = function (p, q, m) { var dx = (p.lon - q.lon) * 111320 * Math.cos(p.lat * Math.PI / 180), dy = (p.lat - q.lat) * 110540; return dx * dx + dy * dy < m * m; };
+  return out.filter(function (p) {
+    // the same summit mapped twice, once as a volcano and once as a peak (Masaraga), is the volcano
+    if (p.kind === "mountain" && big.some(function (q) { return q.volcano && Math.abs(q.ele - p.ele) <= 50 && near(p, q, 3500); })) return false;
+    if (p.kind !== "hill" || p.ele) return true;
+    return !big.some(function (q) { var dx = (p.lon - q.lon) * 111320 * Math.cos(p.lat * Math.PI / 180), dy = (p.lat - q.lat) * 110540; return dx * dx + dy * dy < 4000 * 4000; });
+  });
 }

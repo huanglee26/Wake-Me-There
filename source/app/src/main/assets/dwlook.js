@@ -344,12 +344,23 @@ function dwPeaks() {
   g.fillStyle = "#8f8a92"; g.fillRect(20, 1, 3, 2); g.fillRect(23, 0, 3, 2); g.fillStyle = "#b9b4bc"; g.fillRect(21, 1, 1, 1); g.fillRect(24, 0, 1, 1);
   var mtn = function (cap) { var a = cone(26, 22, 3, ["#8c8377", "#a0978a", "#6f675e"], cap), b = cone(22, 18, 3, ["#7b7268", "#958b7f", "#5f584f"], cap * .8),
       r = dwCanvas(40, 24), q = r[1]; q.drawImage(b, 18, 4); q.drawImage(a, 2, 0); return r[0]; };
-  // v0.80: a hill, a low grassy mound
-  var hill = dwPaint(28, 14, function (f) {
-    for (var y = 2; y < 14; y++) { var t = (y - 2) / 11, hw = Math.round(4 + Math.sqrt(t) * 9);
-      f(14 - hw - 1, y, hw * 2 + 2, 1, DW_INK); f(14 - hw, y, hw, 1, "#86b552"); f(14, y, hw, 1, "#62913e");
-      if (y % 3 === 1 && t > .25) f(14 - Math.round(hw * .45), y, 1, 1, "#a6d06c"); }
-    f(0, 13, 28, 1, DW_INK); });
+  // v0.80: a hill: two rounded grassy mounds, lit from the upper left, like an RPG overworld hill
+  var mound = function (f, cx, base, rx, ry, cols) {
+    for (var y = base - ry; y < base; y++) { var t = (base - y) / ry, hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - t * t)));
+      if (hw < 1) continue;
+      f(cx - hw - 1, y, hw * 2 + 2, 1, DW_INK);
+      f(cx - hw, y, hw * 2, 1, cols[1]);                                   // body
+      f(cx - hw, y, Math.max(1, Math.round(hw * .9)), 1, cols[0]);          // the lit left side
+      f(cx + Math.round(hw * .45), y, Math.max(1, hw - Math.round(hw * .45)), 1, cols[2]); // the shaded right side
+    }
+    f(cx - rx, base - ry - 1, 0, 0, DW_INK);
+    var top = base - ry; f(cx - Math.round(rx * .35), top, Math.round(rx * .7), 1, DW_INK); // flat ink cap so the outline closes
+  };
+  var hill = dwPaint(30, 16, function (f) {
+    mound(f, 20, 15, 9, 8, ["#7aa84a", "#679640", "#4f7a33"]);   // the hill behind
+    mound(f, 12, 16, 11, 11, ["#94c45a", "#7cae4c", "#5e8c3b"]); // the hill in front
+    [[7, 9], [10, 7], [15, 11], [5, 13], [18, 13]].forEach(function (q) { f(q[0], q[1], 1, 1, "#b4dc78"); f(q[0] + 1, q[1] - 1, 1, 1, "#b4dc78"); }); // grass tufts
+    f(0, 15, 30, 1, DW_INK); });
   return {volcano: vol, mountain: mtn(0), snowpeak: mtn(.32), hill: hill};
 }
 var DWP_SIZE = {row: [9, 12], hut: [12, 12], cottage: [16, 17], house: [20, 16], shop: [15, 13], tower: [11, 24], tree: [14, 16]};

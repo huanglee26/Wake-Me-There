@@ -118,6 +118,13 @@ class Page:
           return out.slice(0, 8); }''', scope)
 
 def run():
+    # v0.81: the terrain rules everywhere on Earth (mountains, hills and volcanoes keep off roads; snow by height and latitude)
+    import subprocess, shutil
+    if shutil.which("node"):
+        t = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "terrain_test.js")], capture_output=True, text=True)
+        ok("terrain worldwide: " + (t.stdout.strip().splitlines() or ["no output"])[-1], t.returncode == 0, t.stdout[-600:] + t.stderr[-300:])
+    else:
+        ok("terrain worldwide: node is here to run tools/terrain_test.js", False)
     with sync_playwright() as p:
         # software WebGL for the sharp map (CI runners have no GPU; newer Chrome wants it asked for)
         b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
@@ -302,7 +309,8 @@ def run():
                     ls.forEach(function (l) { for (var i = 0; i < l.length; i++) { var p = m.project(l[i]); if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) continue; n++;
                       if (n % 2 === 0 && m.queryRenderedFeatures(p, {layers: ["ow-mtn", "ow-volc"]}).length) hit++; } }); });
                   return {roadPoints: n, onTerrain: hit, terrain: m.queryRenderedFeatures({layers: ["ow-mtn", "ow-volc"]}).length}; }''')
-                ok("%s at %dx%d: no road runs over the terrain" % (nm, w, h), r["roadPoints"] > 100 and r["onTerrain"] == 0 and r["terrain"] >= 1, r)
+                # (Ligñon Hill has a road to its top, so in Legazpi the hill may give way to its roads altogether)
+                ok("%s at %dx%d: no road runs over the terrain" % (nm, w, h), r["roadPoints"] > 100 and r["onTerrain"] == 0 and (r["terrain"] >= 1 or nm == "Legazpi"), r)
             P.shot("hill-%dx%d" % (w, h))
             r = P.js('''() => [["volcano", 2460, "Mount Mayon"], ["volcano", 311, "Taal Volcano"], ["volcano", 1102, "Mount Pocdol"], ["volcano", 700, ""], ["volcano", 156, "Ligñon Hill"],
               ["peak", 1548, "Mount Malinao"], ["peak", 370, "Mount Manaet"], ["peak", 0, "Mount Bariw"]].map(function (a) { return owmKind(a[0], a[1], a[2]); }).join(",")''')

@@ -52,7 +52,8 @@ function owmJit(seed, n, rough) {
 function owmPoly(lon, lat, rM, jit, dx, dy) {
   var k = 111320 * Math.cos(lat * Math.PI / 180), n = jit.length, ring = [], lim = OWM.cs ? owmLimits(OWM.cs, dx || 0, (dy || 0) / .92, n) : null, full = 0, kept = 0;
   for (var i = 0; i < n; i++) {
-    var a = i / n * Math.PI * 2, d0 = rM * jit[i], d = lim ? Math.max(1, Math.min(d0, lim[i])) : d0;
+    if (lim && lim[i] < Math.max(8, rM * .15)) return null; // a road through or close by the middle: only a sliver would be left
+    var a = i / n * Math.PI * 2, d0 = rM * jit[i], d = lim ? Math.min(d0, lim[i]) : d0;
     full += d0 * d0; kept += d * d;
     ring.push([lon + (Math.cos(a) * d + (dx || 0)) / k, lat + (Math.sin(a) * d * .92 + (dy || 0)) / OWM_KM]);
   }
@@ -69,7 +70,7 @@ var OWM_RW = {big: [6, 1.5, 12, 6, 16, 18, 18, 44], main: [10, 2, 14, 7, 16, 14,
 function owmRoadPx(w, z) { if (z <= w[0]) return w[1]; for (var i = 2; i < w.length; i += 2) if (z <= w[i]) return w[i - 1] + (w[i + 1] - w[i - 1]) * (z - w[i - 2]) / (w[i] - w[i - 2]); return w[w.length - 1]; }
 function owmRoads(map) {
   var segs = [], z = map.getZoom(), mpp = 156543 * Math.cos(map.getCenter().lat * Math.PI / 180) / Math.pow(2, z), M = {};
-  [["big", 45], ["main", 36], ["minor", 26], ["rail", 30]].forEach(function (q) { M[q[0]] = Math.max(q[1], (owmRoadPx(OWM_RW[q[0]], z) + 4) / 2 * mpp + 8); });
+  [["big", 45], ["main", 36], ["minor", 26], ["rail", 30]].forEach(function (q) { M[q[0]] = Math.max(q[1], (owmRoadPx(OWM_RW[q[0]], z) + 4) / 2 * mpp + 14); });
   try {
     map.querySourceFeatures("m", {sourceLayer: "transportation"}).forEach(function (f) {
       var q = f.properties || {}, cl = q["class"] || ""; if (cl === "path" || cl === "ferry" || q.brunnel === "tunnel") return;
@@ -87,7 +88,7 @@ function owmRoadsNear(segs, lon, lat, rM) {
     if ((s[0] < lon - bx && s[2] < lon - bx) || (s[0] > lon + bx && s[2] > lon + bx) || (s[1] < lat - by && s[3] < lat - by) || (s[1] > lat + by && s[3] > lat + by)) return; // quick: well away
     var x1 = (s[0] - lon) * kx, y1 = (s[1] - lat) * ky, x2 = (s[2] - lon) * kx, y2 = (s[3] - lat) * ky;
     var ex = x2 - x1, ey = y2 - y1, L = ex * ex + ey * ey, t = L ? Math.max(0, Math.min(1, -(x1 * ex + y1 * ey) / L)) : 0, cx = x1 + ex * t, cy = y1 + ey * t;
-    if (cx * cx + cy * cy < r2) out.push([x1, y1, x2, y2, s[4]]);
+    if (cx * cx + cy * cy < r2) out.push([x1, y1, x2, y2, s[4] / .92]); // a margin good in every direction of the squashed space
   });
   return out;
 }
@@ -103,13 +104,18 @@ function owmLimits(cs, cx, cy, n) {
     for (var i = i0; i <= i1; i++) {
       var a = i / n * TAU, ux = Math.cos(a), uy = Math.sin(a), den = ux * ey - uy * ex; if (Math.abs(den) < 1e-9) continue;
       var d = (x1 * ey - y1 * ex) / den, t = (x1 * uy - y1 * ux) / den; if (d <= 0 || t < 0 || t > 1) continue;
-      var j = ((i % n) + n) % n; if (d - m < lim[j]) lim[j] = d - m;
+      // back off far enough to be m metres from the road itself, not only along the ray (a road met at a slant is nearer)
+      var sn = Math.abs(den) / (Math.hypot(ex, ey) || 1), back = m / Math.max(sn, .12), j = ((i % n) + n) % n; if (d - back < lim[j]) lim[j] = d - back;
     }
     // and the rays that pass close to an end of it (a road that stops by the slope)
-    [[a1, d1], [a2, d2]].forEach(function (e) { if (e[1] < 1) { lim.fill(0); return; } var w = Math.asin(Math.min(1, m / e[1])), j0 = Math.floor((e[0] - w) / TAU * n), j1 = Math.ceil((e[0] + w) / TAU * n);
+    // (always the two rays either side of the end and one more each way, so no edge between two rays runs round it)
+    [[a1, d1], [a2, d2]].forEach(function (e) { if (e[1] < 1) { lim.fill(0); return; } var w = Math.asin(Math.min(1, m / e[1])), j0 = Math.floor((e[0] - w) / TAU * n) - 1, j1 = Math.ceil((e[0] + w) / TAU * n) + 1;
       for (var j = j0; j <= j1; j++) { var q = ((j % n) + n) % n; if (e[1] - m < lim[q]) lim[q] = e[1] - m; } });
   });
-  return lim;
+  // no thin spikes between two cuts: each ray goes no further than its neighbours two either side allow, plus a little
+  var out = lim.slice();
+  for (var i = 0; i < n; i++) { var lo = Infinity; for (var k = -2; k <= 2; k++) lo = Math.min(lo, lim[(i + k + n) % n] + Math.abs(k) * 40); out[i] = Math.min(lim[i], lo); }
+  return out;
 }
 /** True when a spot (metres from the peak, y north) is clear of every road round it, with room to spare. */
 function owmClear(dx, dy, extra) {
@@ -135,7 +141,7 @@ function owmShapes(peaks, near, roads) {
       for (var v = 0; v < nh; v++) {
         var rv = Rh * [1, .66, .38][v], jv = owmMix(bh, owmJit(seed + 10 + v, 30, .34), .5);
         F(owmPoly(p.lon, p.lat, rv, jv, 0, -hh), {k: "tier", p: "owm2-earth", o: v * 2, e: 0});
-        F(owmPoly(p.lon, p.lat, rv, jv, 0, 0), {k: "tier", p: v ? "owm2-grass2" : "owm2-grass", o: v * 2 + 1, e: 1, base: v === 0 ? 1 : 0});
+        F(owmPoly(p.lon, p.lat, rv, jv, 0, 0), {k: "tier", p: v ? "owm2-grass2" : "owm2-grass", o: v * 2 + 1, e: 1, base: v === 0 ? 1 : 0, fc: "#7fbd50"});
       }
       if (withProps) for (var hq = 0; hq < 10; hq++) { var ah = rnd() * Math.PI * 2, dh = Rh * (.2 + rnd() * .7); prop(Math.cos(ah) * dh, Math.sin(ah) * dh * .92, rnd() < .6 ? "owm2-stone" : "owm2-moss"); }
       return;
@@ -149,7 +155,7 @@ function owmShapes(peaks, near, roads) {
       for (var t = 0; t < N; t++) {
         var rt = R * [1, .78, .58, .4][t], jt = owmMix(base, owmJit(seed + 10 + t, 40, .3), .55), el = (p.ele || 1500) * (.35 + .65 * (t + 1) / N), sn = el >= snow;
         F(owmPoly(p.lon, p.lat, rt, jt, 0, -h), {k: "tier", p: sn ? "owm2-snowface" : "owm2-ashface", o: t * 2, e: 0});
-        F(owmPoly(p.lon, p.lat, rt, jt, 0, 0), {k: "tier", p: sn ? "owm2-snowtop" : "owm2-ashtop", o: t * 2 + 1, e: 1, base: t === 0 ? 1 : 0});
+        F(owmPoly(p.lon, p.lat, rt, jt, 0, 0), {k: "tier", p: sn ? "owm2-snowtop" : "owm2-ashtop", o: t * 2 + 1, e: 1, base: t === 0 ? 1 : 0, fc: ""});
       }
       // the crater: its far wall, then the pool (lava), the lake or the cold floor
       var rc = R * .24, jc = owmJit(seed + 30, 28, .14);
@@ -168,7 +174,7 @@ function owmShapes(peaks, near, roads) {
             line.push(owmPt(p.lon, p.lat, fx, fy)); }
           if (line.length > 1) F({type: "LineString", coordinates: line}, {k: "flow", w: wm / (156543 * Math.cos(p.lat * Math.PI / 180))});
         }
-        F({type: "Point", coordinates: owmPt(p.lon, p.lat, 0, rc * .2)}, {k: "smoke"});
+        if (owmClear(0, rc * .2, 20)) F({type: "Point", coordinates: owmPt(p.lon, p.lat, 0, rc * .2)}, {k: "smoke"});
       }
       var ashLim = OWM.cs ? owmLimits(OWM.cs, 0, 0, 180) : null;
       if (withProps) for (var b = 0; b < 90; b++) { // on the ash: dead trees, moss stones and boulders, thicker near the foot
@@ -185,7 +191,7 @@ function owmShapes(peaks, near, roads) {
       var ru = Rm * (1 - .74 * u / n), ju = owmMix(bm, owmJit(seed + 10 + u, 44, .42), .45), elu = e * (.3 + .7 * (u + 1) / n), su = polar || elu >= snow;
       if (u) { cx += (rnd() - .5) * Rm * .1; cy += (rnd() - .5) * Rm * .1; }
       F(owmPoly(p.lon, p.lat, ru, ju, cx, cy - hm), {k: "tier", p: su ? "owm2-snowface" : "owm2-face", o: u * 2, e: 0});
-      F(owmPoly(p.lon, p.lat, ru, ju, cx, cy), {k: "tier", p: su ? "owm2-snowtop" : u === 0 ? "owm2-rockg" : "owm2-rock", o: u * 2 + 1, e: 1, base: u === 0 ? 1 : 0});
+      F(owmPoly(p.lon, p.lat, ru, ju, cx, cy), {k: "tier", p: su ? "owm2-snowtop" : u === 0 ? "owm2-rockg" : "owm2-rock", o: u * 2 + 1, e: 1, base: u === 0 ? 1 : 0, fc: su ? "#dceaf1" : "#7fbd50"});
     }
     var footLim = OWM.cs ? owmLimits(OWM.cs, 0, 0, 180) : null, onFoot = function (a, d) { return !footLim || d <= footLim[Math.round(a / (Math.PI * 2) * 180) % 180]; };
     if (withProps) {
@@ -265,7 +271,7 @@ function owmPics() {
 }
 
 // ---------- the layers ----------
-var OWM_IDS = ["ow-volc-fade", "ow-volc", "ow-mtn-shadow", "ow-mtn", "ow-mtn-edge", "ow-volc-lake", "ow-volc-lakeedge", "ow-volc-glow", "ow-volc-pool", "ow-volc-flow-o", "ow-volc-flow", "ow-volc-flow-c", "ow-mtn-props", "ow-volc-smoke"];
+var OWM_IDS = ["ow-mtn-fade", "ow-volc-fade", "ow-volc", "ow-mtn-shadow", "ow-mtn", "ow-mtn-edge", "ow-volc-lake", "ow-volc-lakeedge", "ow-volc-glow", "ow-volc-pool", "ow-volc-flow-o", "ow-volc-flow", "ow-volc-flow-c", "ow-mtn-props", "ow-volc-smoke"];
 /** Adds (or refreshes) the mountain layers. getPeaks() returns peaks; before: a layer id to draw under;
     addImg(map, id, canvas): how pictures are added (dwlook.js passes its own, for crisp pixels). */
 function owMountainsSetup(map, getPeaks, before, addImg) {
@@ -277,7 +283,11 @@ function owMountainsSetup(map, getPeaks, before, addImg) {
     var b = before && map.getLayer(before) ? before : undefined, is = function (k) { return ["==", ["get", "k"], k]; };
     var add = function (spec) { if (!map.getLayer(spec.id)) map.addLayer(spec, b); };
     var sh = OWM_LIGHT.noon, mw = function (f) { return ["interpolate", ["exponential", 2], ["zoom"], 8, ["*", ["get", "w"], 256 * f], 18, ["*", ["get", "w"], 262144 * f]]; };
-    add({id: "ow-volc-fade", type: "line", source: "owmtn", filter: is("ash"), paint: {"line-color": "#5d5458", "line-opacity": .55, "line-width": ["interpolate", ["exponential", 1.6], ["zoom"], 8, 4, 12, 18, 15, 60], "line-blur": ["interpolate", ["exponential", 1.6], ["zoom"], 8, 4, 12, 18, 15, 60]}});
+    // v0.81: woods stop before the terrain: a soft band of open ground round its foot, wide enough to take in a whole tree
+    // crown (Driftward's trees are up to 34 px, drawn 3 times), so no tree is cut in half by a cliff or by the ash
+    var band = ["interpolate", ["linear"], ["zoom"], 8, 10, 11, 40, 13, 90, 16, 120], blur = ["interpolate", ["linear"], ["zoom"], 8, 4.5, 11, 18, 13, 40, 16, 54];
+    add({id: "ow-mtn-fade", type: "line", source: "owmtn", filter: ["all", is("tier"), ["==", ["get", "base"], 1], ["!=", ["get", "fc"], ""]], layout: {"line-join": "round"}, paint: {"line-color": ["get", "fc"], "line-opacity": .92, "line-width": band, "line-blur": blur}});
+    add({id: "ow-volc-fade", type: "line", source: "owmtn", filter: is("ash"), layout: {"line-join": "round"}, paint: {"line-color": "#5d5458", "line-opacity": .9, "line-width": band, "line-blur": blur}});
     add({id: "ow-volc", type: "fill", source: "owmtn", filter: is("ash"), paint: {"fill-pattern": "owm2-ash", "fill-antialias": false}});
     add({id: "ow-mtn-shadow", type: "fill", source: "owmtn", filter: ["all", is("tier"), ["==", ["get", "base"], 1]], paint: {"fill-color": "#140f0a", "fill-opacity": sh.so, "fill-translate": sh.t}});
     add({id: "ow-mtn", type: "fill", source: "owmtn", filter: is("tier"), layout: {"fill-sort-key": ["get", "o"]}, paint: {"fill-pattern": ["get", "p"], "fill-antialias": false}});
@@ -302,6 +312,7 @@ function owMountainsSetup(map, getPeaks, before, addImg) {
       var c = map.getCenter(), z = map.getZoom() >= 11, kx = 111320 * Math.cos(c.lat * Math.PI / 180);
       var near = function (p) { if (!z) return false; var dx = (p.lon - c.lng) * kx, dy = (p.lat - c.lat) * OWM_KM; return dx * dx + dy * dy < 30000 * 30000; };
       map.getSource("owmtn").setData(owmShapes(peaks, near, roads));
+      if (window.DWP && DWP.cache) DWP.level = -1; // the town's houses and trees are placed again against the new terrain
     };
     refresh(); OWM.per = ""; owmLight(map); owmPulse(map);
     if (!map._owmHook) { map._owmHook = true; map.on("idle", function () { if (map.getSource("owmtn")) { refresh(); owmLight(map); owmPulse(map); } }); }

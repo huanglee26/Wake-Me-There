@@ -274,13 +274,13 @@ function dwLook(map, on, t) {
   // mountains and volcanoes: owmtn.js builds them as ground, in Driftward's terraces, ash and lava (v0.81), with crisp pixels
   Object.keys(T.peaks).forEach(function (k) { dwImage(map, "dw-pk-" + k, T.peaks[k]); });
   if (window.owMountainsSetup) {
-    owMountainsSetup(map, function () { return owPeaksFromTiles(map); }, before("path"), dwImage); // over rivers and lakes (they run off the mountain), under roads
+    owMountainsSetup(map, function () { return owPeaksFromTiles(map); }, before(map.getLayer("dw-fade-minor") ? "dw-fade-minor" : "minor-edge"), dwImage); // over rivers, lakes and footpaths; under roads (which it keeps clear of)
     if (!map.getSource("dw-peaks")) map.addSource("dw-peaks", {type: "geojson", data: {type: "FeatureCollection", features: []}});
     add({id: "dw-peaks", type: "symbol", source: "dw-peaks", minzoom: 8,
       layout: {"icon-image": ["get", "k"], "icon-anchor": "center", "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-z-order": "viewport-y",
         "icon-size": ["interpolate", ["linear"], ["zoom"], 8, ["*", .45, ["coalesce", ["get", "s"], 1]], 12, ["*", .8, ["coalesce", ["get", "s"], 1]], 15, ["*", 1.4, ["coalesce", ["get", "s"], 1]], 17, ["*", 2, ["coalesce", ["get", "s"], 1]]]}}, before("path"));
     var peaksNow = function () { if (!map.getSource("dw-peaks") || !DW.ids.length) return;
-      var f = owPeaksFromTiles(map).filter(function (p) { return p.kind === "hill"; }).map(function (p) { // v0.81: only hills are pictures; mountains and volcanoes are ground (owmtn.js)
+      var f = owPeaksFromTiles(map).filter(function (p) { return false; }).map(function (p) { // v0.81: hills, mountains and volcanoes are all ground now (owmtn.js); no pictures
         return {type: "Feature", properties: {k: p.volcano ? "dw-pk-volcano" : p.kind === "hill" ? "dw-pk-hill" : p.ele >= 2200 ? "dw-pk-snowpeak" : "dw-pk-mountain", n: p.name || "", s: p.kind === "hill" ? .7 : 1}, geometry: {type: "Point", coordinates: [p.lon, p.lat]}}; });
       var key = f.length + ":" + f.reduce(function (t, q) { return t + q.geometry.coordinates[0] * 7 + q.geometry.coordinates[1] * 13; }, 0).toFixed(3);
       if (key !== DW.peakKey) { DW.peakKey = key; map.getSource("dw-peaks").setData({type: "FeatureCollection", features: f}); } };

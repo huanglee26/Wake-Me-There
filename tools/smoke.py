@@ -290,9 +290,19 @@ def run():
             P.js('a => { map.go(a[0], a[1], a[2]); }', [13.1609, 123.7294, 15]); P.wait(4500); P.calm()
             r = P.js('''() => { var m = DW.map, c = m.getCanvas(), mid = [c.clientWidth / 2, c.clientHeight / 2];
               var kinds = {}; owPeaksFromTiles(m).forEach(function (p) { if (p.name) kinds[p.name] = p.kind; });
-              return {kinds: kinds, ground: m.getLayer("ow-volc") ? m.queryRenderedFeatures(mid, {layers: ["ow-volc", "ow-mtn"]}).length : -1,
+              return {kinds: kinds, ash: m.getLayer("ow-volc") ? m.queryRenderedFeatures(mid, {layers: ["ow-volc"]}).length : -1,
                 sprites: m.queryRenderedFeatures({layers: ["dw-peaks"]}).map(function (f) { return f.properties.k; })}; }''')
-            ok("Ligñon Hill at %dx%d: a hill sprite, no volcano or rocky ground under the city" % (w, h), r["kinds"].get("Ligñon Hill") == "hill" and r["ground"] == 0 and "dw-pk-hill" in r["sprites"] and "dw-pk-volcano" not in r["sprites"], r)
+            ok("Ligñon Hill at %dx%d: a hill, with no volcano ash or picture under the city" % (w, h), r["kinds"].get("Ligñon Hill") == "hill" and r["ash"] == 0 and "dw-pk-volcano" not in r["sprites"], r)
+            # v0.81: no road runs over a hill, mountain or volcano: every road point on screen is clear of the terrain
+            for nm, at in (("Legazpi", [13.1609, 123.7294, 13.5]), ("Mayon", [13.2558, 123.6858, 12])):
+                P.js('a => { map.go(a[0], a[1], a[2]); }', at); P.wait(4500); P.calm()
+                r = P.js('''() => { var m = DW.map, c = m.getCanvas(), W = c.clientWidth, H = c.clientHeight, hit = 0, n = 0;
+                  m.querySourceFeatures("m", {sourceLayer: "transportation"}).forEach(function (f) { var q = f.properties || {}; if (q["class"] === "path" || q["class"] === "ferry" || q.brunnel === "tunnel") return;
+                    var g = f.geometry, ls = g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : [];
+                    ls.forEach(function (l) { for (var i = 0; i < l.length; i++) { var p = m.project(l[i]); if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) continue; n++;
+                      if (n % 2 === 0 && m.queryRenderedFeatures(p, {layers: ["ow-mtn", "ow-volc"]}).length) hit++; } }); });
+                  return {roadPoints: n, onTerrain: hit, terrain: m.queryRenderedFeatures({layers: ["ow-mtn", "ow-volc"]}).length}; }''')
+                ok("%s at %dx%d: no road runs over the terrain" % (nm, w, h), r["roadPoints"] > 100 and r["onTerrain"] == 0 and r["terrain"] >= 1, r)
             P.shot("hill-%dx%d" % (w, h))
             r = P.js('''() => [["volcano", 2460, "Mount Mayon"], ["volcano", 311, "Taal Volcano"], ["volcano", 1102, "Mount Pocdol"], ["volcano", 700, ""], ["volcano", 156, "Ligñon Hill"],
               ["peak", 1548, "Mount Malinao"], ["peak", 370, "Mount Manaet"], ["peak", 0, "Mount Bariw"]].map(function (a) { return owmKind(a[0], a[1], a[2]); }).join(",")''')

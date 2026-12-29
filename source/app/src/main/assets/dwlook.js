@@ -271,20 +271,16 @@ function dwLook(map, on, t) {
   road("main", "#d3bf98", "#7d6650", [10, 2, 14, 7, 16, 14, 18, 34]);
   road("big", "#c9b8a0", "#5e5257", [6, 1.5, 12, 6, 16, 18, 18, 44]);
   paint("path", "line-color", "#b48a5e"); paint("path", "line-width", W(14, 1.5, 18, 6));
-  // mountains and volcanoes: owmtn.js shapes the ground around each real peak; we give it Driftward's rock, snow and ash
-  ["mtn", "high", "snow", "volc"].forEach(function (k) { dwImage(map, "owm-" + k, T[{mtn: "rock", high: "high", snow: "snow", volc: "basalt"}[k]]); });
+  // mountains and volcanoes: owmtn.js builds them as ground, in Driftward's terraces, ash and lava (v0.81), with crisp pixels
   Object.keys(T.peaks).forEach(function (k) { dwImage(map, "dw-pk-" + k, T.peaks[k]); });
   if (window.owMountainsSetup) {
-    owMountainsSetup(map, function () { return owPeaksFromTiles(map); }, before("water"));
-    ["ow-mtn-edge", "ow-mtn-highedge", "ow-volc-edge"].forEach(function (l) { paint(l, "line-color", "#2b1f3d"); });
-    // the old look's crater glow and lava pools are flat discs that grow huge up close: the volcano sprite has its own crater
-    ["ow-volc-glow", "ow-volc-core", "ow-volc-coreedge", "ow-volc-lava"].forEach(function (l) { lay(l, "visibility", "none"); });
+    owMountainsSetup(map, function () { return owPeaksFromTiles(map); }, before("path"), dwImage); // over rivers and lakes (they run off the mountain), under roads
     if (!map.getSource("dw-peaks")) map.addSource("dw-peaks", {type: "geojson", data: {type: "FeatureCollection", features: []}});
     add({id: "dw-peaks", type: "symbol", source: "dw-peaks", minzoom: 8,
       layout: {"icon-image": ["get", "k"], "icon-anchor": "center", "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-z-order": "viewport-y",
         "icon-size": ["interpolate", ["linear"], ["zoom"], 8, ["*", .45, ["coalesce", ["get", "s"], 1]], 12, ["*", .8, ["coalesce", ["get", "s"], 1]], 15, ["*", 1.4, ["coalesce", ["get", "s"], 1]], 17, ["*", 2, ["coalesce", ["get", "s"], 1]]]}}, before("path"));
     var peaksNow = function () { if (!map.getSource("dw-peaks") || !DW.ids.length) return;
-      var f = owPeaksFromTiles(map).map(function (p) { // v0.80: volcano, mountain or hill, by owmKind
+      var f = owPeaksFromTiles(map).filter(function (p) { return p.kind === "hill"; }).map(function (p) { // v0.81: only hills are pictures; mountains and volcanoes are ground (owmtn.js)
         return {type: "Feature", properties: {k: p.volcano ? "dw-pk-volcano" : p.kind === "hill" ? "dw-pk-hill" : p.ele >= 2200 ? "dw-pk-snowpeak" : "dw-pk-mountain", n: p.name || "", s: p.kind === "hill" ? .7 : 1}, geometry: {type: "Point", coordinates: [p.lon, p.lat]}}; });
       var key = f.length + ":" + f.reduce(function (t, q) { return t + q.geometry.coordinates[0] * 7 + q.geometry.coordinates[1] * 13; }, 0).toFixed(3);
       if (key !== DW.peakKey) { DW.peakKey = key; map.getSource("dw-peaks").setData({type: "FeatureCollection", features: f}); } };

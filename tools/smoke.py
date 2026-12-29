@@ -280,11 +280,11 @@ def run():
             ok("town at %dx%d: the map rests while standing still (nothing rebuilt in 6 s)" % (w, h), r["images"] == 0 and not r["paint"], r)
             # real ground: a volcano is drawn as a volcano, not grass; Antarctica (the Monster Realm) is snow
             P.js('a => { map.go(a[0], a[1], a[2]); }', [13.2548, 123.6861, 15]); P.wait(4500); P.calm()
-            r = P.js('''() => { var m = DW.map, q = function (id) { return m.getLayer(id) ? m.queryRenderedFeatures({layers: [id]}).length : -1; };
-              var c = m.getCanvas(), mid = [c.clientWidth / 2, c.clientHeight / 2];
-              return {sprite: q("dw-peaks"), ground: m.getLayer("ow-volc") ? m.queryRenderedFeatures(mid, {layers: ["ow-volc"]}).length : -1,
-                glow: m.getLayer("ow-volc-core") ? m.getLayoutProperty("ow-volc-core", "visibility") : "none"}; }''')
-            ok("Mayon at %dx%d: a volcano sprite on volcanic ground, no flat glow discs" % (w, h), r["sprite"] >= 1 and r["ground"] >= 1 and r["glow"] == "none", r)
+            r = P.js('''() => { var m = DW.map, c = m.getCanvas(), mid = [c.clientWidth / 2, c.clientHeight / 2], at = function (id) { return m.getLayer(id) ? m.queryRenderedFeatures(mid, {layers: [id]}).length : -1; };
+              var all = function (id) { return m.getLayer(id) ? m.queryRenderedFeatures({layers: [id]}).length : -1; };
+              return {ash: at("ow-volc"), tiers: at("ow-mtn"), pool: at("ow-volc-pool"), flows: all("ow-volc-flow"), sprite: all("dw-peaks")}; }''')
+            # v0.81: drawn as ground, as in Driftward: ash, terraces up to the crater, a lava pool and lava streams; no picture laid on top
+            ok("Mayon at %dx%d: ash, terraces, a lava crater and lava streams, no volcano picture" % (w, h), r["ash"] >= 1 and r["tiers"] >= 4 and r["pool"] >= 1 and r["flows"] >= 1 and r["sprite"] <= 0, r)
             P.shot("volcano-%dx%d" % (w, h))
             # v0.80: OpenStreetMap tags old cinder cones as volcanoes too: Ligñon Hill (156 m, by Legazpi Airport) is a hill
             P.js('a => { map.go(a[0], a[1], a[2]); }', [13.1609, 123.7294, 15]); P.wait(4500); P.calm()

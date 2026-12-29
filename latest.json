@@ -1,7 +1,7 @@
 {
-  "version": "0.79",
-  "code": 85,
-  "apk": "builds/WakeMeThere-v0.79.apk",
-  "sha256": "57f38ae9ac9e799f7820862a14e01d3de0199582b7e39a20fc81de4293d95dca",
-  "notes": "Real-time friend duels, invites that always arrive, and monster types with their own weak spots"
+  "version": "0.80",
+  "code": 86,
+  "apk": "builds/WakeMeThere-v0.80.apk",
+  "sha256": "5498b734105622c3dd7537f0060c029bf82c4129022781acb5e567e5db0d0b4c",
+  "notes": "Hills are no longer drawn as volcanoes: peaks are now volcanoes, mountains or hills by their real height"
 }

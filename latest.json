@@ -1,7 +1,7 @@
 {
-  "version": "0.80",
-  "code": 86,
-  "apk": "builds/WakeMeThere-v0.80.apk",
-  "sha256": "5498b734105622c3dd7537f0060c029bf82c4129022781acb5e567e5db0d0b4c",
-  "notes": "Hills are no longer drawn as volcanoes: peaks are now volcanoes, mountains or hills by their real height"
+  "version": "0.81",
+  "code": 87,
+  "apk": "builds/WakeMeThere-v0.81.apk",
+  "sha256": "5639ad80e665f190b2dddfbf8678b1e4d305fa0fa2a674f3fe061eb98af4048b",
+  "notes": "Mountains, hills and volcanoes drawn as real land with terraces, ash, lava and crater lakes; roads and trees keep off them; smaller trees when zoomed out"
 }

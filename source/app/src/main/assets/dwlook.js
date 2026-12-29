@@ -173,6 +173,21 @@ function dwMakeTextures() {
       for (var j = 0; j < 4; j++) for (var i = 0; i < 4; i++) { if (dwHash(i, j, 42) > .92) continue;
         var t = DW_TREES[Math.floor(dwHash(i, j, 43) * 3)], x = i * 24 + Math.floor(dwHash(i, j, 44) * 8) - 4, y = j * 24 + Math.floor(dwHash(i, j, 45) * 8) - 6;
         put(t, x, y); } });
+  // v0.81: further out the same woods are drawn with smaller trees, so a forest keeps its size next to a mountain or a
+  // volcano instead of showing trees half as big as the crater (patterns stay the same size on screen at every zoom)
+  var woodGround = function (x, y) { var n = dwNoise(x, y, 16, 6, 40) * .8 + (dwHash(x, y, 41) - .5) * .12; return DW_G.deep[n < -.14 ? 0 : n < .2 ? 1 : 2]; };
+  var DW_TREES_XS = [dwBlob(9, 8, [[4.5, 4.6, 3.6], [3, 3.4, 2.4]], ["#2f6b3a", "#3f8542", "#5aa24a", "#86c25a"], "#1f4433"), dwBlob(8, 8, [[4, 4.4, 3.4]], ["#235540", "#2f6d47", "#458850", "#69a65b"], "#173830")];
+  T.woodS = dwTexture(96, 96, woodGround, function (put) {
+    for (var j = 0; j < 8; j++) for (var i = 0; i < 8; i++) { if (dwHash(i, j, 46) > .9) continue;
+      put(DW_TREES_S[Math.floor(dwHash(i, j, 47) * 2)], i * 12 + Math.floor(dwHash(i, j, 48) * 5) - 3, j * 12 + Math.floor(dwHash(i, j, 49) * 5) - 4); } });
+  T.woodXS = dwTexture(96, 96, woodGround, function (put) {
+    for (var j = 0; j < 12; j++) for (var i = 0; i < 12; i++) { if (dwHash(i, j, 146) > .88) continue;
+      put(DW_TREES_XS[Math.floor(dwHash(i, j, 147) * 2)], i * 8 + Math.floor(dwHash(i, j, 148) * 3) - 1, j * 8 + Math.floor(dwHash(i, j, 149) * 3) - 2); } });
+  T.parkS = dwTexture(96, 96, meadow(50, 96), function (put) {
+    for (var i = 0; i < 6; i++) put(DW_TREES_S[i % 2], Math.floor(dwHash(i, 1, 52) * 84), Math.floor(dwHash(i, 2, 52) * 80));
+    put(DW_FLOWER[1], 20, 84); put(DW_TUFT, 40, 50); });
+  T.parkXS = dwTexture(96, 96, meadow(50, 96), function (put) {
+    for (var i = 0; i < 16; i++) put(DW_TREES_XS[i % 2], Math.floor(dwHash(i, 1, 53) * 88), Math.floor(dwHash(i, 2, 53) * 88)); });
   T.park = dwTexture(96, 96, meadow(50, 96), function (put) {
     for (var i = 0; i < 3; i++) { var t = DW_TREES[i % 3], x = Math.floor(dwHash(i, 1, 51) * 80), y = Math.floor(dwHash(i, 2, 51) * 70);
       put(t, x, y); }
@@ -231,6 +246,8 @@ function dwLook(map, on, t) {
   if (!DW.tex) DW.tex = dwMakeTextures();
   var T = DW.tex;
   ["grass", "town", "wood", "park", "water", "deep", "sand", "pave", "snow", "rock", "farm"].forEach(function (k) { dwImage(map, "dw-" + k, T[k]); });
+  [["wood-s", "woodS"], ["wood-xs", "woodXS"], ["park-s", "parkS"], ["park-xs", "parkXS"]].forEach(function (q) { dwImage(map, "dw-" + q[0], T[q[1]]); });
+  var byZoom = function (k) { return ["step", ["zoom"], "dw-" + k + "-xs", 13, "dw-" + k + "-s", 16, "dw-" + k]; }; // smaller trees further out: full size only at street level
   Object.keys(T.houses).forEach(function (k) { dwImage(map, "dw-h-" + k, T.houses[k]); });
   T.trees.forEach(function (c, i) { dwImage(map, "dw-tree" + i, c); });
   var add = function (layer, under) { if (map.getLayer(layer.id)) map.removeLayer(layer.id); map.addLayer(layer, under); DW.ids.push(layer.id); };
@@ -238,8 +255,8 @@ function dwLook(map, on, t) {
   // the ground
   paint("land", "background-pattern", "dw-grass");
   paint("town", "fill-pattern", "dw-town"); paint("town", "fill-opacity", 1);
-  paint("green", "fill-opacity", 0); paint("park", "fill-pattern", "dw-park"); paint("park", "fill-opacity", 1);
-  add({id: "dw-wood", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "wood", "forest"), paint: {"fill-pattern": "dw-wood"}}, before("park"));
+  paint("green", "fill-opacity", 0); paint("park", "fill-pattern", byZoom("park")); paint("park", "fill-opacity", 1);
+  add({id: "dw-wood", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "wood", "forest"), paint: {"fill-pattern": byZoom("wood")}}, before("park"));
   add({id: "dw-sandland", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "sand", "beach"), paint: {"fill-pattern": "dw-sand"}}, before("park"));
   add({id: "dw-snow", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "ice", "glacier", "snow"), paint: {"fill-pattern": "dw-snow"}}, before("park"));
   add({id: "dw-rock", type: "fill", source: "m", "source-layer": "landcover", filter: is("class", "rock"), paint: {"fill-pattern": "dw-rock"}}, before("park"));
